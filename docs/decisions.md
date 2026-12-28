@@ -42,6 +42,10 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **The game runs in the browser for now,** because it gives the fastest feedback. ([The game](../game/README.md))
 - **It is made of replaceable modules:** rules, cues, body language, drawing and sound don't know each other's insides.
 - **Rules decide, everything else performs.** The rules send events and nothing flows back.
+- **Flat, cut-out art.** It started as a placeholder and it stays. A more expensive style can be decided later.
+- **Phones count too.** It is a strategy game, so tapping should be enough. Screens have to work upright and sideways.
+- **The pace is right:** a round of about 15 seconds, like a fast auto-battler where you choose the troops and the strategy, and nothing is random.
+- **Bravery is shown where it is won or lost,** on a dial over the beast, so nobody has to look away from the fight. The bars on top stay.
 
 ## Working assumptions
 
@@ -56,6 +60,7 @@ Used in the game, and not yet confirmed by play:
 ## Not decided
 
 - The final engine and platform. The browser version is for feedback, not a commitment.
+- How much the player gets to know before a round about who will move and who will attack.
 - What using a beast costs, if anything.
 - Whether you get one whistle per round to call a beast back.
 - How catching, the journal and traps work in detail.

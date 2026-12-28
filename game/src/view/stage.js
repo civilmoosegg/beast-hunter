@@ -1,5 +1,6 @@
 // Draws the world on a canvas, back to front.
 import { TAU } from '../core/math.js';
+import { readable } from './layout.js';
 import { paintGround, drawProp, flat, trace, SKY, SOIL } from './scenery.js';
 
 export function createStage(canvas, world, { ground = true } = {}) {
@@ -31,8 +32,9 @@ export function createStage(canvas, world, { ground = true } = {}) {
   function label(a) {
     if (!a.label || a.sink > 0.5 || !world.settings.get('words')) return;
     const f = a.foot();
-    ctx.font = '800 17px Archivo, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    ctx.lineWidth = 5; ctx.strokeStyle = '#2a150b'; ctx.strokeText(a.label, f.x - a.ox, f.y - a.oy + 21); ctx.fillStyle = '#fff'; ctx.fillText(a.label, f.x - a.ox, f.y - a.oy + 21);
+    const size = 17 * readable(world.camera.scale, 17, 12), x = f.x - a.ox, y = f.y - a.oy + 21;
+    ctx.font = `800 ${size}px Archivo, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.lineWidth = size * 0.3; ctx.strokeStyle = '#2a150b'; ctx.strokeText(a.label, x, y); ctx.fillStyle = '#fff'; ctx.fillText(a.label, x, y);
   }
 
   return {
@@ -52,7 +54,8 @@ export function createStage(canvas, world, { ground = true } = {}) {
       const things = [...world.props.all.filter(p => !flat(p)).map(p => ({ y: p.y + 14, draw: () => drawProp(ctx, p) })), ...actors.map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: () => a.draw(ctx) }))];
       things.sort((a, b) => a.y - b.y).forEach(t => t.draw());
       actors.forEach(label);
-      world.fx.draw(ctx, false);
+      world.fx.draw(ctx, false, readable(world.camera.scale, 20, 13));
+      world.dials.draw(ctx);
     },
     // which hex is under a point of the page
     pick(e) { const r = canvas.getBoundingClientRect(), p = world.camera.toWorld(e.clientX - r.left, e.clientY - r.top); return { hex: world.layout.hexAt(p.x, p.y), ...p }; },

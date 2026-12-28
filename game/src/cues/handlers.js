@@ -8,6 +8,7 @@ export const QUIET = new Set(['walk', 'run', 'back', 'fly', 'wait', 'ready', 'wa
 
 const pace = (w, a, gait, n) => bodyOf(a.kind, w.settings.get('body')).shown.pace[gait](n);
 const toward = (a, b, k) => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) });
+const mean = (list, k) => list.reduce((n, a) => n + a[k], 0) / list.length;
 const heavy = dmg => clamp(dmg / 11, 0.25, 1);
 
 async function stroll(w, e) {
@@ -26,7 +27,8 @@ async function fly(w, e) {
 }
 
 // --- hits ---
-async function impact(w, hud, a, t, e, { dir = a.face, part = 1, last = true } = {}) {
+// n: how much of the damage this blow carries. Two bites share it, and a wall takes its part later.
+async function impact(w, hud, tally, a, t, e, { dir = a.face, part = 1, last = true, n = e.dmg } = {}) {
   const power = heavy(e.dmg) * part, f = t.foot();
   w.play('thud', t, { power });
   t.flash = 1;
@@ -35,13 +37,14 @@ async function impact(w, hud, a, t, e, { dir = a.face, part = 1, last = true } =
   w.fx.dust(f.x, f.y, { n: 4 + Math.round(8 * power), power: 0.4 + power * 0.6, dir: -dir });
   w.camera.shake(0.16 + 0.5 * power);
   w.clock.freeze(45 + 95 * power);
+  const left = tally.now(t.side) - n;
+  tally.lose(t.side, t, last || left > 0 ? left : 1, n, { dir });
   if (!last) return;
-  w.say(t, '−' + (e.dmg + (e.slam || 0)), 'hurt'); hud.tell();
-  hud.bravery(e.pool, e.breaks);
-  if (e.gain) { w.fx.motes(t.foot(), a, { n: 2 + e.gain * 3 }); w.play('brave', a, { power: 0.5 }); }
+  hud.tell();
+  if (e.gain) { w.fx.motes(t.foot(), a, { n: 2 + e.gain * 3 }); w.play('brave', a, { power: 0.5 }); tally.gain(a.side, a, e.pool[a.side], { delay: 430, dir: -dir }); }
 }
 
-async function shoved(w, t, e, dir) {
+async function shoved(w, tally, t, e, dir) {
   if (e.push !== undefined) {
     const from = { x: t.x, y: t.y }, to = w.spot(e.push), lift = t.air ? 0 : 20;
     await w.clock.tween(210, k => { const v = 1 - (1 - k) ** 2; t.x = mix(from.x, to.x, v); t.y = mix(from.y, to.y, v); t.z = hump(k) * lift; });
@@ -51,6 +54,8 @@ async function shoved(w, t, e, dir) {
     const from = { x: t.x, y: t.y }, wall = toward(t, w.spot(e.against), 0.36);
     await w.clock.tween(90, k => Object.assign(t, toward(from, wall, k)));
     solidHit(w, e.against, dir, 0.6);
+    const left = tally.now(t.side);
+    if (left > 0) tally.lose(t.side, t, left - e.slam, e.slam, { dir });      // nothing left to lose if the hit already broke it
     w.clock.freeze(70); t.flash = 1;
     await w.clock.tween(180, k => Object.assign(t, toward(wall, from, k)));
   }
@@ -64,13 +69,14 @@ function solidHit(w, hex, dir, power) {
   w.camera.shake(0.3 + 0.45 * power);
 }
 
-async function breaks(w, hud, side, e) {
+async function breaks(w, tally, who, e) {
+  const { side } = who;
   await w.clock.wait(140);
-  hud.bravery(e.pool, e.breaks); hud.broke(side);
+  tally.burst(side, who, e);
   w.sound.hush(1900); w.play('break', null, { power: 1 });
   w.clock.slow(0.38, 900); w.camera.shake(0.5);
   for (const a of w.side(side)) { w.perform(a, 'stagger', { wait: false }); const f = a.foot(); w.fx.ring(f.x, f.y, { size: 96, color: '#dd3516', life: 700, width: 9 }); }
-  w.say(w.side(side)[0], 'Broken!', 'hurt', 150);
+  w.say(who, 'Broken!', 'hurt', -56);
   await w.clock.wait(1050);
 }
 
@@ -100,7 +106,7 @@ async function dodge(w, x) {
 }
 
 // --- attacks ---
-async function charge(w, e, hud) {
+async function charge(w, e, hud, tally) {
   const a = w.get(e.key), t = e.target && w.get(e.target), { by } = bodyOf(a.kind, w.settings.get('body')).shown;
   const aim = e.path[0] ?? e.into ?? (t ? t.hex : e.slips[0]?.from);
   a.state = null;
@@ -126,24 +132,23 @@ async function charge(w, e, hud) {
     const near = toward(end, t, 0.42);
     await leg([...rest, near], rest.length + 0.42, how);
     if (e.kick) { a.face = -dir; a.flip = -dir; w.perform(a, 'kick', { wait: false }); await w.clock.wait(110); } else w.perform(a, 'strike', { wait: false });
-    await impact(w, hud, a, t, e, { dir });
+    await impact(w, hud, tally, a, t, e, { dir });
     const back = w.clock.tween(230, k => Object.assign(a, toward(near, end, k)));
-    await Promise.all([back, shoved(w, t, e, dir)]);
+    await Promise.all([back, shoved(w, tally, t, e, dir)]);
     if (e.kick) a.face = dir;
     w.put(a, hexes.at(-1) ?? a.hex);
-    if (e.broke) await breaks(w, hud, 1 - e.side, e);
+    if (e.broke) await breaks(w, tally, t, e);
     await w.clock.wait(320);
   } else if (e.end === 'crash') {
     const near = toward(end, w.spot(e.into), 0.4);
     await leg([...rest, near], rest.length + 0.4, how);
     solidHit(w, e.into, dir, 1);
     a.flash = 1; w.perform(a, 'hurt', { wait: false }); w.clock.freeze(130);
-    w.say(a, '−' + e.self, 'hurt'); hud.tell();
-    hud.bravery(e.pool, e.breaks);
+    tally.lose(a.side, a, tally.now(a.side) - e.self, e.self, { dir: -dir }); hud.tell();
     a.state = 'dazed';
     await w.clock.tween(260, k => { Object.assign(a, toward(near, end, 1 - (1 - k) ** 2)); a.z = hump(k) * 12; });
     a.z = 0; w.put(a, hexes.at(-1) ?? a.hex);
-    if (e.broke) await breaks(w, hud, e.side, e);
+    if (e.broke) await breaks(w, tally, a, e);
     await w.clock.wait(380);
   } else {
     if (rest.length) await leg(rest, rest.length, how);
@@ -155,7 +160,7 @@ async function charge(w, e, hud) {
   w.camera.relax();
 }
 
-async function dive(w, e, hud) {
+async function dive(w, e, hud, tally) {
   const a = w.get(e.key), t = w.get(e.target), slip = e.slips?.[0], land = w.spot(e.path[0]);
   a.missing = 1 - e.pool[1 - e.side] / TUNE.max;
   a.turnTo(t.x); a.held = true;
@@ -171,18 +176,18 @@ async function dive(w, e, hud) {
   a.air = false;                                     // from here it comes down, and can be reached
   await w.travel(a, [close], 250, { gait: 'charge', by: 'in', rise: k => { if (slip && k > 0.55) going ??= dodge(w, slip); return mix(top, 14, k * k); } });
   if (slip) await (going ??= dodge(w, slip));
-  else { w.perform(a, 'strike', { wait: false }); await impact(w, hud, a, t, e); }
+  else { w.perform(a, 'strike', { wait: false }); await impact(w, hud, tally, a, t, e); }
   const at = { x: a.x, y: a.y, z: a.z };
   if (slip) w.perform(a, 'miss', { wait: false });
   await w.clock.tween(300, k => { Object.assign(a, toward(at, land, 1 - (1 - k) ** 2)); a.z = at.z * (1 - k) + hump(k) * 16; });
   w.put(a, e.path[0]); a.z = 0; a.held = false;
   w.fx.dust(a.foot().x, a.foot().y, { n: 5, power: 0.4 });
-  if (e.broke) await breaks(w, hud, 1 - e.side, e);
+  if (e.broke) await breaks(w, tally, t, e);
   await w.clock.wait(280);
   w.camera.relax();
 }
 
-async function nip(w, e, hud) {
+async function nip(w, e, hud, tally) {
   const a = w.get(e.key), t = w.get(e.target), slip = e.slips?.[0], home = { x: a.x, y: a.y };
   a.turnTo(t.x);
   w.camera.look(t.x, t.y, 1.05);
@@ -192,11 +197,11 @@ async function nip(w, e, hud) {
     w.perform(a, 'strike', { wait: false });
     await w.clock.tween(85, k => { Object.assign(a, toward(home, near, k)); a.z = hump(k) * 10; });
     if (slip) { await dodge(w, slip); }
-    else { w.play('nip', a, { power: 0.8 }); await impact(w, hud, a, t, e, { part: 0.5, last: bite === 2 }); }
+    else { w.play('nip', a, { power: 0.8 }); const half = Math.floor(e.dmg / 2); await impact(w, hud, tally, a, t, e, { part: 0.5, last: bite === 2, n: bite === 2 ? e.dmg - half : half }); }
     await w.clock.tween(120, k => { Object.assign(a, toward(near, home, k)); a.z = hump(k) * 8; });
     a.z = 0;
   }
-  if (e.broke) await breaks(w, hud, 1 - e.side, e);
+  if (e.broke) await breaks(w, tally, t, e);
   await w.clock.wait(260);
   w.camera.relax();
 }
@@ -236,13 +241,14 @@ async function grounded(w, e) { await w.perform(w.get(e.key), 'grounded'); }
 async function watch(w, e) { await w.perform(w.get(e.key), 'watch'); }
 async function ready(w, e) { const a = w.get(e.key); a.state = 'ready'; await w.clock.wait(60); }
 
-async function recover(w, e, hud) {
+async function recover(w, e, hud, tally) {
   hud.tell();
-  hud.bravery(e.pool, e.breaks);
   w.play('recover', w.side(e.side)[0], { power: 0.6 });
   const all = w.side(e.side);
-  for (const a of all) { const f = a.foot(); w.fx.motes({ x: f.x, y: f.y }, a, { n: 4, color: '#ffe27a' }); }
-  w.say(all[0], '+' + e.gain, 'gain');
+  // one pool for the whole side, so it gathers between them
+  const at = { x: mean(all, 'x'), y: mean(all, 'y') + 16 };
+  for (const a of all) w.fx.motes(a.foot(), at, { n: 4, color: '#ffe27a' });
+  tally.gain(e.side, at, e.pool[e.side], { delay: 380, size: 1 });
   await Promise.all(all.map(a => w.perform(a, 'recover')));
   await w.clock.wait(160);
 }

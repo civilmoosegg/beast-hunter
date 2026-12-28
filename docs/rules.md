@@ -15,6 +15,8 @@ Exactly what `game/src/rules/` does today. They are the rules of prototype 3, an
 
 ## Order within a beat
 
+In each beat every beast does one thing: it moves or it acts, never both.
+
 Restless, dominant, wary, prairie dog, vulture. On a tie, yours goes first.
 
 ## Damage
@@ -61,6 +63,8 @@ Each hit that lands gives its side 1 bravery. The prairie dog's two bites give 2
 | Bait | Taunt on beat 1, wait, then attack on beats 4 and 5 |
 
 Restless bison and vultures ignore Hold. They also ignore the waiting part of Bait.
+
+No plan lets your own wary bison bellow, or your own dominant bison horn the boulder. Only wild ones do. See the open question in [Next steps](next-steps.md#how-a-round-is-decided).
 
 The herd recovers 3 at the end of each round.
 

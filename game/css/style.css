@@ -75,4 +75,13 @@ button:disabled{cursor:default}
 
 @media(max-width:1180px){#top{padding-top:60px;padding-inline:14px}#corner{left:14px;right:14px;justify-content:flex-end}}
 @media(max-width:760px){#controls{grid-template-columns:1fr;padding-inline:10px;gap:6px}#plans{grid-template-columns:1fr 1fr}#plans span{display:none}#plans button{padding:12px}#squad canvas{width:52px;height:40px}#squad button{grid-template-columns:52px 1fr}#roster{grid-template-columns:1fr 1fr}.sheet{padding:18px 14px}.sheet h1{font-size:25px}#top{gap:6px;padding-inline:8px}.side{padding:6px 9px 8px}.side .num{font-size:20px}#round{min-width:66px;padding-inline:8px}#plans kbd{display:none}#roster span{font-size:13px}}
+/* a phone held sideways: one row on top, one row below */
+@media(max-height:500px) and (min-width:640px){
+#top{padding:6px 262px 0 10px;gap:6px;grid-template-columns:1fr auto 1fr}#corner{top:6px;right:8px;left:auto;gap:4px}#corner button{font-size:12.5px;padding:0 9px;min-height:44px}
+.side{padding:4px 10px 7px}.side .num{font-size:18px}.side .bar{height:7px;margin-top:2px}.side .pips i{width:10px;height:10px}#round{padding:2px 10px 5px;min-width:70px}#round small{display:none}#rn{font-size:17px}
+#msg{font-size:12.5px!important;padding:5px 12px;bottom:6px}
+#controls{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px;padding:0 8px 6px;align-items:end}
+#extra{grid-column:auto;display:grid;gap:4px;justify-content:start}#guess{display:grid;gap:4px}#guess button,#recap summary{font-size:12px;min-height:30px;padding:0 9px}#recaplist{right:auto;left:0;max-height:60vh}
+#squad{gap:4px}#squad button{grid-template-columns:44px 1fr;min-height:44px}#squad canvas{width:44px;height:36px}#squad b{font-size:13px}#squad small{font-size:11px}
+#plans{grid-template-columns:1fr 1fr;gap:4px}#plans span,#plans kbd{display:none}#plans button{min-height:44px;padding:6px 10px}#plans b{font-size:16px}#plans em{font-size:11px;padding:1px 5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -1,6 +1,6 @@
 # Visual and sound cues
 
-**Goal:** know which bison is which from how it moves, looks and sounds, with no label. All of this is built in `game/`, with synthesized sounds. None of it has been tested with players yet.
+**Goal:** know which bison is which from how it moves, looks and sounds, with no label. All of this is built in `game/`, with synthesized sounds. The designer likes how it sounds and its pace. Whether it is enough to recognize a bison has not been tested yet.
 
 ## What we want to learn
 
@@ -47,8 +47,11 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 | Hit | Short freeze, knockback, dust | Dull thud, heavier with more damage |
 | Crash | Shake, chips or leaves fly, dazed wobble | Crack for a tree, stone boom for the boulder |
 | Slip aside | Quick lean and a dust trail | Whoosh |
-| Break | Everything slows, that side staggers | Low drop, then silence |
-| Bravery won | Particles from loser to winner | Soft rising tone |
+| Bravery lost | A dial over the beast drains. The part just lost stays white for a moment, with the amount beside it | The hit itself |
+| Bravery won | Particles from loser to winner, then a smaller dial fills over the winner | Soft rising tone |
+| Break | The dial shatters and fills up again, with that side's breaks under it. Everything slows, that side staggers | Low drop, then silence |
+
+Bravery belongs to the whole side, so each side has one dial. It jumps to whoever wins or loses some, and at the end of the round it appears between the two beasts. It stays on with **Words** switched off, because it says nothing about personality.
 
 ## Hooking into the code
 

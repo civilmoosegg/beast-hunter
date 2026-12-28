@@ -50,13 +50,14 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     if (!planning()) return;
     const me = ++turn;
     sound.play('plan'); busy = true;
+    const before = { pool: [...st.fight.pool], breaks: [...st.fight.breaks] };
     const events = playRound(st.fight, st.mine.map(m => ({ ...m })), name);
     st.last = events.filter(e => TOLD.has(e.type));
     st.mine = st.fight.mine.map(m => ({ ...m }));
     world.clock.speed = SPEEDS[settings.get('speed')];
     hud.hidePlan(); hud.message(''); refresh();
     await world.clock.wait(520);
-    await playback(world, hud, events);
+    await playback(world, hud, events, before);
     await world.clock.wait(250);
     if (me !== turn) return;
     busy = false;

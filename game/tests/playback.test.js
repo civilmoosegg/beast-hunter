@@ -33,7 +33,9 @@ async function run(world, clock, promise) {
   return clock.now - start;
 }
 
-for (const body of [true, false]) test(`what you see is what the rules decided (body language ${body ? 'on' : 'off'})`, async () => {
+for (const body of [true, false]) test(`what you see is what the rules decided (body language ${body ? 'on' : 'off'})`, async t => {
+  // a cue that counts bravery differently from the rules warns about it
+  t.mock.method(console, 'warn', m => assert.fail(m));
   const rand = rng(body ? 3 : 4), { world, clock, heard } = setup(body), types = new Set(), times = [];
   for (let i = 0; i < 27; i++) {
     const s = newFight(HERDS[i % HERDS.length], SQUADS[(i * 4) % SQUADS.length]);
@@ -43,10 +45,10 @@ for (const body of [true, false]) test(`what you see is what the rules decided (
       mine.forEach(m => world.add({ key: m.id, kind: kindOf(m.id), side: 0, hex: m.pos }));
       s.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
       let shown = [...s.pool], broken = [...s.breaks];
-      const events = playRound(s, mine, plan);
+      const before = { pool: [...s.pool], breaks: [...s.breaks] }, events = playRound(s, mine, plan);
       events.forEach(e => types.add(e.type));
       const hud = { beat() {}, tell() {}, broke() {}, bravery(p, k) { shown = p; broken = k; } };
-      times.push(await run(world, clock, playback(world, hud, events)));
+      times.push(await run(world, clock, playback(world, hud, events, before)));
       assert.deepEqual([shown, broken], [s.pool, s.breaks], 'the bars show other numbers than the rules');
       for (const u of [...s.mine.map(m => [m.id, m.pos]), ...s.wild.map(w => [w.key, w.pos])]) {
         const a = world.get(u[0]), at = world.spot(u[1]);

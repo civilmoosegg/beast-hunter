@@ -1,0 +1,28 @@
+// Counts bravery through a performance, step by step, so the bars on top and the dial in the fight always agree.
+// The rules send one result per event. Some are seen in steps: a hit and then the wall, or two bites.
+export function createTally(w, hud, { pool, breaks }) {
+  const now = [...pool], out = [...breaks];
+  const bars = () => hud.bravery([...now], [...out]);
+  const say = (sign, n) => sign + n;
+
+  const tally = {
+    now: side => now[side],
+    lose(side, at, to, n, o = {}) {
+      const from = now[side]; now[side] = Math.max(0, to);
+      w.dials.show(side, at, { from, to: now[side], text: say('−', n), ...o }); bars();
+    },
+    gain(side, at, to, o = {}) {
+      const from = now[side]; if (to <= from) return;                   // already full
+      now[side] = to;
+      w.dials.show(side, at, { from, to, text: say('+', to - from), size: 0.8, ...o }); bars();
+    },
+    // broken: back up to where the rules say this side recovers
+    burst(side, at, e) { now[side] = e.pool[side]; out[side] = e.breaks[side]; w.dials.burst(side, at, { to: now[side], out: out[side] }); bars(); hud.broke(side); },
+    // the rules have the last word
+    sync(e) {
+      if (now.join() !== e.pool.join() || out.join() !== e.breaks.join()) console.warn(`The cue for ${e.type} counted ${now} (${out}), the rules say ${e.pool} (${e.breaks})`);
+      now.splice(0, 2, ...e.pool); out.splice(0, 2, ...e.breaks); bars();
+    },
+  };
+  return tally;
+}

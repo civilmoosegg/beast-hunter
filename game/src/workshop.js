@@ -52,7 +52,12 @@ function scene(m = {}) {
 function play(name) {
   const m = MOMENTS[name], me = scene(m), key = m.by || 'me';
   const e = { beat: 0, key, side: world.get(key).side, pool: [12, 12], breaks: [0, 0], ...m.e };
-  playback(world, hud, [e]).then(() => clock.wait(900)).then(() => scene());
+  // the bravery each side must have had for the event to leave them here
+  const before = { pool: [...e.pool], breaks: [0, 0] }, foe = 1 - e.side;
+  if (e.broke) { before.pool[foe] = e.dmg; e.breaks[foe] = 1; } else if (e.dmg) before.pool[foe] += e.dmg + (e.slam || 0);
+  if (e.gain) before.pool[e.side] -= e.gain;
+  if (e.self) before.pool[e.side] += e.self;
+  playback(world, hud, [e], before).then(() => clock.wait(900)).then(() => scene());
   return me;
 }
 

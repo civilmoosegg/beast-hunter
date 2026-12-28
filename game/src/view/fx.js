@@ -50,7 +50,8 @@ export function createFx() {
     clear() { list = []; },
     get count() { return list.length; },
 
-    draw(ctx, ground) {
+    // big: how much to enlarge words on a small screen
+    draw(ctx, ground, big = 1) {
       for (const p of list) {
         if (p.t < 0 || !!p.ground !== ground) continue;
         const k = p.t / p.life, y = p.y - p.z;
@@ -61,14 +62,14 @@ export function createFx() {
         else if (p.kind === 'mote') { ctx.globalAlpha = Math.min(1, (1 - k) * 4); ctx.fillStyle = p.color; ctx.strokeStyle = '#2a150b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, y, p.size, 0, TAU); ctx.fill(); ctx.stroke(); }
         else if (p.kind === 'ring') { const r = p.size * (0.3 + 0.9 * ease.out(k)); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = p.width; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * SLANT * 0.8, 0, 0, TAU); ctx.stroke(); }
         else if (p.kind === 'wave') { const r = 12 + p.size * ease.out(k); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = 6 * (1 - k * 0.5); ctx.lineCap = 'round'; ctx.beginPath(); const mid = p.dir > 0 ? -0.35 : Math.PI + 0.35; ctx.arc(p.x, y, r, mid - 0.6, mid + 0.6); ctx.stroke(); }
-        else if (p.kind === 'word') this.drawWord(ctx, p, k);
+        else if (p.kind === 'word') this.drawWord(ctx, p, k, big);
         ctx.restore();
       }
     },
-    drawWord(ctx, p, k) {
+    drawWord(ctx, p, k, big) {
       const hurt = p.style !== 'call', pop = k < 0.12 ? mix(0.5, 1.12, k / 0.12) : mix(1.12, 1, clamp((k - 0.12) / 0.1));
       ctx.globalAlpha = clamp((1 - k) * 5);
-      ctx.translate(p.x, p.y - p.z - ease.out(k) * (hurt ? 26 : 8)); ctx.scale(pop, pop);
+      ctx.translate(p.x, p.y - p.z - ease.out(k) * (hurt ? 26 : 8)); ctx.scale(pop * big, pop * big);
       ctx.font = hurt ? '400 34px "Alfa Slab One", Rockwell, serif' : '800 20px Archivo, system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       if (hurt) { ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#2a150b'; ctx.strokeText(p.text, 0, 0); ctx.fillStyle = p.style === 'gain' ? '#ffe27a' : '#fff'; ctx.fillText(p.text, 0, 0); return; }

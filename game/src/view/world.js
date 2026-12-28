@@ -1,25 +1,27 @@
 // Everything on the stage, and the few verbs the cues use to direct it: perform, travel, say, shake.
 // It has no idea what the rules are, and it runs without a screen, which is how the tests play whole fights.
 import { mix, ease, clamp } from '../core/math.js';
-import { mapOf } from '../rules/index.js';
+import { mapOf, TUNE } from '../rules/index.js';
 import { bodyOf } from '../body/index.js';
 import { createLayout } from './layout.js';
 import { createCamera } from './camera.js';
 import { createFx } from './fx.js';
+import { createDials } from './dials.js';
 import { createProps } from './scenery.js';
 import { Actor } from './actor.js';
 
 export function createWorld({ clock, sound, settings, area = 'plains' }) {
   const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout);
   camera.bounds = layout.bounds;
+  const dials = createDials({ bounds: layout.bounds, camera, max: TUNE.max, breaks: TUNE.breaks });
   const actors = new Map();
 
   const w = {
-    clock, sound, settings, map, layout, camera, fx, props, actors,
+    clock, sound, settings, map, layout, camera, fx, dials, props, actors,
     add(o) { const a = new Actor({ ...o, ...layout.spot(o.hex) }); actors.set(o.key, a); return a; },
     get: key => actors.get(key),
     remove(key) { actors.delete(key); },
-    clear() { actors.clear(); fx.clear(); camera.relax(); clock.reset(); },
+    clear() { actors.clear(); fx.clear(); dials.clear(); camera.relax(); clock.reset(); },
     side: side => [...actors.values()].filter(a => a.side === side),
     ally: a => [...actors.values()].find(x => x.side === a.side && x !== a),
     spot: hex => layout.spot(hex),
@@ -73,7 +75,7 @@ export function createWorld({ clock, sound, settings, area = 'plains' }) {
         a.threat = near ? near.x : a.x + a.face;
         a.update(dt, settings, w.mark);
       }
-      props.update(dt, [...actors.values()]); fx.update(dt); camera.update(real);
+      props.update(dt, [...actors.values()]); fx.update(dt); dials.update(dt); camera.update(real);
     },
   };
   return w;

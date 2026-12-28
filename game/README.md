@@ -37,6 +37,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | A sound | Its entry in `audio/sounds.js`. For a recording, replace `play` with `files: ['sounds/thud-1.ogg']` |
 | How a species is drawn | Its line in `view/rigs/index.js`. A new rig needs `scale`, `tall`, `mouth`, `rest`, `looks` and `draw(ctx, pose, look)` |
 | What happens on an event | Its cue in `cues/handlers.js` |
+| The bravery dial | Its look in `view/dials.js`. When and how much it moves in `cues/tally.js` |
 | A map | `rules/areas.js` |
 
 **Adding a beast:** a line in `rules/kinds.js`, its habit, its body, its name in `ui/text.js`, and a rig if the species is new. The tests say what is missing.
@@ -44,7 +45,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 ## What the tests protect
 
 - The rules play exactly like prototype 3. Retire this test when the design moves on, and note it in the log.
-- Whole fights are performed without a screen: every beast ends where the rules left it and the bars show the rules' numbers, with body language on and off.
+- Whole fights are performed without a screen: every beast ends where the rules left it, and the bars and the dial show the rules' numbers, with body language on and off.
 - Every kind has all the movements and sounds it needs.
 - The rules don't import anything from outside, and only `fight.js` plays rounds.
 - Wild bison share one coat, and are identical with body language off.

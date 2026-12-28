@@ -15,6 +15,7 @@ export function createCamera(settings) {
 
   return {
     set bounds(b) { bounds = b; },
+    get scale() { return now.scale; },
     resize(w, h) { view.w = w; view.h = h; fresh = true; },
     set insets(i) { if (i.top !== inset.top || i.bottom !== inset.bottom) Object.assign(inset, i); },
     look(x, y, zoom = 1.08, pull = 0.22) { focus = { x, y, zoom, pull }; },

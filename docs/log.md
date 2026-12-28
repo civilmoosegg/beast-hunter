@@ -51,3 +51,9 @@ Newest at the bottom.
 - A workshop page plays any movement or sound on its own.
 - The text of an attack now appears when it lands. Before, it gave the result away first.
 - Not tested with players yet, so whether the cues are enough is still open.
+
+**20. First look at the real game.** The sounds make sense and the pace feels like a fast auto-battler without the randomness. The flat art was a placeholder and is now the style until further notice, and phones are part of the plan. Bosses wait: how rounds play comes first.
+- Nobody can watch the bars and the fight at once, so bravery now appears on a dial where it is won or lost.
+- The layout was fixed for phones held sideways, where the bars and buttons left little room for the map.
+- Measuring placement showed it matters almost as much as the plan, and that your own wary and dominant bison never use their signature move.
+- The project is now tracked with git.
