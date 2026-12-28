@@ -1,0 +1,80 @@
+// Particles, rings, sound waves and floating words. They decorate, and never decide anything.
+import { TAU, rand, clamp, mix, ease } from '../core/math.js';
+import { SLANT } from './layout.js';
+
+const DUST = ['#e9c477', '#d9a94f', '#f3d899'], DIRT = ['#8a5a26', '#6b431b', '#b07a37'], STONE = ['#a8968a', '#7d6a5c', '#5c4a3f'], LEAF = ['#7aa63d', '#4f7d2b', '#94bf52'];
+const any = list => list[Math.floor(Math.random() * list.length)];
+
+export function createFx() {
+  let list = [];
+  const add = (kind, o) => list.push({ kind, t: 0, life: 500, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, size: 6, rot: rand(0, TAU), vr: 0, ...o });
+
+  const puffs = colors => (x, y, { n = 5, power = 0.5, dir = 0, z = 0 } = {}) => {
+    for (let i = 0; i < n; i++) add('puff', { x: x + rand(-12, 12), y: y + rand(-4, 5), z, vx: rand(-40, 40) * (0.5 + power) - dir * rand(20, 90) * power, vy: rand(-10, 10), vz: rand(8, 46) * (0.4 + power), drag: 2.4, size: rand(5, 11) * (0.6 + power), grow: 16 + 20 * power, life: rand(320, 760), color: any(colors) });
+  };
+  const bits = (kind, colors, g) => (x, y, { n = 8, power = 0.7, z = 40 } = {}) => {
+    for (let i = 0; i < n; i++) add(kind, { x: x + rand(-14, 14), y: y + rand(-3, 6), z: z + rand(-16, 22), vx: rand(-170, 170) * power, vy: rand(-26, 26), vz: rand(30, 230) * power, g, size: rand(3.5, 8), vr: rand(-9, 9), life: rand(500, 1000), color: any(colors), sway: kind === 'leaf' });
+  };
+
+  return {
+    dust: puffs(DUST), dirt: bits('shard', DIRT, 620), chips: bits('shard', STONE, 620), leaves: bits('leaf', LEAF, 130),
+    steam(x, y, { n = 3, dir = 1, z = 40, power = 0.5 } = {}) {
+      for (let i = 0; i < n; i++) add('puff', { x, y, z: z + rand(-3, 3), vx: dir * rand(40, 110) * (0.5 + power), vz: rand(-22, 6), drag: 2.6, size: rand(4, 7), grow: 24, life: rand(420, 760), color: '#fff7e4', alpha: 0.75 });
+    },
+    ring(x, y, { color = '#fff', size = 62, life = 420, width = 6 } = {}) { add('ring', { x, y, size, life, color, width, ground: true }); },
+    // drawn sound: arcs leaving a mouth, so a call can be read with the volume off
+    waves(x, y, { dir = 1, z = 60, n = 3, color = '#fff' } = {}) { for (let i = 0; i < n; i++) add('wave', { x, y, z, dir, color, t: -i * 170, life: 620, size: 78 }); },
+    // bravery changing hands. `to` is followed while it moves
+    motes(from, to, { n = 5, color = '#fff3b0', z = 46 } = {}) {
+      for (let i = 0; i < n; i++) add('mote', { x: from.x, y: from.y, z, x0: from.x + rand(-22, 22), y0: from.y + rand(-6, 6), z0: z + rand(-14, 26), to, arc: rand(30, 80), t: -i * 45, life: rand(480, 660), size: rand(4, 6.5), color });
+    },
+    word(x, y, text, { style = 'call', z = 100 } = {}) { add('word', { x, y, z, text, style, life: style === 'call' ? 820 : 1050 }); },
+
+    update(dt) {
+      const s = dt / 1000;
+      for (const p of list) {
+        p.t += dt; if (p.t < 0) continue;
+        if (p.kind === 'mote') {
+          const k = ease.both(clamp(p.t / p.life));
+          p.x = mix(p.x0, p.to.x, k); p.y = mix(p.y0, p.to.y, k); p.z = mix(p.z0, 44, k) + Math.sin(k * Math.PI) * p.arc;
+          continue;
+        }
+        const slow = Math.exp(-p.drag * s);
+        p.vx *= slow; p.vy *= slow; p.vz = p.vz * slow - p.g * s;
+        p.x += p.vx * s + (p.sway ? Math.sin(p.t / 120 + p.rot) * 0.8 : 0); p.y += p.vy * s; p.z += p.vz * s; p.rot += p.vr * s;
+        if (p.g && p.z < 0) { p.z = 0; p.vz *= -0.3; p.vx *= 0.5; p.vr *= 0.4; }
+        if (p.grow) p.size += p.grow * s;
+      }
+      list = list.filter(p => p.t < p.life);
+    },
+    clear() { list = []; },
+    get count() { return list.length; },
+
+    draw(ctx, ground) {
+      for (const p of list) {
+        if (p.t < 0 || !!p.ground !== ground) continue;
+        const k = p.t / p.life, y = p.y - p.z;
+        ctx.save();
+        if (p.kind === 'puff') { ctx.globalAlpha = (1 - k) * (p.alpha ?? 0.85); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, y, p.size, 0, TAU); ctx.fill(); }
+        else if (p.kind === 'shard') { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.translate(p.x, y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(-p.size, p.size * 0.6); ctx.lineTo(0, -p.size); ctx.lineTo(p.size, p.size * 0.4); ctx.fill(); }
+        else if (p.kind === 'leaf') { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.translate(p.x, y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.45, 0, 0, TAU); ctx.fill(); }
+        else if (p.kind === 'mote') { ctx.globalAlpha = Math.min(1, (1 - k) * 4); ctx.fillStyle = p.color; ctx.strokeStyle = '#2a150b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, y, p.size, 0, TAU); ctx.fill(); ctx.stroke(); }
+        else if (p.kind === 'ring') { const r = p.size * (0.3 + 0.9 * ease.out(k)); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = p.width; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * SLANT * 0.8, 0, 0, TAU); ctx.stroke(); }
+        else if (p.kind === 'wave') { const r = 12 + p.size * ease.out(k); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = 6 * (1 - k * 0.5); ctx.lineCap = 'round'; ctx.beginPath(); const mid = p.dir > 0 ? -0.35 : Math.PI + 0.35; ctx.arc(p.x, y, r, mid - 0.6, mid + 0.6); ctx.stroke(); }
+        else if (p.kind === 'word') this.drawWord(ctx, p, k);
+        ctx.restore();
+      }
+    },
+    drawWord(ctx, p, k) {
+      const hurt = p.style !== 'call', pop = k < 0.12 ? mix(0.5, 1.12, k / 0.12) : mix(1.12, 1, clamp((k - 0.12) / 0.1));
+      ctx.globalAlpha = clamp((1 - k) * 5);
+      ctx.translate(p.x, p.y - p.z - ease.out(k) * (hurt ? 26 : 8)); ctx.scale(pop, pop);
+      ctx.font = hurt ? '400 34px "Alfa Slab One", Rockwell, serif' : '800 20px Archivo, system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (hurt) { ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#2a150b'; ctx.strokeText(p.text, 0, 0); ctx.fillStyle = p.style === 'gain' ? '#ffe27a' : '#fff'; ctx.fillText(p.text, 0, 0); return; }
+      const w = ctx.measureText(p.text).width + 22;
+      ctx.fillStyle = '#2a150b'; ctx.beginPath(); ctx.roundRect(-w / 2, -16, w, 32, 9); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText(p.text, 0, 1);
+    },
+  };
+}

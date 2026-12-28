@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three moments prototype</title>
+<meta name="claude:search" content="A playable turn-based monster duel prototype. The player bluffs and reads a wild monster with a hidden habit, choosing attack, heavy or opening on offence and parry, defend or strike on defence, then names the habit to catch it. Coral sunset arena with two bell-shaped creatures, bravery and HP numbers, and a history of exchanges. Similar to a turn-based fighting game or rock-paper-scissors mind game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#2b0d1d;--deep:#3d1328;--cream:#fff0dc;--you:#ffcf5c;--wild:#45c4bb;--hot:#ff6a4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:var(--cream);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:22px;font-weight:800;line-height:1.1}h2{font-size:20px;font-weight:800;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.w{max-width:1000px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.arena{background:linear-gradient(#d93f45,#f7925f 75%);position:relative;overflow:hidden;color:var(--ink)}
+.arena>svg{position:absolute;inset:auto 0 0;width:100%;height:62%}
+.top{display:flex;justify-content:space-between;align-items:center;padding-block:12px 6px;position:relative}
+.top button{background:var(--ink);color:var(--cream);border-radius:22px;padding:0 18px;font-weight:700}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:16px;position:relative}
+.f{display:grid;gap:2px;justify-items:start}.f.r{justify-items:end;text-align:right}
+.f b{font-weight:800}.brav{font-size:clamp(34px,8vw,52px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.hp{width:100%;height:14px;background:#2b0d1d55;border-radius:7px;overflow:hidden;display:flex}.r .hp{justify-content:end}
+.hp i{background:var(--ink);transition:width .4s}
+.f small{font-size:14px;font-weight:500;min-height:21px}
+.mon{width:min(100%,210px);justify-self:center;transition:transform .22s;transform-origin:50% 95%}
+.mon svg{display:block;width:100%}.r .mon svg{transform:scaleX(-1)}
+.f:not(.r) .mon{--d:1}.r .mon{--d:-1}
+.top{flex-wrap:wrap;gap:8px}
+.cap{width:min(100%,180px);height:8px;border-radius:4px;background:#2b0d1d40;overflow:hidden;display:flex}.r .cap{justify-content:end}.cap i{background:var(--cream);transition:width .4s}
+.stage{position:relative;width:min(100%,210px);justify-self:center;padding-top:44px}
+.call{position:absolute;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--cream);font-weight:800;font-size:clamp(15px,4vw,20px);line-height:1;padding:9px 14px;border-radius:20px;z-index:3}
+.call:empty{display:none}.call.pop{animation:pop .25s}@keyframes pop{from{transform:translateX(-50%) scale(.5)}60%{transform:translateX(-50%) scale(1.15)}}
+.fx{position:absolute;inset:30px -20px -10px;z-index:2;pointer-events:none}.fx svg{width:100%;height:100%;overflow:visible;animation:fx .3s ease-out}@keyframes fx{from{transform:scale(.4);opacity:0}}
+.fl{position:absolute;inset:38% -12px auto;z-index:4;display:grid;justify-items:center;gap:4px;pointer-events:none}
+.fl b{background:var(--ink);color:#fff;font-size:clamp(17px,4.6vw,24px);line-height:1;padding:7px 11px;border-radius:9px;white-space:nowrap;animation:rise .35s ease-out}
+.fl b.hpd{background:#fff;color:#c01230}@keyframes rise{from{transform:translateY(34px) scale(.6);opacity:0}}
+.orb{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--cream);border:3px solid var(--ink);z-index:5;pointer-events:none}
+.shake{animation:shake .4s}@keyframes shake{20%{transform:translate(-9px,4px)}45%{transform:translate(8px,-5px)}70%{transform:translate(-5px,3px)}}
+.wind{transform:translateX(calc(var(--d)*-16px)) rotate(calc(var(--d)*-13deg))}
+.hit{transform:translateX(calc(var(--d)*46px)) rotate(calc(var(--d)*12deg))}
+.guard{transform:scale(1.1,.86)}.parry{transform:translateY(-12px) rotate(calc(var(--d)*-6deg))}
+.hurt{transform:translateX(calc(var(--d)*-26px)) rotate(calc(var(--d)*-22deg)) scale(.94)}
+</style>
+<section class="arena">
+<svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120Q150 20 330 110T640 80T1000 100V300H0Z" fill="#c23a4b"/><path d="M0 190Q240 90 480 170T1000 150V300H0Z" fill="#8f2743"/><path d="M0 245Q500 195 1000 245V300H0Z" fill="#5c1a35"/></svg>
+<div class="w">
+<div class="top"><h1>Three moments</h1><span><button id="spd"></button> <button id="new">New fight</button></span></div>
+<div class="duel">
+<div class="f"><b>Your Tolk</b><div class="hp"><i id="hp0"></i></div><small id="ht0"></small><span class="brav" id="b0"></span><div class="cap"><i id="c0"></i></div><small id="bl0"></small><div class="stage"><div class="call" id="k0"></div><div class="mon" id="m0"></div><div class="fx" id="x0"></div><div class="fl" id="f0"></div></div></div>
+<div class="f r"><b>Wild Tolk</b><div class="hp"><i id="hp1"></i></div><small id="ht1"></small><span class="brav" id="b1"></span><div class="cap"><i id="c1"></i></div><small id="bl1"></small><div class="stage"><div class="call" id="k1"></div><div class="mon" id="m1"></div><div class="fx" id="x1"></div><div class="fl" id="f1"></div></div></div>
+</div></div></section>
+<style>
+.play{padding-block:14px 24px;display:grid;gap:14px}
+.track{display:grid;grid-template-columns:auto repeat(3,1fr);gap:4px;font-size:14px}
+.track span{padding:6px 8px;background:var(--deep);border-radius:6px;min-height:33px}
+.track .h{background:none;padding-inline:0 8px;font-weight:700}
+.track .on{background:var(--cream);color:var(--ink);font-weight:700}
+#res{background:var(--cream);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:92px;transition:background .2s}
+#res.y{background:var(--you)}#res.o{background:var(--wild)}
+#head{display:block;font-size:26px;font-weight:800;line-height:1.15}#msg{font-weight:500;line-height:1.35;margin-top:3px}
+#ask{min-height:24px}#acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#acts button{background:var(--you);color:var(--ink);border-radius:12px;padding:12px;text-align:left;display:grid;align-content:start;gap:4px;line-height:1.3;font-size:14px}
+#acts.d button{background:var(--wild)}#acts.e button{background:var(--cream)}
+#acts strong{font-size:19px;font-weight:800}
+#acts button:disabled{opacity:.4;cursor:default}
+@media(max-width:560px){#acts{gap:6px}#acts button{padding:9px 8px;font-size:13px}#acts strong{font-size:16px}#acts.e{grid-template-columns:1fr 1fr}h1{font-size:18px}.top button{padding:0 12px;font-size:14px}}
+</style>
+<main class="w play">
+<div id="res" aria-live="polite"><strong id="head"></strong><p id="msg"></p></div>
+<h2 id="ask"></h2>
+<div id="acts"></div>
+<div class="track" id="track" aria-hidden="true"></div>
+</main>
+<style>
+.low{background:var(--deep);padding-block:24px 40px}
+.low .w{display:grid;grid-template-columns:1fr 1fr;gap:32px}@media(max-width:700px){.low .w{grid-template-columns:1fr}}
+ol{list-style:none;margin:10px 0 0;padding:0;font-size:15px}
+li{padding:8px 0;border-top:1px solid #ffffff22}li em{font-style:normal;font-weight:700;color:var(--wild)}li u{text-decoration:none;font-weight:700;color:var(--you)}
+li small{display:block;font-size:13px;opacity:.85}
+.low p{margin-top:10px}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+th,td{text-align:left;vertical-align:top;padding:8px 6px;border-top:1px solid #ffffff22}
+</style>
+<section class="low"><div class="w">
+<div><h2>What it has done so far</h2><ol id="log"></ol></div>
+<div><h2>How it resolves</h2>
+<table><tr><th></th><th>Parry</th><th>Defend</th><th>Strike</th></tr>
+<tr><th>Attack</th><td>Refund</td><td>Defender takes 300</td><td>Attacker takes 400</td></tr>
+<tr><th>Heavy</th><td>Defender takes half the attacker's bravery</td><td>Guard breaks, bravery becomes damage</td><td>Interrupted, defender takes 500</td></tr>
+<tr><th>Opening</th><td>Attacker gets a free attack or heavy</td><td>Defender takes 200</td><td>Defender takes 500</td></tr></table>
+<p>Bravery stops at 1500, and it is exactly the damage a heavy would deal.</p>
+<p>A heavy that lands spends your bravery, and you restart at 500. It also uses moment 1 of the next turn to recover, so you can't strike then.</p>
+<p>Hit 0 bravery and you break: you lose 500 HP, your opponent gains 500 extra bravery, and you restart at 500.</p>
+<p>The wild Tolk follows one hidden habit about four times in five. Win, then name the habit, and you catch it.</p>
+<p id="caught"></p></div>
+</div></section>
+<script id="engine">
+const HP=4000,BASE=500,CAP=1500,START=1000,ATK=['attack','heavy','opening'],DEF=['parry','defend','strike'];
+const HABITS={
+ greedy:['Greedy','Swings heavy when it has more bravery than you'],
+ grudge:['Grudge-holder','Parries and swings heavy right after losing an exchange'],
+ trickster:['Trickster','Feints with openings and strikes back'],
+ copycat:['Copycat','Copies your last offence and expects you to repeat it'],
+ drummer:['Drummer','Cycles through its moves in a fixed order']};
+function fresh(habit){return{hp:[HP,HP],b:[START,START],rec:[false,false],habit,phase:'atk',log:[],na:0,nd:0,lastA:null,lost:false,msg:''}}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function wildMove(s,kind){
+ const opts=kind==='atk'?ATK:DEF.filter(m=>m!=='strike'||!s.rec[1]),A=kind==='atk',ahead=s.b[1]>s.b[0];let m;
+ if(s.habit==='greedy')m=A?(ahead?'heavy':'attack'):(ahead?'strike':'defend');
+ if(s.habit==='grudge')m=A?(s.lost?'heavy':'attack'):(s.lost?'parry':'defend');
+ if(s.habit==='trickster')m=A?'opening':'strike';
+ if(s.habit==='copycat')m=A?(s.lastA||'attack'):({attack:'defend',heavy:'parry',opening:'strike'}[s.lastA]||'defend');
+ if(s.habit==='drummer')m=A?ATK[[0,2,1][s.na%3]]:DEF[[2,0,1][s.nd%3]];
+ if(A)s.na++;else s.nd++;
+ return Math.random()<.8&&opts.includes(m)?m:rnd(opts)}
+function take(s,to,n){const fr=1-to,x=Math.min(n,s.b[fr]);s.b[to]+=x;s.b[fr]-=x;if(s.b[fr]<=0){s.hp[fr]=Math.max(0,s.hp[fr]-500);s.b[to]=Math.min(CAP,s.b[to]+500);s.b[fr]=BASE;return[x,true]}s.b[to]=Math.min(CAP,s.b[to]);return[x,false]}
+function smash(s,a,k=1){const d=Math.round(s.b[a]*k);s.hp[1-a]=Math.max(0,s.hp[1-a]-d);s.b[a]=BASE;s.rec[a]=true;return d}
+// a = attacking side. Returns {w: winner or -1, free, dmg, x, brk}
+function resolve(s,a,am,dm){
+ const d=1-a;s.rec=[false,false];if(am==='heavy')s.rec[a]=true;
+ let r={w:-1,x:0,brk:false,dmg:0,free:false};const t=(to,n)=>{[r.x,r.brk]=take(s,to,n);r.w=to};
+ if(am==='attack'){if(dm==='defend')t(d,300);if(dm==='strike')t(a,400)}
+ if(am==='heavy'){if(dm==='parry')t(d,Math.ceil(s.b[a]/200)*100);if(dm==='defend'){r.dmg=smash(s,a);r.w=a}if(dm==='strike')t(d,500)}
+ if(am==='opening'){if(dm==='parry'){r.free=true;r.w=a}if(dm==='defend')t(d,200);if(dm==='strike')t(d,500)}
+ s.lost=r.w===0;return r}
+function follow(s,a,m){if(m==='heavy')return{w:a,x:0,brk:false,dmg:smash(s,a)};const[x,brk]=take(s,a,400);return{w:a,x,brk,dmg:0}}
+</script>
+<script>{
+const $=i=>document.getElementById(i),N=['You','The wild Tolk'],cap=t=>t[0].toUpperCase()+t.slice(1);
+const mon=(c,k,l)=>`<svg viewBox="0 0 220 200" role="img" aria-label="Bell-shaped creature"><ellipse cx="108" cy="188" rx="82" ry="9" fill="#2b0d1d" opacity=".35"/>
+<path d="M40 150Q8 146 10 112q14 14 36 10z" fill="${k}"/><path d="M66 58Q34 44 40 8q22 10 44 36zM140 50Q166 34 158 2q-24 12-38 38z" fill="#fff0dc"/>
+<rect x="62" y="158" width="30" height="28" rx="10" fill="${k}"/><rect x="122" y="158" width="30" height="28" rx="10" fill="${k}"/>
+<path d="M106 28c46 0 58 38 62 78 2 24 8 38 24 52 6 8 2 14-8 14H30c-10 0-14-6-8-14 16-14 22-28 24-52 4-40 14-78 60-78z" fill="${c}"/>
+<path d="M106 28c-46 0-56 38-60 78-2 24-8 38-24 52-6 8-2 14 8 14h44c-22-40-18-116 32-144z" fill="${k}" opacity=".55"/>
+<path d="M150 52q10 18 12 44" stroke="${l}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M30 146h154" stroke="${k}" stroke-width="7"/>
+<circle cx="112" cy="84" r="9" fill="#2b0d1d"/><circle cx="148" cy="84" r="9" fill="#2b0d1d"/><circle cx="115" cy="81" r="3" fill="#fff"/><circle cx="151" cy="81" r="3" fill="#fff"/>
+<path d="M100 68l22 6M160 68l-20 6" stroke="#2b0d1d" stroke-width="6" stroke-linecap="round"/><path d="M116 108q16 14 32 0l-5 12-6-6-7 9-6-9z" fill="#2b0d1d"/></svg>`;
+$('m0').innerHTML=mon('#ffcf5c','#c98722','#fff0dc');$('m1').innerHTML=mon('#45c4bb','#16707a','#d5fff6');
+const TXT={attack:['Attack','Beats a strike. Loses to defend.'],heavy:['Heavy','Breaks a defend for real damage. Loses half your bravery to a parry.'],opening:['Opening','Baits a parry into a free hit. Loses to a strike, and a little to a defend.'],
+parry:['Parry','Steals half the bravery from a heavy. Falls for an opening.'],defend:['Defend','Beats an attack, and an opening by a little. Crushed by a heavy.'],strike:['Strike','Hits a heavy or an opening. Loses to an attack.']};
+const TL={attack:['Wind-up','Hit',''],heavy:['Wind-up','Swing','Hit'],opening:['Wind-up','Feint','Ready'],parry:['Read','Parry','Parry'],defend:['Guard','Guard','Guard'],strike:['Step in','Hit','']};
+const POSE={attack:['wind','hit',''],heavy:['wind','wind','hit'],opening:['wind','parry',''],parry:['','parry','parry'],defend:['guard','guard','guard'],strike:['','hit','']};
+let s,busy=false,run=0,got=[];try{got=JSON.parse(localStorage.getItem('tolk-caught'))||[]}catch{}
+const pose=(i,p)=>{$('m'+i).className='mon '+(p||'')};
+const SPD={Slow:1500,Normal:1000,Fast:520};let spd='Normal';try{const v=localStorage.getItem('tolk-speed');if(SPD[v])spd=v}catch{}
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+function call(i,t){const e=$('k'+i);if(e.textContent===t)return;e.textContent=t||'';e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+const FX={slash:'<path d="M30 30Q120 70 180 175Q95 115 30 30Z" fill="#fff"/><path d="M20 62Q92 92 134 172Q66 128 20 62Z" fill="#ffcf5c"/>',
+slam:'<path d="M100 4l19 50 46-32-16 53 50 8-45 30 34 44-54-9-5 52-32-42-36 40-3-54-54 8 34-42-42-33 53-6-16-54 46 34z" fill="#fff"/><path d="M100 48l11 28 27-13-10 28 28 10-27 14 12 27-28-9-13 27-12-28-28 9 13-27-27-13 27-10-9-28 26 13z" fill="#ff6a4d"/>',
+shield:'<path d="M100 14q44 26 78 24 2 104-78 150-80-46-78-150 34 2 78-24z" fill="#fff0dc" fill-opacity=".45" stroke="#fff" stroke-width="9"/>',
+ring:'<circle cx="100" cy="100" r="84" fill="none" stroke="#fff" stroke-width="13"/><circle cx="100" cy="100" r="60" fill="none" stroke="#ffcf5c" stroke-width="7"/><path d="M100-6v34M100 172v34M-6 100h34M172 100h34" stroke="#fff" stroke-width="11" stroke-linecap="round"/>',
+swirl:'<path d="M40 120q-10-80 60-80t60 60-55 55-42-45 38-34 24 26" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>'};
+const fx=(i,n)=>{$('x'+i).innerHTML=n?`<svg viewBox="0 0 200 200">${FX[n]}</svg>`:''};
+const clr=()=>[0,1].forEach(i=>{fx(i);$('f'+i).innerHTML=''});
+const head=(t,m,w)=>{$('head').textContent=t;$('msg').textContent=m;$('res').className=w===0?'y':w===1?'o':''};
+let shown=null;
+function stats(v,tween){const from=shown||v;shown={hp:[...v.hp],b:[...v.b]};
+ [0,1].forEach(i=>{$('hp'+i).style.width=v.hp[i]/HP*100+'%';$('ht'+i).textContent=v.hp[i]+' HP'+(v.rec?.[i]?', recovering':'');$('c'+i).style.width=v.b[i]/CAP*100+'%';$('bl'+i).textContent=v.b[i]>=CAP?'bravery, at the cap':'bravery of '+CAP;
+  const e=$('b'+i),A=from.b[i],B=v.b[i],t0=performance.now(),goal=shown;
+  if(!tween||A===B||still.matches){e.textContent=B;return}
+  (function f(t){if(goal!==shown)return;const k=Math.min(1,Math.max(0,(t-t0)/450));e.textContent=Math.round(A+(B-A)*k);if(k<1)requestAnimationFrame(f)})(t0)})}
+function floats(a,b){[0,1].forEach(i=>{const d=b.hp[i]-a.hp[i],v=b.b[i]-a.b[i];$('f'+i).innerHTML=(d?`<b class="hpd">${d} HP</b>`:'')+(v?`<b>${v>0?'+':''}${v} bravery</b>`:'')})}
+function orbs(from){if(still.matches)return;const D=document.querySelector('.duel'),q=D.getBoundingClientRect(),c=i=>{const z=$('m'+i).getBoundingClientRect();return[z.left+z.width/2-q.left,z.top+z.height/2-q.top]},A=c(from),B=c(1-from);
+ for(let k=0;k<7;k++){const o=document.createElement('i');o.className='orb';o.style.left=A[0]+'px';o.style.top=A[1]+'px';D.append(o);
+  o.animate([{transform:'none'},{transform:`translate(${(B[0]-A[0])/2}px,${-70+k*18}px)`},{transform:`translate(${B[0]-A[0]}px,${B[1]-A[1]}px)`}],{duration:520,delay:k*45,easing:'ease-in-out',fill:'backwards'}).onfinish=()=>o.remove()}}
+function track(mv,n,cut){let t='<span class="h"></span>'+[1,2,3].map(i=>`<span class="h">Moment ${i}</span>`).join('');
+ [0,1].forEach(i=>{t+=`<span class="h">${i?'Wild':'You'}</span>`+[0,1,2].map(k=>{const show=mv&&k<=n,x=show?(cut===i&&k===2?'Stopped':TL[mv[i]][k]):'';return`<span class="${show&&k===n&&x?'on':''}">${x}</span>`}).join('')});$('track').innerHTML=t}
+// k: moment index where it lands. h: headline. e: effect. on: 'a' or 'd' side showing it. hurt: side knocked back
+const BEAT={attackparry:{k:1,h:'Parried',e:'ring',on:'d'},attackdefend:{k:1,h:'Blocked',e:'shield',on:'d',hurt:'a'},attackstrike:{k:1,h:'Attack wins the clash',e:'slash',on:'d',hurt:'d'},
+ heavyparry:{k:2,h:'Heavy parried',e:'ring',on:'d',hurt:'a'},heavydefend:{k:2,h:'Guard broken',e:'slam',on:'d',hurt:'d'},heavystrike:{k:1,h:'Heavy interrupted',e:'slash',on:'a',hurt:'a'},
+ openingparry:{k:1,h:'Parry baited',e:'swirl',on:'d'},openingdefend:{k:1,h:'Feint blocked',e:'shield',on:'d'},openingstrike:{k:1,h:'Feint punished',e:'slash',on:'a',hurt:'a'}};
+const snap=()=>({hp:[...s.hp],b:[...s.b],rec:[...s.rec]});
+async function land(tgt,b,v0,v1,w,txt,me){
+ fx(b.on,b.e);if(b.hurt>=0)pose(b.hurt,'hurt');floats(v0,v1);stats(v1,true);head(b.h,txt,w);
+ if(w>=0&&v1.b[w]>v0.b[w])orbs(1-w);
+ if(b.e==='slam'){const D=document.querySelector('.duel');D.classList.remove('shake');void D.offsetWidth;D.classList.add('shake')}
+ await wait(SPD[spd]*1.7);return me===run}
+function draw(){
+ stats(s);head(s.head||'A wild Tolk appears',s.msg,s.w);$('spd').textContent='Speed: '+spd.toLowerCase();
+ const P=s.phase,ac=$('acts');ac.className=P==='def'?'d':P==='end'||P==='done'?'e':'';
+ let o=[];
+ if(P==='atk'){$('ask').textContent='Your turn. It will only see you winding up.';o=ATK}
+ if(P==='free'){$('ask').textContent='It is wide open. Take your free hit.';o=['attack','heavy']}
+ if(P==='def'){$('ask').textContent='It is winding up. How do you answer?';o=DEF;pose(1,'wind');call(1,'Winding up')}
+ if(P==='atk')call(1,'Watching you');
+ if(P==='free')call(1,'Wide open');
+ if(P==='end'){$('ask').textContent=(s.hp[1]<=0?'You won. ':'You lost. ')+'What was its habit?';ac.innerHTML=Object.keys(HABITS).map(k=>`<button data-m="${k}"><strong>${HABITS[k][0]}</strong>${HABITS[k][1]}</button>`).join('')}
+ else if(P==='done'){$('ask').textContent=s.verdict;ac.innerHTML='<button data-m="again"><strong>Fight another</strong>New hidden habit</button>'}
+ else ac.innerHTML=o.map(m=>{const no=m==='strike'&&s.rec[0],t=P==='free'?(m==='heavy'?`Deal ${s.b[0]} damage and spend your bravery.`:'Take 400 bravery.'):no?'Not while recovering from your heavy.':TXT[m][1];return`<button data-m="${m}" ${no||busy?'disabled':''}><strong>${TXT[m][0]}</strong>${t}</button>`}).join('');
+ $('log').innerHTML=s.log.length?s.log.slice().reverse().map(l=>`<li>${l.a?`<em>${cap(l.am)}</em> into your <u>${l.dm}</u>`:`Your <u>${l.am}</u> met by <em>${l.dm}</em>`}<small>It ${l.ahead?'was ahead on bravery':'was not ahead on bravery'}. ${l.t}</small></li>`).join(''):'<li>Nothing yet. Its moves will be listed here, newest first.</li>';
+ $('caught').textContent=got.length?`Caught so far: ${got.map(k=>HABITS[k]?.[0]).filter(Boolean).join(', ')} (${got.length} of 5).`:'';
+}
+function tell(a,am,dm,r){
+ const A=N[a],D=N[1-a],mine=a===0,has=mine?'You take':'The wild Tolk takes',dt=mine?'The wild Tolk takes':'You take',b=r.brk?` That is a break: 500 damage and 500 bonus bravery.`:'';
+ const k=am+dm;return({attackparry:'The attack is parried. No bravery changes hands.',attackdefend:`The attack hits a solid guard. ${dt} ${r.x} bravery.`,attackstrike:`Both land on moment 2 and the attack wins the clash. ${has} ${r.x} bravery.`,
+ heavyparry:`The heavy is parried! ${dt} ${r.x} bravery, half the stake.`,heavydefend:`The heavy smashes the guard for ${r.dmg} damage.`,heavystrike:`The heavy is interrupted mid-swing. ${dt} ${r.x} bravery.`,
+ openingparry:'The opening baits the parry.',openingdefend:`The feint meets a patient guard. ${dt} ${r.x} bravery.`,openingstrike:`The feint gets punished. ${dt} ${r.x} bravery.`})[k]+b}
+const after=(a,m,r)=>` ${N[a]} follow${a?'s':''} with ${m==='heavy'?`a free heavy for ${r.dmg} damage.`:`a free attack for ${r.x} bravery.`}${r.brk?' That is a break: 500 damage and 500 bonus bravery.':''}`;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function next(p){s.phase=s.hp[0]<=0||s.hp[1]<=0?'end':p}
+async function act(m){
+ if(busy)return;
+ if(m==='again')return start();
+ if(s.phase==='end'){const ok=m===s.habit,w=s.hp[1]<=0;if(ok&&w&&!got.includes(m)){got.push(m);try{localStorage.setItem('tolk-caught',JSON.stringify(got))}catch{}}
+  s.verdict=ok?(w?'Correct. Tolk caught!':'Correct, but it got away. Win to catch it.'):`It was the ${HABITS[s.habit][0].toLowerCase()}.`;s.head=HABITS[s.habit][0];s.w=undefined;s.msg=HABITS[s.habit][1]+'.';s.phase='done';return draw()}
+ const me=++run,ms=()=>SPD[spd],lock=()=>{busy=true;document.querySelectorAll('#acts button').forEach(b=>b.disabled=true)};
+ const free=async(a,fm,v0,v1,txt)=>{clr();pose(1-a,'hurt');pose(a,'wind');call(a,'Free '+fm);call(1-a,'Wide open');head('Free '+fm+' coming','No defence is possible.',a);await wait(ms());if(me!==run)return false;pose(a,'hit');
+  return land(1-a,{h:fm==='heavy'?'Free heavy lands':'Free attack lands',e:fm==='heavy'?'slam':'slash',on:1-a,hurt:1-a},v0,v1,a,txt,me)};
+ const done=()=>{busy=false;clr();call(0,'');call(1,'');pose(0,'');pose(1,'');draw()};
+ if(s.phase==='free'){const v0=snap(),r=follow(s,0,m),t=after(0,m,r).trim();s.log.at(-1).t+=' '+t;s.msg=t;s.head=m==='heavy'?'Free heavy lands':'Free attack lands';s.w=0;s.lost=true;next('def');const v1=snap();lock();
+  if(await free(0,m,v0,v1,t))done();return}
+ const v0=snap(),a=s.phase==='atk'?0:1,w=wildMove(s,a?'atk':'def'),am=a?w:m,dm=a?m:w,ahead=s.b[1]>s.b[0];if(!a)s.lastA=m;
+ const mv=a?[dm,am]:[am,dm],r=resolve(s,a,am,dm),v1=snap(),t1=tell(a,am,dm,r);let t2='',fm;
+ if(r.free&&a===1){fm=s.b[1]>=800||s.b[1]>=s.hp[0]?'heavy':'attack';t2=after(1,fm,follow(s,1,fm)).trim()}
+ const v2=snap(),B={...BEAT[am+dm]},side=x=>x==='a'?a:x==='d'?1-a:-1;B.on=side(B.on);B.hurt=side(B.hurt);
+ s.log.push({a,am,dm,t:t1+(t2?' '+t2:''),ahead});s.msg=t2||t1;s.head=t2?`Free ${fm} lands`:B.h;s.w=r.w;next(r.free&&a===0?'free':a?'atk':'def');
+ // state is settled above; the rest only plays it back, one moment at a time
+ lock();clr();$('ask').textContent='';
+ pose(a,'wind');pose(1-a,'');call(a,'Winding up');call(1-a,'Ready');track(mv,0);head('Moment 1',a?'The wild Tolk winds up. You hold your answer.':'You wind up. The wild Tolk holds its answer.');
+ await wait(ms()*.8);if(me!==run)return;
+ track(mv,1);pose(1-a,POSE[dm][1]);pose(a,POSE[am][1]);call(1-a,cap(dm));call(a,am==='heavy'?'Still winding':cap(am));
+ if(B.k===2){head('Moment 2','No hit yet. This one is heavy.');await wait(ms());if(me!==run)return;
+  track(mv,2);call(a,'Heavy');pose(a,'hit');await wait(180);if(me!==run)return}
+ else{if(am==='heavy')call(a,'Heavy');await wait(180);if(me!==run)return}
+ if(!await land(1-a,B,v0,v1,r.w,t1,me))return;
+ if(B.k===1&&am==='heavy')track(mv,2,a);
+ if(t2&&!await free(1,fm,v1,v2,t2))return;
+ done()}
+function start(d){run++;busy=false;s=d&&d.hp?d:fresh(rnd(Object.keys(HABITS)));s.b=s.b.map(x=>Math.min(CAP,x));shown=null;clr();call(0,'');call(1,'');if(!s.msg)s.msg='A wild Tolk rings its horns. It has one habit. Find it.';pose(0,'');pose(1,'');track();draw()}
+$('acts').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)act(b.dataset.m)};
+$('new').onclick=()=>start();
+$('spd').onclick=()=>{const k=Object.keys(SPD);spd=k[(k.indexOf(spd)+1)%3];$('spd').textContent='Speed: '+spd.toLowerCase();try{localStorage.setItem('tolk-speed',spd)}catch{}};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const b=$('acts').children[+e.key-1];if(b&&!b.disabled)b.click()});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>s);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script>
+</body></html>

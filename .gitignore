@@ -1,0 +1,5 @@
+tools/balance/solve-current
+tools/balance/solve-costs
+node_modules/
+.DS_Store
+.claude/settings.local.json

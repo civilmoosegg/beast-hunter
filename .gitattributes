@@ -1,0 +1,7 @@
+# same line endings everywhere, so changes show only what changed
+* text=auto
+*.cmd text eol=crlf
+*.png binary
+*.ogg binary
+*.mp3 binary
+*.wav binary

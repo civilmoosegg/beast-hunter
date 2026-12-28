@@ -1,0 +1,71 @@
+// Keeps the modules replaceable: each one has what the others ask of it, and knows nothing it shouldn't.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join, relative } from 'node:path';
+import { KINDS, AREAS } from '../src/rules/index.js';
+import { RIGS, FLASH } from '../src/view/rigs/index.js';
+import { bodyOf } from '../src/body/index.js';
+import { SOUNDS } from '../src/audio/sounds.js';
+import { createFx } from '../src/view/fx.js';
+
+const SRC = fileURLToPath(new URL('../src/', import.meta.url));
+const files = readdirSync(SRC, { recursive: true }).filter(f => f.endsWith('.js')).map(f => f.replaceAll('\\', '/'));
+const importsOf = f => [...readFileSync(join(SRC, f), 'utf8').matchAll(/from '(\.[^']+)'/g)].map(m => relative(SRC, join(SRC, f, '..', m[1])).replaceAll('\\', '/'));
+
+// Movements the cues ask for by name. Optional ones are skipped when a body doesn't have them.
+const NEEDED = ['windup', 'miss', 'strike', 'hurt', 'slip', 'stagger', 'taunt', 'brace', 'recover', 'arrive'];
+const EXTRA = { bison: ['kick', 'horn', 'bellow', 'watch'], vulture: ['grounded'], dog: ['pop'] };
+
+test('every kind of beast has a rig, a body and every movement it needs', () => {
+  for (const [kind, K] of Object.entries(KINDS)) {
+    const rig = RIGS[K.species];
+    assert.ok(rig?.draw && rig.rest && rig.looks.wild && rig.scale && rig.mouth, `${K.species} has an incomplete rig`);
+    for (const color of Object.keys(rig.looks.wild)) assert.ok(color in FLASH, `FLASH is missing ${color}`);
+    for (const on of [true, false]) {
+      const { shown } = bodyOf(kind, on);
+      for (const c of [...NEEDED, ...EXTRA[K.species]]) assert.ok(shown.clips[c]?.ms > 0, `${kind} (body ${on}) is missing ${c}`);
+      for (const g of ['walk', 'charge']) assert.ok(shown.gaits[g]?.stride > 0 && shown.pace[g](2) > 0, `${kind} is missing the gait ${g}`);
+    }
+  }
+});
+
+test('poses only move joints the rig has, and marks only name sounds and effects that exist', () => {
+  const fx = createFx();
+  for (const [kind, K] of Object.entries(KINDS)) for (const on of [true, false]) {
+    const { shown } = bodyOf(kind, on), rest = RIGS[K.species].rest, a = { air: true, tight: 0, missing: 0 };
+    const check = (name, pose) => { for (const k of [0, 0.3, 0.7, 1]) { const p = { ...rest }; pose?.(p, k, a); for (const j in p) assert.ok(j in rest && Number.isFinite(p[j]), `${kind} ${name} sets ${j}`); } };
+    const marks = (name, list = []) => { for (const m of list) { assert.ok(!m.sound || SOUNDS[m.sound], `${kind} ${name}: no sound ${m.sound}`); assert.ok(!m.fx || fx[m.fx], `${kind} ${name}: no effect ${m.fx}`); } };
+    check('idle', shown.idle);
+    for (const [n, f] of Object.entries(shown.states)) check(n, f);
+    for (const [n, g] of Object.entries(shown.gaits)) { check(n, g.pose); marks(n, [g.step]); }
+    for (const [n, c] of Object.entries(shown.clips)) { check(n, c.pose); marks(n, c.marks); }
+    shown.fidgets.forEach((f, i) => { check('fidget ' + i, f.pose); marks('fidget ' + i, f.marks); });
+    marks('pulse', shown.pulse?.marks);
+  }
+});
+
+test('wild bison share one coat, and look the same with body language off', () => {
+  const wild = Object.keys(KINDS).filter(k => KINDS[k].species === 'bison');
+  assert.equal(new Set(wild.map(k => bodyOf(k, false).shown)).size, 1);
+  assert.doesNotMatch(readFileSync(join(SRC, 'view/actor.js'), 'utf8').match(/this\.look = side === 1 \? ([^:]+):/)[1], /kind/);
+});
+
+test('the rules never look outside their folder, and use no page and no chance', () => {
+  for (const f of files.filter(f => f.startsWith('rules/'))) {
+    for (const i of importsOf(f)) assert.ok(i.startsWith('rules/'), `${f} imports ${i}`);
+    assert.doesNotMatch(readFileSync(join(SRC, f), 'utf8'), /\b(document|window|Math\.random|performance|setTimeout)\b/, f);
+  }
+});
+
+test('everyone else enters the rules through the front door, and only the fight plays a round', () => {
+  for (const f of files.filter(f => !f.startsWith('rules/'))) {
+    for (const i of importsOf(f)) assert.ok(!i.startsWith('rules/') || i === 'rules/index.js', `${f} imports ${i}`);
+    if (f !== 'fight.js') assert.doesNotMatch(readFileSync(join(SRC, f), 'utf8'), /playRound/, f);
+  }
+});
+
+test('areas fit on their map', () => {
+  for (const [name, a] of Object.entries(AREAS)) for (const [c, r] of [a.boulder, ...a.trees, ...a.burrows, ...a.wildStart, ...a.myStart]) assert.ok(c >= 0 && c < a.cols && r >= 0 && r < a.rows, `${name}: ${c},${r}`);
+});

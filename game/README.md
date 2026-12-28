@@ -1,0 +1,50 @@
+# The game
+
+The browser version of Beast hunter. Plain JavaScript modules, no build step, no dependencies. It needs [Node](https://nodejs.org) only to serve the files, because browsers don't load modules from a double-clicked page.
+
+| | |
+|---|---|
+| Play | Double-click `play.cmd`, or `node game/serve.js --open` |
+| Workshop | http://localhost:8123/workshop.html. Every movement and sound on its own, in slow motion and frame by frame |
+| Test | `node --test "game/tests/*.test.js"` |
+| Simulate | `node game/tools/simulate.js 200 restless,wary` |
+
+## Modules
+
+Each folder has one job and one way in.
+
+| Folder | Job | Knows about |
+|---|---|---|
+| `src/rules/` | Decides everything. No page, no chance | Nothing else |
+| `src/cues/` | Turns the events of a round into a performance: what happens, and when | World, body |
+| `src/body/` | How each personality stands, moves and reacts, and which sound goes with it | Rig joints, sound names |
+| `src/view/` | Draws. World, camera, effects, scenery, and `rigs/` for the beasts | Poses |
+| `src/audio/` | Makes the sounds, by name | Nothing else |
+| `src/ui/` | Bars, buttons, screens. All the text is in `text.js` | What it is told |
+| `src/core/` | Clock, settings, small math | Nothing else |
+| `src/fight.js` | Runs a fight. The only place where rules, stage and screen meet | All of them |
+| `src/main.js` | Creates the modules and connects them | All of them |
+
+A round goes one way: **rules → events → cues → world, sound and bars**. Nothing flows back.
+
+## Changing things
+
+| To change | Edit |
+|---|---|
+| A number | `rules/tuning.js` |
+| How a beast behaves | `rules/habits/` |
+| How a personality looks | Its file in `body/`. A clip is a length, a pose from 0 to 1, and marks for sounds and effects |
+| A sound | Its entry in `audio/sounds.js`. For a recording, replace `play` with `files: ['sounds/thud-1.ogg']` |
+| How a species is drawn | Its line in `view/rigs/index.js`. A new rig needs `scale`, `tall`, `mouth`, `rest`, `looks` and `draw(ctx, pose, look)` |
+| What happens on an event | Its cue in `cues/handlers.js` |
+| A map | `rules/areas.js` |
+
+**Adding a beast:** a line in `rules/kinds.js`, its habit, its body, its name in `ui/text.js`, and a rig if the species is new. The tests say what is missing.
+
+## What the tests protect
+
+- The rules play exactly like prototype 3. Retire this test when the design moves on, and note it in the log.
+- Whole fights are performed without a screen: every beast ends where the rules left it and the bars show the rules' numbers, with body language on and off.
+- Every kind has all the movements and sounds it needs.
+- The rules don't import anything from outside, and only `fight.js` plays rounds.
+- Wild bison share one coat, and are identical with body language off.

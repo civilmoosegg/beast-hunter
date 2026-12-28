@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beast hunter</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stage" tabindex="0" role="application" aria-label="The map. Arrow keys move a cursor, Enter places the selected beast."></canvas>
+
+<nav id="corner">
+  <button id="quit" hidden>Change squad</button>
+  <button id="mute" title="M"></button>
+  <button id="gear" aria-expanded="false" aria-controls="options">Settings</button>
+</nav>
+<section id="options" aria-label="Settings" hidden>
+  <h3>Speed</h3><div class="row" id="speeds"></div>
+  <label>Volume<input id="volume" type="range" min="0" max="1" step="0.05"></label>
+  <h3>What tells you about a beast</h3>
+  <label class="check"><input type="checkbox" id="o-body">Body language</label>
+  <label class="check"><input type="checkbox" id="o-sound">Sound</label>
+  <label class="check"><input type="checkbox" id="o-words">Words</label>
+</section>
+
+<div id="hud" hidden>
+  <div id="top">
+    <div class="side" id="p0"><b class="who">You</b><span class="num" id="n0"></span><div class="bar"><i id="g0" class="ghost"></i><i id="b0"></i></div><span class="pips" id="k0" role="img"></span></div>
+    <div id="round"><small>Round</small><b id="rn"></b><span id="bt"></span></div>
+    <div class="side wild" id="p1"><b class="who">Herd</b><span class="num" id="n1"></span><div class="bar"><i id="g1" class="ghost"></i><i id="b1"></i></div><span class="pips" id="k1" role="img"></span></div>
+  </div>
+  <p id="msg" aria-live="polite" hidden></p>
+  <div id="controls" hidden>
+    <div id="extra"><div id="guess" class="row"></div><details id="recap"><summary>Last round</summary><ol id="recaplist"></ol></details></div>
+    <div id="squad"></div>
+    <div id="plans"></div>
+  </div>
+  <div id="end" role="dialog" aria-label="Result" hidden></div>
+</div>
+
+<main id="setup" hidden>
+  <div class="sheet">
+    <h1>Break the herd three times</h1>
+    <p>You have eight rounds. If your side is broken three times first, you lose.</p>
+    <div id="herds"></div>
+    <h2>Pick four beasts</h2>
+    <p>Each round you place two on the map and choose a plan. They act for themselves. After two rounds in a row, a beast rests for one.</p>
+    <div id="roster"></div>
+    <button id="start" class="go"></button>
+  </div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

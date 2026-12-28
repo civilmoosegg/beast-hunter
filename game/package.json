@@ -1,0 +1,10 @@
+{
+  "name": "beast-hunter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.js --open",
+    "test": "node --test",
+    "simulate": "node tools/simulate.js"
+  }
+}

@@ -1,0 +1,80 @@
+// Everything on the stage, and the few verbs the cues use to direct it: perform, travel, say, shake.
+// It has no idea what the rules are, and it runs without a screen, which is how the tests play whole fights.
+import { mix, ease, clamp } from '../core/math.js';
+import { mapOf } from '../rules/index.js';
+import { bodyOf } from '../body/index.js';
+import { createLayout } from './layout.js';
+import { createCamera } from './camera.js';
+import { createFx } from './fx.js';
+import { createProps } from './scenery.js';
+import { Actor } from './actor.js';
+
+export function createWorld({ clock, sound, settings, area = 'plains' }) {
+  const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout);
+  camera.bounds = layout.bounds;
+  const actors = new Map();
+
+  const w = {
+    clock, sound, settings, map, layout, camera, fx, props, actors,
+    add(o) { const a = new Actor({ ...o, ...layout.spot(o.hex) }); actors.set(o.key, a); return a; },
+    get: key => actors.get(key),
+    remove(key) { actors.delete(key); },
+    clear() { actors.clear(); fx.clear(); camera.relax(); clock.reset(); },
+    side: side => [...actors.values()].filter(a => a.side === side),
+    ally: a => [...actors.values()].find(x => x.side === a.side && x !== a),
+    spot: hex => layout.spot(hex),
+    put(a, hex) { a.hex = hex; Object.assign(a, layout.spot(hex)); a.px = a.x; a.py = a.y; },
+
+    // Plays a named movement of this beast's body language and waits for it to end.
+    perform(a, name, { wait = true } = {}) {
+      const { shown, voice } = bodyOf(a.kind, settings.get('body')), clip = shown.clips[name], heard = voice.clips[name];
+      if (!clip) return Promise.resolve();
+      const marks = shown === voice ? clip.marks || [] : [...(clip.marks || []).filter(m => !m.sound), ...(heard?.marks || []).filter(m => m.sound).map(m => ({ at: m.at, sound: m.sound, power: m.power }))];
+      a.start({ ...clip, marks });
+      return wait ? clock.wait(clip.ms) : Promise.resolve();
+    },
+    // Moves along points on the ground while the legs follow a gait.
+    async travel(a, points, ms, { gait = 'walk', by = 'both', rise } = {}) {
+      const { shown, voice } = bodyOf(a.kind, settings.get('body'));
+      const at = [{ x: a.x, y: a.y }, ...points], cuts = [0];
+      for (let i = 1; i < at.length; i++) cuts.push(cuts[i - 1] + Math.hypot(at[i].x - at[i - 1].x, at[i].y - at[i - 1].y));
+      const long = cuts.at(-1);
+      if (long < 1) return;
+      a.gait = gait && shown.gaits[gait]; a.steps = shown === voice ? null : voice.gaits[gait]?.step;
+      const z0 = a.z;
+      await clock.tween(ms, k => {
+        const d = ease[by](k) * long; let i = 1; while (i < cuts.length - 1 && cuts[i] < d) i++;
+        const u = clamp((d - cuts[i - 1]) / (cuts[i] - cuts[i - 1] || 1)), A = at[i - 1], B = at[i];
+        if (gait && Math.abs(B.x - A.x) > 4) a.face = B.x > A.x ? 1 : -1;
+        a.x = mix(A.x, B.x, u); a.y = mix(A.y, B.y, u);
+        if (rise) a.z = rise(k, z0);
+      });
+      a.gait = null;
+    },
+    // A sound, an effect or a turn at one moment of a movement.
+    mark(a, m) {
+      if (m.sound) w.play(m.sound, a, { power: m.power });
+      if (m.shake) camera.shake(m.shake);
+      if (m.turn) a.face = m.turn === 'flip' ? -a.face : (m.turn === 'ally' ? w.ally(a)?.x : a.threat) > a.x ? 1 : -1;
+      if (m.fx) {
+        const f = a.foot(), o = { n: m.n, power: m.puff ?? m.power, dir: a.face }, h = a.mouth();
+        if (m.fx === 'steam') fx.steam(h.x, h.y, { ...o, z: h.z });
+        else if (m.fx === 'waves') fx.waves(h.x, h.y, { ...o, z: h.z });
+        else if (m.fx === 'ring') fx.ring(f.x, f.y, { size: m.size });
+        else fx[m.fx](f.x + (m.dx || 0) * a.face, f.y, o);
+      }
+    },
+    play(name, at, o = {}) { sound.play(name, { ...o, x: at ? clamp((at.x - layout.width / 2) / (layout.width / 2), -1, 1) : 0 }); },
+    say(at, text, style, z) { if (settings.get('words')) { const f = at.foot ? at.foot() : at; fx.word(f.x, f.y, text, { style, z: z ?? (at.rig ? at.rig.tall + 26 + at.z : 80) }); } },
+
+    update(dt, real) {
+      for (const a of actors.values()) {
+        const near = w.side(1 - a.side).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
+        a.threat = near ? near.x : a.x + a.face;
+        a.update(dt, settings, w.mark);
+      }
+      props.update(dt, [...actors.values()]); fx.update(dt); camera.update(real);
+    },
+  };
+  return w;
+}

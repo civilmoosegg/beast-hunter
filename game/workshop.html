@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beast workshop</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/workshop.css">
+</head>
+<body class="workshop">
+<div id="view"><canvas id="stage"></canvas><canvas id="strip" aria-label="Frames of the last movement"></canvas></div>
+<aside>
+  <h1>Workshop</h1>
+  <p>Every movement and sound in the game, one at a time. Change a file in <code>src/body</code> or <code>src/audio</code> and refresh.</p>
+  <h2>Beast</h2><div class="row" id="kinds"></div>
+  <div class="row"><label class="check"><input type="checkbox" id="wild">Wild coat</label><label class="check"><input type="checkbox" id="body" checked>Body language</label></div>
+  <label>Speed <output id="rateout"></output><input type="range" id="rate" min="0.1" max="1.5" step="0.05" value="1"></label>
+  <h2>In a fight</h2><div class="row" id="moments"></div>
+  <h2>Single movements</h2><p>Also drawn frame by frame under the map.</p><div class="row" id="clips"></div>
+  <h2>Stay like this</h2><div class="row" id="states"></div>
+  <h2>Sounds</h2>
+  <label>Strength <input type="range" id="power" min="0.1" max="1" step="0.1" value="0.8"></label>
+  <label>Volume <input type="range" id="volume" min="0" max="1" step="0.05"></label>
+  <div class="row" id="sounds"></div>
+</aside>
+<script type="module" src="src/workshop.js"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The plains hex map</title>
+<meta name="claude:search" content="A playable tactics prototype on a hexagonal prairie map. The player picks four beasts, places two on the map and chooses a plan, then watches five beats as bison charge in straight lines, a vulture circles and prairie dogs slip between burrows, each following its own personality. Golden plains with a boulder and trees, and an option to hide all text. Similar to an auto-battler or a turn-based hex strategy game with animals.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2a150b;--gold:#f3b62f;--sky:#3fa9b8;--hot:#dd3516;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--gold);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2,.num{font-family:"Alfa Slab One",Rockwell,serif;font-weight:400;line-height:1.1}h1{font-size:22px}h2{font-size:26px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;text-align:left;border-radius:10px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+.in{max-width:980px;margin:auto;padding-inline:16px}
+.dark{background:var(--ink);color:var(--w);font-weight:800;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--ink);color:var(--w)}header .in{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:8px}
+header button{background:#ffffff1f;font-weight:600;padding:0 12px;font-size:15px}header span{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<header><div class="in"><h1>The plains</h1><span><button id="txt" aria-pressed="false"></button><button id="spd"></button><button id="quit">Change squad</button></span></div></header>
+<style>
+#setup{padding-block:18px 36px;display:grid;gap:18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button{background:#ffffff70;padding:10px 12px;line-height:1.25}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--w)}.tabs b{display:block;font-weight:800}.tabs small{font-size:14px}
+.ros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ros button{background:var(--w);padding:12px;display:grid;align-content:start;gap:4px;font-size:14px;line-height:1.35;border:4px solid transparent}
+.ros svg{height:84px;width:100%}.ros b{font-size:17px;font-weight:800}.ros button[aria-pressed=true]{border-color:var(--hot)}
+.go{justify-self:start;background:var(--hot);color:var(--w);font-weight:800;font-size:18px;padding:0 26px;min-height:52px}.go:disabled{background:#2a150b55;cursor:default}
+@media(max-width:560px){.ros{grid-template-columns:1fr 1fr}}
+</style>
+<main id="setup" class="in">
+<div><h2>Break the herd three times</h2><p>You have eight rounds. If your side is broken three times first, you lose.</p></div>
+<div class="tabs" id="tabs"></div>
+<div><h2>Pick four beasts</h2><p>Each round you place two on the map and choose a plan. They act for themselves. After two rounds in a row, a beast rests for one.</p></div>
+<div class="ros" id="ros"></div>
+<button class="go" id="go"></button>
+</main>
+<style>
+.ar{background:#e5a323}.ar .in{padding-inline:8px;max-width:900px}
+.pools{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;padding:10px 8px 4px;align-items:start}
+.pl.r{text-align:right}.pl b{font-weight:800}.pl .num{font-size:clamp(28px,6vw,38px)}
+.bar{height:12px;background:#2a150b33;border-radius:6px;overflow:hidden;display:flex}.r .bar{justify-content:end}.bar i{background:var(--ink);transition:width .3s}.r .bar i{background:var(--hot)}
+.pips{font-size:14px;font-weight:600}.rnd{text-align:center;font-weight:600;font-size:14px}.rnd .num{font-size:26px}
+#map{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation}
+.hx{fill:#f6c451;stroke:#dc9a1f;stroke-width:2}.hx.alt{fill:#f3bb40}
+.hx.dg{fill:#ef8f4c}.hx.can{cursor:pointer}.hx.can:hover{fill:#fff3c9}
+#map .hx:focus-visible{outline:none;stroke:#2a150b;stroke-width:5}
+.un{pointer-events:none}.un.tap{pointer-events:auto;cursor:pointer}
+.ring{fill:none;stroke-width:6}.mine .ring{stroke:#fff;fill:#ffffff66}.wild .ring{stroke:#a31f08;fill:#a31f0844}.sel .ring{stroke:#2a150b;stroke-width:8}
+.bd{transition:transform .15s;transform-box:fill-box;transform-origin:50% 90%}
+.hurt .bd{transform:rotate(16deg) scale(.88)}.up .bd{transform:translateY(-14px)}.shake .bd{animation:sh .32s}@keyframes sh{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+.pulse{animation:pu .5s ease-out forwards;fill:none;stroke:#fff;stroke-width:7;transform-box:fill-box;transform-origin:center}@keyframes pu{from{transform:scale(.3)}to{transform:scale(1.5);opacity:0}}
+.lab{font:800 21px Archivo,sans-serif;text-anchor:middle}.labb{fill:#fff}.fl{font:800 30px Archivo,sans-serif;text-anchor:middle;fill:#fff}
+.quiet .lab,.quiet .labb,.quiet .fl,.quiet .flb{display:none}
+#msg{background:var(--ink);color:var(--w);font-weight:600;font-size:17px;min-height:72px;padding-block:12px;line-height:1.4}#msg b{color:var(--gold);font-weight:800}
+.ctl{padding-block:14px 30px;display:grid;gap:12px}
+.sq,.pls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sq button{background:#ffffff80;padding:6px 10px;font-weight:600;font-size:14px;line-height:1.25}.sq small{display:block;font-weight:400;font-size:13px}
+.sq button[aria-pressed=true]{background:var(--w);box-shadow:inset 0 0 0 2px #2a150b55}.sq button.on{box-shadow:inset 0 0 0 4px var(--ink)}button:disabled{opacity:.5;cursor:default}
+.pls button{background:var(--hot);color:var(--w);padding:10px 12px;font-size:14px;line-height:1.35;display:grid;align-content:start;gap:3px}.pls b{font:400 19px/1.1 "Alfa Slab One",Rockwell,serif}
+.pls em{font-style:normal;font-weight:800;background:var(--ink);border-radius:6px;padding:2px 7px;justify-self:start;font-size:13px}
+.end{background:var(--w);border-radius:14px;padding:18px;display:grid;gap:10px}.end div,.gs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gs button{background:#ffffff80;font-weight:600;padding:0 14px}
+.rec{font-size:15px;padding:0;margin:0;list-style:none}.rec li{padding:6px 0;border-top:1px solid #2a150b33}.rec b{font-weight:800}
+@media(max-width:620px){.sq,.pls{grid-template-columns:1fr 1fr}.lab{font-size:30px}.fl{font-size:40px}}
+</style>
+<main id="fight" hidden>
+<section class="ar"><div class="in">
+<div class="pools">
+<div class="pl"><b>Your bravery</b><div class="num" id="n0"></div><div class="bar"><i id="b0"></i></div><div class="pips" id="k0"></div></div>
+<div class="rnd">Round<div class="num" id="rn"></div><span id="bt"></span></div>
+<div class="pl r"><b>Wild bravery</b><div class="num" id="n1"></div><div class="bar"><i id="b1"></i></div><div class="pips" id="k1"></div></div>
+</div>
+<svg id="map" viewBox="-52 -62 960 676" role="group" aria-label="Hex map"><g id="gh"></g><g id="gu"></g><g id="gf" pointer-events="none"></g></svg>
+</div></section>
+<div id="msg"><p class="in" id="mt" aria-live="polite"></p></div>
+<div class="in ctl">
+<div class="end" id="end" hidden></div>
+<div class="sq" id="sq"></div>
+<div class="pls" id="pls"></div>
+<div class="gs" id="gs"></div>
+<div id="lastw"><b>Last round</b><ul class="rec" id="rec"></ul></div>
+</div></main>
+<script src="engine.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+const bison=(c,m,t=0)=>`<path d="M20 66Q6 78 11 98" stroke="${m}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M34 84l-4 38h15l7-30zM66 88l2 34h14l2-34z" fill="${m}"/><path d="M18 70Q22 44 58 42 88 10 122 14q34 6 34 46 0 34-34 38-60 8-88 0-18-8-16-28z" fill="${c}"/><path d="M84 24q18-14 42-9 32 8 32 46 0 30-24 38l-6 23h-15l-2-22q-34-26-27-76z" fill="${m}"/><g transform="rotate(${t} 140 56)"><path d="M132 40q28-8 42 12 14 22 8 42-6 12-18 8-26-8-34-30z" fill="${m}"/><path d="M150 96q-2 22-12 26-4-14-6-32z" fill="${m}"/><path d="M170 78q14 2 13 14-4 10-16 8-8-8 3-22z" fill="#1a0c06"/><path d="M146 42q-6-18 8-26 0 14 10 22z" fill="#fff"/><circle cx="163" cy="64" r="4.500" fill="#fff"/><circle cx="164.500" cy="64.500" r="2.300" fill="#1a0c06"/></g>`;
+const vulture='<path d="M96 60Q60 4 6 16q10 12 24 14-6 8 8 12-4 8 12 10 0 10 48 22z" fill="#2f2530"/><path d="M104 58Q120 2 176 4q-6 12-20 16 8 6-6 14 6 8-10 12 0 12-32 22z" fill="#4a3a48"/><path d="M72 66q30-18 62-4 8 20-22 28-30 4-62 24 2-30 22-48z" fill="#2f2530"/><path d="M124 62q22-4 30 8l-10 12q-14 2-24-4z" fill="#fff"/><path d="M142 72q4-20 22-18 12 4 10 14l-14 8z" fill="#dd3516"/><path d="M172 62q14 2 12 16-8-4-14-6z" fill="#f3b62f"/><circle cx="165" cy="62" r="3" fill="#fff"/>';
+const dog='<path d="M76 118q-10-34 8-54-6-34 20-40 34-2 36 28 0 10-8 16 14 26 2 50z" fill="#d9954a"/><path d="M96 118q-6-28 8-42 20-4 22 14 2 16-4 28z" fill="#fbe3bd"/><circle cx="92" cy="30" r="7" fill="#b87330"/><path d="M134 46q16 2 16 12-6 8-20 6z" fill="#fbe3bd"/><circle cx="149" cy="55" r="4" fill="#1a0c06"/><circle cx="124" cy="43" r="4.500" fill="#1a0c06"/><path d="M136 65v8h7v-9z" fill="#fff"/><path d="M110 78q12 8 22 2" stroke="#b87330" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M78 108q-20 0-22-18" stroke="#b87330" stroke-width="9" fill="none" stroke-linecap="round"/>';
+const COL={restless:['#c4602a','#6e2c12',6],wary:['#d3a468','#7f5730',-20],dominant:['#5d4336','#23130c',24]};
+const art=(k,w)=>k==='vulture'?vulture:k==='dog'?dog:w?bison('#8f5227','#472313'):bison(...COL[k]);
+const ABOUT={restless:'Never stops running. Charges anything in a straight line, then needs a run before the next one. Kicks through a guard.',wary:'Dodges the first hit. Keeps its distance and bellows to strengthen its partner, until something spooks it.',dominant:'Works itself up on the boulder. Once challenged, it charges whoever has fought the least.',vulture:'Circles out of reach, then dives on beat 4. The more bravery the enemy is missing, the harder it hits. Grounded on beat 5.',dog:'Dodges the first hit by dropping into another burrow, then bites with many small nips. Fragile.'};
+const PLAN={press:['Press','Everyone goes on the attack.'],hold:['Hold','Stay put. Hits hurt 3 less, but not twice in a row. Strike back at neighbours. Recover 2.'],clear:['Stay clear','Back away and sidestep one hit each. Recover 3.'],bait:['Bait','Taunt them, sidestep the charge, then hit hard on beats 4 and 5. Stand in front of something solid.']};
+const PK=Object.keys(PLAN),SP={Slow:1.7,Normal:1,Fast:.45},WK=['restless','wary','dominant'];
+let speed='Normal',quiet=false;try{const v=localStorage.getItem('plains-speed');if(SP[v])speed=v}catch{}
+let st={f:0,herd:['restless','wary'],squad:[],mine:[],sel:0,guess:['',''],s:null,last:[]},busy=false,run=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms*SP[speed])),kn=k=>KINDS[k].name,low=k=>kn(k).toLowerCase(),still=matchMedia('(prefers-reduced-motion:reduce)');
+// geometry
+const R=58,XY=p=>{const r=Math.floor(p/COLS),c=p%COLS;return[(c+(r&1)/2)*R*1.732,r*R*1.5]},HEX=Array.from({length:6},(_,i)=>{const a=Math.PI/3*i-Math.PI/2;return[Math.cos(a)*R,Math.sin(a)*R]});
+const pts=p=>{const[x,y]=XY(p);return HEX.map(([a,b])=>`${(x+a).toFixed(1)},${(y+b).toFixed(1)}`).join(' ')};
+const land=p=>{const[x,y]=XY(p);if(p===BOULDER)return`<g transform="translate(${x-62} ${y-70})"><path d="M4 112L20 46 56 10l44 20 22 82z" fill="#7d6a5c"/><path d="M56 10l44 20 22 82H72z" fill="#5c4a3f"/><path d="M20 46l36-36 8 36-28 20z" fill="#a8968a"/></g>`;
+ if(TREES.includes(p))return`<g transform="translate(${x} ${y})"><ellipse cy="38" rx="38" ry="9" fill="#2a150b" opacity=".2"/><path d="M-7 38L-4-8H6L9 38z" fill="#6b3b1a"/><path d="M-46-14q2-26 26-26 8-22 30-14 26-4 28 20 16 6 8 22-46 14-88 4-6-2-4-6z" fill="#4f7d2b"/><path d="M-28-30q8-18 28-16 14-14 28 0-30-2-56 16z" fill="#7aa63d"/></g>`;
+ if(BURROWS.includes(p))return`<g transform="translate(${x} ${y+10})"><ellipse rx="38" ry="18" fill="#b9731c"/><ellipse cy="2" rx="24" ry="11" fill="#3b1c0a"/></g>`;return''};
+function setup(){$('setup').hidden=false;$('fight').hidden=true;$('quit').hidden=true;
+ $('tabs').innerHTML=[['Two bison','One restless, one wary'],['Unknown herd','Two bison at random, any personality']].map((t,i)=>`<button data-f="${i}" aria-pressed="${st.f===i}"><b>${t[0]}</b><small>${t[1]}</small></button>`).join('');
+ $('ros').innerHTML=ROSTER.map(b=>`<button data-b="${b.id}" aria-pressed="${st.squad.includes(b.id)}"><svg viewBox="0 0 200 130" aria-hidden="true">${art(b.kind)}</svg><b>${kn(b.kind)}</b>${ABOUT[b.kind]}</button>`).join('');
+ const n=st.squad.length;$('go').disabled=n!==4;$('go').textContent=n===4?'Start the fight':`Pick ${4-n} more`}
+function start(){const h=st.f?[0,1].map(()=>WK[Math.floor(Math.random()*3)]):Math.random()<.5?['restless','wary']:['wary','restless'];
+ st.s=newFight(h,[...st.squad]);st.mine=[0,1].map(i=>({id:st.squad[i],pos:MY_START[i]}));st.sel=0;st.guess=['',''];st.last=[];run++;busy=false;fight();scrollTo(0,0)}
+const okAt=(p,i)=>canPlace(st.s,p)&&st.mine.every((m,j)=>j===i||m.pos!==p);
+function fix(){const s=st.s;st.mine.forEach((m,i)=>{if(resting(s,m.id))m.id=st.squad.find(x=>!resting(s,x)&&!st.mine.some(y=>y.id===x));
+ if(!okAt(m.pos,i)){const c=[...Array(CELLS).keys()].filter(p=>okAt(p,i));m.pos=c.sort((a,b)=>dist(a,m.pos)-dist(b,m.pos))[0]}})}
+function pools(p,k){[0,1].forEach(i=>{$('n'+i).textContent=p[i];$('b'+i).style.width=p[i]/MAX*100+'%';$('k'+i).textContent=`Broken ${k[i]} of 3`})}
+const el={};let face={};
+const SC={vulture:.62,dog:.72},put=(k,p)=>{const[x,y]=XY(p);el[k].style.transform=`translate(${x}px,${y}px)`};
+const look=(k,d)=>{face[k]=d;el[k].querySelector('.fc').setAttribute('transform',`scale(${d} 1)`)};
+function board(){const dg=busy?new Set():threatened(st.s);
+ $('gh').innerHTML=Array.from({length:CELLS},(_,p)=>{const c=!busy&&!st.s.over&&okAt(p,st.sel);return`<polygon class="hx${(p%2)?' alt':''}${dg.has(p)?' dg':''}${c?' can':''}" points="${pts(p)}" ${c?`data-h="${p}" tabindex="0" role="button" aria-label="Place on row ${Math.floor(p/COLS)+1}, column ${p%COLS+1}"`:''}/>`}).join('')+Array.from({length:CELLS},(_,p)=>land(p)).join('');
+ const L=[...st.mine.map((m,i)=>({k:m.id,kind:kindOf(m.id),pos:m.pos,i,mine:1})),...st.s.wild.map(w=>({k:w.key,kind:w.kind,pos:w.pos}))].sort((a,b)=>a.pos-b.pos);
+ for(const k in el)delete el[k];
+ $('gu').innerHTML=L.map(u=>{const z=SC[u.kind]||.66,d=face[u.k]||(u.mine?1:-1),g=u.mine?kn(u.kind).replace(' bison',''):st.s.over&&!busy?kn(u.kind).replace(' bison',''):st.guess[+u.k[1]]?st.guess[+u.k[1]]+'?':'AB'[+u.k[1]];
+ return`<g class="un ${u.mine?'mine'+(busy?'':' tap'):'wild'}${u.mine&&u.i===st.sel&&!busy&&!st.s.over?' sel':''}" id="u-${u.k}" ${u.mine?`data-u="${u.i}"`:''}><ellipse class="ring" cy="24" rx="42" ry="19"/><g class="bd"><g class="fc" transform="scale(${d} 1)"><g transform="translate(${-100*z} ${(u.kind==='vulture'?-84:-92*z+18)-(u.kind==='vulture'?0:18)}) scale(${z})">${art(u.kind,!u.mine)}</g></g></g><g class="labb"><text class="lab" y="52" stroke="#2a150b" stroke-width="6" paint-order="stroke">${g}</text></g></g>`}).join('');
+ L.forEach(u=>{el[u.k]=$('u-'+u.k);put(u.k,u.pos)})}
+function fight(){const s=st.s;$('setup').hidden=true;$('fight').hidden=false;$('quit').hidden=false;if(!s.over&&!busy)fix();
+ pools(s.pool,s.breaks);$('rn').textContent=s.round;$('bt').textContent='of '+TUNE.limit;board();$('gf').innerHTML='';
+ $('sq').hidden=$('pls').hidden=$('gs').hidden=!!s.over;$('end').hidden=!s.over;$('lastw').hidden=!st.last.length||quiet;
+ $('sq').innerHTML=st.squad.map(id=>{const r=resting(s,id),i=st.mine.findIndex(m=>m.id===id);return`<button data-s="${id}" class="${i===st.sel&&i>=0?'on':''}" aria-pressed="${i>=0}" ${r||busy?'disabled':''}>${kn(kindOf(id))}<small>${r?'Resting this round':i>=0?(i===st.sel?'Tap a hex to move it':'On the map'):'On the bench'}</small></button>`}).join('');
+ $('pls').innerHTML=PK.map(p=>`<button data-p="${p}" ${busy?'disabled':''}><b>${PLAN[p][0]}</b>${PLAN[p][1]}${s.lastPlan===p?'<em>Again? They’ll expect it</em>':''}</button>`).join('');
+ $('gs').innerHTML='<b>Your guess:</b>'+[0,1].map(i=>`<button data-g="${i}">Bison ${'AB'[i]}: ${st.guess[i]||'which one?'}</button>`).join('');
+ $('rec').innerHTML=st.last.map(l=>`<li><b>Beat ${l[0]}</b> ${l[1]}</li>`).join('');
+ if(!busy&&!s.over)$('mt').innerHTML=(s.round===1?'':`<b>Round ${s.round}.</b> `)+'Place your two beasts, then pick a plan. Orange hexes are in the path of a possible charge.';
+ if(s.over&&!busy){const w=s.over==='won',n=st.guess.filter((g,i)=>g===s.wild[i].kind).length;$('mt').textContent=w?'The dust settles.':'The herd moves on.';
+ $('end').innerHTML=`<h2>${w?'You broke the herd':s.over==='left'?'Out of time':'You were broken three times'}</h2><p>Bison A was ${s.wild[0].kind} and bison B was ${s.wild[1].kind}. You named ${n} of 2.</p><div><button class="dark" data-e="1">Fight again</button></div>`}}
+// words
+const nm=(k,c)=>{const t=k[0]==='e'?'bison '+'AB'[+k[1]]:'your '+low(kindOf(k));return c?t[0].toUpperCase()+t.slice(1):t},brk=sd=>sd?' <b>The herd breaks!</b>':' <b>You are broken!</b>';
+function say(e){if(e.type==='recover')return(e.side?'The herd catches its breath':'You recover')+`: +${e.gain}.`;
+ const A=nm(e.key,1),sl=(e.slips||[]).map(x=>nm(x.key)+(x.burrow?' vanishes into a burrow':' slips aside')).join(', '),T=e.target&&nm(e.target),hit=e.dmg?`: −${e.dmg}.`:'',foe=e.side?0:1;
+ if(e.type==='charge'){let t=`${A} ${e.kick?'kicks out':'charges'}`;if(sl)t+=`, ${sl}`;
+  if(e.end==='hit')t+=`${sl?', and it hits':e.kick?' at':' into'} ${T}${hit}${e.slam?` Slammed for ${e.slam} more.`:''}${e.broke?brk(foe):''}`;
+  else if(e.end==='crash')t+=`${sl?', and it crashes':' and crashes'} into the ${e.into===BOULDER?'boulder':'tree'}: −${e.self}.${e.broke?brk(e.side):''}`;else t+=sl?' and it runs past.':'.';return t}
+ if(e.type==='dive')return e.dmg?`${A} dives on ${T}${hit}${e.broke?brk(foe):''}`:`${A} dives, but ${sl}.`;
+ if(e.type==='nip')return e.dmg?`${A} nips ${T}${hit}${e.broke?brk(foe):''}`:`${A} nips, but ${sl}.`;
+ return A+({bellow:' bellows. Its partner will hit harder.',horn:' horns the boulder and gets worked up.',taunt:' taunts the herd.',dazed:' is dazed.'}[e.type]||'.')}
+const WORD={bellow:'Bellow!',horn:'Worked up',taunt:'Taunt!',dazed:'Dazed',watch:'Watching',brace:'Bracing',grounded:'On the ground'};
+function over(p,t,cl='lab',dy=-62,bg){const[x,y]=XY(p),g=document.createElementNS('http://www.w3.org/2000/svg','g');const w=t.length*(cl==='fl'?18:13)+22;g.innerHTML=`<rect class="flb" x="${x-w/2}" y="${y+dy-27}" width="${w}" height="38" rx="10" fill="${bg||'#2a150b'}"/><text class="${cl}" x="${x}" y="${y+dy}" fill="#fff">${t}</text>`;$('gf').append(g)}
+const ringAt=p=>{const[x,y]=XY(p),c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',58);c.setAttribute('class','pulse');$('gf').append(c)};
+async function go(k,from,path,ms){if(!path.length)return;const X=[from,...path].map(XY),dx=X.at(-1)[0]-X[0][0];if(Math.abs(dx)>4)look(k,dx>0?1:-1);
+ const T=ms*SP[speed];if(!still.matches)el[k].animate(X.map(([x,y])=>({transform:`translate(${x}px,${y}px)`})),{duration:T,easing:path.length>2?'ease-in':'ease-in-out'});put(k,path.at(-1));await new Promise(r=>setTimeout(r,T))}
+const cls=(k,c,ms=420)=>{const n=el[k];n.classList.add(c);setTimeout(()=>n.classList.remove(c),ms*SP[speed])};
+const PASS=['walk','run','back','fly','wait','ready'];
+async function play(p){if(busy||st.s.over)return;const me=++run,s=st.s,P=[...s.pool],K=[...s.breaks],rd=s.round,mine=st.mine.map(m=>({...m}));
+ const w0=s.wild.map(w=>w.pos),ev=playRound(s,mine,p),w1=s.wild.map(w=>w.pos);
+ st.last=ev.filter(e=>e.target||e.end||['bellow','horn','taunt','recover'].includes(e.type)).map(e=>[e.beat<BEATS?e.beat+1:'end',say(e)]);
+ s.wild.forEach((w,i)=>w.pos=w0[i]);busy=true;const ov=s.over;s.over=null;fight();s.over=ov;s.wild.forEach((w,i)=>w.pos=w1[i]);st.mine=s.mine.map(m=>({...m}));
+ $('lastw').hidden=true;pools(P,K);$('rn').textContent=rd;$('mt').innerHTML=`<b>${PLAN[p][0]}!</b>`;await wait(450);if(me!==run)return;
+ const where={};mine.forEach(m=>where[m.id]=m.pos);w0.forEach((q,i)=>where['e'+i]=q);
+ for(let b=0;b<=BEATS;b++){const E=ev.filter(e=>e.beat===b);if(!E.length)continue;$('bt').textContent=b<BEATS?`Beat ${b+1} of ${BEATS}`:'';
+  for(let i=0;i<E.length;){$('gf').innerHTML='';
+   // quiet moves happen together, anything that matters gets the stage to itself
+   const g=[];while(i<E.length&&PASS.includes(E[i].type))g.push(E[i++]);
+   if(g.length){await Promise.all(g.filter(e=>e.path).map(e=>{where[e.key]=e.path.at(-1);return go(e.key,e.from,e.path,520)}));if(me!==run)return;if(!g.some(e=>e.path))await wait(120);continue}
+   const e=E[i++],foe=e.side?0:1;
+   if(e.type==='recover'){pools(e.pool,e.breaks);if(!quiet)$('mt').innerHTML=say(e);await wait(520);if(me!==run)return;continue}
+   if(!quiet&&(e.target||e.end||e.type!=='watch'&&e.type!=='brace'))$('mt').innerHTML=say(e);
+   if(e.type==='charge'){cls(e.key,'shake',330);over(where[e.key],e.kick?'Kick!':'Charge!');await wait(330);if(me!==run)return;$('gf').innerHTML='';
+    let from=e.from,j=0;for(const x of e.slips){const seg=e.path.slice(j,x.i);await go(e.key,from,seg,90*seg.length);if(me!==run)return;if(seg.length){from=seg.at(-1);j=x.i}
+     if(x.burrow){el[x.key].style.opacity=0;put(x.key,x.to);ringAt(x.to);await wait(140);el[x.key].style.opacity=1}else await go(x.key,x.from,[x.to],160);if(me!==run)return;where[x.key]=x.to;over(x.to,'Dodged')}
+    const seg=e.path.slice(j);await go(e.key,from,seg,95*seg.length);if(me!==run)return;if(e.path.length)where[e.key]=e.path.at(-1)}
+   if(e.type==='dive'){cls(e.key,'up',200);await go(e.key,e.from,e.path,330);if(me!==run)return;where[e.key]=e.path[0]}
+   if(e.type==='nip')cls(e.key,'shake',300);
+   if(e.type!=='charge')for(const x of e.slips||[]){if(x.burrow){put(x.key,x.to);ringAt(x.to)}else await go(x.key,x.from,[x.to],200);if(me!==run)return;where[x.key]=x.to;over(x.to,'Dodged')}
+   if(e.dmg){const t=e.target;ringAt(where[t]);cls(t,'hurt');if(e.push!==undefined){go(t,where[t],[e.push],180);where[t]=e.push}over(where[t],'−'+(e.dmg+(e.slam||0)),'fl',-56,'#dd3516');if(e.broke)over(where[t],'Broken!','fl',-104)}
+   if(e.end==='crash'){ringAt(e.into);cls(e.key,'hurt');over(where[e.key],'−'+e.self,'fl',-56,'#dd3516');if(e.broke)over(where[e.key],'Broken!','fl',-104)}
+   if(WORD[e.type]){over(where[e.key],WORD[e.type]);if(['bellow','taunt'].includes(e.type))ringAt(where[e.key]);if(e.type==='horn')cls(e.key,'shake',330)}
+   pools(e.pool,e.breaks);await wait(e.dmg||e.end==='crash'?900:e.type==='watch'||e.type==='brace'?220:480);if(me!==run)return}
+  await wait(120);if(me!==run)return}
+ busy=false;fight()}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-f]');if(b){st.f=+b.dataset.f;setup()}};
+$('ros').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const id=b.dataset.b,i=st.squad.indexOf(id);if(i>=0)st.squad.splice(i,1);else if(st.squad.length<4)st.squad.push(id);setup()};
+$('go').onclick=start;$('quit').onclick=()=>{run++;busy=false;st.s=null;setup()};
+$('sq').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||busy)return;const i=st.mine.findIndex(m=>m.id===b.dataset.s);if(i>=0)st.sel=i;else st.mine[st.sel].id=b.dataset.s;fight()};
+$('pls').onclick=e=>{const b=e.target.closest('[data-p]');if(b)play(b.dataset.p)};
+$('gs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||busy)return;const G=['',...WK],i=+b.dataset.g;st.guess[i]=G[(G.indexOf(st.guess[i])+1)%4];fight()};
+$('end').onclick=e=>{if(e.target.closest('[data-e]')){st.s=null;setup();scrollTo(0,0)}};
+const tap=e=>{if(busy||!st.s||st.s.over)return;const h=e.target.closest('[data-h]'),u=e.target.closest('[data-u]');if(u)st.sel=+u.dataset.u;else if(h)st.mine[st.sel].pos=+h.dataset.h;else return;fight()};
+$('map').onclick=tap;$('map').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(e)}};
+const hd=()=>{$('spd').textContent='Speed: '+speed.toLowerCase();$('txt').textContent=quiet?'Show text':'Hide text';$('txt').setAttribute('aria-pressed',quiet);$('map').classList.toggle('quiet',quiet)};
+$('txt').onclick=()=>{quiet=!quiet;hd();if(st.s&&!busy)fight();else if(quiet)$('mt').textContent=''};
+$('spd').onclick=()=>{const k=Object.keys(SP);speed=k[(k.indexOf(speed)+1)%3];hd();try{localStorage.setItem('plains-speed',speed)}catch{}};
+function boot(d){if(d&&d.squad)st=d;hd();st.s?fight():setup()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>st);if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}</script>
+</body></html>

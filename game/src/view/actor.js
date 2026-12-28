@@ -1,0 +1,98 @@
+// One beast on the stage. It mixes the pose for this moment from its body language and draws it with its rig.
+import { TAU, mix, clamp, rand, pick } from '../core/math.js';
+import { SLANT } from './layout.js';
+import { RIGS, FLASH } from './rigs/index.js';
+import { bodyOf } from '../body/index.js';
+import { KINDS } from '../rules/index.js';
+
+const FOOT = 16;   // beasts stand a little below the middle of their hex
+
+export class Actor {
+  constructor({ key, kind, side, hex = 0, x = 0, y = 0, label = '' }) {
+    Object.assign(this, { key, kind, side, hex, x, y, label });
+    this.rig = RIGS[KINDS[kind].species];
+    this.look = side === 1 ? this.rig.looks.wild : this.rig.looks[kind] || this.rig.looks.wild;   // every wild beast of a species shares one coat
+    this.pose = { ...this.rig.rest };
+    this.face = this.flip = side === 1 ? -1 : 1;
+    this.px = x; this.py = y;
+    this.z = 0; this.ox = 0; this.oy = 0; this.sink = 0; this.flash = 0; this.alpha = 1;
+    this.air = !!KINDS[kind].flies;
+    this.t = rand(0, 20); this.phase = Math.random(); this.beat = 0;
+    this.gait = null; this.clip = null; this.state = null;
+    this.rest = rand(300, 1400);     // until the next fidget
+    this.threat = null; this.missing = 0; this.tight = 0; this.worked = 0;
+  }
+  get dir() { return this.face; }
+  mouth() { const m = this.rig.mouth; return { x: this.x + this.ox + m.x * this.face, y: this.y + this.oy + FOOT, z: m.z + this.z }; }
+  foot() { return { x: this.x + this.ox, y: this.y + this.oy + FOOT }; }
+  turnTo(x) { if (Math.abs(x - this.x) > 4) this.face = x > this.x ? 1 : -1; }
+
+  // `mark` plays a sound or an effect at a moment of a movement. The stage provides it.
+  update(dt, settings, mark) {
+    if (!dt) return;
+    const s = dt / 1000, { shown, voice } = bodyOf(this.kind, settings.get('body'));
+    this.t += s;
+    const p = { ...this.rig.rest };
+    const moved = Math.hypot(this.x - this.px, (this.y - this.py) / SLANT);
+    this.px = this.x; this.py = this.y;
+    let rate = 13;
+
+    if (this.gait) {
+      const before = this.phase;
+      this.phase += moved / this.gait.stride;
+      this.gait.pose(p, this.phase * TAU, this);
+      rate = 34;
+      for (const b of this.gait.beats) if (Math.floor(this.phase - b) > Math.floor(before - b)) mark(this, { ...this.gait.step, ...(this.steps && { sound: this.steps.sound, power: this.steps.power }) });
+    } else {
+      (this.state && shown.states[this.state] || shown.idle)(p, this.t, this);
+      if (!this.clip && !this.state) this.fidget(dt, shown, voice, mark);
+    }
+    if (this.clip) {
+      const c = this.clip, before = c.t;
+      c.t += dt;
+      for (const m of c.marks) if (m.at * c.ms >= before && m.at * c.ms < c.t) mark(this, m);
+      c.pose?.(p, clamp(c.t / c.ms), this);
+      rate = c.rate || 26;
+      if (c.t >= c.ms) this.clip = null;
+    }
+
+    const k = 1 - Math.exp(-rate * s);
+    for (const key in p) this.pose[key] = mix(this.pose[key], p[key], k);
+    this.flip = mix(this.flip, this.face, 1 - Math.exp(-(shown.turn || 16) * s));
+    this.flash = Math.max(0, this.flash - s * 9);
+    shown.float?.(this, s);
+  }
+
+  // Small things it does while nothing happens. The rhythm is part of the personality.
+  fidget(dt, shown, voice, mark) {
+    const v = voice.pulse;
+    if (v) {
+      this.beat += dt;
+      if (this.beat >= v.ms) { this.beat = 0; v.marks.forEach(m => mark(this, shown === voice ? m : { sound: m.sound, power: m.power })); }
+    }
+    this.rest -= dt;
+    if (this.rest > 0 || !voice.fidgets.length) return;
+    this.rest = rand(...voice.every);
+    const f = pick(voice.fidgets);
+    // with body language off only the sound is left
+    this.start(shown === voice ? f : { ms: f.ms, marks: (f.marks || []).filter(m => m.sound).map(m => ({ at: m.at, sound: m.sound, power: m.power })) });
+  }
+  start(clip) { this.clip = { ...clip, marks: clip.marks || [], t: 0 }; }
+
+  draw(ctx) {
+    const f = this.foot(), k = this.rig.scale;
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.translate(f.x, f.y - this.z);
+    if (this.sink > 0) { ctx.beginPath(); ctx.rect(-90, -160, 180, 160); ctx.clip(); ctx.translate(0, this.sink * (this.rig.tall + 14)); }
+    ctx.scale((Math.abs(this.flip) < 0.08 ? 0.08 * this.face : this.flip) * k, k);
+    this.rig.draw(ctx, this.pose, this.flash > 0.35 ? FLASH : this.look);
+    ctx.restore();
+  }
+  drawShadow(ctx) {
+    if (this.sink > 0.9) return;
+    const f = this.foot(), k = clamp(1 - this.z / 190, 0.45);
+    ctx.fillStyle = `rgba(42,21,11,${0.3 * this.alpha * (0.5 + k / 2)})`;
+    ctx.beginPath(); ctx.ellipse(f.x, f.y, this.rig.scale * 66 * k * (1 - this.sink), 12 * k, 0, 0, TAU); ctx.fill();
+  }
+}
