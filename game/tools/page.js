@@ -180,9 +180,12 @@ export function fits() {
   return [...new Set(out)];
 }
 
+// what is still coming in is measured where it ends up, or it would look cut off now and then
+const arrive = () => { for (const a of document.getAnimations()) if (a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity) a.finish(); };
+
 // Goes through every screen at the current size.
 export async function look(id = language()) {
-  const was = language(), out = { size: `${innerWidth} by ${innerHeight}`, language: id }, note = k => { out[k] = { ...words(), fits: fits() }; };
+  const was = language(), out = { size: `${innerWidth} by ${innerHeight}`, language: id }, note = k => { arrive(); out[k] = { ...words(), fits: fits() }; };
   // the map learns the size of the window a moment later
   for (let i = 0; i < 40 && world.camera.view.w !== innerWidth; i++) await new Promise(r => setTimeout(r, 50));
   const { roam, home, open, panel } = globalThis.game; speak(id); home(); await run(100); note('the main menu');

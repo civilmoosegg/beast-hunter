@@ -331,3 +331,9 @@ Newest at the bottom.
 - The fight is shut until six kinds are caught, with a dot for each. Trying it makes the other door shake, instead of explaining it.
 - Passing the pointer over a shadow in the squad played the demo of a beast that hadn't been caught, and "One of each" showed the coats of all three bison. Now neither does.
 - The way back goes one step at a time: from the fight to the squad, and from there to the menu.
+
+**69. What moves was measured on its way.** Three things came from the same place, and the screen check found them only now and then.
+
+- On a sideways phone, the bar with the squad covered the lowest row of the map. The map made room for the bar when it was still sliding in, 40 pixels lower. Now it counts where the bar ends up.
+- In the wild area on a tall phone, the name of the step went off both sides for a moment. Two animations had the same name, and the one that bounces had replaced the calm one. A test keeps names from being repeated.
+- The screen check now waits for everything to arrive before measuring it.

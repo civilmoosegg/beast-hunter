@@ -17,6 +17,14 @@ const SRC = fileURLToPath(new URL('../src/', import.meta.url));
 const files = readdirSync(SRC, { recursive: true }).filter(f => f.endsWith('.js')).map(f => f.replaceAll('\\', '/'));
 const importsOf = f => [...readFileSync(join(SRC, f), 'utf8').matchAll(/from '(\.[^']+)'/g)].map(m => relative(SRC, join(SRC, f, '..', m[1])).replaceAll('\\', '/'));
 
+test('no two animations of the page share a name: the last one would replace the other everywhere', () => {
+  const css = fileURLToPath(new URL('../css/', import.meta.url));
+  for (const f of readdirSync(css).filter(f => f.endsWith('.css'))) {
+    const names = [...readFileSync(join(css, f), 'utf8').matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1]);
+    assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), [], f);
+  }
+});
+
 // Movements the cues ask for by name. Optional ones are skipped when a body doesn't have them.
 const NEEDED = ['windup', 'miss', 'strike', 'hurt', 'slip', 'stagger', 'brace', 'recover', 'arrive', 'provoked'];
 const EXTRA = { bison: ['smash', 'horn', 'bellow', 'watch'], vulture: ['grounded', 'rise', 'toss', 'settle'], dog: ['pop', 'chatter', 'taunt'] };
