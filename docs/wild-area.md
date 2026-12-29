@@ -96,7 +96,8 @@ It keeps an animal still for a while, to observe it or to put a token on it, and
 - **It changes nothing else.** In a fight, wild beasts of a kind you have caught still look like any other.
 - You can come back whenever you want.
 - For whoever has played before, a setting makes every beast available. It wasn't in the plan: without it, whoever already plays would lose their beasts.
-- **Whoever has fewer than six starts here,** and the start screen shows the ones that are missing as shadows.
+- **The main menu is the first screen, and this is always open in it.** The fight is shut until there are six, and its button says how many there are. Choosing the opponents and the squad comes after it.
+- **What hasn't been caught is never given away:** where the squad is chosen it is a shadow, without its demo, and the herd to fight only shows the coats of those the player has.
 
 ## On the screen
 

@@ -325,3 +325,9 @@ Newest at the bottom.
 
 - Whoever goes to a place waits until it is empty. In 120 rounds of fights, two beasts stood in the same spot for 112 seconds before these two changes, and now it is less than one. In 12 minutes of the wild area it went from 34 seconds to a tenth of one.
 - Beats take the same as before.
+
+**68. A main menu.** The game started in the wild area, and everything else shared one screen. Now it starts in a menu with two doors that look different: the wild area in the ship's violet, and the fight in red. Opponents and squad come after the second one.
+
+- The fight is shut until six kinds are caught, with a dot for each. Trying it makes the other door shake, instead of explaining it.
+- Passing the pointer over a shadow in the squad played the demo of a beast that hadn't been caught, and "One of each" showed the coats of all three bison. Now neither does.
+- The way back goes one step at a time: from the fight to the squad, and from there to the menu.

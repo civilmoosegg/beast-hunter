@@ -44,7 +44,7 @@ How a beast is introduced, instead of a paragraph. A small looping scene in thre
 
 ## How to check
 
-The game has to be running (see `CLAUDE.md`). Work in your own browser tab, not the user's, and don't change its settings: they are saved for the user too.
+The game has to be running (see `CLAUDE.md`). Work in your own browser tab and at an address of your own, like `http://test.localhost:8123`. Settings and caught beasts are saved for each address, and `localhost:8123` has the user's.
 
 1. In the console: `window.t = await import('/tools/page.js'); await t.look()`. It goes through every screen, counts the words, lists the sentences and finds what is cut off, covered, off the screen or too small to tap.
 2. Do it at three sizes: **1280 by 800, 390 by 844 and 844 by 390.** Reload after changing the size. If a word changed, also in Spanish, with `t.look('es')`: its words are longer, and that is where things stop fitting.

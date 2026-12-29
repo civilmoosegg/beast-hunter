@@ -29,7 +29,7 @@ export const hex = (c, r) => r * world.map.cols + c;
 
 // places: [id, column, row]. level: 'regular', 'medium' or 'boss'
 export async function start(herd, squad = ['r', 'd', 'p2', 'w', 't', 's'], places = [], level = 'regular') {
-  leave(); fight.leave(); $('setup').hidden = true; $('quit').hidden = false;
+  globalThis.game.open('fight');
   fight.start({ herd, squad, level });
   for (const [id, c, r] of places) { fight.pick(id); fight.choose(hex(c, r)); }
   await run(700);
@@ -160,7 +160,7 @@ export function fits() {
   const out = [], box = e => e.getBoundingClientRect(), name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = innerWidth, H = innerHeight;
   const over = $('options'), o = box(over);
   if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
-  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,#watch,#step div')].filter(seen);
+  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,#watch,#step div,#menu h1,#doors button,#roster button')].filter(seen);
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
     if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || a.id === 'end' || b.id === 'end') return;      // tabs that hang from a bar, and the result on top of everything
@@ -185,8 +185,8 @@ export async function look(id = language()) {
   const was = language(), out = { size: `${innerWidth} by ${innerHeight}`, language: id }, note = k => { out[k] = { ...words(), fits: fits() }; };
   // the map learns the size of the window a moment later
   for (let i = 0; i < 40 && world.camera.view.w !== innerWidth; i++) await new Promise(r => setTimeout(r, 50));
-  speak(id); leave();
-  fight.leave(); $('setup').hidden = false; $('quit').hidden = true; await run(100); note('choosing the squad');
+  const { roam, home, open, panel } = globalThis.game; speak(id); home(); await run(100); note('the main menu');
+  open('squad'); await run(100); note('choosing the squad');
   $('gear').click(); note('settings'); $('gear').click();
   await start(['restless', 'wary', 'dominant']); note('placing, nothing in hand');
   fight.pick('d'); fight.choose(hex(3, 3)); await run(300); note('placing, a beast in hand');
@@ -203,11 +203,10 @@ export async function look(id = language()) {
   while (!fight.state.fight.over) { placeAnywhere(); await round(); }
   note('the end');
   // the wild area: only its panel is filled in, so nothing that is remembered changes
-  const { roam, home, panel } = globalThis.game, three = k => Object.keys(TRAITS[k]).slice(0, 3); roam(); await live(3000); note('wild, nobody observed');
+  const three = k => Object.keys(TRAITS[k]).slice(0, 3); roam(); await live(3000); note('wild, nobody observed');
   for (const n of [1, 2, 3]) { panel.step(n, 3000, n === 2 && { x: innerWidth / 2, y: innerHeight / 2 }); for (const a of $('step').getAnimations({ subtree: true })) { a.pause(); a.currentTime = 1000; } note('wild, step ' + n + ' begins'); panel.step(n, 0); }
  
   for (const k of Object.keys(KINDS)) { panel.step(2, 0); panel.watch(k, three(k)); await hop(); note('wild, observing ' + k); panel.step(3, 0); panel.bet(k, three(k), 3); await hop(); note('wild, betting on ' + k); }
-  panel.caught('territorial'); await hop(); note('wild, caught'); panel.lost(); await hop(); note('wild, lost'); home();
-  fight.leave(); $('setup').hidden = false; $('quit').hidden = true; speak(was);
+  panel.caught('territorial'); await hop(); note('wild, caught'); panel.lost(); await hop(); note('wild, lost'); home(); speak(was);
   return { ...out, errors: await drawn() };
 }

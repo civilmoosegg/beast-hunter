@@ -95,6 +95,7 @@ export const WILDS = {
 
 // --- the screen around the map. index.html asks for some of these by name ---
 export const UI = {
+  name: 'Beast hunter', menu: 'Main menu',
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
   wilds: 'The wild area. Hold on to an animal to observe it. Arrow keys move the map, plus and minus zoom, and the space bar presses in the middle.', caught: 'Caught', all: 'All beasts unlocked', 
   settings: 'Settings', language: 'Language', speed: 'Speed', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',

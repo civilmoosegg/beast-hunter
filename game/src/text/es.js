@@ -88,6 +88,7 @@ export const WILDS = {
 
 // --- the screen around the map ---
 export const UI = {
+  name: 'Beast hunter', menu: 'Menú principal',
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
   wilds: 'La zona salvaje. Mantén presionado un animal para observarlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Todas las bestias', 
   settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',

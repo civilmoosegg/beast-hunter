@@ -46,6 +46,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **Doing nothing can be a behavior too,** when it is part of who a beast is.
 - **The bet answers at the end, all at once.** Until then a token can be taken back, so it is worth thinking about.
 - **Being wrong costs the animals, not what you learned.** They run away, and if you find one again its cards are still there.
+- **The main menu has two doors:** the wild area, and fighting. Opponents and squad are chosen behind the second one, and nothing there shows the coat or the demo of a beast that hasn't been caught.
 - **Breaking the herd takes six kinds you have caught,** because that is what a squad takes. Other games will ask for other numbers.
 - **What you have caught changes nothing in a fight.** Wild beasts still look alike there. If a caught kind showed itself, the mystery would be over before the first real fight.
 

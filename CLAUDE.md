@@ -15,7 +15,8 @@ Read `docs/decisions.md` first, then `docs/next-steps.md` for the current task.
 
 - Play: double-click `game/play.cmd`, or `node game/serve.js --open`. It opens http://localhost:8123.
 - Online: https://civilmoosegg.github.io/beast-hunter/. **Every push to `main` goes live there** once the tests pass (`.github/workflows/publish.yml`). Work on a branch.
-- **The first visit starts in the wild area,** and fights open with six kinds caught. The settings have a switch that unlocks every beast.
+- **It starts in the main menu:** the wild area is always open, and fights open with six kinds caught. The settings have a switch that unlocks every beast.
+- To try things in a browser, use an address of your own, like http://test.localhost:8123. What the player has caught is saved for each address, and http://localhost:8123 is the user's.
 - Workshop, every movement and sound on its own: http://localhost:8123/workshop.html
 - Test: `node game/tools/check.js`, every test side by side in about half a minute. Run it after every change.
 - Measure: `node game/tools/balance.js --against HEAD` for the whole game, `node game/tools/beast.js thrower` for one beast.
