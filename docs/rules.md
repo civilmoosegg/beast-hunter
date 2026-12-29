@@ -115,7 +115,7 @@ Each hit that lands gives its side 1 bravery. A prairie dog's two bites give 2, 
 - **Nobody says so.** You can investigate one you are certain of, which just shows it, be broken, or work it out from the numbers. Until you are certain of what an animal is, nothing even says there is something else to find out.
 - An animal with no values of its own, like the cheeky prairie dog, has nothing to find out.
 
-**The numbers aren't decided:** how much they can differ (`vary`), and the total, which is where a formula with the number of animals and the goal would go (`total` in `shifts.js`).
+**The numbers aren't decided:** how much they can differ (`vary`), and the total (`total` in `shifts.js`), which can depend on the number of animals and the goal. It doesn't have to make every fight fair: only the campaign has to be.
 
 ## Charging
 
@@ -172,7 +172,7 @@ The simulated player names a beast once it has seen it do something only its kin
 | *Two dominant, one restless* | *14%* | Never at random |
 | *Two restless, one dominant* | *15%* | Never at random |
 
-**A herd won less than 40% or more than 85% of the time, or that runs out of rounds in more than one fight in four, never comes up at random.** Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one could come back.
+**A herd won less than 40% or more than 85% of the time, or that runs out of rounds in more than one fight in four, never comes up at random, for now.** It was [decided](decisions.md) that random battles don't have to be fair, only the campaign, so this can go. Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one could come back.
 
 An unknown herd averages 66%, so both choices on the start screen together give 64%. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
 

@@ -63,7 +63,7 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 ## Known weak spots
 
-A regular fight is won 62% of the time, and 64% when nobody differs from its default values. What stays outside its limits, and waits for a decision:
+A regular fight is won 62% of the time, and 64% when nobody differs from its default values. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
 
 - **How the herd differs in each fight has numbers that nobody has chosen yet.** With them 12% of fights run out of rounds, over the limit of 10%, almost only because of a wary bison that gives 1 more with each bellow. What to decide is in [Balance that follows the round](parked.md#balance-that-follows-the-round). The rest of this list was measured without it.
 

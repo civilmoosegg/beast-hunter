@@ -367,3 +367,8 @@ Newest at the bottom.
 - Somebody who investigates every round has nobody left in 29% of the stops, instead of 56%.
 - A wary bison with 1 more is the hardest thing that can come up, because it adds it to every bellow: 49% won and 25% out of rounds, against 71% and 1% with 1 less.
 - The numbers wait for the designer.
+
+**72. Not every battle can be won.** The designer gave up on a formula that makes every fight fair and enjoyable: there isn't one. The main campaign will be fair, and a random battle can be one that can't be beaten, like some shuffles in solitaire.
+
+- It replaces the rule that hard, easy and slow herds never come up at random. The game still leaves four of the seven out, until that is changed.
+- What it frees: changes of any size in a random battle, and no more beasts changed to rescue one herd.

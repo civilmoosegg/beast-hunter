@@ -7,6 +7,8 @@ description: Measures whether Beast hunter is fair and every beast is worth brin
 
 Every beast should be a reason to build a squad, and none should be in all of them. Every kind of round has a target.
 
+**Only the main campaign has to be fair.** Its fights are checked one by one against the targets below. A random battle can be too hard, or impossible, like some shuffles in solitaire, so a single herd or a single set of changes outside its limits is no problem there. The averages still matter everywhere: they say whether a beast is worth bringing and whether a change made the game better or worse.
+
 If the user asked only how things are, change nothing: measure, report and let them choose.
 
 ## Targets
@@ -73,9 +75,11 @@ Look for one before touching the round. A round that makes up for one beast is w
 
 ### 2. The herds that come up
 
-**A herd outside its limits never comes up at random:** won less than 40% or more than 85% of the time, or out of rounds in more than 25%. It goes in `unfair`, in `game/src/rules/areas.js`. The report keeps measuring it under "Left out of random fights", and says when it could come back. Check it after every change, in both directions.
+**A herd outside its limits doesn't go in the campaign.** Outside means won less than 40% or more than 85% of the time, or out of rounds in more than 25%.
 
-**When one herd gives trouble, leave it out instead of changing several beasts to fix it.** Changing beasts for one herd moves all the others too: a brace that opens after one stop helped two wary bison finish, and made two dominant ones with a restless one too hard. But say how many herds are left. With fewer there is less to find out, and every kind has to be able to come up.
+The herds in `unfair`, in `game/src/rules/areas.js`, don't come up at random either. That is from before random battles were allowed to be impossible, so don't add more to it, and don't change a beast to protect a random battle. The report still measures them, under "Left out of random fights".
+
+**When one herd gives trouble in the campaign, leave it out instead of changing several beasts to fix it.** Changing beasts for one herd moves all the others too: a brace that opens after one stop helped two wary bison finish, and made two dominant ones with a restless one too hard. But say how many herds are left. With fewer there is less to find out, and every kind has to be able to come up.
 
 ### 3. The round
 

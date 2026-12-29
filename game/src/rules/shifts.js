@@ -4,8 +4,8 @@
 import { STATS } from './stats.js';
 import { TUNE } from './tuning.js';
 
-// NOT DECIDED YET. What all of them add up to: above 0 the herd is stronger than by default, and below 0 weaker. This is the place for a
-// formula that keeps a fight fair for any number of animals and any goal. Who has it is the mystery, so only the sum matters here.
+// NOT DECIDED YET. What all of them add up to: above 0 the herd is stronger than by default, and below 0 weaker. It can depend on
+// how many animals there are and on the goal, but it doesn't have to make every fight fair: only the campaign has to be, see docs/decisions.md.
 export const total = ({ herd, goal }) => 0;
 
 // How much one kind can differ by, from the least to the most. Nothing else depends on how big these are: a fight can be given any others.

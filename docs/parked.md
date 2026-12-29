@@ -33,7 +33,9 @@ The designer's idea. Every number in `game/src/rules/stats.js` and `tuning.js` w
 
 **The structure is built,** see [How the herd differs in each fight](rules.md#how-the-herd-differs-in-each-fight): default values for each animal, how each kind differs in a fight, and finding it out with the tool and by being broken. **What is left is choosing the numbers.**
 
-- **What each beast takes, gives and recovers would come from a formula,** with how many animals the other side has and what the goal is, instead of a flat number for a herd we chose beforehand.
+**It doesn't have to make every fight fair.** Only the main campaign has to be, and a random battle can be one that can't be beaten. So a rough rule is enough here, or none, and the campaign can set the changes of each fight by hand: `newFight` takes them as `shifts`.
+
+- **The first idea was that what each beast takes, gives and recovers would come from a formula,** with how many animals the other side has and what the goal is, instead of a flat number for a herd we chose beforehand.
 - **The rally already goes that way:** it depends on how many of its own hear it. But it counts its own side and not the herd, so in a bigger team it gives more.
 - **What changes is part of what you find out.** Decided by the designer. A bite is 2, and in this fight the herd's bites may take 1 more or 1 less. Relearning a number in every fight would be a nuisance if it were just different, but the game is about information, so it is one more thing to discover.
 - **It gives investigating something to do all fight long.** When it only worked on beasts you weren't certain of, somebody who investigated every round had nobody left in 56% of the stops: 18% in round 3, and all of them from round 4 on.
@@ -41,7 +43,7 @@ The designer's idea. Every number in `game/src/rules/stats.js` and `tuning.js` w
 
 To decide, all of it in `stats.js`, `shifts.js` and `tuning.js`:
 
-1. **The total,** `total()` in `shifts.js`. It gets the herd and the goal, and always answers 0. This is where the formula goes.
+1. **The total,** `total()` in `shifts.js`. It gets the herd and the goal, and always answers 0. It could also be a different number each time, now that a random battle can be too hard.
 2. **How far a kind can be from its default value,** `vary`. It is 1. Since investigating shows the number, it can be as big as we like: 12 more works and fits on the screen.
 3. **Whether 1 more is worth the same for every kind.** It isn't today: 1 more is half of a bite and a quarter of a charge, and two animals of the same kind count once.
 4. **Whether a change should be about everything a kind does,** as now, or about one of its attacks, or something else, like how far it goes.
