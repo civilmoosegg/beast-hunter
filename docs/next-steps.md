@@ -27,7 +27,7 @@ Then play it, and even better, watch somebody who has never seen it:
 
 After that, one at a time:
 
-1. **Wild prairie dogs and vultures.** The rules, movements and tests already cover them, so it is a line in `game/src/rules/areas.js`. The texts and the names still say "bison" for every wild beast.
+1. **Wild prairie dogs and vultures.** The rules, movements and tests already cover them, so it is a line in `game/src/rules/areas.js`. The texts and the names still say "bison" for every wild beast. The nimble one and the finisher have no coat of their own, so finding out what they are wouldn't show: they need one first.
 2. **More behaviors and actions,** then balance all of them together.
 
 ## Also now: let people in
