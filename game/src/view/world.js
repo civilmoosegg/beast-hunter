@@ -102,7 +102,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
         const near = w.side(1 - a.side).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
         a.threat = near ? near.x : a.x + a.face;
         if (waits && a.rest > 160) a.rest = rand(0, 160);      // always in the middle of something, so it shows that time still goes by
-        a.update(dt * paceOf(a), settings, w.mark);
+        a.update(dt * paceOf(a), settings, w.mark, dt);
       }
       props.update(dt, [...actors.values(), ...ghosts.values()]); fx.update(dt, pace); dials.update(dt); camera.update(real); visitor.update(real);
     },

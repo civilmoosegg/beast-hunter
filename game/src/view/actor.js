@@ -36,7 +36,8 @@ export class Actor {
   turnTo(x) { if (Math.abs(x - this.x) > 4) this.face = x > this.x ? 1 : -1; }
 
   // `mark` plays a sound or an effect at a moment of a movement. The stage provides it.
-  update(dt, settings, mark) {
+  // whole: how much time went by for everybody else, if this one is slowed down. It turns around by that, or it would be seen edge on
+  update(dt, settings, mark, whole = dt) {
     if (!dt) return;
     const s = dt / 1000, { shown, voice } = bodyOf(this.kind, settings.get('body'));
     this.t += s;
@@ -66,7 +67,7 @@ export class Actor {
 
     const k = 1 - Math.exp(-rate * s);
     for (const key in p) this.pose[key] = mix(this.pose[key], p[key], k);
-    this.flip = mix(this.flip, this.face, 1 - Math.exp(-(shown.turn || 16) * s));
+    this.flip = mix(this.flip, this.face, 1 - Math.exp(-(shown.turn || 16) * whole / 1000));
     this.flash = Math.max(0, this.flash - s * 9);
     shown.float?.(this, s);
   }

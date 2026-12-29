@@ -51,6 +51,7 @@ You, in person: a small alien in a saucer, above the plains, whenever it is your
 - **Look:** violet and a cold blue light, rounded, glowing. It is used for the ship, its tools, the frames around what they can be used on, and the names that are certain. Nothing else in the game may use it.
 - **Sound:** pure tones that glide and wobble, with a buzz inside and never any noise. Everything on the plains has noise in it.
 - **The round stops:** the ship flies in, and time winds down until it almost stands still. The beasts are always halfway through some small movement of their own, dust hangs in the air, and what they sound like comes out low and long. Whoever the ship works on wakes up. The rest go on when it leaves. (`SLOW` in `view/world.js`)
+- **Everything turns violet, the beasts too.** Only what the ship is pointed at, or working on, keeps its own colors, whether it is a beast, a tree or the boulder. Names, numbers and whatever is the ship's stay bright.
 - **Any tool:** what it can be used on is framed. The ship flies over to what you chose, and works from right above it.
 - **Investigating:** you press the tool, tap a beast, and a small picture of each kind appears beside it, in its own coat and with a sign of what it does: arrows for charging, waves for calling, a burst for striking. The one you press stays there under a cone of light while a ring goes over the beast twice. Then its name comes up in a violet pill.
   - **Right:** your picture lights up with a tick, the alien hops with its eyes closed, and bravery flies to your side.

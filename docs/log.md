@@ -231,3 +231,6 @@ Newest at the bottom.
 **47. Time almost stops.** When the round stopped, the beasts went on breathing and pawing as if nothing had happened.
 - In about a second time slows down to 7%, and the beasts are caught in the middle of whatever they do. When the ship leaves, it all goes on.
 - The ship never slows down, and neither does the beast it is working on.
+
+**48. Only the chosen one keeps its colors.** While the round is stopped the beasts, the trees and the boulder take the same violet as the ground.
+- The one under the pointer, the one chosen and the one the ship is working on show their own colors, drawn on top of everything else.

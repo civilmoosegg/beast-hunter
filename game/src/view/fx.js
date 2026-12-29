@@ -66,10 +66,11 @@ export function createFx() {
     clear() { list = []; },
     get count() { return list.length; },
 
+    // pass: 'ground' for what lies on it, 'drift' for dust and the like, 'sign' for everything else, on top
     // big: how much to enlarge words on a small screen    left, right: what can be seen, so no word is cut off at the edge
-    draw(ctx, ground, big = 1, { left = -Infinity, right = Infinity } = {}) {
+    draw(ctx, pass, big = 1, { left = -Infinity, right = Infinity } = {}) {
       for (const p of list) {
-        if (p.t < 0 || !!p.ground !== ground) continue;
+        if (p.t < 0 || (p.ground ? 'ground' : DRIFTS.has(p.kind) ? 'drift' : 'sign') !== pass) continue;
         const k = p.t / p.life, y = p.y - p.z;
         ctx.save();
         if (p.kind === 'puff') { ctx.globalAlpha = (1 - k) * (p.alpha ?? 0.85); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, y, p.size, 0, TAU); ctx.fill(); }

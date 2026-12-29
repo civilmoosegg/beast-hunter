@@ -31,3 +31,10 @@ test('dust hangs in the air, and signs go away as always', () => {
   world.actors.clear(); world.fx.dust(0, 0, { n: 6 }); spin(world, clock, 1500); assert.equal(world.fx.count, 6);
   world.fx.clear(); world.fx.word(0, 0, 'x'); spin(world, clock, 1500); assert.equal(world.fx.count, 0);
 });
+
+test('nobody is left halfway through turning around, where it would look as thin as paper', () => {
+  const { world, clock } = setup(true), [a] = cast(world); spin(world, clock, 100);
+  world.visitor.come(true); spin(world, clock, 2500);
+  let thin = 0; for (let i = 0; i < 1200; i++) { spin(world, clock, 16); thin += Math.abs(a.flip) < 0.7; }
+  assert.ok(thin < 60, `it was edge on for ${thin * 16} ms of 19 s`);
+});

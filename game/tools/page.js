@@ -18,6 +18,8 @@ addEventListener('error', e => errors.push(e.message));
 addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
 const warn = console.warn; console.warn = (...a) => { errors.push(a.join(' ')); warn(...a); };
 
+// An error while drawing stops it for good, and it could have happened before this file was here to see it.
+async function drawn() { const was = game.frames; await new Promise(r => setTimeout(r, 400)); if (!document.hidden && game.frames === was) errors.push('nothing is being drawn any more: see the console'); return [...errors]; }
 const hop = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
 export async function run(ms) { for (let t = 0; t < ms; t += 20) { world.update(clock.tick(20), 20); fight.follow(); await hop(); } }
 export const hex = (c, r) => r * world.map.cols + c;
@@ -60,7 +62,7 @@ export async function fights(n = 3) {
     while (!fight.state.fight.over) { placeAnywhere(); await round(pickOne([null, ...Object.keys(TOOLS)])); }
     out.push(`${level}: ${fight.state.fight.over} in ${fight.state.fight.round}`);
   }
-  return { out, errors: [...errors] };
+  return { out, errors: await drawn() };
 }
 
 // Returns how long each demo takes, in seconds.
@@ -150,5 +152,5 @@ export async function look(id = language()) {
   while (!fight.state.fight.over) { placeAnywhere(); await round(); }
   note('the end');
   fight.leave(); $('setup').hidden = false; $('quit').hidden = true; speak(was);
-  return { ...out, errors: [...errors] };
+  return { ...out, errors: await drawn() };
 }

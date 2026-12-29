@@ -1,5 +1,5 @@
 // Draws the world on a canvas, back to front.
-import { TAU } from '../core/math.js';
+import { TAU, mix } from '../core/math.js';
 import { readable } from './layout.js';
 import { createOutlook } from './outlook.js';
 import { plate, turn, stride, sparks, reticle, frame } from './badges.js';
@@ -16,8 +16,8 @@ export function createStage(canvas, world, { ground = true } = {}) {
   // What the screen wants shown on the board. Set by whoever runs the fight.
   // danger: the ways they could charge, each as { from, path }    outlook: what the beast in hand reaches, and where it does best
   // open: choosing the hex under the pointer would do something
-  // aims: hexes the ship can be pointed at    held: the hex of what it has already taken hold of, while it is choosing where to    beasts: it is after beasts, and not trees
-  const board = { aims: null, held: null, beasts: true, lift: null, danger: null, open: false, hover: -1, cursor: -1, selected: null, outlook: null };
+  // aims: hexes the ship can be pointed at    held: the hex of what it has already taken hold of, while it is choosing where to    after: what it is looking for, 'wild', 'mine' or 'things'
+  const board = { aims: null, held: null, after: null, lift: null, danger: null, open: false, hover: -1, cursor: -1, selected: null, outlook: null };
 
   const fit = () => {
     dpr = Math.min(2, globalThis.devicePixelRatio || 1); w = canvas.clientWidth; h = canvas.clientHeight;
@@ -25,6 +25,26 @@ export function createStage(canvas, world, { ground = true } = {}) {
   };
   new ResizeObserver(fit).observe(canvas); fit();
 
+  // While the round waits for the player everything turns violet, the beasts too. Only what the ship is pointed at, or working on, keeps its own colors.
+  let veil, then = 0;
+  const vivid = new Map(), SIDES = { wild: 1, mine: 0 };
+  function dye(draw) {
+    if (!world.visitor.dusk || !canvas.width || !canvas.height) return draw(ctx);
+    veil ??= document.createElement('canvas'); if (veil.width !== canvas.width || veil.height !== canvas.height) { veil.width = canvas.width; veil.height = canvas.height; }
+    const v = veil.getContext('2d'); v.setTransform(1, 0, 0, 1, 0, 0); v.clearRect(0, 0, veil.width, veil.height);
+    v.save(); world.camera.apply(v, dpr); draw(v); v.restore();
+    v.save(); v.globalCompositeOperation = 'source-atop'; world.visitor.drawDusk(v, veil.width, veil.height); v.restore();
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(veil, 0, 0); world.camera.apply(ctx, dpr);
+  }
+  const sought = x => (board.after === 'things' ? !x.rig && !flat(x) : !!x.rig && x.side === SIDES[board.after]);
+  // whether the ship is pointed at it: it has been chosen, or the pointer is on it and nothing has
+  const chosen = x => sought(x) && (board.held !== null ? x.hex === board.held : board.aims?.includes(x.hex) && (x.hex === board.hover || x.hex === board.cursor));
+  // how much of its own color each thing shows, 0 to 1
+  function colors(all, now) {
+    const near = 1 - Math.exp(-Math.min(80, now - then) / 70); then = now;
+    for (const x of all) { const k = mix(vivid.get(x) ?? 0, world.visitor.dusk && (x === world.visitor.job || chosen(x)) ? 1 : 0, near); if (k > 0.01) vivid.set(x, k); else vivid.delete(x); }
+    for (const x of vivid.keys()) if (!all.includes(x)) vivid.delete(x);
+  }
   const tint = (hex, color) => { patch(ctx, world.layout.spot(hex)); ctx.fillStyle = color; ctx.fill(); };
   const calm = () => world.settings.calm?.(), danger = createLanes(world.layout, { fill: '#cf3a10', edge: '#ffd877', calm });
   function drawBoard() {
@@ -84,21 +104,25 @@ export function createStage(canvas, world, { ground = true } = {}) {
       const actors = [...world.actors.values()], ghosts = [...world.ghosts.values()];
       world.props.all.filter(flat).forEach(p => drawProp(ctx, p));
       ghosts.forEach(ghost);
-      if (board.lift) { const p = world.props.all.find(x => x.kind === board.lift.kind); ctx.save(); ctx.globalAlpha = 0.6; drawProp(ctx, { ...p, ...world.layout.spot(board.lift.hex), jolt: 0, z: 0, fade: 0.6 }); ctx.restore(); }
-      if (world.visitor.dusk) { ctx.setTransform(1, 0, 0, 1, 0, 0); world.visitor.drawDusk(ctx, canvas.width, canvas.height); world.camera.apply(ctx, dpr); }
       actors.forEach(a => { ring(a); a.drawShadow(ctx); });
+      if (world.visitor.dusk) { ctx.setTransform(1, 0, 0, 1, 0, 0); world.visitor.drawDusk(ctx, canvas.width, canvas.height); world.camera.apply(ctx, dpr); }
+      if (board.lift) drawProp(ctx, { ...world.props.all.find(x => x.kind === board.lift.kind), ...world.layout.spot(board.lift.hex), jolt: 0, z: 0, fade: 0.6 });      // where it would go
       board.aims?.forEach(p => { const at = world.layout.spot(p); ctx.save(); ctx.translate(at.x, at.y + 14); reticle(ctx, performance.now(), p === board.hover || p === board.cursor, board.held !== null); ctx.restore(); });
-      world.fx.draw(ctx, true);
-      const things = [...world.props.all.filter(p => !flat(p)).map(p => ({ y: p.y + (p.z > 4 ? 400 : 14), draw: () => drawProp(ctx, p) })), ...[...ghosts, ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: () => a.draw(ctx) }))];
-      things.sort((a, b) => a.y - b.y).forEach(t => t.draw());
+      world.fx.draw(ctx, 'ground');
+      const stands = world.props.all.filter(p => !flat(p)), waits = world.visitor.waits;
+      const things = [...stands.map(p => ({ y: p.y + (p.z > 4 ? 400 : 14), draw: c => drawProp(c, p) })), ...[...(waits ? [] : ghosts), ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: c => a.draw(c) }))].sort((a, b) => a.y - b.y);
+      dye(c => { things.forEach(t => t.draw(c)); world.fx.draw(c, 'drift'); });
+      colors([...actors, ...stands], performance.now());
+      for (const [x, k] of vivid) if (x.rig) { ctx.save(); ctx.globalAlpha = k; ring(x); ctx.restore(); const { alpha } = x; x.alpha = alpha * k; x.draw(ctx); x.alpha = alpha; } else drawProp(ctx, { ...x, fade: x.fade * k });
+      if (waits) ghosts.forEach(a => a.draw(ctx));
       [...ghosts, ...actors].forEach(label);
       actors.forEach(number);
-      world.fx.draw(ctx, false, readable(world.camera.scale, 20, 13), { left: world.camera.toWorld(0, 0).x, right: world.camera.toWorld(w, 0).x });
+      world.fx.draw(ctx, 'sign', readable(world.camera.scale, 20, 13), { left: world.camera.toWorld(0, 0).x, right: world.camera.toWorld(w, 0).x });
       actors.forEach(a => { if (a.tazed) { const f = a.foot(); ctx.save(); ctx.translate(f.x, f.y - a.z); sparks(ctx, performance.now(), a.rig.tall); ctx.restore(); } });
-      const now = performance.now(), aimed = hex => (board.held === null ? board.aims?.includes(hex) : hex === board.held), over = hex => hex === board.hover || hex === board.cursor || hex === board.held;
+      const now = performance.now(), aimed = x => sought(x) && (board.held === null ? board.aims?.includes(x.hex) : x.hex === board.held), over = hex => hex === board.hover || hex === board.cursor || hex === board.held;
       const around = (x, y, hex, tall, wide) => { ctx.save(); ctx.translate(x, y); frame(ctx, now, tall, over(hex), wide); ctx.restore(); };
-      actors.forEach(a => { if (board.beasts && aimed(a.hex)) { const f = a.foot(); around(f.x, f.y - (a.z > 20 ? a.z : 0), a.hex, a.rig.tall); } });
-      world.props.all.forEach(p => { if (!board.beasts && !flat(p) && aimed(p.hex)) around(p.x, p.y + 20, p.hex, p.kind === 'tree' ? 136 : 92, 68); });
+      actors.forEach(a => { if (aimed(a)) { const f = a.foot(); around(f.x, f.y - (a.z > 20 ? a.z : 0), a.hex, a.rig.tall); } });
+      world.props.all.forEach(p => { if (aimed(p)) around(p.x, p.y + 20, p.hex, p.kind === 'tree' ? 136 : 92, 68); });
       world.visitor.draw(ctx);
       world.dials.draw(ctx);
     },

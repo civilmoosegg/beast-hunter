@@ -49,11 +49,12 @@ document.addEventListener('visibilitychange', () => (document.hidden ? sound.pau
 
 let last = performance.now();
 requestAnimationFrame(function frame(now) {
-  const real = Math.min(50, now - last); last = now;
+  const real = Math.max(0, Math.min(50, now - last)); last = now;      // the first frame can say it began before this did
   const dt = clock.tick(real);
   world.update(dt, real); fight.follow(); portraits.update(real); setup.update(real); demos.setup.update(real); demos.hint.update(real); stage.draw();
+  game.frames++;
   requestAnimationFrame(frame);
 });
 
 // for poking around in the browser console
-globalThis.game = { world, fight, settings, sound, clock, demos, speak, language };
+globalThis.game = { frames: 0, world, fight, settings, sound, clock, demos, speak, language };

@@ -107,8 +107,8 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     if (!v && on && !Object.keys(st.fight.names).length) for (const a of world.actors.values()) a.turn = 0;
     board.danger = on ? lanes(st.fight) : null;
     board.aims = v?.act ? aims(v.s, v.act).map(a => a.hex) : null;
-    board.beasts = v?.act?.type !== 'haul';
-    board.held = v?.act?.target === undefined ? null : board.beasts ? v.s.now.find(u => u.key === v.act.target).pos : v.s.solids[v.act.target];
+    board.after = v?.act ? { haul: 'things', pull: 'mine' }[v.act.type] ?? 'wild' : null;
+    board.held = v?.act?.target === undefined ? null : board.after !== 'things' ? v.s.now.find(u => u.key === v.act.target).pos : v.s.solids[v.act.target];
     board.selected = on ? st.selected : null;
     look();
     world.camera.insets = hud.insets();
