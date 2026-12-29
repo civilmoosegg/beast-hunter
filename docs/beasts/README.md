@@ -37,7 +37,7 @@ The predictability you exploited as its enemy becomes the reliability you count 
 
 ## Catching
 
-- You catch the individual you met, with the personality it showed. A second bison is worth hunting because it may be a different one.
+- You catch a personality in [the wild area](../wild-area.md), by knowing it well enough to find others like it. A second bison is worth watching because it may be a different one.
 - You keep the ones you like. A beast can be perfect for one win condition and weak for another, so a varied collection has value.
 
 ## Template

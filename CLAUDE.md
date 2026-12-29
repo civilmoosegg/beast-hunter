@@ -15,6 +15,7 @@ Read `docs/decisions.md` first, then `docs/next-steps.md` for the current task.
 
 - Play: double-click `game/play.cmd`, or `node game/serve.js --open`. It opens http://localhost:8123.
 - Online: https://civilmoosegg.github.io/beast-hunter/. **Every push to `main` goes live there** once the tests pass (`.github/workflows/publish.yml`). Work on a branch.
+- **The first visit starts in the wild area,** and fights open with six kinds caught. The settings have a switch that unlocks every beast.
 - Workshop, every movement and sound on its own: http://localhost:8123/workshop.html
 - Test: `node game/tools/check.js`, every test side by side in about half a minute. Run it after every change.
 - Measure: `node game/tools/balance.js --against HEAD` for the whole game, `node game/tools/beast.js thrower` for one beast.
@@ -32,11 +33,11 @@ They hold what has to be true before delivering. Use them without being asked:
 
 ## How the code is split
 
-- `game/src/rules/` holds every rule. It never touches the page and has no randomness: the same choices always give the same round. `playRound()` returns a list of events.
+- `game/src/rules/` holds every rule. It never touches the page and has no randomness: the same choices always give the same round. `playRound()` returns a list of events. In the wild area `createField()` does, one beat at a time, and chance is handed to it.
 - `game/src/cues/` performs those events. It must not decide or change any result.
 - How a personality moves belongs in `game/src/body/`, how a sound is made in `game/src/audio/sounds.js`, and what happens on an event in `game/src/cues/handlers.js`. See `docs/cues.md`.
 - Every word is in `game/src/text/`, in one file for each language. A new word goes in all of them, and the tests say which one is missing. The game is in English and Spanish, and the docs and the code are in English.
-- Modules only talk through their front door, so any of them can be replaced. Only `fight.js` and `main.js` know them all.
+- Modules only talk through their front door, so any of them can be replaced. Only `fight.js`, `wild.js` and `main.js` know them all.
 
 ## Rules for changes
 

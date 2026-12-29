@@ -277,3 +277,10 @@ Newest at the bottom.
 
 **58. The restless bison hits back.** It only did two different things, run and charge, and identifying a beast takes three. Hurt by somebody right beside it, it now gives them one back.
 - With the herd's extra damage on top it took a regular fight from 66% to 48%. It takes 1, whoever does it and however the fight is going, and wins no bravery: 64%.
+
+**59. The wild area is built.** Hold, tap the mark, and bet, in a field of 20 that is dragged and zoomed. What is caught is saved, and fights open with six kinds.
+- Everything in a beat is performed at once. One thing at a time, as in a fight, is far too slow with twenty beasts.
+- With vultures some beats lasted 15 seconds, one animal pecked ten times while everybody stood waiting. Now whoever is hurt twice is left alone at once, and nobody waits for a long fight between others.
+- "Which three are the same?" wasn't always true, because some kinds only have two others in the field. It asks which others are the same.
+- Added without being asked for: a setting that unlocks every beast, or whoever already plays would lose theirs.
+- Leaving in the middle and coming back froze everybody. Playing it in the browser found it, and now a test does.

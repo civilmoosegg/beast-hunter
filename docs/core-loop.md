@@ -2,13 +2,13 @@
 
 ## The loop
 
-**Meet → study → prepare → beat → catch → move on**
+**Meet → study → catch → prepare → beat → move on**
 
-1. **Meet** a beast you don't understand.
-2. **Study** its two or three behaviors: the habits of each, and how to tell which one you're facing.
+1. **Meet** a beast you don't understand, in [the wild area](wild-area.md).
+2. **Study** its behaviors there: watch one until you know which it is, and prove it by finding the others like it. **That catches the kind.**
 3. **Prepare** using what you know and the beasts you already have.
-4. **Beat** it by meeting the win condition of the fight.
-5. **Catch** it, keep it if you like it, and gain its behaviors as tools.
+4. **Beat** a herd by meeting the win condition of the fight. Breaking the herd takes six kinds.
+5. **Use** what you caught: its behaviors are your tools now.
 6. **Move on** to something you don't understand yet.
 
 ## The same loop at each scale

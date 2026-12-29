@@ -1,5 +1,7 @@
 # The map
 
+The map of the fights. The wild area has one of its own, bigger and moved by hand: see [The wild area](wild-area.md).
+
 Beasts move on their own, by personality, in a clearing. You place them, watch, and step in once a round. **How a beast moves is how you recognize it**, so movement does the job that text did before.
 
 It is not a real-time strategy game. Rounds stay, a round stops once for you and never in a hurry, and the whole map fits on one screen.

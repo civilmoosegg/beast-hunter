@@ -4,7 +4,7 @@
 
 The tester found the game chaotic, the animals hard to understand, and fights a matter of throwing things to see what sticks. So before the fights comes a place to learn them: [The wild area](wild-area.md).
 
-Built on 2026-12-29, and nobody has played it yet. Watch somebody who has never seen the game:
+Built on 2026-12-29 on the branch `action-rules`. **Nobody has played it yet,** only a simulated player with a pointer. Watch somebody who has never seen the game:
 
 - Do they understand that they have to hold, and then follow?
 - Do they look at what the animal did, or only at the mark that closes?

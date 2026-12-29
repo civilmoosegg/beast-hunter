@@ -97,7 +97,7 @@ function visit({ seed = 5, caught = [], s = store() } = {}) {
   // from nothing to its three behaviors
   const identify = async key => { await go(key); await live(400000, () => wild.mode === 'bet', hold(key)); free(key); assert.equal(wild.mode, 'bet', `a ${journal.who(key).kind} couldn't be identified`); };
   wild.enter();
-  return { wild, world, journal, told, heard, live, at, go, hold, free, tap, token, identify, send, s, has: name => told.some(x => x[0] === name), here: kind => wild.field.here.filter(h => !kind || h.kind === kind) };
+  return { wild, world, canvas, journal, told, heard, live, at, go, hold, free, tap, token, identify, send, s, has: name => told.some(x => x[0] === name), here: kind => wild.field.here.filter(h => !kind || h.kind === kind) };
 }
 
 test('a beast is observed, identified with three behaviors, bet on, and caught for good', async () => {
@@ -160,4 +160,20 @@ test('when a species is complete it leaves, and the next one comes', async () =>
 
 test('nobody stands waiting for a long fight between others', async () => {
   for (const caught of [BISON, DOGS]) { const v = visit({ seed: 31, caught }), from = v.wild.field.beat; await v.live(60000); const beats = v.wild.field.beat - from; assert.ok(beats >= 12 && beats <= 30, `${beats} beats in a minute`); }
+});
+
+test('the map is dragged, pinched, scrolled and steered, and never leaves the field', async () => {
+  const v = visit({ seed: 7 }), { camera, layout } = v.world, c = v.canvas; await v.live(300);
+  const ground = () => { for (let y = 120; y < 520; y += 20) for (let x = 60; x < 840; x += 20) if ([...v.world.actors.values()].every(a => { const p = v.at(a.key); return Math.hypot(p.x - x, p.y - y) > 130; })) return { x, y }; };
+  const ev = (type, x, y, id = 1) => c['onpointer' + type]({ type: 'pointer' + type, pointerId: id, button: 0, pointerType: 'touch', clientX: x, clientY: y, preventDefault() {} });
+  // what is under the finger stays under it
+  const g = ground(), was = camera.toWorld(g.x, g.y), dx = g.x > 450 ? -60 : 60, dy = g.y > 320 ? -40 : 40; ev('down', g.x, g.y); ev('move', g.x + dx, g.y + dy); const now = camera.toWorld(g.x + dx, g.y + dy); ev('up', g.x + dx, g.y + dy);
+  assert.ok(Math.hypot(now.x - was.x, now.y - was.y) < 1, 'it slipped'); assert.equal(v.wild.gaze.key, null);
+  const s = camera.scale; ev('down', 400, 300); ev('down', 500, 300, 2); ev('move', 350, 300); ev('move', 550, 300, 2); assert.ok(camera.scale > s * 1.5, 'two fingers don\'t bring it closer'); ev('up', 350, 300); ev('up', 550, 300, 2);
+  const wheel = d => c.onwheel({ deltaY: d, clientX: 450, clientY: 300, preventDefault() {} }), at = camera.toWorld(450, 300), z = camera.scale; wheel(100); assert.ok(camera.scale < z); assert.ok(Math.hypot(camera.toWorld(450, 300).x - at.x, camera.toWorld(450, 300).y - at.y) < 40);
+  for (let i = 0; i < 60; i++) wheel(120); assert.ok(layout.width * camera.scale <= 900 && layout.height * camera.scale <= 520, 'the whole field can\'t be seen'); for (let i = 0; i < 90; i++) wheel(-120); assert.ok(camera.scale <= 1.5);
+  for (const [x, y] of [[4000, 4000], [-9000, -9000]]) { camera.pan(x, y); await v.live(100); const p = camera.toWorld(450, 300); assert.ok(p.x > -200 && p.x < layout.width + 200 && p.y > -300 && p.y < layout.height + 300, 'it was lost'); }
+  // the keyboard: the arrows move it, and the space bar holds whoever is in the middle
+  const key = (type, k) => c['onkey' + type]({ key: k, repeat: false, preventDefault() {} }), one = v.here()[0].key; for (let i = 0; i < 40; i++) key('down', '-'); for (let i = 0; i < 12; i++) key('down', '+');
+  assert.ok(await v.live(60000, () => v.wild.gaze.on, () => { const { view } = camera, p = v.at(one), x = p.x - view.w / 2, y = p.y - (view.top + (view.h - view.top - view.bottom) / 2); if (Math.abs(x) > 40) key('down', x > 0 ? 'ArrowRight' : 'ArrowLeft'); if (Math.abs(y) > 40) key('down', y > 0 ? 'ArrowDown' : 'ArrowUp'); if (!v.wild.gaze.key) key('down', ' '); }), 'it can\'t be played with the keyboard'); key('up', ' ');
 });

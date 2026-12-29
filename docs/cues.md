@@ -62,6 +62,24 @@ You, in person: a small alien in a saucer, above the plains, whenever it is your
 - **Pull and lift:** the light takes it off the ground, humming, and carries it to where you said. While you choose, every place it could go has a small light, and a see-through copy shows it there. A tree loses leaves, and the boulder lands with a boom.
 - **Farther, or not as far:** a violet pill with arrows, »+1 or «−1, next to the symbol of the beast for the rest of the fight. It is on its card too.
 
+## The wild area, at once
+
+In a fight, anything that matters gets the stage to itself. With twenty beasts that is far too slow, so in the wild area **everything in a beat happens at the same time,** and each one waits only for whoever it is dealing with. `game/src/cues/roam.js` performs the same cues with some things taken out, because they would say what the player has to find out:
+
+- No bravery, no breaks, no red plates, no bubbles from a bellow to its friends, and no colored rings on the ground.
+- The camera never moves by itself, except for the answers. Time never slows down.
+- Only the one being observed says a word when it acts, and it is heard in full. The others are quiet, and those out of view are silent.
+- Three things only happen here: **grazing,** the same for a whole species, **running off** after being hurt twice, and a finisher that **takes off again** by itself.
+
+The ship's part, all in its colors:
+
+- **Holding:** a ring around its feet fills while the ship's light gets stronger.
+- **Something new:** a disc with an eye, and a circle that closes on it. Tapped, it bursts with three rising notes.
+- **Identified:** its own coat, its symbol and its name.
+- **A token:** a chip with that symbol, over its head.
+- **The answers:** dusk falls. For each one the camera goes there, the chip spins with a drumroll that climbs, and the last takes longer. Right, and it shows its coat. Wrong, a pink cross and nothing else.
+- **Caught:** a light takes each of them up at once.
+
 ## Shared moments
 
 | Moment | Look | Sound |

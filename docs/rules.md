@@ -173,6 +173,15 @@ Why the herd has more bravery, a fourth break and harder hits, and not only one 
 
 By beast, wins with it in the squad go from 58% (territorial) and 59% (dominant) to 72% (wary, a little over its limit of 70%). **No trio of beasts gets nowhere** against any herd.
 
+## The wild area
+
+The same habits and the same rounds of five beats, in an open field: 15 by 15, twenty beasts in four groups, and nobody can win. `game/src/rules/field.js` decides it, and [The wild area](wild-area.md) says what the player does there.
+
+- Each beat, 40% of them act, and also the one being observed and the six closest to it. The rest graze: 22% of the time they take one step.
+- Whoever has been hurt twice is left alone at once and runs up to 3 hexes away from everybody in its next turn. Nobody chooses it for 4 beats, unless it hurts somebody again.
+- Each group has bravery, but no breaks. It goes back up by itself, and is never shown.
+- The taze puts one out for 3 beats, brings it down if it was flying, and needs 16 beats to be ready again.
+
 ## What the map shows while placing
 
 Only what is certain from where a beast stands, for the beast in hand. It never predicts a move. `game/src/rules/reach.js` decides it from where the wild ones stand and never from what they are, and a test checks that it is the same for every possible herd.
