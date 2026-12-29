@@ -320,3 +320,8 @@ Newest at the bottom.
 
 - Until every one of them has shown something of its own it takes from 2 to 4 beats. It took from 31 to more than 40, over a minute.
 - The other two species stay as idle as before, so it isn't the battle it was at the beginning.
+
+**67. Nobody gets there before the other has left.** With the rules right, two of them could still be seen in the same spot for a moment. In the rules they move in turn, and on the stage many move at once.
+
+- Whoever goes to a place waits until it is empty. In 120 rounds of fights, two beasts stood in the same spot for 112 seconds before these two changes, and now it is less than one. In 12 minutes of the wild area it went from 34 seconds to a tenth of one.
+- Beats take the same as before.

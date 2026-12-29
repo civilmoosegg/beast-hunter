@@ -13,6 +13,17 @@ export function setup(body) {
   return { world: createWorld({ clock, sound, settings }), clock, heard };
 }
 
+// Watches the stage from now on. together(): the longest that two of them have stood in the same spot, in ms, without either being on its way somewhere
+export function watch(world) {
+  const { update } = world, since = new Map(); let longest = 0;
+  world.update = (dt, real) => {
+    update(dt, real);
+    const all = [...world.actors.values()].filter(a => !a.gait && !a.sink && !a.held);
+    all.forEach((a, i) => all.slice(i + 1).forEach(b => { const k = a.key + ' ' + b.key; if (Math.hypot(a.x - b.x, a.y - b.y) >= 34) return since.delete(k); since.set(k, (since.get(k) || 0) + dt); longest = Math.max(longest, since.get(k)); }));
+  };
+  return { together: () => longest };
+}
+
 // Runs a promise to its end by turning the game clock by hand. Returns the game time it took.
 export async function run(world, clock, promise) {
   let over = false, failed; const start = clock.now;

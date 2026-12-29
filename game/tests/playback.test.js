@@ -7,12 +7,12 @@ import { CUES } from '../src/cues/handlers.js';
 import { text } from '../src/text/index.js';
 import { SOUNDS } from '../src/audio/sounds.js';
 import { rng, randomChoice, randomTurn, HERDS, SQUADS } from './helpers.js';
-import { setup, run } from './stage.js';
+import { setup, run, watch } from './stage.js';
 
 for (const body of [true, false]) test(`what you see is what the rules decided (body language ${body ? 'on' : 'off'})`, async t => {
   // a cue that counts bravery differently from the rules warns about it
   t.mock.method(console, 'warn', m => assert.fail(m));
-  const rand = rng((body ? 3 : 4) + 10 * +(process.env.PART || '0')[0]), { world, clock, heard } = setup(body), types = new Set(), times = []; let lessons = 0, raged = 0;
+  const rand = rng((body ? 3 : 4) + 10 * +(process.env.PART || '0')[0]), { world, clock, heard } = setup(body), types = new Set(), times = [], eye = watch(world); let lessons = 0, raged = 0;
   // PART=1/3 plays only the second third of the herds, so tools/check.js can run them side by side
   const [part, parts] = (process.env.PART || '0/1').split('/').map(Number);
   const levels = Object.keys(LEVELS), kinds = Object.keys(KINDS);
@@ -53,6 +53,7 @@ for (const body of [true, false]) test(`what you see is what the rules decided (
       }
     }
   }
+  assert.ok(eye.together() < 400, `two of them stood in the same spot for ${eye.together()} ms`);
   assert.ok(lessons > 5, 'being broken never taught anything'); assert.ok(raged > 5, 'nobody ever got enraged');
   for (const t of types) assert.ok(CUES[t], `no cue for ${t}`);
   for (const n of heard) assert.ok(SOUNDS[n], `no sound called ${n}`);

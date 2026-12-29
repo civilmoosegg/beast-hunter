@@ -15,7 +15,7 @@ import { ACTS } from '../src/ui/acts.js';
 import { RIGS } from '../src/view/rigs/index.js';
 import { ALL } from '../src/text/index.js';
 import { rng } from './helpers.js';
-import { run } from './stage.js';
+import { run, watch } from './stage.js';
 
 const store = () => { const all = {}; return { getItem: k => all[k] ?? null, setItem: (k, v) => { all[k] = v; } }; };
 const breathe = () => new Promise(r => setImmediate(r));
@@ -67,13 +67,14 @@ async function roaming(caught, seed, beats, body) {
   const herd = missing(caught, [], rand).map((h, i) => ({ ...h, key: 'e' + i })), field = createField(herd, { rand }), watched = herd[seed % herd.length].key;
   for (const h of field.here) world.add({ key: h.key, kind: h.kind, side: 1, hex: h.pos });
   world.fx.word = (x, y, t) => said.add(t);
-  const roam = createRoam(world, { watched: () => watched }), seen = new Set();
+  const roam = createRoam(world, { watched: () => watched }), seen = new Set(), eye = watch(world);
   for (let i = 0; i < beats; i++) {
     const events = field.step(watched); let began = 0;
     const took = await run(world, clock, roam.play(events, e => { began++; if (shows(herd.find(h => h.key === watched).kind, watched, e)) seen.add(e.type); }));
     assert.equal(began, events.length, 'something was never seen'); assert.ok(took < 12000, `a beat took ${took} ms`);
     for (const h of field.here) { const a = world.get(h.key), to = world.spot(h.pos); assert.ok(Math.hypot(a.x - to.x, a.y - to.y) < 32, `the ${h.kind} isn't where the rules say`); assert.equal(a.air, field.air(h.key), `the ${h.kind} is${a.air ? '' : ' not'} in the air`); assert.equal(a.sink > 0.1, field.under(h.key), `the ${h.kind} is${a.sink ? '' : ' not'} in a burrow`); }
   }
+  assert.ok(eye.together() < 400, `two of them stood in the same spot for ${eye.together()} ms`);
   // nothing on the stage may tell what they are, or who is with whom
   for (const a of world.actors.values()) assert.ok(a.look === a.rig.looks.wild && a.side === 1 && !a.sure && !a.name);
 }

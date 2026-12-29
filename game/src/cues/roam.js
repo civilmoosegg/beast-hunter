@@ -2,6 +2,7 @@
 // beast waits only for whoever it is dealing with. The cues are the same, in a world that says nothing of what the player shouldn't know:
 // no bravery, no breaks, no plates, and nothing that tells who is with whom.
 import { CUES } from './handlers.js';
+import { crossed, room } from './room.js';
 import { rand } from '../core/math.js';
 import { TUNE, KINDS } from '../rules/index.js';
 import { bodyOf } from '../body/index.js';
@@ -70,10 +71,12 @@ export function createRoam(world, { watched }) {
     free: key => !busy.has(key),
     // Everything in a beat. Whoever is still busy with the one before starts when it ends. began(e): something starts to be seen
     async play(events, began = nothing) {
-      await Promise.all(events.map(e => {
-        const all = who(e), before = all.map(k => busy.get(k)).filter(Boolean);
+      const begun = [];
+      await Promise.all(events.map((e, i) => {
+        const all = who(e), before = [...all.map(k => busy.get(k)), ...begun.filter((_, n) => crossed(events[n], e))].filter(Boolean);
         const going = (async () => {
           if (before.length) await Promise.all(before); else await clock.wait(rand(0, SPREAD));
+          if (e.type !== 'enter') await room(world, e);
           if (!all.every(k => world.get(k))) return;
           const cast = new Map(all.map(k => [k, world.get(k)]));      // even if the ship takes one of them away in the middle of it
           if (e.type !== 'emerge') await Promise.all([...cast.values()].filter(a => a.sink > 0).map(a => sink(world, a, 0, 110)));      // nothing else happens to one that is in a burrow
@@ -81,7 +84,7 @@ export function createRoam(world, { watched }) {
           await (WILD[e.type] || nothing)(Object.create(w, { get: { value: k => world.get(k) ?? cast.get(k) } }), plain(e), hud, tally);
           if (e.worked !== undefined && world.get(e.key)) world.get(e.key).worked = e.worked;
         })();
-        for (const k of all) busy.set(k, going);
+        begun[i] = going; for (const k of all) busy.set(k, going);
         going.then(() => { for (const k of all) if (busy.get(k) === going) busy.delete(k); });
         return going;
       }));

@@ -2,6 +2,7 @@
 // at the end every beast stands where the rules left it, and the bars show the rules' numbers. The tests check that.
 import { CUES, QUIET } from './handlers.js';
 import { createTally } from './tally.js';
+import { room } from './room.js';
 export { lineUp } from './order.js';
 
 const STEP = 340;      // between two of yours that would move at once while they wear their numbers
@@ -31,7 +32,7 @@ export async function playback(world, hud, events, before, { more = false } = {}
       if (together.length) {
         const waiting = together.filter(e => world.get(e.key)?.turn);
         world.camera.relax();
-        await Promise.all(together.map(async e => { await world.clock.wait(STEP * Math.max(0, waiting.indexOf(e))); acts(world, e); await cue(world, hud, e, tally); }));
+        await Promise.all(together.map(async e => { await world.clock.wait(STEP * Math.max(0, waiting.indexOf(e))); await room(world, e); acts(world, e); await cue(world, hud, e, tally); }));
         await world.clock.wait(90); continue;
       }
       // the cue decides when the words appear, so they never spoil the outcome

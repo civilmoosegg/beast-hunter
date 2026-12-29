@@ -64,7 +64,7 @@ You, in person: a small alien in a saucer, above the plains, whenever it is your
 
 ## The wild area, at once
 
-In a fight, anything that matters gets the stage to itself. With 27 beasts that is far too slow, so in the wild area **everything in a beat happens at the same time,** and each one waits only for whoever it is dealing with. `game/src/cues/roam.js` performs the same cues with some things taken out, because they would say what the player has to find out:
+In a fight, anything that matters gets the stage to itself. With 27 beasts that is far too slow, so in the wild area **everything in a beat happens at the same time,** and each one waits only for whoever it is dealing with, and for its place to be empty. `game/src/cues/roam.js` performs the same cues with some things taken out, because they would say what the player has to find out:
 
 - No bravery, no breaks, no red plates, no bubbles from a bellow to its friends, and no colored rings on the ground.
 - The camera never moves by itself, except for the answers. Time never slows down but for them, and for the name of a step.
