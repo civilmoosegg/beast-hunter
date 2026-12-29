@@ -9,8 +9,10 @@ const cast = world => [['e0', 'restless', 1, 30], ['e1', 'wary', 1, 60], ['d', '
 test('the beasts slow down almost to a stop while the ship waits, but they never stop, and then they go on', () => {
   const { world, clock, heard } = setup(true), all = cast(world), lived = ms => { const was = all.map(a => a.t); spin(world, clock, ms); return all.map((a, i) => (a.t - was[i]) * 1000 / ms); };
   lived(600).forEach(k => assert.ok(Math.abs(k - 1) < 0.05));
-  world.visitor.come(true); const first = lived(320); lived(2200);
-  first.forEach(k => assert.ok(k > 0.4 && k < 0.95, `it slows down little by little, not at once: ${k}`));
+  world.visitor.come(true); const dusk = [], parts = [480, 480, 480, 480].map(ms => { const k = lived(ms); dusk.push(world.visitor.dusk); return Math.max(...k); });
+  parts.forEach((k, i) => assert.ok(k < (parts[i - 1] ?? 1) && dusk[i] > (dusk[i - 1] ?? 0), `it slows down and turns violet little by little: ${parts}, ${dusk}`));
+  assert.ok(parts[0] > 0.75 && parts[1] > 0.3 && dusk[1] < 0.55 && dusk[3] < 1, `it takes two seconds: ${parts}, ${dusk}`);
+  lived(200); assert.equal(world.visitor.dusk, 1);
   lived(3000).forEach(k => assert.ok(k > 0.03 && k < 0.12, `${k} of the time goes by`));
   assert.ok(all.every(a => a.clip || a.rest <= 160), 'they are always about to do something');
   assert.equal(Math.round(clock.speed), 1, 'the clock itself never changes, because the ship works by it');

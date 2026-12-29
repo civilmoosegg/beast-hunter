@@ -255,3 +255,7 @@ Newest at the bottom.
 - Nine symbols, for what each beast does: arrows, waves, a burst, folded wings, a bone, a thrown stone, a gust, a flag and a tongue out.
 - They are at the feet of each beast, light for yours and red for the herd. Where you choose the squad and on the cards they sit next to the name, so they are learned there.
 - Pointing at a beast or tapping it opens its whole name for a moment.
+
+**54. Two seconds to wind down.** Stopping took under half a second, and the violet came even faster, so it felt like a cut.
+- Slowing down and turning violet are one movement now, two seconds long, and its sound glides down for as long.
+- Nothing waits for it: a tool can be chosen from the first moment. When the ship leaves, everything still wakes up at once.

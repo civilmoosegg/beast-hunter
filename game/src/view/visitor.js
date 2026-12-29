@@ -45,6 +45,9 @@ function drawAlien(ctx, { t, look, mood }) {
   ctx.restore();
 }
 
+// Seconds it takes for time to wind down and for everything to turn violet, both at once. They come back much faster.
+const WINDS = 2;
+
 export function createVisitor({ camera }) {
   const v = { here: 0, wants: false, t: 0, mood: 0, dusk: 0, stops: false, look: { x: -0.6, y: 0.6 }, eye: null, job: null, beam: null, zap: 0, at: { x: 0, y: 0 }, k: 1 };
   // Beside the board if there is room, and otherwise above it, away from the plate that hangs from the herd's bar. In pixels, because it isn't on the ground.
@@ -61,7 +64,7 @@ export function createVisitor({ camera }) {
     return { x: clamp(at.x, half + 4, w - half - 4), y: Math.max(at.y, low), k };
   }
   return {
-    get here() { return v.here > 0.02; }, get dusk() { return v.dusk; }, get waits() { return v.stops; }, get job() { return v.job; },
+    get here() { return v.here > 0.02; }, get dusk() { return v.dusk * v.dusk * (3 - 2 * v.dusk); }, get waits() { return v.stops; }, get job() { return v.job; },
     come(stop = false) { v.wants = true; v.mood = 0; v.stops = stop; if (v.here < 0.02) v.fresh = true; },
     go() { v.wants = false; v.stops = false; v.eye = v.job = null; },
     // flies over to something and stays above it, also when it moves
@@ -82,7 +85,7 @@ export function createVisitor({ camera }) {
       const home = perch(), p = v.job ? above(v.job, home.k) : home, s = real / 1000, near = 1 - Math.exp(-real / 200);
       v.t += s;
       v.here = clamp(v.here + (v.wants ? s / 0.6 : -s / 0.45));
-      v.dusk = clamp(v.dusk + (v.stops ? s / 0.35 : -s / 0.35));
+      v.dusk = clamp(v.dusk + (v.stops ? s / WINDS : -s / 0.35));
       if (v.fresh || !v.px) { v.px = p.x; v.py = p.y; v.fresh = false; }
       v.px = mix(v.px, p.x, near); v.py = mix(v.py, p.y, near); v.k = p.k;
       const k = v.wants ? ease.out(v.here) : ease.both(v.here), bob = Math.sin(v.t * 2.1) * 5 * p.k;
@@ -91,7 +94,7 @@ export function createVisitor({ camera }) {
       const e = v.beam?.at ?? v.eye, to = e && { x: e.x, y: e.y }, dx = to ? to.x - v.at.x : Math.sin(v.t * 0.7) * 200 - 260, dy = to ? to.y - v.at.y : 260, far = Math.hypot(dx, dy) || 1;
       v.look.x = mix(v.look.x, dx / far, near); v.look.y = mix(v.look.y, dy / far, near);
     },
-    // everything goes dim but the beasts, while it waits for the player
+    // everything turns violet while it waits for the player
     drawDusk(ctx, w, h) { if (v.dusk > 0) { ctx.fillStyle = `rgba(66,38,184,${0.42 * v.dusk})`; ctx.fillRect(0, 0, w, h); } },
     draw(ctx) {
       if (v.here <= 0.02) return;

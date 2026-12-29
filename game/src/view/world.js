@@ -97,7 +97,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
     update(dt, real) {
       const { waits } = visitor;
       if (waits !== waited) { waited = waits; w.play(waits ? 'slowing' : 'leave'); }
-      pace = waits ? mix(pace, SLOW, 1 - Math.exp(-real / 420)) : mix(pace, 1, 1 - Math.exp(-real / 150));
+      pace = SLOW ** visitor.dusk;       // time goes by slower as everything turns violet
       for (const a of actors.values()) {
         const near = w.side(1 - a.side).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
         a.threat = near ? near.x : a.x + a.face;
