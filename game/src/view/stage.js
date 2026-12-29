@@ -71,7 +71,7 @@ export function createStage(canvas, world, { ground = true } = {}) {
       const things = [...world.props.all.filter(p => !flat(p)).map(p => ({ y: p.y + 14, draw: () => drawProp(ctx, p) })), ...[...ghosts, ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: () => a.draw(ctx) }))];
       things.sort((a, b) => a.y - b.y).forEach(t => t.draw());
       [...ghosts, ...actors].forEach(label);
-      world.fx.draw(ctx, false, readable(world.camera.scale, 20, 13));
+      world.fx.draw(ctx, false, readable(world.camera.scale, 20, 13), { left: world.camera.toWorld(0, 0).x, right: world.camera.toWorld(w, 0).x });
       world.dials.draw(ctx);
     },
     // which hex is under a point of the page

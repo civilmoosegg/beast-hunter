@@ -158,3 +158,10 @@ Newest at the bottom.
 - The code is public on GitHub, and every push to `main` goes online by itself once the tests pass.
 - Only the game is published there. The workshop stays out, because it shows every personality by name.
 - itch.io is the next step, for being found and getting comments.
+
+**36. Also in Spanish.** The first testers speak Spanish, and a game they have to translate in their heads can't show whether it is clear.
+- It starts in the language of the browser. The settings have both, each one written in its own language.
+- All the words are together now, with one file for each language. A test fails when one of them is missing a word, or when a word is written anywhere else.
+- To break the herd is "doblegar", the brace is "guardia" and the cheeky one is "burlón". The other words the game always uses are at the top of `game/src/text/es.js`.
+- The bars say "Ellos" and not "Manada", because on a phone the longer word covered the number.
+- Longer words uncovered two things that also happened in English: a word over a beast at the edge of a phone was cut off, and in the list of the last round a long outcome ran over the picture. Both are fixed.

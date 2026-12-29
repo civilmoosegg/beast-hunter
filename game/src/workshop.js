@@ -9,7 +9,7 @@ import { Actor } from './view/actor.js';
 import { bodyOf } from './body/index.js';
 import { playback } from './cues/index.js';
 import { KINDS } from './rules/index.js';
-import { NAMES } from './ui/text.js';
+import { text } from './text/index.js';
 
 const $ = id => document.getElementById(id), at = (c, r) => r * 9 + c;
 const memory = { getItem: () => localStorage.getItem('beast-hunter-workshop'), setItem: (k, v) => localStorage.setItem('beast-hunter-workshop', v) };
@@ -118,7 +118,7 @@ function choose(k) {
   scene(); strip(shown.clips.windup);
 }
 buttons('kinds', Object.keys(KINDS), choose);
-[...$('kinds').children].forEach(b => { b.textContent = NAMES[b.dataset.n]; });
+[...$('kinds').children].forEach(b => { b.textContent = text.NAMES[b.dataset.n]; });
 buttons('sounds', Object.keys(SOUNDS), n => sound.play(n, { power: +$('power').value }));
 $('volume').value = settings.get('volume'); $('volume').oninput = e => settings.set('volume', +e.target.value);
 $('wild').onchange = () => choose(kind);

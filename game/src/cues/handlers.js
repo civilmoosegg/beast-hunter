@@ -3,6 +3,7 @@
 import { clamp, hump, mix } from '../core/math.js';
 import { bodyOf } from '../body/index.js';
 import { TUNE } from '../rules/index.js';
+import { text } from '../text/index.js';
 
 export const QUIET = new Set(['walk', 'run', 'back', 'fly', 'wait', 'watch', 'chatter', 'tunnel', 'rise', 'land']);
 
@@ -37,7 +38,7 @@ async function stopped(w, hud, a, t) {
   w.play('block', t, { power: 0.9 });
   w.fx.ring(f.x, f.y, { size: 58, color: '#fff3d6', width: 8 }); w.fx.dust(f.x, f.y, { n: 5, power: 0.5, dir: a.face });
   w.camera.shake(0.18); w.clock.freeze(80);
-  w.say(t, 'Blocked!'); hud.tell();
+  w.say(t, text.SAY.blocked); hud.tell();
   w.perform(a, 'hurt', { wait: false }); a.state = 'dazed';
   w.perform(t, 'held', { wait: false });      // and it stays planted until its next move
   await w.clock.wait(200);
@@ -46,7 +47,7 @@ const relax = a => { if (a.state === 'brace') a.state = null; };
 function shaken(w, t, e) {
   t.state = 'shaken';
   w.play('crack', t, { power: 0.5 }); w.perform(t, 'shaken', { wait: false });
-  if (!e.broke) w.say(t, 'Brace gone', 'hurt', -56);
+  if (!e.broke) w.say(t, text.SAY.open, 'hurt', -56);
 }
 
 // n: how much of the damage this blow carries. Two bites share it, and a wall takes its part later.
@@ -99,7 +100,7 @@ async function breaks(w, tally, who, e) {
   w.sound.hush(1900); w.play('break', null, { power: 1 });
   w.clock.slow(0.38, 900); w.camera.shake(0.5);
   for (const a of w.side(side)) { w.perform(a, 'stagger', { wait: false }); const f = a.foot(); w.fx.ring(f.x, f.y, { size: 96, color: '#dd3516', life: 700, width: 9 }); }
-  w.say(who, 'Broken!', 'hurt', -56);
+  w.say(who, text.SAY.broken, 'hurt', -56);
   await w.clock.wait(1050);
 }
 
@@ -128,7 +129,7 @@ async function dodge(w, x) {
     await w.clock.tween(190, k => { const v = 1 - (1 - k) ** 3; t.x = mix(from.x, to.x, v); t.y = mix(from.y, to.y, v); });
     w.put(t, x.to);
   }
-  w.say(t, 'Dodged');
+  w.say(t, text.SAY.dodged);
 }
 
 // --- attacks ---
@@ -139,7 +140,7 @@ async function charge(w, e, hud, tally) {
   if (aim !== undefined) a.turnTo(w.spot(aim).x);
   const dir = a.face;
   w.camera.look(a.x, a.y);
-  w.say(a, 'Charge!');
+  w.say(a, text.SAY.charge);
   if (t) plant(w, t, e);
   await w.perform(a, 'windup');
 
@@ -160,7 +161,7 @@ async function charge(w, e, hud, tally) {
     await leg([...rest, near], rest.length + 0.42, how);
     w.perform(a, 'strike', { wait: false });
     await impact(w, hud, tally, a, t, e, { dir });
-    if (e.end === 'clash') w.say(t, 'Own side!', 'hurt', -56);
+    if (e.end === 'clash') w.say(t, text.SAY.clash, 'hurt', -56);
     const back = w.clock.tween(230, k => Object.assign(a, toward(near, end, k)));
     await Promise.all([back, shoved(w, tally, t, e, dir)]);
     w.put(a, hexes.at(-1) ?? a.hex);
@@ -192,7 +193,7 @@ async function dive(w, e, hud, tally) {
   a.missing = missing(e);
   a.turnTo(t.x); a.held = true;
   w.camera.look(t.x, t.y);
-  w.say(a, 'Dive!');
+  w.say(a, text.SAY.dive);
   a.start({ ms: 1, marks: [] });
   plant(w, t, e);
   await w.perform(a, 'windup');
@@ -220,7 +221,7 @@ async function drop(w, e, hud, tally) {
   const a = w.get(e.key), t = w.get(e.target), slip = e.slips?.[0], what = a.load || 'stone', clip = bodyOf(a.kind, w.settings.get('body')).shown.clips.toss, to = { ...t.foot(), z: slip ? 4 : 34 };
   a.turnTo(t.x); a.held = true;
   w.camera.look((a.x + t.x) / 2, (a.y + t.y) / 2, 1.05);
-  w.say(a, 'Throw!'); plant(w, t, e);
+  w.say(a, text.SAY.drop); plant(w, t, e);
   const thrown = w.perform(a, 'toss');
   await w.clock.wait(clip.ms * clip.hit);
   a.load = null;
@@ -246,7 +247,7 @@ async function strike(w, e, hud, tally) {
   const a = w.get(e.key), t = w.get(e.target), clip = bodyOf(a.kind, w.settings.get('body')).shown.clips.smash, home = { x: a.x, y: a.y }, near = toward(home, t, 0.4);
   a.state = null; a.turnTo(t.x);
   w.camera.look(t.x, t.y, 1.05);
-  w.say(a, 'Strike!'); plant(w, t, e);
+  w.say(a, text.SAY.strike); plant(w, t, e);
   w.perform(a, 'smash', { wait: false });
   await w.clock.tween(clip.ms * clip.hit, k => Object.assign(a, toward(home, near, k * k)));
   await (e.guard === 'held' ? stopped(w, hud, a, t) : impact(w, hud, tally, a, t, e));
@@ -291,7 +292,7 @@ async function peck(w, e, hud, tally) {
   a.state = null; a.held = true;
   a.ox = a.oy = 0; Object.assign(a, start); a.px = a.x; a.py = a.y;
   a.turnTo(t.x);
-  w.play('hiss', a, { power: 0.6 }); w.say(a, 'Snatch!');
+  w.play('hiss', a, { power: 0.6 }); w.say(a, text.SAY.peck);
   const near = toward(start, t, clamp(1 - 46 / far, 0.1));
   await w.travel(a, [near], 130 + far * 0.45, { gait: 'charge', by: 'in', rise: k => mix(top, 9, k * k) });
   a.turnTo(t.x);
@@ -329,7 +330,7 @@ async function chatter(w, e) { const a = w.get(e.key); a.state = null; w.power(a
 async function bellow(w, e, hud, tally) {
   const a = w.get(e.key), friends = w.allies(a), color = e.heal ? '#ffe27a' : '#ffb35c';
   relax(a);
-  w.say(a, 'Bellow!'); hud.tell();
+  w.say(a, text.SAY.bellow); hud.tell();
   await w.perform(a, 'bellow');
   if (!friends.length) return;
   for (const f of friends) w.fx.motes(a.foot(), f, { n: 5, color });        // the others take heart
@@ -346,11 +347,11 @@ async function taunt(w, e, hud) {
   if (e.path.length) { await w.travel(a, e.path.map(w.spot), pace(w, a, 'walk', e.path.length), { by: 'line' }); w.put(a, e.path.at(-1)); }
   a.turnTo(t.x);
   w.camera.look((a.x + t.x) / 2, (a.y + t.y) / 2, 1.05);
-  w.say(a, 'Taunt!', undefined, a.rig.tall + 46); hud.tell();
+  w.say(a, text.SAY.taunt, undefined, a.rig.tall + 46); hud.tell();
   await w.perform(a, 'taunt');
   t.turnTo(a.x);
   if (t.state !== 'dazed') t.state = 'provoked';
-  w.say(t, 'Provoked');
+  w.say(t, text.SAY.provoked);
   w.perform(t, 'provoked', { wait: false });
   await w.clock.wait(420);
   w.camera.relax();
@@ -377,7 +378,7 @@ async function land(w, e) {
   a.z = 0; a.air = a.held = false; a.load = null;
 }
 
-async function dazed(w, e) { const a = w.get(e.key); a.state = 'dazed'; w.say(a, 'Dazed'); await w.clock.wait(560); a.state = null; }
+async function dazed(w, e) { const a = w.get(e.key); a.state = 'dazed'; w.say(a, text.SAY.dazed); await w.clock.wait(560); a.state = null; }
 async function grounded(w, e) { await w.perform(w.get(e.key), 'grounded'); }
 async function watch(w, e) { const a = w.get(e.key); relax(a); await w.perform(a, 'watch'); }
 

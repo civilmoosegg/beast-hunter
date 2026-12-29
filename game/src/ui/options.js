@@ -1,5 +1,6 @@
-// The settings panel: speed, volume, and a switch for each layer of cues.
+// The settings panel: language, speed, volume, and a switch for each layer of cues.
 import { SPEEDS } from '../core/settings.js';
+import { text, language, LANGUAGES } from '../text/index.js';
 import { icon } from './icons.js';
 const $ = id => document.getElementById(id);
 
@@ -9,14 +10,18 @@ export function createOptions(settings, sound) {
   open.onclick = () => toggle(box.hidden);
   addEventListener('pointerdown', e => { if (!box.hidden && !box.contains(e.target) && !open.contains(e.target)) toggle(false); });
   const sync = () => {
-    const off = settings.get('muted'), says = off ? 'Sound off' : 'Sound on';
+    const off = settings.get('muted'), says = off ? text.MUTE.off : text.MUTE.on;
     $('mute').setAttribute('aria-pressed', off); $('mute').innerHTML = icon(off ? 'silent' : 'sound'); $('mute').setAttribute('aria-label', says); $('mute').title = says + ' (M)';
     $('volume').value = settings.get('volume');
     $('o-body').checked = settings.get('body'); $('o-sound').checked = !settings.get('muted'); $('o-words').checked = settings.get('words');
-    [...$('speeds').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.speed === settings.get('speed')));
+    [...$('speeds').children].forEach(b => { b.textContent = text.SPEED[b.dataset.speed]; b.setAttribute('aria-pressed', b.dataset.speed === settings.get('speed')); });
+    [...$('languages').children].forEach(b => b.setAttribute('aria-pressed', b.lang === language()));
   };
-  $('speeds').innerHTML = Object.keys(SPEEDS).map(s => `<button data-speed="${s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join('');
+  $('speeds').innerHTML = Object.keys(SPEEDS).map(s => `<button data-speed="${s}"></button>`).join('');
   $('speeds').onclick = e => { const b = e.target.closest('[data-speed]'); if (b) settings.set('speed', b.dataset.speed); };
+  // each one in its own language, so it can be found from any other
+  $('languages').innerHTML = Object.entries(LANGUAGES).map(([id, name]) => `<button lang="${id}">${name}</button>`).join('');
+  $('languages').onclick = e => { const b = e.target.closest('[lang]'); if (b) settings.set('language', b.lang); };
   $('mute').onclick = () => settings.set('muted', !settings.get('muted'));
   $('volume').oninput = e => settings.set('volume', +e.target.value);
   $('volume').onchange = () => sound.play('thud', { power: 0.5 });
@@ -24,5 +29,6 @@ export function createOptions(settings, sound) {
   $('o-sound').onchange = e => settings.set('muted', !e.target.checked);
   $('o-words').onchange = e => settings.set('words', e.target.checked);
   open.innerHTML = icon('settings'); $('quit').innerHTML = icon('back');
-  settings.listen(sync); sync();
+  settings.listen(sync);
+  return { write: sync };
 }

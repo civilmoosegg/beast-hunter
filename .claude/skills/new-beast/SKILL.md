@@ -36,7 +36,7 @@ Rules first, and play them in the simulator before drawing anything: half of the
 | How it is drawn | `game/src/view/rigs/`, only if the species is new or it carries something |
 | Sounds | `game/src/audio/sounds.js` |
 | What a new event looks like | `game/src/cues/handlers.js` |
-| Its name | `game/src/ui/text.js`. A name, not an explanation |
+| Its name | `game/src/text/`, in every language. A name, not an explanation |
 | Its three-step demo | Its board in `game/src/rules/demos.js`, and its line in `game/tests/demos.test.js`. This is how the player meets it, see the screen-check skill |
 | Wild somewhere | `game/src/rules/areas.js` |
 

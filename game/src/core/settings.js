@@ -1,6 +1,7 @@
 // The player's choices, remembered between visits. Anyone can listen for changes.
 const KEY = 'beast-hunter-settings';
 const DEFAULTS = {
+  language: null,   // the browser's, until the player chooses one
   speed: 'normal',
   volume: 0.7,
   muted: false,

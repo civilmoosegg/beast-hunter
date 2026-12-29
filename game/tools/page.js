@@ -1,6 +1,7 @@
 // For checking the game in a browser, from its console or from an agent driving it:
 //   const t = await import('/tools/page.js')
 //   await t.look()            every screen: how much there is to read, and what doesn't fit
+//   await t.look('es')        the same in another language, and then back to the one there was
 //   await t.fights(3)         whole fights with random choices, and any error
 //   await t.demos()           every three-step demo as a row of pictures, at the size of a phone. A click takes them away
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
@@ -8,7 +9,7 @@
 import { createDemo } from '../src/demo.js';
 import { KINDS } from '../src/rules/index.js';
 
-const { world, fight, clock } = globalThis.game, $ = id => document.getElementById(id);
+const { world, fight, clock, speak, language } = globalThis.game, $ = id => document.getElementById(id);
 const count = s => (s.match(/[\p{L}\p{N}+−]+/gu) || []).length;
 
 export const errors = [];
@@ -91,6 +92,8 @@ async function heard(play) {
 // --- what doesn't fit ---
 export function fits() {
   const out = [], box = e => e.getBoundingClientRect(), name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = innerWidth, H = innerHeight;
+  const over = $('options'), o = box(over);
+  if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
   const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#hint,#guess button,#recap summary,#squad button,#go,#end')].filter(seen);
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
@@ -112,15 +115,17 @@ export function fits() {
 }
 
 // Goes through every screen at the current size.
-export async function look() {
-  const out = { size: `${innerWidth} by ${innerHeight}` }, note = k => { out[k] = { ...words(), fits: fits() }; };
+export async function look(id = language()) {
+  const was = language(), out = { size: `${innerWidth} by ${innerHeight}`, language: id }, note = k => { out[k] = { ...words(), fits: fits() }; };
+  speak(id);
   fight.leave(); $('setup').hidden = false; $('quit').hidden = true; await run(100); note('choosing the squad');
+  $('gear').click(); note('settings'); $('gear').click();
   await start(['restless', 'wary', 'dominant']); note('placing, nothing in hand');
   fight.pick('d'); fight.choose(hex(3, 3)); await run(300); note('placing, a beast in hand');
   fight.pick('p2'); fight.choose(hex(1, 2)); fight.pick('r'); fight.choose(hex(2, 4));
   out['one round'] = await heard(round); note('placing, second round');
   while (!fight.state.fight.over) { placeAnywhere(); await round(); }
   note('the end');
-  fight.leave(); $('setup').hidden = false; $('quit').hidden = true;
+  fight.leave(); $('setup').hidden = false; $('quit').hidden = true; speak(was);
   return { ...out, errors: [...errors] };
 }

@@ -8,7 +8,7 @@ The browser version of Beast hunter. Plain JavaScript modules, no build step, no
 | Workshop | http://localhost:8123/workshop.html. Every movement and sound on its own, in slow motion and frame by frame |
 | Test | `node game/tools/check.js`, every test side by side |
 | Measure | `node game/tools/balance.js --against HEAD` for the whole game next to the last commit, `node game/tools/beast.js thrower` for one beast |
-| Look | `await (await import('/tools/page.js')).look()` in the browser's console: words on each screen, and what doesn't fit. `.demos()` draws every demo as a row of pictures |
+| Look | `await (await import('/tools/page.js')).look()` in the browser's console: words on each screen, and what doesn't fit. `.look('es')` does it in Spanish. `.demos()` draws every demo as a row of pictures |
 | Simulate | `node game/tools/simulate.js 500 restless,wary,dominant`, or `any` for random herds |
 
 ## Modules
@@ -18,11 +18,12 @@ Each folder has one job and one way in.
 | Folder | Job | Knows about |
 |---|---|---|
 | `src/rules/` | Decides everything. No page, no chance | Nothing else |
-| `src/cues/` | Turns the events of a round into a performance: what happens, and when | World, body |
+| `src/cues/` | Turns the events of a round into a performance: what happens, and when | World, body, words |
 | `src/body/` | How each personality stands, moves and reacts, and which sound goes with it | Rig joints, sound names |
 | `src/view/` | Draws. World, camera, effects, scenery, and `rigs/` for the beasts | Poses |
 | `src/audio/` | Makes the sounds, by name | Nothing else |
-| `src/ui/` | Bars, buttons, screens. All the text is in `text.js`, and the symbols in `icons.js` | What it is told |
+| `src/ui/` | Bars, buttons, screens. The symbols are in `icons.js` | What it is told, words |
+| `src/text/` | Every word, with one file for each language | The numbers in the rules |
 | `src/core/` | Clock, settings, small math, shared outlines | Nothing else |
 | `src/demo.js` | A small stage that shows what a beast does, over and over | Rules, cues, view |
 | `src/fight.js` | Runs a fight. The only place where rules, stage and screen meet | All of them |
@@ -42,12 +43,14 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | How a species is drawn | Its line in `view/rigs/index.js`. A new rig needs `scale`, `tall`, `mouth`, `rest`, `looks` and `draw(ctx, pose, look)`, and `hold` if it can carry things |
 | What a beast can carry and throw | `view/loads.js` |
 | What happens on an event | Its cue in `cues/handlers.js` |
+| A word, in any language | Its file in `text/`. Every language has the same names in it |
+| Another language | A new file in `text/`, and a line in `text/index.js`. The settings show it by themselves |
 | The bravery dial | Its look in `view/dials.js`. When and how much it moves in `cues/tally.js` |
 | A map, and which herds never come up at random there | `rules/areas.js` |
 | What a beast's demo shows | Its board in `rules/demos.js`: who stands where, when the others start to act, and the event it stops after |
 | What the map shows about a beast while you place it | `rules/reach.js`. How that is drawn, `view/outlook.js`. What tapping a hex does, `intent` in `fight.js` |
 
-**Adding a beast:** a line in `rules/kinds.js`, its habit, what it reaches in `rules/reach.js`, its demo in `rules/demos.js`, its body, its texts in `ui/text.js`, and a rig if the species is new. The tests say what is missing.
+**Adding a beast:** a line in `rules/kinds.js`, its habit, what it reaches in `rules/reach.js`, its demo in `rules/demos.js`, its body, its texts in every file of `text/`, and a rig if the species is new. The tests say what is missing.
 
 ## What the tests protect
 
@@ -56,4 +59,5 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 - What the map shows while placing is true, and it is the same whatever the wild beasts are.
 - Every kind has all the movements and sounds it needs, and a demo in which it does what it is brought for.
 - The rules don't import anything from outside, and only `fight.js` plays rounds.
+- Every language says everything, and no word is written outside `src/text/`.
 - Wild bison share one coat, and are identical with body language off.

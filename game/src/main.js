@@ -6,6 +6,8 @@ import { createWorld } from './view/world.js';
 import { createStage } from './view/stage.js';
 import { createFight } from './fight.js';
 import { createDemo } from './demo.js';
+import { use, language, preferred } from './text/index.js';
+import { dress } from './ui/page.js';
 import { createHud } from './ui/hud.js';
 import { createSetup } from './ui/setup.js';
 import { createPortraits } from './ui/portrait.js';
@@ -21,7 +23,10 @@ const home = () => { fight.leave(); setup.show(true); $('quit').hidden = true; }
 const hud = createHud({ settings, portraits, demo: demos.hint, on: { pick: fight.pick, begin: fight.begin, guess: fight.guess, again: fight.again, quit: home } });
 fight.hud = hud;
 const setup = createSetup({ portraits, sound, demo: demos.setup, calm: settings.calm, onStart: o => { setup.show(false); $('quit').hidden = false; fight.start(o); } });
-createOptions(settings, sound);
+const options = createOptions(settings, sound);
+// every word on the screen, again. A round that is being played goes on, with the new ones from its next event
+function speak(id) { use(id); dress(); options.write(); setup.write(); fight.words(); }
+speak(settings.get('language') ?? preferred());
 $('quit').onclick = home;
 home();
 
@@ -38,7 +43,7 @@ addEventListener('keydown', e => {
   if ((e.key === 'r' || e.key === 'R') && fight.state) fight.begin();
 });
 addEventListener('resize', fight.refit);
-settings.listen(k => { if (k === 'words') fight.words(); });
+settings.listen((k, v) => { if (k === 'words') fight.words(); if (k === 'language') speak(v); });
 document.addEventListener('visibilitychange', () => (document.hidden ? sound.pause() : sound.resume()));
 
 let last = performance.now();
@@ -50,4 +55,4 @@ requestAnimationFrame(function frame(now) {
 });
 
 // for poking around in the browser console
-globalThis.game = { world, fight, settings, sound, clock, demos };
+globalThis.game = { world, fight, settings, sound, clock, demos, speak, language };

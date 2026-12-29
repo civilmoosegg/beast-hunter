@@ -61,8 +61,8 @@ export function createFx() {
     clear() { list = []; },
     get count() { return list.length; },
 
-    // big: how much to enlarge words on a small screen
-    draw(ctx, ground, big = 1) {
+    // big: how much to enlarge words on a small screen    left, right: what can be seen, so no word is cut off at the edge
+    draw(ctx, ground, big = 1, { left = -Infinity, right = Infinity } = {}) {
       for (const p of list) {
         if (p.t < 0 || !!p.ground !== ground) continue;
         const k = p.t / p.life, y = p.y - p.z;
@@ -74,16 +74,17 @@ export function createFx() {
         else if (p.kind === 'load') { ctx.translate(p.x, y); ctx.rotate(p.rot); LOADS[p.what](ctx); }
         else if (p.kind === 'ring') { const r = p.size * (0.3 + 0.9 * ease.out(k)); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = p.width; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * SLANT * 0.8, 0, 0, TAU); ctx.stroke(); }
         else if (p.kind === 'wave') { const r = 12 + p.size * ease.out(k); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = 6 * (1 - k * 0.5); ctx.lineCap = 'round'; ctx.beginPath(); const mid = p.dir > 0 ? -0.35 : Math.PI + 0.35; ctx.arc(p.x, y, r, mid - 0.6, mid + 0.6); ctx.stroke(); }
-        else if (p.kind === 'word') this.drawWord(ctx, p, k, big);
+        else if (p.kind === 'word') this.drawWord(ctx, p, k, big, left, right);
         ctx.restore();
       }
     },
-    drawWord(ctx, p, k, big) {
+    drawWord(ctx, p, k, big, left, right) {
       if (p.style === 'power') burst ??= new Path2D(BURST);
       const hurt = p.style !== 'call', pop = k < 0.12 ? mix(0.5, 1.12, k / 0.12) : mix(1.12, 1, clamp((k - 0.12) / 0.1));
       ctx.globalAlpha = clamp((1 - k) * 5);
-      ctx.translate(p.x, p.y - p.z - ease.out(k) * (hurt ? 26 : 8)); ctx.scale(pop * big, pop * big);
       ctx.font = hurt ? '400 34px "Alfa Slab One", Rockwell, serif' : '800 20px Archivo, system-ui, sans-serif';
+      const half = (ctx.measureText(p.text).width / 2 + 14) * big;
+      ctx.translate(clamp(p.x, left + half, right - half), p.y - p.z - ease.out(k) * (hurt ? 26 : 8)); ctx.scale(pop * big, pop * big);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       if (p.style === 'power') {
         const wide = p.text ? ctx.measureText(p.text).width + 4 : 0;

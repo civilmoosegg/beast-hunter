@@ -65,6 +65,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **Rules decide, everything else performs.** The rules send events and nothing flows back.
 - **Flat, cut-out art.** It started as a placeholder and it stays. A more expensive style can be decided later.
 - **As few words as possible.** Too much text drives people away. Rules are found out by playing, and what a beast does is shown with a short animation in three steps, made with what the game already has. Nothing on the screen is a sentence: names, one word for an action, numbers and symbols. The sentences are only spoken, for whoever can't see the drawings.
+- **In English and Spanish.** It starts in the browser's language, and the settings change it at any moment, even in the middle of a round. The name stays the same in both.
 - **The demos are played by the rules,** on a small board for each beast, so they can't show something it wouldn't do.
 - **Phones count too.** It is a strategy game, so tapping should be enough. Screens have to work upright and sideways.
 - **The pace is right:** like a fast auto-battler where you choose the troops and the strategy, and nothing is random. A round takes about 25 seconds, and up to 10 seconds a beat would still be fine.

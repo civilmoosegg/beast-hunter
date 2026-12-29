@@ -9,36 +9,37 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="stage" tabindex="0" role="application" aria-label="The map. Arrow keys move a cursor, Enter places the selected beast."></canvas>
+<canvas id="stage" tabindex="0" role="application" data-label="map"></canvas>
 
 <nav id="corner">
-  <button id="quit" aria-label="Change squad" title="Change squad" hidden></button>
+  <button id="quit" data-label="squad" hidden></button>
   <button id="mute"></button>
-  <button id="gear" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="options"></button>
+  <button id="gear" data-label="settings" aria-expanded="false" aria-controls="options"></button>
 </nav>
-<section id="options" aria-label="Settings" hidden>
-  <h3>Speed</h3><div class="row" id="speeds"></div>
-  <label>Volume<input id="volume" type="range" min="0" max="1" step="0.05"></label>
-  <h3>What tells you about a beast</h3>
-  <label class="check"><input type="checkbox" id="o-body">Body language</label>
-  <label class="check"><input type="checkbox" id="o-sound">Sound</label>
-  <label class="check"><input type="checkbox" id="o-words">Words</label>
+<section id="options" data-label="settings" hidden>
+  <h3 data-text="language"></h3><div class="row pick" id="languages"></div>
+  <h3 data-text="speed"></h3><div class="row pick" id="speeds"></div>
+  <label><span data-text="volume"></span><input id="volume" type="range" min="0" max="1" step="0.05"></label>
+  <h3 data-text="clues"></h3>
+  <label class="check"><input type="checkbox" id="o-body"><span data-text="body"></span></label>
+  <label class="check"><input type="checkbox" id="o-sound"><span data-text="sound"></span></label>
+  <label class="check"><input type="checkbox" id="o-words"><span data-text="words"></span></label>
 </section>
 
 <div id="hud" hidden>
   <div id="top">
-    <div class="side" id="p0"><b class="who">You</b><span class="num" id="n0"></span><div class="bar"><i id="g0" class="ghost"></i><i id="b0"></i></div><span class="pips" id="k0" role="img"></span><span class="might" id="m0" role="img" hidden></span></div>
+    <div class="side" id="p0"><b class="who" data-text="you"></b><span class="num" id="n0"></span><div class="bar"><i id="g0" class="ghost"></i><i id="b0"></i></div><span class="pips" id="k0" role="img"></span><span class="might" id="m0" role="img" hidden></span></div>
     <div id="round"><b id="rn"></b><span id="bt"></span></div>
-    <div class="side wild" id="p1"><b class="who">Herd</b><span class="num" id="n1"></span><div class="bar"><i id="g1" class="ghost"></i><i id="b1"></i></div><span class="pips" id="k1" role="img"></span><span class="might" id="m1" role="img" hidden></span></div>
+    <div class="side wild" id="p1"><b class="who" data-text="herd"></b><span class="num" id="n1"></span><div class="bar"><i id="g1" class="ghost"></i><i id="b1"></i></div><span class="pips" id="k1" role="img"></span><span class="might" id="m1" role="img" hidden></span></div>
   </div>
   <p id="msg" class="spoken" aria-live="polite"></p>
   <div id="controls" hidden>
     <canvas id="hint" class="demo" aria-hidden="true" hidden></canvas>
-    <div id="extra"><div id="guess" class="row"></div><details id="recap"><summary aria-label="Last round" title="Last round"></summary><ol id="recaplist"></ol></details></div>
+    <div id="extra"><div id="guess" class="row"></div><details id="recap"><summary data-label="last"></summary><ol id="recaplist"></ol></details></div>
     <div id="squad"></div>
     <button id="go" class="go"></button>
   </div>
-  <div id="end" role="dialog" aria-label="Result" hidden></div>
+  <div id="end" role="dialog" data-label="result" hidden></div>
 </div>
 
 <main id="setup" hidden>

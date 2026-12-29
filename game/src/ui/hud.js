@@ -1,6 +1,6 @@
 // The bars, the squad and the start button around the map. It shows what it is told and reports what is clicked.
 import { TUNE, kindOf, roundsLeft } from '../rules/index.js';
-import { NAMES, DID, RESULT, short, LEFT, NEXT, MIGHT, letter, sentence } from './text.js';
+import { text, letter } from '../text/index.js';
 import { icon } from './icons.js';
 
 const $ = id => document.getElementById(id);
@@ -15,15 +15,15 @@ export function createHud({ settings, portraits, demo, on }) {
   // what came of it: a number, or one word
   const outcome = e => {
     const out = [];
-    if (e.slips?.length) out.push('Dodged');
-    if (e.guard === 'held') out.push('Blocked');
+    if (e.slips?.length) out.push(text.CAME.dodged);
+    if (e.guard === 'held') out.push(text.CAME.blocked);
     if (e.dmg) out.push(`−${e.dmg + (e.slam || 0)}`);
-    if (e.self) out.push(`Crash −${e.self}`);
-    if (e.end === 'clash') out.push('Own side');
+    if (e.self) out.push(`${text.CAME.crash} −${e.self}`);
+    if (e.end === 'clash') out.push(text.CAME.clash);
     if (e.type === 'recover' || e.heal) out.push(`+${e.heal || e.gain}`);
     if (e.roar && e.heal === undefined) out.push(`${icon('hit')}+${e.roar}`);
     if (e.worked) out.push(e.side ? icon('hit') : `${icon('hit')}+${e.worked}`);        // a wild one doesn't say how much
-    return `<b class="${e.broke ? 'broke' : ''}">${out.join(' ')}</b>`;
+    return `<b class="${e.broke ? 'broke' : ''}">${out.map(o => `<span>${o}</span>`).join('')}</b>`;
   };
 
   const side = i => ({ num: $('n' + i), bar: $('b' + i), ghost: $('g' + i), pips: $('k' + i), box: $('p' + i) });
@@ -35,7 +35,7 @@ export function createHud({ settings, portraits, demo, on }) {
         el.bar.style.width = el.ghost.style.width = pool[i] / TUNE.max[i] * 100 + '%';
         el.box.classList.toggle('low', pool[i] <= 5);
         el.pips.innerHTML = Array.from({ length: TUNE.breaks[i] }, (_, n) => `<i class="${n < breaks[i] ? 'out' : ''}"></i>`).join('');
-        el.pips.setAttribute('aria-label', `Broken ${breaks[i]} of ${TUNE.breaks[i]}`);
+        el.pips.setAttribute('aria-label', text.BROKEN(breaks[i], TUNE.breaks[i]));
         if (before !== null && pool[i] !== before) { const c = pool[i] < before ? 'hit' : 'gain'; el.box.classList.remove('hit', 'gain'); void el.box.offsetWidth; el.box.classList.add(c); }
         shown[i] = pool[i];
       });
@@ -44,16 +44,17 @@ export function createHud({ settings, portraits, demo, on }) {
     might(list) {
       list.forEach((n, i) => {
         const el = $('m' + i), was = +el.dataset.n || 0;
+        el.title = text.MIGHT(n); el.setAttribute('aria-label', el.title);
         if (n === was) return;
-        el.dataset.n = n; el.hidden = !n; el.innerHTML = n ? `${icon('hit')}+${n}` : ''; el.setAttribute('aria-label', MIGHT(n)); el.title = MIGHT(n);
+        el.dataset.n = n; el.hidden = !n; el.innerHTML = n ? `${icon('hit')}+${n}` : '';
         el.classList.remove('up'); void el.offsetWidth; if (n > was) el.classList.add('up');
       });
     },
     broke(i) { const b = side(i).box; b.classList.remove('broke'); void b.offsetWidth; b.classList.add('broke'); },
-    round(n) { $('rn').textContent = n; $('bt').textContent = `/ ${TUNE.limit}`; $('round').className = ''; $('round').setAttribute('aria-label', `Round ${n} of ${TUNE.limit}`); },
+    round(n) { $('rn').textContent = n; $('bt').textContent = `/ ${TUNE.limit}`; $('round').className = ''; $('round').setAttribute('aria-label', text.ROUND(n, TUNE.limit)); },
     beat(b) { $('round').className = 'playing'; $('bt').innerHTML = Array.from({ length: TUNE.beats }, (_, n) => `<i class="${n < b ? 'past' : n === b ? 'now' : ''}"></i>`).join(''); },
     // only spoken: the fight, the map and the cards show the same without words
-    tell(e) { hud.message(sentence(e)); },
+    tell(e) { hud.message(text.sentence(e)); },
     message(t) { $('msg').textContent = t; },
     // shakes a card, or all of them: that is where to look
     nudge(id) { for (const b of $('squad').children) if (!id || b.dataset.id === id) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); } },
@@ -68,26 +69,26 @@ export function createHud({ settings, portraits, demo, on }) {
     plan(st) {
       const s = st.fight;
       $('squad').innerHTML = st.squad.map(id => {
-        const left = roundsLeft(s, id), tired = left === 0, up = st.mine.some(m => m.id === id), on = id === st.selected, kind = kindOf(id), ready = s.worked[id] && NEXT[kind]?.(s.worked[id]);
-        return `<button data-id="${id}" class="${on ? 'on' : ''}" aria-pressed="${up}" aria-label="${NAMES[kind]}. ${LEFT(left)}. ${ready || ''}" title="${LEFT(left)}" ${tired ? 'disabled' : ''}><canvas></canvas><b>${short(kind)}${ready ? `<mark>${icon('hit')}+${s.worked[id]}</mark>` : ''}</b><em class="${left < 2 ? 'low' : ''}">${tired ? icon('rest') : dots(left)}</em></button>`;
+        const left = roundsLeft(s, id), tired = left === 0, up = st.mine.some(m => m.id === id), on = id === st.selected, kind = kindOf(id), ready = s.worked[id] && text.NEXT[kind]?.(s.worked[id]);
+        return `<button data-id="${id}" class="${on ? 'on' : ''}" aria-pressed="${up}" aria-label="${text.NAMES[kind]}. ${text.LEFT(left)}. ${ready || ''}" title="${text.LEFT(left)}" ${tired ? 'disabled' : ''}><canvas></canvas><b>${text.SHORT[kind]}${ready ? `<mark>${icon('hit')}+${s.worked[id]}</mark>` : ''}</b><em class="${left < 2 ? 'low' : ''}">${tired ? icon('rest') : dots(left)}</em></button>`;
       }).join('');
       [...$('squad').children].forEach((b, i) => portraits.show(b.firstChild, kindOf(st.squad[i]), { asleep: b.disabled }));
       $('squad').classList.toggle('wait', !st.mine.length && !st.selected);       // nothing in hand yet: this is where it starts
-      $('guess').innerHTML = s.wild.map((w, i) => `<button data-guess="${i}" class="${st.guess[i] ? '' : 'open'}" aria-label="Bison ${letter(w.key)}: ${st.guess[i] || 'which one?'}" title="${st.guess[i] || 'Which one?'}"><b>${letter(w.key)}</b><canvas></canvas></button>`).join('');
+      $('guess').innerHTML = s.wild.map((w, i) => `<button data-guess="${i}" class="${st.guess[i] ? '' : 'open'}" aria-label="${text.WILD(letter(w.key), st.guess[i])}" title="${text.SHORT[st.guess[i]] ?? text.UI.which}"><b>${letter(w.key)}</b><canvas></canvas></button>`).join('');
       [...$('guess').children].forEach((b, i) => portraits.show(b.lastChild, st.guess[i] || 'restless', { wild: !st.guess[i] }));
       $('recap').hidden = !st.last.length || !settings.get('words');
-      $('recaplist').innerHTML = st.last.map((e, i) => `<li class="${i && st.last[i - 1].beat !== e.beat ? 'next' : ''}" aria-label="${sentence(e)}">${e.key === null ? `<s class="${e.side ? 'wild' : ''}">${e.side ? 'Herd' : 'You'}</s>` : who(e.key)}<span>${DID[e.type]}</span>${who(e.target)}${outcome(e)}</li>`).join('');
+      $('recaplist').innerHTML = st.last.map((e, i) => `<li class="${i && st.last[i - 1].beat !== e.beat ? 'next' : ''}" aria-label="${text.sentence(e)}">${e.key === null ? `<s class="${e.side ? 'wild' : ''}">${e.side ? text.UI.herd : text.UI.you}</s>` : who(e.key)}<span>${text.DID[e.type]}</span>${who(e.target)}${outcome(e)}</li>`).join('');
       const more = TUNE.field - st.mine.length;
-      $('go').disabled = more > 0; $('go').setAttribute('aria-label', more ? `Place ${more} more` : 'Start round');
-      $('go').innerHTML = `<span>Start</span><i class="slots">${dots(st.mine.length, TUNE.field)}</i>`;
+      $('go').disabled = more > 0; $('go').setAttribute('aria-label', more ? text.MORE.place(more) : text.UI.round);
+      $('go').innerHTML = `<span>${text.UI.start}</span><i class="slots">${dots(st.mine.length, TUNE.field)}</i>`;
       $('controls').hidden = false;
     },
     hidePlan() { $('controls').hidden = true; hud.hint(); },
     end(st) {
       const s = st.fight, mark = i => (st.guess[i] ? icon(st.guess[i] === s.wild[i].kind ? 'yes' : 'no') : '');
-      $('end').innerHTML = `<h2>${RESULT[s.over]}</h2>
-        <ul>${s.wild.map((w, i) => `<li class="${st.guess[i] ? (st.guess[i] === w.kind ? 'right' : 'wrong') : ''}" aria-label="Bison ${letter(w.key)} was ${w.kind}. ${st.guess[i] ? `You said ${st.guess[i]}` : ''}"><b>${letter(w.key)}</b><canvas></canvas><span>${short(w.kind)}</span>${mark(i)}</li>`).join('')}</ul>
-        <div><button class="go" data-again>${icon('again')}Again</button><button data-squad aria-label="Change squad" title="Change squad">${icon('back')}</button></div>`;
+      $('end').innerHTML = `<h2>${text.RESULT[s.over]}</h2>
+        <ul>${s.wild.map((w, i) => `<li class="${st.guess[i] ? (st.guess[i] === w.kind ? 'right' : 'wrong') : ''}" aria-label="${text.WAS(letter(w.key), w.kind, st.guess[i])}"><b>${letter(w.key)}</b><canvas></canvas><span>${text.SHORT[w.kind]}</span>${mark(i)}</li>`).join('')}</ul>
+        <div><button class="go" data-again>${icon('again')}${text.UI.again}</button><button data-squad aria-label="${text.UI.squad}" title="${text.UI.squad}">${icon('back')}</button></div>`;
       $('end').querySelectorAll('canvas').forEach((c, i) => portraits.show(c, s.wild[i].kind));      // who they were, in the coat you know them by
       $('end').hidden = false;
     },

@@ -1,12 +1,17 @@
-// Every word in the game, in one place, so it can be rewritten or translated without touching anything else.
-// Few of them are on the screen. The long ones are only spoken, for whoever can't see the drawings that say the same: ABOUT, PLACE,
+// English.
+// Few of these words are on the screen. The long ones are only spoken, for whoever can't see the drawings that say the same: ABOUT, PLACE,
 // WHY, sentence(), and what GOAL says besides its title.
-import { kindOf, mapOf, TUNE } from '../rules/index.js';
+import { KINDS, kindOf, mapOf, TUNE } from '../rules/index.js';
+import { letter, wild } from './letter.js';
 
-export const NAMES = { restless: 'Restless bison', wary: 'Wary bison', dominant: 'Dominant bison', finisher: 'Finisher vulture', scavenger: 'Scavenger vulture', nimble: 'Nimble prairie dog', territorial: 'Territorial prairie dog', cheeky: 'Cheeky prairie dog', thrower: 'Thrower vulture' };
-export const short = kind => NAMES[kind].replace(/ (bison|vulture|prairie dog)$/, '');
+export const LANGUAGE = 'English';
+
+// --- beasts ---
+export const SHORT = { restless: 'Restless', wary: 'Wary', dominant: 'Dominant', finisher: 'Finisher', scavenger: 'Scavenger', thrower: 'Thrower', nimble: 'Nimble', territorial: 'Territorial', cheeky: 'Cheeky' };
+const SPECIES = { bison: 'bison', vulture: 'vulture', dog: 'prairie dog' };
+export const NAMES = Object.fromEntries(Object.keys(KINDS).map(k => [k, `${SHORT[k]} ${SPECIES[KINDS[k].species]}`]));
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-export const word = n => WORDS[n] ?? String(n);
+const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
   restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one.',
   wary: 'Never attacks. Bellows to heal you when you are low, and to strengthen every hit when you are not. Has a brace.',
@@ -30,39 +35,61 @@ export const PLACE = {
   cheeky: 'Cheeky: whoever it taunts inside the border charges it. At a marked hex, that charge runs into something, or into its own herd.',
   thrower: 'Thrower: best on a marked hex, where it throws twice. It throws inside the border.',
 };
-// why a hex can't be chosen. On the screen, whatever is in the way reacts
-export const WHY = {
-  pick: 'Choose one of your beasts first.', near: 'Too close to the herd.', solid: 'Nothing can stand there.',
-  full: `Only ${word(TUNE.field)} can play. Tap the one it should replace.`, resting: 'That beast is resting this round.',
-};
 export const NEXT = { territorial: n => `Next bite +${n}`, dominant: n => `Next strike +${n}` };
 export const MIGHT = n => `Every hit +${n}`;
 // how many more rounds in a row a beast can play
 export const LEFT = n => (n === 0 ? 'Resting' : `${n} ${n === 1 ? 'round' : 'rounds'} left`);
 
-export const times = n => ['never', 'once', 'twice'][n] ?? `${word(n)} times`;
+// --- wild ones: a letter, and what the player thinks it is ---
+export const GUESS = kind => `${SHORT[kind].toLowerCase()}?`;
+export const WILD = (at, kind) => `Bison ${at}: ${kind ? SHORT[kind].toLowerCase() : 'which one?'}`;
+export const WAS = (at, kind, said) => `Bison ${at} was ${SHORT[kind].toLowerCase()}.${said ? ` You said ${SHORT[said].toLowerCase()}.` : ''}`;
+
+// --- the goal, and choosing the squad ---
+const times = n => ['never', 'once', 'twice'][n] ?? `${word(n)} times`;
 // the numbers come from the rules, so the words never say anything else
 export const GOAL = {
   title: 'Break the herd',
   times: times(TUNE.breaks[1]),
   about: `You have ${word(TUNE.limit)} rounds. If your side is broken ${times(TUNE.breaks[0])} first, you lose.`,
   how: `Pick ${word(TUNE.bring)} beasts. Each round you place ${word(TUNE.field)} on the map, and they act for themselves. After ${word(TUNE.stay)} rounds in a row, a beast rests for one.`,
-  place: `Choose a beast and then a hex, ${word(TUNE.field)} times. A charge could come over the orange ones.`,
+  place: `Choose a beast and then a hex, ${times(TUNE.field)}. A charge could come over the orange ones.`,
   again: `Place ${word(TUNE.field)} beasts again. Tap a see-through one to put it back where it was.`,
 };
-export const HERDS = [
-  { name: 'One of each', about: 'One restless, one wary, one dominant', of: ['restless', 'wary', 'dominant'] },
-  { name: 'Unknown', about: 'Three bison at random, never all alike', of: null },
-];
-export const letter = key => 'ABC'[+key[1]];
+export const HERDS = {
+  each: { name: 'One of each', about: 'One restless, one wary, one dominant' },
+  unknown: { name: 'Unknown', about: 'Three bison at random, never all alike' },
+};
+// why a hex can't be chosen. On the screen, whatever is in the way reacts
+export const WHY = {
+  pick: 'Choose one of your beasts first.', near: 'Too close to the herd.', solid: 'Nothing can stand there.',
+  full: `Only ${word(TUNE.field)} can play. Tap the one it should replace.`, resting: 'That beast is resting this round.',
+};
 
-const wild = key => key[0] === 'e';
+// --- the screen around the map. index.html asks for some of these by name ---
+export const UI = {
+  map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
+  settings: 'Settings', language: 'Language', speed: 'Speed', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
+  you: 'You', herd: 'Herd', last: 'Last round', result: 'Result', which: 'Which one?',
+  pick: 'Pick', fight: 'Fight', begin: 'Start the fight', start: 'Start', round: 'Start round', again: 'Again', squad: 'Change squad',
+};
+export const SPEED = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
+export const MUTE = { on: 'Sound on', off: 'Sound off' };
+export const MORE = { pick: n => `Pick ${n} more`, place: n => `Place ${n} more` };
+export const ROUND = (n, all) => `Round ${n} of ${all}`;
+export const BROKEN = (n, all) => `Broken ${n} of ${all}`;
+export const RESULT = { won: 'Herd broken!', lost: 'You were broken', left: 'Out of time' };
+
+// --- a round: one word over a beast, and one for each line of the list of the last round ---
+export const SAY = {
+  charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', bellow: 'Bellow!', taunt: 'Taunt!',
+  dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!', broken: 'Broken!',
+};
+export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', recover: 'Recover' };
+export const CAME = { dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
+
 const name = (key, first) => { const t = wild(key) ? `bison ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
 const broken = side => (side ? ' The herd breaks!' : ' You are broken!');
-
-// One word for what a beast did, for the list of the last round. The same ones that show over the beasts.
-export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', recover: 'Recover' };
-export const RESULT = { won: 'Herd broken!', lost: 'You were broken', left: 'Out of time' };
 
 // One sentence about an event.
 export function sentence(e, area = 'plains') {

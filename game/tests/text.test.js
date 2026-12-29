@@ -1,0 +1,71 @@
+// Every language says everything, and every word on the screen comes from src/text/.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { KINDS, newFight, playRound } from '../src/rules/index.js';
+import { ALL, LANGUAGES, text, use, language, preferred } from '../src/text/index.js';
+import { SPEEDS } from '../src/core/settings.js';
+import { rng, randomChoice, HERDS, SQUADS } from './helpers.js';
+
+const SRC = fileURLToPath(new URL('../src/', import.meta.url)), PAGE = readFileSync(SRC + '../index.html', 'utf8');
+const code = readdirSync(SRC, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.js') && !f.startsWith('text/') && f !== 'workshop.js').map(f => [f, readFileSync(SRC + f, 'utf8')]);
+const others = Object.keys(ALL).filter(l => l !== 'en');
+
+test('every language has the same names in it, and nothing is empty', () => {
+  const same = (a, b, at) => {
+    assert.equal(typeof b, typeof a, `${at} is missing, or it isn't the same kind of thing`);
+    if (typeof a === 'string') assert.ok(b.trim(), `${at} is empty`);
+    else if (typeof a === 'function') assert.equal(b.length, a.length, `${at} takes other things`);
+    else { assert.deepEqual(Object.keys(b).sort(), Object.keys(a).sort(), at); for (const k in a) same(a[k], b[k], `${at}.${k}`); }
+  };
+  for (const l of others) same({ ...ALL.en }, { ...ALL[l] }, l);
+});
+
+test('every kind of beast and every speed has its words', () => {
+  for (const l in ALL) {
+    for (const k in KINDS) for (const g of ['SHORT', 'NAMES', 'ABOUT', 'PLACE']) assert.ok(ALL[l][g][k] && !/undefined/.test(ALL[l][g][k]), `${l}.${g}.${k}`);
+    for (const s in SPEEDS) assert.ok(ALL[l].SPEED[s], `${l}.SPEED.${s}`);
+  }
+});
+
+test('everything that happens in a round can be said in every language', () => {
+  const rand = rng(11), seen = new Set(), told = new Set(code.find(([f]) => f === 'fight.js')[1].match(/TOLD = new Set\(\[([^\]]+)/)[1].match(/\w+/g));
+  for (let i = 0; i < HERDS.length; i += 2) {
+    const s = newFight(HERDS[i], SQUADS[(i * 4) % SQUADS.length]);
+    while (!s.over) for (const e of playRound(s, randomChoice(s, rand))) {
+      const said = Object.keys(ALL).map(l => ALL[l].sentence(e));
+      said.forEach((t, n) => assert.doesNotMatch(t, /undefined|null|NaN|\[object|  | a el |^,|,,/, `${Object.keys(ALL)[n]}: ${t}`));
+      assert.equal(new Set(said.map(t => !!t)).size, 1, `only some languages say something about ${e.type}`);
+      if (said[0]) { assert.equal(new Set(said).size, said.length, `the same in two languages: ${said[0]}`); seen.add(e.type); }
+      if (told.has(e.type)) for (const l in ALL) assert.ok(ALL[l].DID[e.type], `${l}.DID.${e.type}`);
+    }
+  }
+  for (const t of told) assert.ok(seen.has(t), `${t} never happened, so nobody knows how it reads`);
+});
+
+test('the words the page and the code ask for exist', () => {
+  const page = [...PAGE.matchAll(/data-(?:text|label)="(\w+)"/g)].map(m => ['index.html', 'UI', m[1]]);
+  const asked = code.flatMap(([f, s]) => [...s.matchAll(/\btext\.([A-Z]+)(?:\.(\w+))?/g)].map(m => [f, m[1], m[2]]));
+  assert.ok(page.length > 10 && asked.length > 40);
+  for (const [f, group, name] of [...page, ...asked]) assert.ok(name ? text[group]?.[name] : text[group], `${f} asks for ${group}.${name}`);
+});
+
+test('no word is written anywhere else', () => {
+  const none = (s, what, where) => assert.equal(s.match(what)?.[0], undefined, `${where} has words of its own`);
+  none(PAGE.replace(/<head>.*<\/head>/s, ''), /(aria-label|title|alt|placeholder)="[^"]+|>\s*\p{L}[^<]*</u, 'index.html');
+  for (const [f, s] of code) {
+    none(s, /\bw\.say\(\w+, (?!text\.SAY\.)[^)]*/, f);
+    none(s, /(aria-label|title)(="|', ['`])\p{L}[^"'`]*|\.title = ['`][^;]*|[>}]\p{Lu}\p{Ll}+</u, f);
+  }
+});
+
+test('it starts in the language of the browser, or else in English, and can change', () => {
+  assert.equal(preferred(['es-CO', 'en-US']), 'es');
+  assert.equal(preferred(['fr', 'ES-mx', 'en']), 'es');
+  assert.equal(preferred(['en-US', 'es']), 'en');
+  assert.equal(preferred(['fr-FR']), 'en');
+  assert.equal(preferred([]), 'en');
+  for (const l of [...others, 'en']) { use(l); assert.equal(language(), l); assert.equal(text.UI, ALL[l].UI); assert.ok(LANGUAGES[l]); }
+  use('es'); use('xx'); assert.equal(language(), 'en');
+});

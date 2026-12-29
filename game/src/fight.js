@@ -3,7 +3,7 @@
 import { newFight, playRound, canPlace, resting, threatened, reach, kindOf, mapOf, fairHerd, AREAS, KINDS, TUNE } from './rules/index.js';
 import { playback } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
-import { short, letter, GOAL, PLACE, WHY } from './ui/text.js';
+import { text, letter } from './text/index.js';
 
 const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'bellow', 'horn', 'chatter', 'recover']);   // worth a line in the recap
 
@@ -16,7 +16,8 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   const ready = () => st.mine.length === TUNE.field;
 
   function label() {
-    st.fight.wild.forEach((w, i) => { world.get(w.key).label = st.fight.over && !busy ? short(w.kind) : st.guess[i] ? st.guess[i] + '?' : letter(w.key); });
+    st.fight.wild.forEach((w, i) => { world.get(w.key).label = st.fight.over && !busy ? text.SHORT[w.kind] : st.guess[i] ? text.GUESS(st.guess[i]) : letter(w.key); });
+    world.side(0).forEach(a => { a.label = text.SHORT[a.kind]; });
   }
   const shuffle = list => { const l = [...list]; return list.map(() => l.splice(Math.floor(Math.random() * l.length), 1)[0]); };
   function anyHerd() {
@@ -40,7 +41,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   const after = (o, hex) => [...st.mine.filter(m => m.id !== o.id && m.id !== o.instead), { id: o.id, pos: hex }];
   function put(o, hex) {
     if (o.instead) world.remove(o.instead);
-    if (!placed(o.id)) world.add({ key: o.id, kind: kindOf(o.id), side: 0, hex, label: short(kindOf(o.id)) }).worked = st.fight.worked[o.id] || 0;
+    if (!placed(o.id)) world.add({ key: o.id, kind: kindOf(o.id), side: 0, hex, label: text.SHORT[kindOf(o.id)] }).worked = st.fight.worked[o.id] || 0;
     st.mine = after(o, hex); st.selected = o.id;
     const a = world.get(o.id);
     world.put(a, hex); world.perform(a, 'arrive', { wait: false });
@@ -60,7 +61,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   // why: the player just tried something that isn't possible
   function refresh(why) {
     const on = planning();
-    if (on) { hud.plan(st); hud.hint(st.selected && !placed(st.selected) ? kindOf(st.selected) : null); hud.message(why ? WHY[why] : st.selected ? PLACE[kindOf(st.selected)] : st.before.some(b => !placed(b.id) && !resting(st.fight, b.id) && canPlace(st.fight, b.pos)) ? GOAL.again : GOAL.place); }
+    if (on) { hud.plan(st); hud.hint(st.selected && !placed(st.selected) ? kindOf(st.selected) : null); hud.message(why ? text.WHY[why] : st.selected ? text.PLACE[kindOf(st.selected)] : st.before.some(b => !placed(b.id) && !resting(st.fight, b.id) && canPlace(st.fight, b.pos)) ? text.GOAL.again : text.GOAL.place); }
     else board.cursor = board.hover = -1;
     board.danger = on ? threatened(st.fight) : null;
     board.selected = on ? st.selected : null;
@@ -85,7 +86,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     const busyAt = p => trying && p === hex || st.mine.some(m => m.pos === p);
     st?.squad.forEach(k => {
       const g = on && !placed(k) && st.before.find(b => b.id === k), tired = g && resting(st.fight, k);
-      world.ghost(k, g && !busyAt(g.pos) && { kind: kindOf(k), hex: g.pos, alpha: tired || !canPlace(st.fight, g.pos) ? 0.22 : 0.42, label: tired ? 'Resting' : short(kindOf(k)) });     // fainter when it can't go back
+      world.ghost(k, g && !busyAt(g.pos) && { kind: kindOf(k), hex: g.pos, alpha: tired || !canPlace(st.fight, g.pos) ? 0.22 : 0.42, label: tired ? text.LEFT(0) : text.SHORT[kindOf(k)] });     // fainter when it can't go back
     });
     world.ghost('try', trying && placed(o.id)?.pos !== hex && { kind: kindOf(o.id), hex, alpha: 0.7 });
   }
@@ -158,7 +159,14 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
       return true;
     },
     refit() { if (st) world.camera.insets = hud.insets(); },
-    words() { if (planning()) refresh(); },
+    // the words changed: another language, or they were switched on or off
+    words() {
+      if (!st) return;
+      label();
+      if (busy) return;       // the bars say it again when the round ends
+      hud.round(st.fight.round); hud.bravery(st.fight.pool, st.fight.breaks); hud.might(st.fight.roar);
+      if (st.fight.over) hud.end(st); else refresh();
+    },
   };
   return fight;
 }

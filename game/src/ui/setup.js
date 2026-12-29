@@ -1,10 +1,11 @@
 // Choosing the herd and the squad. One stage shows what a beast does: the one you point at, or each of them in turn.
 import { ROSTER, TUNE } from '../rules/index.js';
-import { NAMES, ABOUT, HERDS, GOAL, short } from './text.js';
+import { text } from '../text/index.js';
 import { icon } from './icons.js';
 
 const $ = id => document.getElementById(id);
 const SQUAD = TUNE.bring;
+const HERDS = [{ id: 'each', of: ['restless', 'wary', 'dominant'] }, { id: 'unknown', of: null }];       // null: at random
 
 export function createSetup({ portraits, sound, demo, calm, onStart }) {
   let herd = 0, squad = [], waiting = 0;
@@ -13,8 +14,8 @@ export function createSetup({ portraits, sound, demo, calm, onStart }) {
     [...$('herds').children].forEach((b, i) => b.setAttribute('aria-pressed', i === herd));
     cards().forEach((b, i) => b.setAttribute('aria-pressed', squad.includes(ROSTER[i].id)));
     const left = SQUAD - squad.length, b = $('start');
-    b.disabled = left > 0; b.setAttribute('aria-label', left ? `Pick ${left} more` : 'Start the fight');
-    b.innerHTML = `<span>${left ? 'Pick' : 'Fight'}</span><i class="slots">${Array.from({ length: SQUAD }, (_, n) => `<u class="${n < squad.length ? '' : 'out'}"></u>`).join('')}</i>`;
+    b.disabled = left > 0; b.setAttribute('aria-label', left ? text.MORE.pick(left) : text.UI.begin);
+    b.innerHTML = `<span>${left ? text.UI.pick : text.UI.fight}</span><i class="slots">${Array.from({ length: SQUAD }, (_, n) => `<u class="${n < squad.length ? '' : 'out'}"></u>`).join('')}</i>`;
   };
 
   // --- the stage ---
@@ -26,13 +27,19 @@ export function createSetup({ portraits, sound, demo, calm, onStart }) {
   // nobody has touched anything yet: each beast has its turn
   const tour = i => watch(ROSTER[i % ROSTER.length].kind, { times: 1, then: () => tour(i + 1) });
 
-  $('goal-title').textContent = GOAL.title;
-  $('goal-pips').innerHTML = '<i></i>'.repeat(TUNE.breaks[1]); $('goal-pips').setAttribute('aria-label', GOAL.times);
-  $('goal-about').textContent = `${GOAL.about} ${GOAL.how}`;
-  $('herds').innerHTML = HERDS.map((h, i) => `<button data-i="${i}" aria-label="${h.name}. ${h.about}"><span>${'<canvas></canvas>'.repeat(TUNE.field)}</span><b>${h.name}</b></button>`).join('');
+  $('goal-pips').innerHTML = '<i></i>'.repeat(TUNE.breaks[1]);
+  $('herds').innerHTML = HERDS.map((h, i) => `<button data-i="${i}"><span>${'<canvas></canvas>'.repeat(TUNE.field)}</span><b></b></button>`).join('');
   [...$('herds').children].forEach((b, i) => b.querySelectorAll('canvas').forEach((c, n) => (HERDS[i].of ? portraits.show(c, HERDS[i].of[n]) : portraits.show(c, 'restless', { wild: true }))));
-  $('roster').innerHTML = ROSTER.map(b => `<button data-id="${b.id}" aria-label="${NAMES[b.kind]}. ${ABOUT[b.kind]}"><canvas></canvas><b>${short(b.kind)}</b>${icon('yes')}</button>`).join('');
+  $('roster').innerHTML = ROSTER.map(b => `<button data-id="${b.id}"><canvas></canvas><b></b>${icon('yes')}</button>`).join('');
   cards().forEach((b, i) => portraits.show(b.firstChild, ROSTER[i].kind));
+  // the words, again for each language
+  function write() {
+    const { GOAL } = text, put = (b, name, about) => { b.querySelector('b').textContent = name; b.setAttribute('aria-label', about); };
+    $('goal-title').textContent = GOAL.title; $('goal-pips').setAttribute('aria-label', GOAL.times); $('goal-about').textContent = `${GOAL.about} ${GOAL.how}`;
+    [...$('herds').children].forEach((b, i) => { const { name, about } = text.HERDS[HERDS[i].id]; put(b, name, `${name}. ${about}`); });
+    cards().forEach((b, i) => { const { kind } = ROSTER[i]; put(b, text.SHORT[kind], `${text.NAMES[kind]}. ${text.ABOUT[kind]}`); });
+    sync();
+  }
 
   $('herds').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { herd = +b.dataset.i; sound.play('tap'); sync(); } };
   $('roster').onclick = e => {
@@ -47,6 +54,5 @@ export function createSetup({ portraits, sound, demo, calm, onStart }) {
   $('roster').onpointerover = point; $('roster').onpointerleave = () => clearTimeout(waiting);
   $('roster').onfocusin = e => { if (e.target.matches(':focus-visible')) watch(ROSTER.find(x => x.id === e.target.dataset.id).kind); };
   $('start').onclick = () => onStart({ herd: HERDS[herd].of, squad: [...squad] });
-  sync();
-  return { show(v) { $('setup').hidden = !v; clearTimeout(waiting); demo.stop(); if (v) { if (calm()) watch(ROSTER[0].kind, { times: 1 }); else tour(0); } } };
+  return { write, show(v) { $('setup').hidden = !v; clearTimeout(waiting); demo.stop(); if (v) { if (calm()) watch(ROSTER[0].kind, { times: 1 }); else tour(0); } } };
 }
