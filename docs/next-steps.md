@@ -63,10 +63,11 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 ## Known weak spots
 
-A regular fight is won 70% of the time, and 72% when nobody differs from its default values. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
+A regular fight is won 55% of the time, and 86% with tools. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
 
-- **Fights are too easy since they have 30 rounds:** 92% won with tools, for a limit of 85%. What was tried is in [Rules](rules.md#simulated-win-rates). A herd that hits 1 harder brings it to 84%, but to 53% for somebody who never uses a tool. The rest of this list was measured with eight rounds.
-- **How the herd differs in each fight has numbers that nobody has chosen yet.** With them 11% of fights take more than eight rounds, over the limit of 10%, almost only because of a wary bison that gives 1 more with each bellow. What to decide is in [Balance that follows the round](parked.md#balance-that-follows-the-round). The rest of this list was measured without it.
+- **Tools count for too much:** 31 points, for a target of 15. With 30 rounds and a herd that hits 1 harder, somebody who uses them wins 86% and somebody who never does 55%. The numbers behind it are in [Rules](rules.md#simulated-win-rates). The rest of this list was measured with eight rounds and before the herd hit harder.
+- **The territorial prairie dog, the dominant bison and the wary bison are under their limit** of 55%, at 49%, 50% and 53%, since the herd hits harder.
+- **How the herd differs in each fight has numbers that nobody has chosen yet.** With eight rounds, 12% of fights ran out of them, almost only because of a wary bison that gives 1 more with each bellow. What to decide is in [Balance that follows the round](parked.md#balance-that-follows-the-round). The rest of this list was measured without it.
 
 - **How much the tools help** waits for people playing it, because the simulated player sees how each use of a tool would end.
 - **Two dominant bison and a restless one** went from 44% to 24% when the dominant one could get enraged, and to about 14% when bellows stopped making hits stronger, so they aren't fair. **All three herds that are have a wary one,** so a campaign made only with those would be easy to guess.

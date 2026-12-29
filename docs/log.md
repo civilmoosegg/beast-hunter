@@ -380,3 +380,10 @@ Newest at the bottom.
 - Instead, when nothing is left to use, the round doesn't stop: the ship cheers your beasts on, for 1 bravery. It hardly changes who wins.
 - The 30 rounds alone make it too easy: from 62% to 70%, and from 84% to 92% with tools. The herds with two wary bison went from half won to nearly always.
 - More bravery for the herd hardly helps against somebody with tools, and makes fights longer. Harder hits do help, and make them shorter. Which one waits for the designer.
+
+**75. The herd hits 1 harder, and you can find it out.** To make up for the 30 rounds. The designer's idea is that it also gives something to discover to whoever investigates an animal a second time, so it isn't hidden in the level: it is part of how each kind differs.
+
+- What attacks is now at its default value, 1 above or 2 above. At least one kind differs in every fight now. Before, sometimes none did.
+- The wary bison stays between 1 less and 1 more, because its number is the bravery it gives.
+- With tools a regular fight goes from 92% back to 86% won. Without them, from 70% to 55%.
+- The territorial and the dominant one suffer the most, at 49% and 50% with them in the squad.
