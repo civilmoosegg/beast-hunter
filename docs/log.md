@@ -153,3 +153,8 @@ Newest at the bottom.
 - It turns to face the attack. Sometimes it braced with its back to it.
 - Its demo shows the brace too: a dominant one strikes, gets heaved off, and then the bellow makes a friend stronger. The friend's charge is gone from it, because with both the demo took more than seven seconds.
 - The herd with two dominant bison and a wary one stays in the random fights for now, although a wary one of yours nearly always wins it.
+
+**35. A link to play.** Watching somebody new play needs a way to send them the game.
+- The code is public on GitHub, and every push to `main` goes online by itself once the tests pass.
+- Only the game is published there. The workshop stays out, because it shows every personality by name.
+- itch.io is the next step, for being found and getting comments.

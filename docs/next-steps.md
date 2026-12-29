@@ -18,6 +18,10 @@ Then, one at a time:
 2. **More behaviors and actions,** then balance all of them together.
 3. **Boosts,** once per event. The rules now leave room for them: a regular fight without one is won about 65% of the time.
 
+## Also now: let people in
+
+The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a page on itch.io, which needs a cover image, a short description and a zip of the game. It can stay a draft until it looks right.
+
 ## Known weak spots
 
 A regular fight is won 71% of the time. What stays outside its limits, and waits for a decision:

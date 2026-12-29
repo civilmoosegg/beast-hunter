@@ -6,6 +6,8 @@ A single-player, turn-based monster-catching game about understanding beasts.
 
 You meet a beast you don't understand. You study how it behaves, work out what this fight asks of you, beat it, and catch it. It never becomes a puppet: it keeps its nature, and now you can count on it.
 
+**[Play it in the browser](https://civilmoosegg.github.io/beast-hunter/)**
+
 ## Where to start reading
 
 | Document | What it covers |

@@ -59,6 +59,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 ## Building it
 
 - **The game runs in the browser for now,** because it gives the fastest feedback. ([The game](../game/README.md))
+- **Anyone can play it from a link,** and the code is public. GitHub publishes the `main` branch by itself when the tests pass. itch.io comes next, to be found and to get comments.
 - **It is made of replaceable modules:** rules, cues, body language, drawing and sound don't know each other's insides.
 - **Three skills hold what has to be true before delivering:** new beast, balance and screen check. They are in `.claude/skills/`. Whatever can be measured is a test or a tool, and the skill says how to read it.
 - **Rules decide, everything else performs.** The rules send events and nothing flows back.
