@@ -13,6 +13,8 @@ import { GOALS } from './goals.js';
 import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
 import { use, learn, taken } from './tools.js';
 import { LEVELS, learned, might, join } from './levels.js';
+import { STATS, gives } from './stats.js';
+import { unread, read } from './shifts.js';
 
 // The first beats of a round, up to where it stops for the player: { events, s }. s.now says where everybody is by then,
 // and it isn't there if the fight ended before. The fight it is asked about stays as it was.
@@ -27,6 +29,7 @@ export function table(s, cast, tricks = []) {
 
   const unit = ({ key, kind, side, pos, still = 0 }) => ({
     key, kind, side, pos, still,
+    stats: { charge: TUNE.charge, ...STATS[kind] }, shift: side === 1 && !s.open ? s.shifts[kind] ?? 0 : 0,      // what it does by default, and how much more or less in this fight
     evade: !!KINDS[kind].evades, brace: !!KINDS[kind].braces || side === 1 && tricks.includes('brace'), air: !!KINDS[kind].flies,
     hears: KINDS[kind].supports ? 0 : charges(s, key, kind) ? TUNE.goad : TUNE.tease,      // from how far a taunt works on it. Whoever never attacks, never
     get span() { return s.span[key] || 0; },      // how many hexes more or less it moves
@@ -50,7 +53,7 @@ export function table(s, cast, tricks = []) {
   // whoever a brace won't stop, unless that is everybody
   const softer = (u, list) => { const l = list.filter(f => !braced(u, f)); return l.length ? l : list; };
   const nearest = (u, list) => [...list].sort((a, b) => dist(u.pos, a.pos) - dist(u.pos, b.pos))[0];
-  const ally = u => nearest(u, units.filter(x => x.side === u.side && x !== u));
+  const allies = u => units.filter(x => x.side === u.side && x !== u), ally = u => nearest(u, allies(u));
   const gap = (u, p) => Math.min(...units.filter(x => x.side !== u.side).map(x => dist(p, x.pos)));
   // a straight way to run at `t` from a hex, with enough room for a run-up
   const clearLine = (u, from, t, far = TUNE.reach) => {
@@ -67,12 +70,15 @@ export function table(s, cast, tricks = []) {
 
   let fell = s.breaks[0];
   const log = (u, type, o = {}) => { events.push({ beat: R.beat, key: u ? u.key : null, side: u ? u.side : o.side, type, pool: [...s.pool], breaks: [...s.breaks], might: might(s), ...o, ...(!s.open && s.breaks[0] > fell && !done() && lesson(u)) }); };
-  // Being broken teaches the player something: what the one that did it is, or else one they aren't certain of yet.
+  // Being broken teaches the player one thing, about the one that did it if there is any left: what it is, and once that is certain, how it
+  // differs from its default values. Otherwise about another one, and what somebody is comes first.
   function lesson(u) {
     fell = s.breaks[0];
-    const w = s.wild.find(x => x.key === u?.key && !s.known[x.key]) ?? s.wild.find(x => !s.known[x.key]);
-    if (w) learn(s, w.key);
-    return w && { shows: { key: w.key, kind: w.kind } };
+    const blank = x => !s.known[x.key], open = x => unread(s, x.key);
+    const w = s.wild.find(x => x.key === u?.key && (blank(x) || open(x))) ?? s.wild.find(blank) ?? s.wild.find(open);
+    if (!w) return;
+    if (blank(w)) { learn(s, w.key); return { shows: { key: w.key, kind: w.kind } }; }
+    return { shows: { key: w.key, kind: w.kind, shift: read(s, w.key) } };
   }
   const done = () => !s.open && s.breaks.some((n, i) => n >= TUNE.breaks[i]);
 
@@ -92,7 +98,7 @@ export function table(s, cast, tricks = []) {
 
   // --- attacks meet defenses ---
   const damage = (u, t, base, line, brace = t.brace) =>
-    base + might(s)[u.side] + (!s.open && u.side === 1 ? LEVELS[s.level].wild : 0) + (KINDS[t.kind].frail ? TUNE.frail : 0) + (line && brace ? TUNE.shatter : 0);
+    Math.max(1, base + (gives(u.kind) ? 0 : u.shift)) + might(s)[u.side] + (!s.open && u.side === 1 ? LEVELS[s.level].wild : 0) + (KINDS[t.kind].frail ? TUNE.frail : 0) + (line && brace ? TUNE.shatter : 0);
   const expect = (u, t, base) => damage(u, t, base, true, braced(u, t));      // what it thinks an attack in a line will take
 
   // An attack reaches its target. Returns what the event should tell.
@@ -100,7 +106,7 @@ export function table(s, cast, tricks = []) {
   function hit(u, t, base, { line = false, below = false, hits = 1, steals = false, flat = false } = {}) {
     if (t.brace && !line && !below) { u.dazed = true; return { dmg: 0, guard: 'held' }; }
     const dmg = flat ? base : damage(u, t, base, line), guard = t.brace && line ? 'broken' : undefined;
-    if (guard) { t.brace = false; t.quiet = true; s.roar[t.side] = 0; }
+    if (guard) { t.brace = false; t.quiet = true; }
     if (t.side !== u.side) u.landed = true;
     const broke = lose(t.side, dmg), won = t.side === u.side ? 0 : steals ? dmg : hits;
     gain(u.side, won);
@@ -123,7 +129,7 @@ export function table(s, cast, tricks = []) {
   function scraps(t) {
     for (const u of queue) {
       if (done() || u.side === t.side || !KINDS[u.kind].snatches || u.dazed || dist(u.pos, t.pos) > TUNE.scraps) continue;
-      log(u, 'peck', { target: t.key, ...hit(u, t, TUNE.peck, { steals: true }) });
+      log(u, 'peck', { target: t.key, ...hit(u, t, u.stats.peck, { steals: true }) });
     }
   }
 
@@ -132,7 +138,7 @@ export function table(s, cast, tricks = []) {
   function answer(t, u) {
     if (done() || !KINDS[t.kind].answers || t.answered || t.out || t.dazed || R.beat < t.still || u.side === t.side || u.air || dist(t.pos, u.pos) !== 1) return;
     t.answered = true;
-    const e = hit(t, u, TUNE.counter, { flat: true, hits: 0 });
+    const e = hit(t, u, t.stats.counter, { flat: true, hits: 0 });
     log(t, 'counter', { target: u.key, ...e });
     if (e.dmg) scraps(u);
   }
@@ -191,7 +197,7 @@ export function table(s, cast, tricks = []) {
   function rush(u) {
     const l = !u.turned && foes(u).map(t => ({ ...clearLine(u, u.pos, t), t })).filter(x => x.path).sort((a, b) => braced(u, b.t) - braced(u, a.t) || a.path.length - b.path.length)[0];
     u.turned = false;
-    if (l) charge(u, l.d, TUNE.charge);
+    if (l) charge(u, l.d, u.stats.charge);
     return !!l;
   }
 
@@ -260,7 +266,7 @@ export function table(s, cast, tricks = []) {
   }
 
   // Everything a habit may use. Habits only talk to the round through this.
-  const R = { s, get map() { return map; }, get solid() { return solid; }, beat: 0, get: key => units.find(u => u.key === key), low: side => s.pool[side] <= mark('max', side) * TUNE.low, haul, steps, what, free, within, wreck, cover, taunt, tunnel, drop, settle, foes, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, braced, softer, strike, charge, rush, dive, walk, circle };
+  const R = { s, get map() { return map; }, get solid() { return solid; }, beat: 0, get: key => units.find(u => u.key === key), haul, steps, what, free, within, wreck, cover, taunt, tunnel, drop, settle, foes, allies, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, braced, softer, strike, charge, rush, dive, walk, circle };
 
   function act(u) {
     if (R.beat < u.still || u.out) return;
@@ -271,11 +277,11 @@ export function table(s, cast, tricks = []) {
     if (u.taunted) {
       const l = map.line(u.pos, u.taunted.pos);
       u.taunted = null;
-      if (l && l.path.length >= TUNE.runup && passes(l.path[0])) return charge(u, l.d, TUNE.charge);
+      if (l && l.path.length >= TUNE.runup && passes(l.path[0])) return charge(u, l.d, u.stats.charge);
     }
     if (R.beat === 0 && u.side === 1 && tricks.includes('stampede')) {
       const l = foes(u).map(f => clearLine(u, u.pos, f)).filter(Boolean).sort((a, b) => a.path.length - b.path.length)[0];
-      if (l) return charge(u, l.d, TUNE.charge);
+      if (l) return charge(u, l.d, u.stats.charge);
     }
     KINDS[u.kind].habit(u, R);
   }
@@ -306,10 +312,7 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
     for (const u of queue) { if (done()) break; act(u); }
   }
 
-  if (!done()) {
-    close();
-    for (const side of [0, 1]) { const n = R.gain(side, TUNE.breath[side]); if (n) R.log(null, 'recover', { side, gain: n }); }
-  }
+  if (!done()) close();
 
   s.wild.forEach(w => { w.pos = units.find(u => u.key === w.key).pos; });
   s.mine = units.filter(u => u.side === 0).map(u => ({ id: u.key, pos: u.pos }));

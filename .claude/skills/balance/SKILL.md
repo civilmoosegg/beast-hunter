@@ -20,6 +20,7 @@ How often a casual player wins with randomly chosen beasts:
 | Boss | 45% | 60% |
 
 - **They are for fights won by breaking the herd a number of times.** A fight with another goal, like surviving, has no target yet. Ask for one instead of borrowing these.
+- **All of it is measured three against three.** A beast's balance shouldn't depend on that, so before a herd of another size or another goal is added, read "Balance that follows the round" in `docs/parked.md`.
 - The three levels are in `game/src/rules/levels.js`, and the boost is the player's tools. Only regular fights are offered for now (`OFFERED`), and those are the ones to get right first. The report has a line for each one that is offered, with limits five points to each side of the target.
 - **With tools the simulated player is too good:** it sees how each use it weighs would end, so it wins 71% weighing one and 89% weighing six. Weaker tools hardly change that. Trust people over that line.
 - A player who understands the beasts should win much more than this.
@@ -41,6 +42,8 @@ node game/tools/beast.js thrower dominant      # what single beasts do and what 
 ```
 
 - `--against` takes any commit. Both versions play the same fights, so a difference between them says more than either number.
+- **In each fight the herd differs a little from its default values,** and the report plays it that way. `TUNE='{"vary":0}'` leaves that out, to look at the default values alone. Its numbers are in `shifts.js` and aren't decided yet.
+- `TUNE='{"stats":{"restless":{"charge":5}}}'` tries another default value for one animal.
 - `TUNE='{"crash":5}' node game/tools/balance.js --against HEAD` tries a number without editing it. How much harder the herd hits is in `levels.js`. Pairs go as a list, yours first: `'{"breaks":[3,5]}'`. The map isn't in `TUNE`: edit `areas.js`, measure, and put it back if it didn't help.
 - A line marked `LOOK` is outside its limits. It is a question, not a verdict: read the lines around it before calling it a problem.
 - The last line says how far off a number can be. Don't react to a difference smaller than that. Use `--fights 2000` when a decision depends on a few points.
@@ -56,8 +59,8 @@ Look for one before touching the round. A round that makes up for one beast is w
 
 | Lever | Where |
 |---|---|
-| **Damage** | Its attack in `tuning.js`: `charge`, `strike`, `bite`, `dive`, `graze`, `stone`, `peck`. For the wary bison, what it gives instead: `roar`, `mend` |
-| **Movement, range, charge distance** | `reach`, `dash`, `lob`, `scraps`, `goad`, `tease`. How far it walks in a beat is still written in its habit: move that number to `tuning.js` before changing it |
+| **Damage** | Its own line in `stats.js`: `charge`, `strike`, `fury`, `bite`, `dive`, `graze`, `stone`, `peck`. For the wary bison, what it gives instead: `rally` |
+| **Movement, range, charge distance** | `reach`, `dash`, `lob`, `scraps`, `goad`, `tease`, `call`. How far it walks in a beat is still written in its habit: move that number to `tuning.js` before changing it |
 | **Idle time between actions** | The beats it spends without attacking: `hunt` for the finisher, `rouse` for the dominant bison, and what its habit makes it do in between, like the run between two charges |
 | **Who it goes after** | The line of its habit that picks the target: the closest, the farthest, the most aggressive, the most defensive, the weakest or the strongest |
 
@@ -65,7 +68,7 @@ Look for one before touching the round. A round that makes up for one beast is w
 - **It is also part of who a beast is** and of how a wild one is recognized, so its page in `docs/beasts/` and its demo have to follow.
 - **Idle time counts in beats.** How long an animation lasts changes how long a round takes to watch, never who wins.
 - **A beast that hardly gets to act needs range or less idle time,** not more damage. `beast.js` says in how many rounds it takes nothing.
-- **See who else uses the number.** `bite` belongs to two prairie dogs, and any beast that is provoked uses `charge` and `reach`.
+- **See who else uses the number.** What is in `stats.js` belongs to one animal. In `tuning.js` everybody shares it: any beast without a charge of its own uses `charge` when it is provoked, and all of them use `reach`.
 - **A kind that is also wild gets the change on both sides,** and it can cancel itself out. A dominant strike of 7 instead of 5 left the win rate of the dominant bison, and of the whole game, where they were.
 
 ### 2. The herds that come up
@@ -85,15 +88,14 @@ Only when no beast stands out, or when what is left is the same for all of them.
 | **Number of rounds** | `limit` | 63% with 7, 72% with 10. It mostly changes herds that run out of rounds |
 | **Burrows** | `burrows` in `areas.js` | 64% with two, 71% with six instead of four |
 | **Size of the map** | `cols` and `rows` in `areas.js`, and everything standing on it | 64% with 11 by 9, and more fights run out of rounds |
-| **Buffs** | `roar`, `mend`, `worked`, `rouse` | 67% with a `roar` of 2, 71% with 5. Both sides get them. `worked` alone did nothing, because the dominant bison already goes hunting at `rouse` |
+| **Buffs** | `rally` in `stats.js`, `call`, `worked`, `rouse` | `rally` is strong: from 1 to 2 took 13 points and half of the fights ran out of rounds. A bellow heard from 2 hexes instead of 3 gave 11 points. Both sides get them. `worked` alone did nothing, because the dominant bison already goes hunting at `rouse` |
 
 Measured in December 2026, and off by about 3 points. They are for choosing what to try, so measure again.
 
 These also work, but try the ones above first:
 
-- `breath`, what each side recovers after a round. 1 less for you took 3 points, about the same for every beast. The gentlest one.
 - `wild` and `rage` in `levels.js`, the herd's extra damage and how it grows with each break. 1 more took 9 points, and most from beasts that get hit a lot, like the dominant bison.
-- The herd's bravery. More of it makes fights run out of rounds.
+- The herd's bravery, `start` and `reset`. 2 more of each took 7 points. More of it makes fights run out of rounds.
 
 ## How to change it
 

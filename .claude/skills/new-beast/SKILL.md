@@ -29,7 +29,7 @@ Rules first, and play them in the simulator before drawing anything: half of the
 
 | Part | Where |
 |---|---|
-| Numbers | `game/src/rules/tuning.js`. Never inside a habit |
+| Numbers | What it takes or gives, its line in `game/src/rules/stats.js`. Ranges and beats, `tuning.js`. Never inside a habit |
 | Flags and turn order | `game/src/rules/kinds.js` |
 | Habits | `game/src/rules/habits/<kind>.js`. It only talks to the round through `R` |
 | Good places, reach, lines | `game/src/rules/reach.js`. Only what is certain, never what a wild beast is |

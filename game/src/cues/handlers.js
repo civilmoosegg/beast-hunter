@@ -3,7 +3,7 @@
 import { number } from './order.js';
 import { clamp, hump, mix } from '../core/math.js';
 import { bodyOf } from '../body/index.js';
-import { TUNE } from '../rules/index.js';
+import { TUNE, gives } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { GLOW, WRONG } from '../view/visitor.js';
 
@@ -118,13 +118,21 @@ async function enraged(w, e) {
   for (const a of w.side(1)) { w.power(a, e.might[1]); w.perform(a, 'provoked', { wait: false }); }
   await w.clock.wait(620);
 }
-// Being broken teaches the player what one of them is. It is as certain as if the ship had looked, so it wears the ship's colors.
-async function lesson(w, { key, kind }) {
+// Being broken teaches the player what one of them is, or how it differs. It is as certain as if the ship had looked, so it wears the ship's colors.
+async function lesson(w, { key, kind, shift }) {
   const t = w.get(key), f = t.foot();
-  t.reveal(text.SHORT[kind]); t.flash = 1;
+  learn(w, t, kind, shift);
   w.play('eureka', t); w.fx.ring(f.x, f.y, { size: 84, color: '#74f1ff', width: 9, life: 620 });
-  w.say(t, text.SHORT[kind], 'sure');
   await w.clock.wait(760);
+}
+// The moment something about a wild one becomes certain: what it is, or with a shift, how much more or less it does than its kind always does.
+// That is true for all of its kind, so it goes on every one that is certain.
+function learn(w, t, kind, shift) {
+  t.flash = 1;
+  if (shift === undefined) { t.reveal(text.SHORT[kind]); w.say(t, text.SHORT[kind], 'sure'); }
+  const same = w.side(1).filter(a => a.sure && a.kind === kind), n = shift ?? same.find(a => a.shift !== null)?.shift ?? null;
+  for (const a of same) a.shift = n;
+  if (shift !== undefined) { const f = t.foot(); w.fx.differs(f.x, f.y, shift, gives(kind), { z: t.rig.tall + 30 + t.z }); }
 }
 
 // --- getting out of the way ---
@@ -373,25 +381,26 @@ async function horn(w, e, hud) {
 
 async function chatter(w, e) { const a = w.get(e.key); a.state = null; w.fury(a, e.worked); a.worked = e.worked; await w.perform(a, 'chatter'); }
 
-// the whole round went by and it hurt nobody. From here on its body shows it, whoever it is. A wild one the player isn't certain of only
-// bellows, like a wary one would: the word would say what it is
+// Whether the player knows what it is: one of theirs, or a wild one they are certain of.
+export const certain = a => !a?.side || a.sure;
+// Encouraging its side and getting enraged look and sound the same in a wild one until then: the same word, movement and sound, and nothing else.
+// When it does it, and what it does later, are what tells them apart
+async function cry(w, a) { w.say(a, text.SAY.bellow); await w.perform(a, 'cry'); }
+
+// the whole round went by and it hurt nobody. From here on its body shows it, whoever it is
 async function enrage(w, e) {
-  const a = w.get(e.key), f = a.foot(); if (!a.tazed) a.state = null; a.raging = true;
-  const sure = !a.side || a.sure;
-  w.say(a, text.SAY[sure ? 'enrage' : 'bellow']); if (sure) w.fx.ring(f.x, f.y, { size: 70, color: '#c81f12', width: 9 });
-  await w.perform(a, 'enrage');
+  const a = w.get(e.key), f = a.foot(); if (!a.tazed) a.state = null;
+  if (certain(a)) { a.raging = true; w.say(a, text.SAY.enrage); w.fx.ring(f.x, f.y, { size: 70, color: '#c81f12', width: 9 }); await w.perform(a, 'enrage'); } else await cry(w, a);
+  a.raging = true;
 }
 
 async function bellow(w, e, hud, tally) {
-  const a = w.get(e.key), friends = w.allies(a), color = '#ffe27a';
-  relax(a);
-  w.say(a, text.SAY.bellow); hud.tell();
+  const a = w.get(e.key), friends = e.heard.map(k => w.get(k)), color = '#ffe27a';      // whoever was too far away gets nothing, and shows it
+  relax(a); hud.tell();
+  if (!certain(a)) { await cry(w, a); return tally.quiet(e.side, e.pool[e.side]); }      // the bar never lies, but nothing points at it
+  w.say(a, text.SAY.rally);
   await w.perform(a, 'bellow');
-  if (!friends.length) return;
-  if (!e.heal) {      // no bravery changes hands, so nothing flies: they are the ones that change
-    for (const f of friends) { w.power(f, e.roar); w.perform(f, 'arrive', { wait: false }); }
-    return w.clock.wait(620);
-  }
+  if (!e.heal) return;      // its side has all the bravery it can have
   for (const f of friends) w.fx.motes(a.foot(), f, { n: 5, color });        // the others take heart
   await w.clock.wait(380);
   for (const x of friends) { const f = x.foot(); w.fx.ring(f.x, f.y, { color, size: 56 }); }
@@ -441,34 +450,23 @@ async function dazed(w, e) { const a = w.get(e.key); a.state = 'dazed'; w.say(a,
 async function grounded(w, e) { await w.perform(w.get(e.key), 'grounded'); }
 async function watch(w, e) { const a = w.get(e.key); relax(a); await w.perform(a, 'watch'); }
 
-async function recover(w, e, hud, tally) {
-  hud.tell();
-  w.play('recover', w.side(e.side)[0], { power: 0.6 });
-  const all = w.side(e.side);
-  // one pool for the whole side, so it gathers between them
-  const at = { x: mean(all, 'x'), y: mean(all, 'y') + 16 };
-  for (const a of all) { relax(a); w.fx.motes(a.foot(), at, { n: 4, color: '#ffe27a' }); }
-  tally.gain(e.side, at, e.pool[e.side], { delay: 380, size: 1 });
-  await Promise.all(all.map(a => w.perform(a, 'recover')));
-  await w.clock.wait(160);
-}
 
 // --- the player in person ---
 // The ship flies over to what it is going to work on, with everything else in the dark.
 async function approach(w, at) { w.visitor.come(true); w.visitor.over(at); w.play('blip', at); await w.clock.wait(520 * w.clock.speed); }
 
-// The ship's light goes over it from the ground up, twice, and then its name is certain.
+// The ship's light goes over it from the ground up, twice, and then its name is certain. On one that already was, once is enough: there is
+// no bet to wait for, it just shows how it differs.
 async function scan(w, e, hud, tally) {
-  const t = w.get(e.target), { visitor } = w;
+  const t = w.get(e.target), { visitor } = w, wrong = e.right === false, times = e.shift === undefined ? 2 : 1;
   await approach(w, t);
   w.play('scan', t);
   await w.clock.tween(260, k => visitor.shine(t, k, { sweep: 0 }));
-  await w.clock.tween(980, k => visitor.shine(t, 1, { sweep: 0.5 - 0.5 * Math.cos(k * 4 * Math.PI) }));
-  t.reveal(text.SHORT[e.kind]); t.flash = 1;      // out of the flash comes its own coat
-  if (!e.right) number(w);
-  visitor.feel(e.right ? 1 : -1); w.play(e.right ? 'eureka' : 'puzzled', t); hud.judge(e);
-  const f = t.foot(), wrong = !e.right; w.fx.ring(f.x, f.y, { size: 84, color: wrong ? WRONG : GLOW, width: 9, life: 620 });
-  w.say(t, text.SHORT[e.kind], 'sure');
+  await w.clock.tween(490 * times, k => visitor.shine(t, 1, { sweep: 0.5 - 0.5 * Math.cos(k * 2 * times * Math.PI) }));
+  learn(w, t, e.kind, e.shift);      // out of the flash comes its own coat
+  if (wrong) number(w);
+  visitor.feel(wrong ? -1 : 1); w.play(wrong ? 'puzzled' : 'eureka', t); hud.judge(e);
+  const f = t.foot(); w.fx.ring(f.x, f.y, { size: 84, color: wrong ? WRONG : GLOW, width: 9, life: 620 });
   hud.tell();
   if (e.gain) {
     const mine = w.side(0), at = { x: mean(mine, 'x'), y: mean(mine, 'y') + 16 };
@@ -541,6 +539,6 @@ export const CUES = {
   wait: async () => {}, watch,
   charge, dive, drop, strike, nip, peck, counter,
   rise, land, tunnel: dig,
-  taunt, horn, chatter, enrage, bellow, dazed, grounded, recover,
+  taunt, horn, chatter, enrage, bellow, dazed, grounded,
   scan, taze, pull, haul,
 };

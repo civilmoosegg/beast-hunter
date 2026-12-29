@@ -39,8 +39,9 @@ const MOMENTS = {
   'Strike': { me: at(3, 1), e: { type: 'strike', target: 'foe', dmg: 8, gain: 1 }, at: 'restless', only: ['dominant'] },
   'Strike, blocked': { me: at(3, 1), e: { type: 'strike', target: 'foe', dmg: 0, guard: 'held' }, at: 'wary', only: ['dominant'] },
   'Enraged': { e: { type: 'enrage' }, only: ['dominant'] },
-  'Bellow, stronger hits': { e: { type: 'bellow', roar: 2 }, only: ['wary'] },
-  'Bellow, healing': { e: { type: 'bellow', heal: 2, pool: [9, 9] }, only: ['wary'] },
+  'Enraged, and nobody is certain of it': { by: 'foe', e: { type: 'enrage' }, at: 'dominant', only: ['dominant'] },
+  'Rally': { e: { type: 'bellow', heard: ['pal'], heal: 1, pool: [8, 8] }, only: ['wary'] },
+  'Bellow of a wild one nobody is certain of': { by: 'foe', e: { type: 'bellow', heard: [], heal: 1, pool: [8, 8] }, at: 'wary', only: ['wary'] },
   'Run back to its partner': { state: 'shaken', me: at(4, 1), foe: at(7, 1), e: { type: 'back', path: row(3, 2) }, only: ['wary'] },
   'Dive': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 9, gain: 1, broke: true }, at: 'restless', only: ['finisher'] },
   'Dive on the last beat': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 3, gain: 1 }, at: 'restless', only: ['finisher'] },
@@ -64,7 +65,7 @@ const MOMENTS = {
   'Come down': { me: at(2, 1), foe: at(7, 4), up: 'none', e: { type: 'land', path: [at(5, 2)] }, only: ['thrower'] },
   'Stop a strike': { by: 'foe', foe: at(2, 1), e: { type: 'strike', target: 'me', dmg: 0, guard: 'held' }, at: 'dominant', only: ['wary'] },
   'Lose its brace': { by: 'foe', me: at(3, 1), foe: at(6, 1), e: { type: 'charge', path: row(5, 4), slips: [], end: 'hit', target: 'me', dmg: 6, gain: 1, guard: 'broken', push: at(2, 1) }, at: 'restless', only: ['wary'] },
-  'Dazed': { e: { type: 'dazed' } }, 'Recover': { e: { type: 'recover', gain: 3 } },
+  'Dazed': { e: { type: 'dazed' } },
 };
 
 function scene(m = {}) {

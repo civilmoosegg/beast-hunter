@@ -1,6 +1,6 @@
 // Turns the list of events from a round into a performance. It follows the events and never changes them:
 // at the end every beast stands where the rules left it, and the bars show the rules' numbers. The tests check that.
-import { CUES, QUIET } from './handlers.js';
+import { CUES, QUIET, certain } from './handlers.js';
 import { createTally } from './tally.js';
 import { room } from './room.js';
 export { lineUp } from './order.js';
@@ -14,7 +14,7 @@ function acts(world, e) {
   a.turn = 0;
 }
 
-// hud: { beat(n), bravery(pool, breaks), might([yours, theirs]), tell(event), broke(side), judge(event) }. Plain functions, so they can be handed around.
+// hud: { beat(n), bravery(pool, breaks, { quiet }), might([yours, theirs]), tell(event, whether it is certain what did it), broke(side), judge(event) }. Plain functions, so they can be handed around.
 // before: the bravery and breaks each side had when the round began
 // more: the round only stops here, and goes on later. Whoever is dazed or shaken stays that way
 export async function playback(world, hud, events, before, { more = false } = {}) {
@@ -38,7 +38,7 @@ export async function playback(world, hud, events, before, { more = false } = {}
       // the cue decides when the words appear, so they never spoil the outcome
       const e = now[i++]; let told = false;
       acts(world, e);
-      const tell = () => { if (!told) { told = true; hud.tell(e); } };
+      const tell = () => { if (!told) { told = true; hud.tell(e, certain(world.get(e.key))); } };
       await cue(world, { ...hud, tell }, e, tally);
       tell();
       tally.sync(e);

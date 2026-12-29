@@ -60,7 +60,7 @@ else {
     console.log(`\n${k.toUpperCase()} (${b.rounds} rounds)`);
     console.log(`  does, per round    ${Object.entries(b.did).sort((x, y) => y[1] - x[1]).map(([t, n]) => `${t} ${per(n).toFixed(1)}`).join(', ')}`);
     console.log(`  takes              ${per(b.took).toFixed(1)} bravery a round, and nothing in ${pc(b.nothing, b.rounds)} of them${KINDS[k].supports ? ' (support)' : ''}`);
-    const own = Object.entries(b.seen).filter(([t]) => cousins.every(c => (all[c].did[t] || 0) / all[c].rounds < 0.02)), by = n => own.map(([t, at]) => [t, at.slice(0, n).reduce((x, y) => x + y, 0)]).sort((x, y) => y[1] - x[1])[0];
+    const own = Object.entries(b.seen).filter(([t]) => !['bellow', 'enrage'].includes(t) && cousins.every(c => (all[c].did[t] || 0) / all[c].rounds < 0.02)), by = n => own.map(([t, at]) => [t, at.slice(0, n).reduce((x, y) => x + y, 0)]).sort((x, y) => y[1] - x[1])[0];
     console.log(own.length ? `  gives itself away  ${own.map(([t]) => t).join(', ')}: no cousin does that. The most common one is seen in ${pc(by(TUNE.beats + 1)[1], b.rounds)} of rounds, by beat 2 in ${pc(by(2)[1], b.rounds)}` : '  gives itself away  NOTHING it does is only its own   <-- LOOK');
     const from = Object.entries(b.from).map(([f, n]) => [f, n / b.met[f]]).sort((x, y) => y[1] - x[1]);
     console.log(`  loses most to      ${from.slice(0, 3).map(([f, n]) => `${f} ${n.toFixed(1)}`).join(', ')}. Least: ${Object.keys(KINDS).map(f => [f, (b.from[f] || 0) / b.met[f]]).filter(([f]) => !KINDS[f].supports).sort((x, y) => x[1] - y[1]).slice(0, 2).map(([f, n]) => `${f} ${n.toFixed(1)}`).join(', ')}`);

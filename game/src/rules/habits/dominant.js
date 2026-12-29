@@ -11,7 +11,7 @@ export function dominant(u, R) {
 
   if (near(closest) === 1) {
     s.worked[u.key] = 0;
-    return R.strike(u, closest, TUNE.strike + R.boost(u.kind, worked), 'strike', undefined, { worked: 0 });
+    return R.strike(u, closest, u.stats.strike + R.boost(u.kind, worked), 'strike', undefined, { worked: 0 });
   }
   if (roused || near(closest) <= post) return R.walk(u, 2, p => map.dist(p, closest.pos));
   if (post === 1) {

@@ -1,7 +1,7 @@
 // Plays thousands of random rounds, with every kind of beast on both sides, and checks that no event breaks a rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNE, KINDS, ROSTER, charges, AREAS, LEVELS, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, says, whole, acts } from '../src/rules/index.js';
+import { TUNE, STATS, KINDS, ROSTER, charges, AREAS, LEVELS, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, says, whole, acts } from '../src/rules/index.js';
 import { rng, randomChoice, randomNames, randomTurn, follow, HERDS, SQUADS } from './helpers.js';
 
 const map = mapOf('plains'), at = (c, r) => r * map.cols + c;
@@ -88,8 +88,8 @@ test('a finisher dives to break the other side, and otherwise only on the last b
     assert.ok(e.beat + 1 >= TUNE.hunt, 'too early');
     const base = e.dmg - e.might[e.side] - (e.side ? LEVELS.regular.wild : 0) - (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0) - (e.guard ? TUNE.shatter : 0);
     if (e.slips) missed++;
-    else if (!e.broke && base === TUNE.dive) { fooled++; assert.ok(!e.side && takes(r, e, e.target)?.braces && !e.guard, 'it broke nothing, and nobody had told it wrong'); }
-    else if (!e.broke) { grazed++; assert.equal(e.beat, TUNE.beats - 1, 'it broke nothing, and it was not the last beat'); assert.equal(base, TUNE.graze); }
+    else if (!e.broke && base === STATS.finisher.dive) { fooled++; assert.ok(!e.side && takes(r, e, e.target)?.braces && !e.guard, 'it broke nothing, and nobody had told it wrong'); }
+    else if (!e.broke) { grazed++; assert.equal(e.beat, TUNE.beats - 1, 'it broke nothing, and it was not the last beat'); assert.equal(base, STATS.finisher.graze); }
     return true;
   }), 'a dive');
   often(missed, 'a dodged dive'); often(grazed, 'a dive that broke nothing'); assert.ok(fooled > 0, 'a wrong name never misled it');
@@ -202,7 +202,7 @@ test('a territorial prairie dog bites whoever stands next to a burrow, and works
         bites++;
         if (e.out !== undefined) { tunnels++; assert.equal(e.from, pos[e.key]); assert.ok(map.burrows.includes(e.from) && map.burrows.includes(e.out)); }
         assert.equal(map.dist(e.out ?? pos[e.key], pos[e.target]), 1);
-        if (e.dmg && worked[e.key]) { saved++; assert.ok(e.dmg >= TUNE.bite + worked[e.key]); }
+        if (e.dmg && worked[e.key]) { saved++; assert.ok(e.dmg >= STATS.territorial.bite + worked[e.key]); }
         worked[e.key] = 0;
       }
     });
@@ -328,21 +328,21 @@ test('a beast can stay two rounds in a row, and then rests for one', () => {
   assert.ok(SQUADS[0].filter(id => !resting(s, id)).length >= TUNE.field, 'there is always a full team that is rested');
 });
 
-test('a wary bison only supports: it bellows until its brace breaks', () => {
-  let heals = 0, buffs = 0, bitten = 0;
-  for (const { events, kind, before } of ROUNDS) {
-    const quiet = new Set(); let pool = before.pool;
-    for (const e of events) {
+test('a wary bison only supports: it bellows until its brace breaks, and a bellow only gives bravery, for each of its own that hears it', () => {
+  const heals = [0, 0, 0]; let full = 0, bitten = 0;
+  for (const r of ROUNDS) {
+    const { kind, before } = r, quiet = new Set(); let pool = before.pool;
+    follow(r, (e, { pos, side, map }) => {
       if (kind[e.key] === 'wary') {
         assert.ok(['walk', 'back', 'watch', 'bellow', 'wait'].includes(e.type), `a wary bison did ${e.type}`);
         if (quiet.has(e.key)) assert.ok(['back', 'wait'].includes(e.type), 'it should stay quiet');
-        if (e.type === 'bellow') { if (e.heal === undefined) { buffs++; assert.ok(pool[e.side] > TUNE.max[e.side] * TUNE.low); } else { heals++; assert.ok(pool[e.side] <= TUNE.max[e.side] * TUNE.low); } }
+        if (e.type === 'bellow') { const near = Object.keys(pos).filter(k => k !== e.key && side(k) === e.side && map.dist(pos[k], pos[e.key]) <= TUNE.call); assert.ok(near.length); assert.deepEqual([...e.heard].sort(), near.sort()); assert.equal(e.heal, Math.min(STATS.wary.rally * e.heard.length, TUNE.max[e.side] - pool[e.side])); assert.equal(e.pool[e.side], pool[e.side] + e.heal); assert.equal(e.pool[1 - e.side], pool[1 - e.side]); if (e.heal) heals[e.heard.length]++; else full++; }
       }
       if (e.guard === 'broken') quiet.add(e.target);
       pool = e.pool;
-    }
+    });
   }
-  often(heals, 'a healing bellow'); often(buffs, 'a strengthening bellow');
+  often(heals[1], 'a bellow only one hears'); often(heals[2], 'a bellow both hear'); often(full, 'a bellow with nothing left to win');
   // a prairie dog biting it doesn't silence it
   for (const { events } of ROUNDS) events.forEach((e, i) => {
     if (e.type !== 'nip' || e.guard !== 'held') return;
@@ -464,7 +464,7 @@ test('a dominant bison works itself up only beside something solid, and hits as 
       }
       if (e.type === 'strike') {
         strikes++; plain += !worked[e.key];
-        if (e.dmg) assert.ok(e.dmg >= TUNE.strike + TUNE.fury * (worked[e.key] || 0));
+        if (e.dmg) assert.ok(e.dmg >= STATS.dominant.strike + STATS.dominant.fury * (worked[e.key] || 0));
         worked[e.key] = 0;
       }
     });

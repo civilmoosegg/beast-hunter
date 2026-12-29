@@ -2,14 +2,14 @@
 //   node game/tools/balance.js                     the game as it is
 //   node game/tools/balance.js --against HEAD      next to an older version, playing the same fights
 //   node game/tools/balance.js --fights 200        fewer fights for each herd, faster and rougher (800)
-//   TUNE='{"crash":5}' node game/tools/balance.js --against HEAD      tries numbers without editing them
+//   TUNE='{"crash":5}' node game/tools/balance.js --against HEAD      tries numbers without editing them, see tune() in player.js
 // The limits are in LIMITS. A line outside them is marked, and that means "look at it", not "it is wrong".
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { player, herdsOf, combos, pc } from './player.js';
+import { player, tune, herdsOf, combos, pc } from './player.js';
 import { share, answer, isMainThread } from './pool.js';
 
 const LIMITS = {
@@ -37,7 +37,7 @@ const JOBS = {
   async fights({ herd, n, seed, K, tools, level = 'regular' }, rules) {
     const { TUNE, ROSTER, AREAS, LEVELS, newFight, playRound, resting } = rules, p = player(rules, seed, K), r = { n, won: 0, late: 0, rounds: 0, beasts: {} };
     for (let i = 0; i < n; i++) {
-      const squad = p.draw(ROSTER.map(b => b.id), TUNE.bring), s = newFight(p.draw(herd, herd.length), squad, { level, spare: LEVELS?.[level].joins ? p.draw(AREAS.plains.wild, 1)[0] : null });
+      const squad = p.draw(ROSTER.map(b => b.id), TUNE.bring), wild = p.draw(herd, herd.length), spare = LEVELS?.[level].joins ? p.draw(AREAS.plains.wild, 1)[0] : null, s = newFight(wild, squad, { level, spare, shifts: p.deal(spare ? [...wild, spare] : wild) });
       while (!s.over) {
         for (const id of squad) if (!resting(s, id)) (r.beasts[id] ??= [0, 0, 0, 0])[3]++;
         const mine = p.choose(s); if (K) p.round(s, mine, tools); else playRound(s, mine); r.rounds++;
@@ -140,7 +140,7 @@ async function measure(dir, fights) {
 
 if (!isMainThread) answer(async job => {
   const rules = await load(job.dir, 'rules/index.js');
-  if (job.tune) Object.assign(rules.TUNE, JSON.parse(job.tune));
+  if (job.tune) tune(rules, job.tune);
   return JOBS[job.type](job, rules);
 });
 else {

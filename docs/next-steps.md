@@ -41,8 +41,10 @@ Then play it, and even better, watch somebody who has never seen it:
 - Do they understand that the ship is them?
 - Can they tell the nine symbols apart on the map, and say what each beast does from them? Do they find the names by pointing or tapping?
 - Do they feel that finding out was worth it, now that the coat and the arrows come with it?
+- **Do they investigate an animal they already know?** Do they understand that −1, = and +1 are against what it always does, and do they play differently because of it?
 - Do they place beasts right beside the herd, and learn why that can go wrong?
-- **When a wild bison charges, do they still take it for the restless one?** Do they notice the bellow at the end of the round, and what it means?
+- **When a wild bison charges, do they still take it for the restless one?** Do they notice that some bellow in the middle of a round and others at the end, and what each one means?
+- **Do they put their wary bison where two can hear it?** Do they see why a rally gives 1 or 2?
 - Do they keep the taze or the taunt for an enraged one?
 - Do they wait for a good moment to press go, or do they not care that the herd moves? Does it annoy them?
 - Do they notice that the herd changes after a break, and that being broken taught them something?
@@ -53,7 +55,7 @@ Then play it, and even better, watch somebody who has never seen it:
 After that, one at a time:
 
 1. **Wild prairie dogs and vultures.** The rules, movements and tests already cover them, so it is a line in `game/src/rules/areas.js`. The texts and the names still say "bison" for every wild beast. All nine have a coat of their own now.
-2. **More behaviors and actions,** then balance all of them together.
+2. **More behaviors and actions,** then balance all of them together, for [any number of animals and any goal](parked.md#balance-that-follows-the-round).
 
 ## Also now: let people in
 
@@ -61,16 +63,20 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 ## Known weak spots
 
-A regular fight is won 65% of the time. What stays outside its limits, and waits for a decision:
+A regular fight is won 62% of the time, and 64% when nobody differs from its default values. What stays outside its limits, and waits for a decision:
 
-- **With the tools a regular fight is won 88% of the time,** over its limit of 85%. It was 85% before the dominant bison could get enraged. It waits for people playing it, because the simulated player sees how each use of a tool would end.
-- **Two dominant bison and a restless one** went from 44% to 24% when the dominant one could get enraged, so they no longer come up at random. **All three herds that do have a wary one,** and somebody who notices could count on it.
-- **Two dominant bison and a wary one** are won 65% of the time. A wary one of yours still wins a little too much there, 82%, because every attack in place stops at its brace. It was 93%, and now a round of blocking them leaves them enraged.
+- **How the herd differs in each fight has numbers that nobody has chosen yet.** With them 12% of fights run out of rounds, over the limit of 10%, almost only because of a wary bison that gives 1 more with each bellow. What to decide is in [Balance that follows the round](parked.md#balance-that-follows-the-round). The rest of this list was measured without it.
+
+- **With the tools a regular fight is won 85% of the time,** right at its limit. It waits for people playing it, because the simulated player sees how each use of a tool would end.
+- **Two dominant bison and a restless one** went from 44% to 24% when the dominant one could get enraged, and to about 14% when bellows stopped making hits stronger, so they no longer come up at random. **All three herds that do have a wary one,** and somebody who notices could count on it.
 - **The finisher has no good or bad herd:** it never moves more than 3 points from the average squad. The thrower was like that until it aimed at braces.
-- **Two restless bison and a dominant one** are won 21% of the time, so they never come up at random. That could be the first "slightly unfair" fight that asks for a boost. If restless bison ran twice between charges it would be about 50%, but regular fights would get much easier too.
-- **A restless bison with two wary ones** runs out of rounds in 41% of fights, so it doesn't come up at random. Both of them heal and strengthen the herd, and neither can be provoked. A brace that opens after stopping one attack made it end sooner, but then two dominant bison with a restless one were won only 39% of the time.
-- **Two wary bison and a dominant one** are won 77% of the time, so they could come up at random again. **Not decided:** it would be a fifth herd, and an easy one.
-- **The wary bison is at the top, at 72%,** just over its limit of 70%.
+- **Two restless bison and a dominant one** are won 15% of the time, so they never come up at random. That could be the first "slightly unfair" fight that asks for a boost. If restless bison ran twice between charges it would be about 50%, but regular fights would get much easier too.
+- **A restless bison with two wary ones** runs out of rounds in 46% of fights, so it doesn't come up at random. Both of them give the herd bravery, and neither can be provoked. A brace that opens after stopping one attack made it end sooner, but then two dominant bison with a restless one were won only 39% of the time.
+- **Two wary bison and a dominant one** can't come back now: they run out of rounds in 47% of fights.
+- **The wary bison went from the best one to bring to one of the last,** from 72% to 59%, inside its limits. It is 7 points worse than the average squad against two of the three herds and has no good match, so it needs one.
+- **A wild wary bison is harder to recognize** since its bellow says nothing: something only it does is seen in 62% of rounds instead of 88%.
+- **Two restless bison and a wary one** are won 85% of the time, right at the limit for coming up at random. Its bellows give that herd 2.6 bravery a round, against 4.0 with two dominant ones, because the restless ones are seldom both close to it.
+- **The restless bison and the cheeky prairie dog are at 72% and 71%,** a little over their limit of 70%, and within what the measure can be off by.
 - The finisher never gives itself away before beat 3, and the nimble prairie dog uses a burrow, one way or the other, in about two rounds out of three. Fine while they are only yours, a problem once they are wild.
 
 The win rates come from a simulated player that sees how each of six options would end. How a person does is not measured yet.

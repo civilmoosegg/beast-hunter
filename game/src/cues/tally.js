@@ -2,7 +2,7 @@
 // The rules send one result per event. Some are seen in steps: a hit and then the wall, or two bites.
 export function createTally(w, hud, { pool, breaks }) {
   const now = [...pool], out = [...breaks];
-  const bars = () => hud.bravery([...now], [...out]);
+  const bars = o => hud.bravery([...now], [...out], o);
   const say = (sign, n) => sign + n;
 
   const tally = {
@@ -16,6 +16,8 @@ export function createTally(w, hud, { pool, breaks }) {
       now[side] = to;
       w.dials.show(side, at, { from, to, text: say('+', to - from), ...o }); bars();
     },
+    // won, and nobody says so: only the number changes
+    quiet(side, to) { now[side] = to; bars({ quiet: true }); },
     // broken: back up to where the rules say this side recovers. The bar on top says it, because it happens to all of them
     burst(side, at, e) { now[side] = e.pool[side]; out[side] = e.breaks[side]; w.dials.burst(side, at, { to: now[side], out: out[side] }); bars(); hud.broke(side); },
     // the rules have the last word

@@ -2,8 +2,8 @@
 import { TAU, mix } from '../core/math.js';
 import { readable } from './layout.js';
 import { createOutlook } from './outlook.js';
-import { plate, turn, stride, sparks, reticle, frame, emblem } from './badges.js';
-import { boost, TUNE } from '../rules/index.js';
+import { plate, turn, stride, differs, differsWide, sparks, reticle, frame, emblem } from './badges.js';
+import { boost, gives, TUNE } from '../rules/index.js';
 import { paintGround, clearing, dice, drawProp, flat, SKY, SOIL } from './scenery.js';
 import { patch, shade } from './soft.js';
 import { createLanes } from './lanes.js';
@@ -83,6 +83,8 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
     // how much harder it hits next. Only yours: on a wild one it would say who it is
     let right = x + half + 8;
     if (a.side === 0 && a.worked) { const s = 0.6 * big * (a.spends ? 1.5 : 1); ctx.save(); ctx.translate(right + 30 * s, y); ctx.scale(s, s); right += (plate(ctx, '+' + boost(a.kind, a.worked)) + 6) * s; ctx.restore(); }
+    // on the other side when it is at the edge of the screen
+    if (a.shift !== null) { const s = 0.76 * big, wide = differsWide(a.shift) * s, fits = world.camera.toScreen(right + wide, y).x < w - 2, left = x - half - 8 - (a.span ? 45 * big : 0); ctx.save(); ctx.translate(fits ? right + wide / 2 : left - wide / 2, y); ctx.scale(s, s); differs(ctx, a.shift, gives(a.kind)); ctx.restore(); }
     if (a.side === 0 && a.raging) { const s = 0.6 * big; ctx.save(); ctx.translate(right + 21 * s, y); ctx.scale(s, s); plate(ctx, '', true); ctx.restore(); }
   }
   // the order they act in, on the first beat and when the round stops

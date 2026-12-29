@@ -6,7 +6,7 @@ export function thrower(u, R) {
   const { map } = R, beside = p => map.next[p].find(q => q >= 0 && R.solid(q)), foes = R.foes(u);
   const prey = R.nearest(u, foes.filter(f => R.braced(u, f) && map.dist(u.pos, f.pos) <= TUNE.lob)) ?? R.nearest(u, foes);
   if (u.air && u.loaded) {
-    if (prey && map.dist(u.pos, prey.pos) <= TUNE.lob) return R.drop(u, prey, TUNE.stone);
+    if (prey && map.dist(u.pos, prey.pos) <= TUNE.lob) return R.drop(u, prey, u.stats.stone);
     return prey ? R.walk(u, 2, p => map.dist(p, prey.pos), 'fly') : R.log(u, 'wait');
   }
   if (u.air) return R.settle(u);

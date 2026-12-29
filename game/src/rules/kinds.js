@@ -1,4 +1,4 @@
-// What each kind of beast is. To add one: a line here, a file in habits/, a body in src/body/
+// What each kind of beast is. To add one: a line here and in stats.js, a file in habits/, a body in src/body/
 // and, for a new species, a rig in src/view/rigs/. The tests say what is missing.
 import { restless } from './habits/restless.js';
 import { wary } from './habits/wary.js';
@@ -9,18 +9,18 @@ import { nimble } from './habits/nimble.js';
 import { territorial } from './habits/territorial.js';
 import { cheeky } from './habits/cheeky.js';
 import { thrower } from './habits/thrower.js';
-import { TUNE } from './tuning.js';
+import { STATS } from './stats.js';
 
 // order: who acts first in a beat                            charges: attacks in a line along the ground, so a taunt works on it from farther away
 // evades: slips the first attack in a line each round        braces: stops attacks in place, until a line breaks it
 // flies: starts the round out of reach                       burrows: escapes through burrows
 // hovers: moves over everything, but within reach            snatches: adds a hit whenever something near it is hurt
 // frail: takes more damage                                   supports: never attacks first, so nothing provokes it
-// heavy: gains more each time it works itself up             rages: after a round without landing an attack it charges in its next one
+// rages: after a round without landing an attack it charges in its next one
 // answers: once a round, hits back at whoever hurts it from beside it
 export const KINDS = {
   restless: { species: 'bison', order: 0, charges: true, answers: true, habit: restless },
-  dominant: { species: 'bison', order: 1, heavy: true, rages: true, habit: dominant },
+  dominant: { species: 'bison', order: 1, rages: true, habit: dominant },
   wary: { species: 'bison', order: 2, braces: true, supports: true, habit: wary },
   nimble: { species: 'dog', order: 3, evades: true, burrows: true, frail: true, habit: nimble },
   territorial: { species: 'dog', order: 4, frail: true, habit: territorial },
@@ -40,4 +40,4 @@ export const kindOf = id => ROSTER.find(b => b.id === id).kind;
 // Whether it goes for others in a line right now: some always do, and some only while they are enraged.
 export const charges = (s, key, kind) => !!(KINDS[kind].charges || s.raging[key]);
 // How much harder a beast hits after working itself up `times` times.
-export const boost = (kind, times) => times * (KINDS[kind].heavy ? TUNE.fury : 1);
+export const boost = (kind, times) => times * (STATS[kind].fury ?? 0);

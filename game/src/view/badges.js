@@ -1,12 +1,12 @@
 // Small signs drawn over the beasts. Bravery is always the round dial of dials.js, so nothing here may look like it:
 // hitting harder is a red plate with claw marks, and the order they act in is a light disc.
 import { TAU } from '../core/math.js';
-import { CLAWS, SIGNS } from '../core/shapes.js';
+import { CLAWS, SIGNS, signed } from '../core/shapes.js';
 import { DEEP, GLOW, VIOLET } from './visitor.js';
 import { shade, bare, NIGHT } from './soft.js';
 
 const INK = '#2a150b', PAPER = '#fffaf0', FURY = '#c81f12', WILD = '#a31f08';
-let claws, arrows; const drawn = new Map();
+let claws, arrows, calls; const drawn = new Map();
 
 // It hits harder. text: how much, or nothing if the player may not know. It is drawn around 0, 0, and returns how wide it is.
 // charges: arrows instead of claws, because it is enraged and will charge
@@ -58,6 +58,16 @@ export function stride(ctx, n) {
   ctx.stroke();
   ctx.font = '800 19px Archivo, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = GLOW; ctx.fillText(n > 0 ? '+' + n : '−' + -n, 11, 1);
   return w;
+}
+// It does more or less than its kind always does, and the ship has found out: a round pill with claws, or with its call when what it does is
+// giving bravery, because claws never mean that. n: how much, of any size, and 0 when it is the same as always
+export const differsWide = n => 42 + 12 * Math.max(2, signed(n).length);
+export function differs(ctx, n, gives = false) {
+  const w = differsWide(n), h = 34;
+  claws ??= new Path2D(CLAWS); calls ??= new Path2D(SIGNS.wary.line);
+  ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, h / 2); shade(ctx, { ink: NIGHT }); ctx.fillStyle = DEEP; ctx.fill(); bare(ctx); ctx.lineWidth = 3; ctx.strokeStyle = GLOW; ctx.stroke();
+  ctx.fillStyle = GLOW; ctx.save(); ctx.translate(-w / 2 + 7, -11.5); ctx.scale(0.96, 0.96); ctx.lineWidth = 2.8; ctx.lineCap = 'round'; if (gives) ctx.stroke(calls); else ctx.fill(claws); ctx.restore();
+  ctx.font = '800 21px Archivo, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(signed(n), 14, 1);
 }
 // What a bolt leaves behind: small arcs that jump around a body. 0, 0 is where it stands
 export function sparks(ctx, t, tall) {

@@ -1,11 +1,11 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, fairHerd, learned, might, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
+import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, fairHerd, learned, might, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
 import { playback, lineUp } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { text, letter } from './text/index.js';
 
-const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'counter', 'bellow', 'horn', 'chatter', 'enrage', 'recover', 'scan', 'taze', 'pull', 'haul']);   // worth a line in the recap
+const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'counter', 'bellow', 'horn', 'chatter', 'enrage', 'scan', 'taze', 'pull', 'haul']);   // worth a line in the recap
 
 export function createFight({ world, stage, sound, settings, area = 'plains' }) {
   const map = mapOf(area), { board } = stage;
@@ -20,7 +20,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
 
   function label() {
     const { wild, names, known } = now(), end = st.fight.over && !busy;
-    for (const w of wild) { const a = world.get(w.key), as = names[w.key], certain = known[w.key] || end; if (certain) a.reveal(text.SHORT[w.kind]); else Object.assign(a, { sign: as ?? letter(w.key), guess: !!as, name: as ? text.GUESS(as) : text.UI.which }); a.sure = certain && !end; }
+    for (const w of wild) { const a = world.get(w.key), as = names[w.key], certain = known[w.key] || end; if (certain) a.reveal(text.SHORT[w.kind]); else Object.assign(a, { sign: as ?? letter(w.key), guess: !!as, name: as ? text.GUESS(as) : text.UI.which }); a.sure = certain && !end; a.shift = told(now(), w.key); }
     world.side(0).forEach(a => { a.sign = a.kind; a.name = text.SHORT[a.kind]; });
   }
   const any = l => l[Math.floor(Math.random() * l.length)];
@@ -209,9 +209,9 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     get state() { return st; },
     start({ herd, squad, level = 'regular' }) {
       turn++; busy = false; world.clear();
-      const wild = herd ? shuffle(herd) : anyHerd();
+      const wild = herd ? shuffle(herd) : anyHerd(), spare = LEVELS[level].joins ? any(AREAS[area].wild) : null;
       // mine: where the player has placed beasts this round. before: where they were placed last round
-      st = { chosen: { herd, squad, level }, squad, fight: newFight(wild, squad, { area, level, spare: LEVELS[level].joins ? any(AREAS[area].wild) : null }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] }; hud.bet.close();
+      st = { chosen: { herd, squad, level }, squad, fight: newFight(wild, squad, { area, level, spare, shifts: any(deals(spare ? [...wild, spare] : wild)) }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] }; hud.bet.close();
       st.fight.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
       hud.show(true); hud.hideEnd();
       plan();
@@ -228,8 +228,9 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     // the next name for a wild one, until it is certain
     guess(i) {
       const { wild, names, known } = now(), { key } = wild[i], all = ['', ...AREAS[area].wild];
-      if (!planning() && !visiting() || known[key]) return;
+      if (!planning() && !visiting()) return;
       if (visiting()?.act?.type === 'scan') return point(now().now.find(u => u.key === key).pos);      // that one is the one to investigate
+      if (known[key]) return;
       names[key] = all[(all.indexOf(names[key] ?? '') + 1) % all.length]; if (!names[key]) delete names[key];
       sound.play('tap'); label(); refresh();
     },

@@ -3,8 +3,15 @@
 // once that has done something only its kind does. When the round stops it thinks of `tools` things to do the same way, or does nothing.
 import { rng } from '../tests/helpers.js';
 
-// What gives each kind away. A charge does too, unless somebody provoked it.
-const SIGNS = { run: 'restless', watch: 'wary', bellow: 'wary', back: 'wary', horn: 'dominant', strike: 'dominant', enrage: 'dominant', charge: 'restless', counter: 'restless' };
+// Other numbers to try, as text: '{"crash":5}' for tuning.js, and '{"stats":{"restless":{"charge":5}}}' for what one animal does by default.
+export function tune({ TUNE, STATS }, text) {
+  const { stats = {}, ...rest } = JSON.parse(text || '{}'), set = (o, k, v, where) => { if (!(k in o)) throw new Error(`There is no ${k} in ${where}`); o[k] = v; };
+  for (const k in rest) set(TUNE, k, rest[k], 'tuning.js');
+  for (const kind in stats) for (const k in stats[kind]) set(STATS[kind], k, stats[kind][k], `the ${kind} line of stats.js`);
+}
+
+// What gives each kind away. A charge does too, unless somebody provoked it. A bellow doesn't: the wary and the dominant ones look the same in it.
+const SIGNS = { run: 'restless', watch: 'wary', back: 'wary', horn: 'dominant', strike: 'dominant', charge: 'restless', counter: 'restless' };
 // Nor does one on the first beat, once all of them charge then.
 function spotted(events, all) {
   const names = {}, taunted = new Set();
@@ -13,8 +20,10 @@ function spotted(events, all) {
 }
 
 // rules: everything rules/index.js exports, from this version of the game or an older one. The first tools had no acts()
-export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, resting, playRound, opening, aims, acts = (s, type) => aims(s, type).map(a => a.act), TOOLS }, seed, K = 6) {
+export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, resting, playRound, opening, aims, acts = (s, type) => aims(s, type).map(a => a.act), TOOLS, deals }, seed, K = 6) {
   const rand = rng(seed);
+  // how each kind of a herd differs in one fight. It has chance of its own, so the rest of the fight is the same with it or without it
+  const luck = rng(seed + 5000), any = l => l[Math.floor(luck() * l.length)], deal = herd => (deals ? any(deals(herd)) : {});
   const draw = (list, n) => { list = [...list]; return Array.from({ length: n }, () => list.splice(Math.floor(rand() * list.length), 1)[0]); };
   const free = s => [...Array(mapOf(s.area).cells).keys()].filter(p => canPlace(s, p));
   const option = s => { const at = draw(free(s), TUNE.field); return draw(s.squad.filter(id => !resting(s, id)), TUNE.field).map((id, i) => ({ id, pos: at[i] })); };
@@ -45,7 +54,7 @@ export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, 
     s.names = { ...spotted(events, all), ...s.names };
     return events;
   }
-  return { rand, draw, free, option, life, value, best, choose, round };
+  return { rand, draw, deal, free, option, life, value, best, choose, round };
 }
 
 // Every herd that could be made in an area, and its share of the random fights: 0 for one that is left out.

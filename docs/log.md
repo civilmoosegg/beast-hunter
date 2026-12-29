@@ -301,10 +301,23 @@ Newest at the bottom.
 - After a bet it waits until there has been time to see what was won or lost, and turning to another animal doesn't announce anything.
 - It is shorter from the first kind that is caught, and a tap takes it away.
 
+**62. A bellow only gives bravery.** Testers couldn't tell when it would make hits stronger and when it would heal, because it depended on how much bravery was left. Now it always does the same.
+
+- On its own it took a regular fight from 64% to 22%, and half of them ran out of rounds: your hits lost up to 3 each, and the herd healed every beat.
+- The herd has about a fifth less bravery, a bellow gives 1 instead of 2, and at the end of a round the herd recovers 2 instead of 3 and you nothing instead of 1. That makes it 63%, and with tools 85% instead of 88%.
+- The wary bison went from the best one to bring to an ordinary one. What made it the best was strengthening everybody.
+
 **63. Identify goes above the finger.** The player is holding the animal when that step begins, so the hand covered the name. It is a small sign above the animal and the finger now. If there is no room up there it goes beside them.
 
 - The banners fly in from the left and leave to the right, so they are seen coming.
 - They seemed to appear out of nowhere because the designer's Windows has its animation effects switched off, and the game obeys that everywhere: no slides, no shaking, no zooming. The banners still cross the screen then, without the rest.
+
+**63. Two bellows that can't be told apart, until you know who it is.** The designer asked for the wary bison's and the enraged dominant one's to be the same before they are identified. The golden particles said it was a wary one the first time it did it.
+
+- Same word, movement and sound, and the herd's number goes up without a flash. Once it is certain, the wary one's is a "Rally!".
+- The list of the last round and the text for screen readers gave it away too. Playing it in the browser found the second one.
+- Regular fights stay the same, 62%. A wary bison takes longer to recognize.
+- The territorial prairie dog keeps making its own next bite stronger.
 
 **64. The tokens are handed over.** "Recognize" didn't say that three tokens had to be placed. Now its banner has them in it, they fly down to the panel, and a dotted ring shows for a second which animals they can go on.
 
@@ -337,3 +350,20 @@ Newest at the bottom.
 - On a sideways phone, the bar with the squad covered the lowest row of the map. The map made room for the bar when it was still sliding in, 40 pixels lower. Now it counts where the bar ends up.
 - In the wild area on a tall phone, the name of the step went off both sides for a moment. Two animations had the same name, and the one that bounces had replaced the calm one. A test keeps names from being repeated.
 - The screen check now waits for everything to arrive before measuring it.
+
+**70. A rally counts who hears it, and nobody rests.** The herd recovered bravery at the end of each round, with the same golden particles as a rally, and even the designer took it for the wary bison's. It is gone, and so is everything that showed it.
+
+- A bellow gives 1 bravery for each of its own within 3 hexes, the border it always had. Both sides follow the same rule.
+- The herd starts with 24 instead of 22 and goes back to 21 instead of 19, to make up for it. Regular fights are at 64%, and 9% run out of rounds.
+- With both friends inside its border, your wary bison gives 3.5 bravery a round, and with none 2.5.
+- Written down for later: a beast's balance shouldn't depend on three against three, nor on the goal.
+
+**71. Every animal has its own numbers, and the herd isn't always at them.** The designer's idea: a bite takes 2, but in this fight the herd's may take 1 more or 1 less, and that is one more thing to find out.
+
+- What each animal takes or gives moved from the shared numbers to a table with a line for each one. Nothing changed with that: 5,553 rounds played with the old version and the new one were the same, event by event.
+- In each fight, each kind in the herd does 1 more, 1 less or the same. All of them add up to 0 for now, and the place for a formula is ready.
+- Investigating an animal you are certain of shows it. Being broken teaches it too, once you know what the one that did it is.
+- For a moment it was a second bet: less, the same or more. The designer took it out: numbers are shown, like with Libra in Final Fantasy, and only behaviors are guessed. That also leaves room for changes of any size.
+- Somebody who investigates every round has nobody left in 29% of the stops, instead of 56%.
+- A wary bison with 1 more is the hardest thing that can come up, because it adds it to every bellow: 49% won and 25% out of rounds, against 71% and 1% with 1 less.
+- The numbers wait for the designer.

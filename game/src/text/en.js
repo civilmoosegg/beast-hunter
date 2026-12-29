@@ -1,7 +1,7 @@
 // English.
 // Few of these words are on the screen. The long ones are only spoken, for whoever can't see the drawings that say the same: ABOUT, PLACE,
 // WHY, sentence(), and what GOAL says besides its title.
-import { KINDS, kindOf, TUNE } from '../rules/index.js';
+import { KINDS, STATS, gives, kindOf, TUNE } from '../rules/index.js';
 import { letter, wild } from './letter.js';
 
 export const LANGUAGE = 'English';
@@ -14,9 +14,9 @@ const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eig
 const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
   restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one. Once a round, it hits back a little at whoever hurts it from beside it.',
-  wary: 'Never attacks. Bellows to heal you when you are low, and to strengthen every hit when you are not. Has a brace.',
+  wary: 'Never attacks. Rallies its side: the more friends close to it, the more bravery you win. Has a brace.',
   dominant: 'Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on, which makes its next strike much harder. Worked up twice, it goes for the closest enemy. If a whole round goes by and it hurts nobody, it is enraged: the next time it plays, it also charges in a straight line. It stays away from one you call wary.',
-  finisher: `Circles out of reach. From beat ${TUNE.hunt} on it dives as soon as that breaks the herd, for up to ${TUNE.dive}. If it never could, it dives on the last beat, for ${TUNE.graze}.`,
+  finisher: `Circles out of reach. From beat ${TUNE.hunt} on it dives as soon as that breaks the herd, for up to ${STATS.finisher.dive}. If it never could, it dives on the last beat, for ${STATS.finisher.graze}.`,
   scavenger: 'Never starts anything. Hovers low, within reach, and whenever something near it gets hurt it adds a hit. You win the bravery it takes.',
   thrower: 'Takes off beside a tree or the boulder, throws a beat later at whoever you call wary or else the closest, and lands beside one again. Placed beside one, it throws twice.',
   nimble: 'Once a round, it comes up from a burrow beside one you call wary, or else the closest, and bites, which no brace stops. Or it drops into one to dodge a charge. Otherwise it dashes in a short straight line and bites. Fragile.',
@@ -26,7 +26,7 @@ export const ABOUT = {
 // what the marks on the ground mean for the beast in hand
 export const PLACE = {
   restless: 'Restless: charges in a line at the closest target inside the border.',
-  wary: 'Wary: it bellows while a friend is inside the border. Otherwise it spends its first beats walking there.',
+  wary: 'Wary: each friend inside the border wins you more bravery. With nobody there, it walks to one first.',
   dominant: 'Dominant: best on a marked spot, beside a tree or the boulder, where it works itself up. It strikes inside the border, and charges along it when it is enraged.',
   finisher: 'Finisher: circles above the herd, and can dive on any of them. It has no best place.',
   scavenger: 'Scavenger: adds a hit whenever something is hurt inside the border.',
@@ -45,9 +45,12 @@ export const LEFT = n => (n === 0 ? 'Resting' : `${n} more ${n === 1 ? 'round' :
 // --- wild ones: a letter, and what the player thinks it is ---
 export const GUESS = kind => `${SHORT[kind].toLowerCase()}?`;
 export const WILD = (at, kind) => `Bison ${at}: ${kind ? SHORT[kind].toLowerCase() : 'which one?'}`;
-// certain, because it has been investigated
-export const KNOWN = (at, kind) => `Bison ${at} is ${SHORT[kind].toLowerCase()}`;
-export const WAS = (at, kind, said) => `Bison ${at} was ${SHORT[kind].toLowerCase()}.${said ? ` You said ${SHORT[said].toLowerCase()}.` : ''}`;
+// how much more or less it does in this fight than its kind always does
+export const DIFFERS = (kind, n) => `${gives(kind) ? 'Rallies for' : 'Hits for'} ${n ? `${Math.abs(n)} ${n > 0 ? 'more' : 'less'}` : 'the usual'}`;
+const differs = (kind, n) => (typeof n === 'number' ? ` ${DIFFERS(kind, n)}.` : '');
+// certain, because it has been investigated. n: how it differs, if that is certain too
+export const KNOWN = (at, kind, n) => `Bison ${at} is ${SHORT[kind].toLowerCase()}.${differs(kind, n)}`;
+export const WAS = (at, kind, said, n) => `Bison ${at} was ${SHORT[kind].toLowerCase()}.${differs(kind, n)}${said ? ` You said ${SHORT[said].toLowerCase()}.` : ''}`;
 
 // --- the goal, and choosing the squad ---
 const times = n => ['never', 'once', 'twice'][n] ?? `${word(n)} times`;
@@ -105,7 +108,7 @@ export const UI = {
 // what you do in person when a round stops: the name of each tool, and how to use it
 export const TOOL = { scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift' };
 export const USE = {
-  scan: 'Investigate: choose a wild beast, and then what you say it is. If you are right you win bravery, and either way you learn what it is.',
+  scan: 'Investigate: choose a wild beast, and then what you say it is. If you are right you win bravery, and either way you learn what it is. Investigate it again to see how much more or less than usual it does.',
   taze: 'Taze: choose a wild beast. It is out for the rest of the round, and from then on it goes one step less. Once a fight.',
   pull: 'Pull: choose one of your beasts, and then where to, back or forward. From then on it goes one step more. Once a fight.',
   haul: 'Lift: choose a tree or the boulder, and then where to. It stays there. Once a fight.',
@@ -120,24 +123,24 @@ export const RESULT = { won: 'Herd broken!', lost: 'You were broken', left: 'Out
 
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
-  charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', counter: 'Back at you!', bellow: 'Bellow!', taunt: 'Taunt!', enrage: 'Enraged!',
+  charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', counter: 'Back at you!', bellow: 'Bellow!', rally: 'Rally!', taunt: 'Taunt!', enrage: 'Enraged!',
   dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', braces: 'Brace!', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!',
 };
-export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', counter: 'Hit back', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', recover: 'Recover', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift' };
+export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', counter: 'Hit back', bellow: 'Bellow', rally: 'Rally', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift' };
 export const CAME = { right: 'Right', wrong: 'Wrong', dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
 
 const name = (key, first) => { const t = wild(key) ? `bison ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
 const broken = side => (side ? ' The herd breaks!' : ' You are broken!');
 
-// One sentence about an event.
-export function sentence(e) {
-  if (e.type === 'recover') return `${e.side ? 'The herd catches its breath' : 'You recover'}: +${e.gain}.`;
+// One sentence about an event. sure: whether it is certain what did it. Without it, it says no more than what anybody can see
+export function sentence(e, sure) {
+  if (e.type === 'scan' && e.shift !== undefined) return `You investigate ${name(e.target)}.${differs(e.kind, e.shift)}`;
   if (e.type === 'scan') return `You investigate ${name(e.target)}: it is ${SHORT[e.kind].toLowerCase()}. ${e.right ? `You were right: +${e.gain}.` : `You said ${SHORT[e.as].toLowerCase()}, so you win no bravery.`}`;
   if (e.type === 'taze') return `You taze ${name(e.target)}. It is out for the rest of the round, and slower from now on.`;
   if (e.type === 'pull') return `You pull ${name(e.target)}. It goes farther from now on.`;
   if (e.type === 'haul') return `You move the ${e.on}.`;
   const who = name(e.key, true), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' vanishes into a burrow' : ' slips aside')).join(', ');
-  const at = e.target && name(e.target), foe = 1 - e.side, end = (e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '') + (e.shows ? ` Now you know ${name(e.shows.key)}: it is ${SHORT[e.shows.kind].toLowerCase()}.` : '');
+  const at = e.target && name(e.target), foe = 1 - e.side, end = (e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '') + (e.shows ? ` Now you know ${name(e.shows.key)}: it is ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');
   const hit = `${e.guard === 'broken' ? ' and breaks its brace' : ''}: −${e.dmg}.`;
   if (e.type === 'charge') {
     const t = `${who} charges${slips && `, ${slips}`}`;
@@ -151,7 +154,8 @@ export function sentence(e) {
   if (e.type === 'taunt') return `${who} taunts ${at}.`;
   const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at', counter: 'hits back at' }[e.type];
   if (verb) return e.guard === 'held' ? `${who} ${verb}, but ${at} braces and stops it.` : `${who} ${verb} ${at}${hit}${e.type === 'peck' ? ` It keeps ${e.gain}.` : ''}${end}`;
-  if (e.type === 'bellow') return e.heal === undefined ? `${who} bellows. Its side hits ${e.roar} harder.` : `${who} bellows and heals its side: +${e.heal}.`;
-  const does = { horn: `horns the ${e.on} and gets worked up`, chatter: 'calls out and gets worked up', enrage: e.side ? 'bellows at nobody and stamps the ground' : 'hurt nobody and is enraged. It will charge', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];
+  if (!sure && ['bellow', 'enrage'].includes(e.type)) return `${who} bellows.`;
+  if (e.type === 'bellow') return `${who} rallies its side${e.heal ? `: +${e.heal}` : ''}.`;
+  const does = { horn: `horns the ${e.on} and gets worked up`, chatter: 'calls out and gets worked up', enrage: 'hurt nobody and is enraged. It will charge', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];
   return does ? `${who} ${does}.` : '';
 }

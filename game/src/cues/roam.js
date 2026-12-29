@@ -1,7 +1,7 @@
 // The performance of the wild area. In a fight anything that matters gets the stage to itself. Here everything in a beat happens at once, and each
 // beast waits only for whoever it is dealing with. The cues are the same, in a world that says nothing of what the player shouldn't know:
 // no bravery, no breaks, no plates, and nothing that tells who is with whom.
-import { CUES } from './handlers.js';
+import { CUES, certain } from './handlers.js';
 import { crossed, room } from './room.js';
 import { rand } from '../core/math.js';
 import { TUNE, KINDS } from '../rules/index.js';
@@ -20,7 +20,7 @@ const bolt = (w, a, n) => { const gait = KINDS[a.kind].species === 'vulture' ? '
 const WILD = {
   ...CUES,
   // who it encourages is nobody's business
-  async bellow(w, e) { const a = w.get(e.key); if (a.state === 'brace') a.state = null; w.say(a, text.SAY.bellow); await w.perform(a, 'bellow'); },
+  async bellow(w, e) { const a = w.get(e.key); if (a.state === 'brace') a.state = null; w.say(a, text.SAY[certain(a) ? 'rally' : 'bellow']); await w.perform(a, 'cry'); },
   async up(w, e) { const a = w.get(e.key); a.state = null; a.air = true; w.play('flap', a, { power: 0.7 }); await w.perform(a, 'rise'); },
   // --- what the idle ones do, the same whatever they are ---
   async stroll(w, e) { const a = w.get(e.key); await along(w, a, e.path.map(w.spot), 900 * e.path.length, 'walk'); w.put(a, e.path.at(-1)); a.state = 'calm'; },

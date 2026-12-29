@@ -52,7 +52,7 @@ export const wanderers = (have, stays, rand) => shuffle(have.filter(h => !stays(
 // herd: [{ key, kind, side }]. rand: chance comes from outside, so the same one always gives the same field
 export function createField(herd, { area = 'wilds', rand }) {
   const map = mapOf(area), { dist, next } = map, zeros = () => Array(WILDS.groups).fill(0), cells = [...Array(map.cells).keys()];
-  const s = { area, open: true, pool: zeros().map(() => TUNE.start[0]), breaks: zeros(), roar: zeros(), worked: {}, raging: {}, names: {}, known: {}, span: {}, solids: [...map.solids] };
+  const s = { area, open: true, pool: zeros().map(() => TUNE.start[0]), breaks: zeros(), worked: {}, raging: {}, names: {}, known: {}, span: {}, solids: [...map.solids] };
   let here = [], t = null, beat = 0, up = new Set(), close = new Set(), out = new Map(), ready = 0;
   const nerve = new Map(), spared = new Map();      // times each one has been hurt, and until when those that ran away are left alone
   const moods = new Map(), down = new Set(), after = new Map();        // what each idle one is doing: { what, until, to, under }. The birds that have landed. And who is after whom

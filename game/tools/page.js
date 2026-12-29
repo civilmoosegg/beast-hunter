@@ -9,7 +9,7 @@
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
 // It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
 import { createDemo } from '../src/demo.js';
-import { KINDS, LEVELS, OFFERED, TOOLS, TRAITS, aims, says, usable } from '../src/rules/index.js';
+import { KINDS, LEVELS, OFFERED, TOOLS, TRAITS, TUNE, aims, says, usable } from '../src/rules/index.js';
 
 const { world, fight, clock, speak, language } = globalThis.game, $ = id => document.getElementById(id);
 const pickOne = l => l[Math.floor(Math.random() * l.length)];
@@ -48,7 +48,7 @@ export async function half() { $('go').click(); await until(() => !$('controls')
 // A herd that has already been broken twice, right after a round: a fourth one has just come in, or all of them have learned everything.
 export async function grown(level) {
   await start(['restless', 'wary', 'dominant'], undefined, [], level);
-  Object.assign(fight.state.fight, { breaks: [0, 2], pool: [20, 35] }); placeAnywhere(); await round(); await run(2600);
+  Object.assign(fight.state.fight, { breaks: [0, 2], pool: [20, TUNE.max[1]] }); placeAnywhere(); await round(); await run(2600);
 }
 // and the rest of it. tool: the one to use, on anything it can be used on
 export async function rest(tool) {
@@ -198,6 +198,10 @@ export async function look(id = language()) {
     await half(); note('the round stops');
     fight.guess(0); fight.tool('scan'); await run(200); note('the round stops, a tool in hand');
     fight.choose(aims(fight.state.visit.s, { type: 'scan' })[0].hex); await run(200); note('the round stops, what could it be');
+    // and with all of them certain, and all but one of them found out, one by a lot
+    const { s } = fight.state.visit; s.shifts = { restless: 12, wary: -1, dominant: 0 }; s.read = { restless: true, wary: true };
+    for (const w of s.wild) { s.known[w.key] = true; s.names[w.key] = w.kind; if (w.kind === 'restless') s.span[w.key] = -1; }
+    fight.tool('scan'); fight.tool('scan'); await run(200); note('the round stops, all of them certain');
     await rest('taze');
   });
   note('placing, second round');

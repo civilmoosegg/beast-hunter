@@ -30,6 +30,7 @@ export class Actor {
     this.turn = 0;                   // its place in the order, worn as a number until it acts. A wild one only has it once it has a name
     this.as = null;                  // the kind that place comes from: what the player takes it for
     this.span = 0;                   // how many hexes more or less it moves, since the ship has had it
+    this.shift = null;               // how much more or less it does than its kind always does, once that is certain. 0: the same
     this.tazed = false;              // out for the rest of the round
     this.sign = null;                // what it wears at its feet: a kind, for its symbol, or a letter while nobody has said what it is
     this.name = '';                  // what that means, for whoever asks
@@ -38,7 +39,7 @@ export class Actor {
   }
   // Every wild beast of a species shares one coat, until it is certain what it is. known: whether it shows its own
   dress(known) { const { looks } = this.rig; this.look = known && looks[this.kind] || looks.wild; }
-  // from now on the player is certain of what it is
+  // from now on the player is certain of what it is. How it differs is the next thing to find out
   reveal(name) { Object.assign(this, { sign: this.kind, name, guess: false, sure: true, as: this.kind }); this.dress(true); }
   get dir() { return this.face; }
   mouth() { const m = this.rig.mouth; return { x: this.x + this.ox + m.x * this.face, y: this.y + this.oy + FOOT, z: m.z + this.z }; }

@@ -1,7 +1,7 @@
 // The three-step demos: every beast has one, it shows the beast doing its own thing, and it is over quickly.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { KINDS, TUNE, demo, mapOf } from '../src/rules/index.js';
+import { KINDS, STATS, TUNE, demo, mapOf } from '../src/rules/index.js';
 import { Clock } from '../src/core/clock.js';
 import { createWorld } from '../src/view/world.js';
 import { playback } from '../src/cues/index.js';
@@ -23,10 +23,10 @@ test('every beast has a demo in which it does what it is brought for, and nothin
 test('the parts that depend on somebody else are in them too', () => {
   const has = (kind, f) => assert.ok(demo(kind).events.some(f), kind);
   has('wary', e => e.type === 'strike' && e.guard === 'held');              // it stops an attack
-  has('wary', e => e.type === 'bellow' && e.roar);                          // and makes its friend stronger
+  has('wary', e => e.type === 'bellow' && e.heal);                          // and wins its side bravery
   has('scavenger', e => e.type === 'charge' && e.end === 'hit');            // it joins somebody else's hit
   has('scavenger', e => e.type === 'nip' && e.dmg);                         // whoever it is
-  has('dominant', e => e.type === 'strike' && e.dmg > TUNE.strike);         // what it built up is in its strike
+  has('dominant', e => e.type === 'strike' && e.dmg > STATS.dominant.strike);         // what it built up is in its strike
   has('nimble', e => e.type === 'nip' && e.path?.length === TUNE.dash - 1);  // it runs at the first one, from as far as it can
   assert.ok(demo('nimble').aim && demo('restless').aim, 'whoever runs at somebody shows its line first');
   has('nimble', e => e.type === 'nip' && e.out !== undefined);              // and comes up beside the other one

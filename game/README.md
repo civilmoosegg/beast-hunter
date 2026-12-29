@@ -37,7 +37,9 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 
 | To change | Edit |
 |---|---|
-| A number | `rules/tuning.js` |
+| A number that everybody shares | `rules/tuning.js` |
+| What one animal takes or gives by default | Its line in `rules/stats.js` |
+| How the herd differs from that in each fight | `rules/shifts.js`: what all of them add up to, and every way to share it out. The mark that shows it is `differs`, in `view/badges.js` for the map and in `ui/hud.js` for the cards |
 | How a beast behaves | `rules/habits/` |
 | What an action does when it meets a defense | `hit` and `slip` in `rules/round.js` |
 | How a personality looks | Its file in `body/`. A clip is a length, a pose from 0 to 1, and marks for sounds and effects |

@@ -6,17 +6,18 @@ import { learned } from './levels.js';
 
 // The state is plain data, so it can be copied, saved and simulated.
 // spare: the kind of the one that joins later, in a level where one does
-export function newFight(wild, squad, { area = 'plains', goal = 'break', level = 'regular', spare = null } = {}) {
+// shifts: how each kind of the herd differs from its default values, one of deals() in shifts.js. Without it nobody does, and there is nothing to find out
+export function newFight(wild, squad, { area = 'plains', goal = 'break', level = 'regular', spare = null, shifts = {} } = {}) {
   const map = mapOf(area);
   return {
-    area, goal, level, spare, round: 1, over: null, squad,
+    area, goal, level, spare, shifts, round: 1, over: null, squad,
     pool: [...TUNE.start], // bravery: yours, theirs
     breaks: [0, 0],
-    roar: [0, 0],                     // what bellows have added to every hit
     worked: {},                       // what the boulder has added, per beast
     raging: {},                       // who ended its last round without landing an attack, and will charge in its next one: { e0: true }
     names: {},                        // what the player takes each wild beast for, right or wrong: { e0: 'wary' }
     known: {},                        // the ones that have been investigated, so their name is certain
+    read: {},                         // the kinds whose difference has been found out: { restless: true }
     used: {},                         // the tools that only work once a fight, once they have
     span: {},                         // how many hexes more or less a beast moves, since the ship has had it: { e0: -1 }
     solids: [...map.solids],          // where the boulder and the trees are, because the ship can move them

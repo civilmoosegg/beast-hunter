@@ -30,7 +30,7 @@ If layer 1 is already enough, the others are there for feel and don't need to ca
 | **Moving** | Fast gallop, dust all along the line | Short quick steps, stops to look back. Once its brace breaks it bolts, low and with its tail tucked | Slow walk, never hurries |
 | **Before acting** | Barely any warning, one hoof scrape | Lifts its head before each bellow | Works itself up for a whole beat, horns against a tree or the boulder. Then rears up |
 | **When its attack or defense fails** | Turns at once and runs again | A startled jump, then curled up: head hidden, eyes shut, trembling, with a quick look now and then | Reels from a brace |
-| **After a round without hurting anybody** | | | Enraged: roars at nobody with its head up, stamps twice, and until its next round is over it trembles, glares and paws |
+| **After a round without hurting anybody** | | | Enraged: roars at nobody with its head up and stamps twice, or only bellows like a wary one if you aren't certain of it. Until its next round is over it trembles, glares and paws |
 | **Sound: idle** | Constant hooves | Short alert huffs | Low, slow breathing |
 | **Sound: signature** | Galloping that gets louder | A long, rising bellow | Horn grinding on stone, then a deep grunt |
 | **Rhythm** | Fast and even | Silence broken by bursts | Slow and heavy |
@@ -97,7 +97,10 @@ The ship's part, all in its colors:
 | Provoked | Head up, then low and glaring, steam, and it paws until it charges. A prairie dog drops on all fours and shakes, a vulture stretches its neck and half opens its wings | Snort and a stomp, a yelp, or a cry |
 | Slip aside | Quick lean and a dust trail | Whoosh |
 | Worked up | Breathes harder and faster, with more steam, until it attacks. It lasts between rounds. Yours also keep a small plate at their feet, which swells as they strike and is gone. Wild ones don't | Heavier breathing |
-| Bellows and breaks add up | A tab under that side's bar: the same red plate and "+2". What bellows added goes away when a brace breaks, and what breaks added stays | The bellow itself |
+| How much more or less its kind does in this fight, once you know | **A pill in the ship's colors, beside its symbol** and on its card: claws and +1, −1 or =. For the wary bison, the waves of its call instead of claws, because claws never mean bravery. All of its kind that you are certain of wear it. The moment you find out, the same pill appears big over it | The same as when you find out what it is |
+| A bellow from a wild one you aren't certain of | **The same for a wary one and for a dominant one that gets enraged** (`cry`, in `game/src/body/bison.js`): head up, waves, and "Bellow!". No particles, no dial. If it gave bravery, the number on the bar goes up without a flash | The same long bellow |
+| "Rally!", from yours or from one you are certain of | Golden particles go from the wary bison to each friend that hears it, and only they take heart. That side's bar goes up by as many. With the bar full, only the bellow. **Nothing else in a fight uses these particles.** **It never shows the red plate,** because it never makes anybody hit harder | The bellow itself |
+| Breaks add up | A tab under the herd's bar: the same red plate and "+2". It stays for the rest of the fight | |
 | The herd answers a break | All of them rear up with the red plate and how much, and so does the tab under their bar | Each one's own |
 | All of a boss's beasts learn something | When you place again, all of them do it at once: they paw the ground, or plant their feet, with the word. From then on the tab under their bar has its sign: an arrow, or a shield | Hooves |
 | Another one joins | It walks in from outside the map while you place, with the next letter | Hooves |
@@ -116,17 +119,17 @@ Bravery belongs to the whole side, so each side has one dial. It jumps to whoeve
 
 `playRound()` in `game/src/rules/` returns events. Each has a `beat`, a `key` (which beast), a `side` (0 yours, 1 wild) and a `type`. Each type has a cue in `game/src/cues/handlers.js`, and no rule has to change.
 
-Any event also says how things are after it: `pool`, `breaks` and `might`, what bellows and breaks have added to every hit of each side. The one that breaks you has `shows` too, `{ key, kind }`: the wild beast you now know for certain.
+Any event also says how things are after it: `pool`, `breaks` and `might`, what breaks have added to every hit of each side. The one that breaks you has `shows` too, `{ key, kind }`: the wild beast you now know for certain. With `shift` as well, you already knew what it is, and now you know how it differs.
 
 | Event | When | Useful fields |
 |---|---|---|
 | `charge` | Any straight-line attack on the ground. Any beast that attacks can do it when it is provoked | `path`, `end` (`hit`, `clash`, `crash`, `edge`, `open`, `blocked`), `slips`, `target`, `dmg`, `push`, `slam`, `against` (what it was slammed into), `into`, `aside` (who was in the air right above where somebody ends up, and flaps out of the way meanwhile) |
 | `run` | Restless running | `from`, `path` |
 | `walk`, `back` | Walking. Bolting back to its own | `from`, `path` |
-| `watch`, `bellow` | Wary | `heal`, or `roar`: how much stronger its side hits now |
+| `watch`, `bellow` | Wary | `heard`: who of its own is close enough to hear it. `heal`: the bravery its side wins, 0 when it can't have more |
 | `horn` | Dominant working itself up | `worked`: how many times it has. `boost()` says how much harder it hits. `into`: where the tree or the boulder is, and `on`: which of the two. A `charge` that crashes has `on` too |
 | `strike`, `nip` | Attacks in place: dominant, prairie dogs | `target`, `dmg`, `gain`. A bite from another burrow adds `from` and `out`, and a dash before it adds `from` and `path`. `worked: 0` when it spends what was built up |
-| `enrage` | A dominant one that landed no attack in the whole round, at the end of it, before `recover` | None. Over a wild one that isn't certain, the word is "Bellow!" |
+| `enrage` | A dominant one that landed no attack in the whole round, at the end of it, beat 5 counting from 0 | None. Over a wild one that isn't certain it is the same as `bellow` |
 | `peck` | Scavenger's snatch, always right after the hit that caused it | `target`, `dmg`, `gain` |
 | `counter` | The restless bison hits back at whoever just hurt it from beside it. Out of turn too | `target`, `dmg`, `guard` |
 | `chatter` | Territorial prairie dog working itself up | `worked` |
@@ -135,13 +138,12 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 | `rise`, `drop`, `land` | Thrower vulture taking off, throwing, coming down | `from` (the tree or boulder), `target`, `dmg`, `slips`, `path` |
 | `fly`, `dive`, `grounded` | Vultures in the air, and the finisher | `path`, `target`, `slips`, `dmg` |
 | `dazed`, `wait` | Nothing to do | |
-| `scan` | You investigate, at the start of beat 3 (2, counting from 0) | `target`, `as` (what the player said), `kind`, `right`, `gain`. It has no `key` |
+| `scan` | You investigate, at the start of beat 3 (2, counting from 0) | `target`, `as` (what the player said), `kind`, `right`, `gain`. It has no `key`. When what it is was already certain there is no bet, so only `target`, `kind` and `shift`: how much more or less it does. The light goes over it once instead of twice. **No other event ever says it** |
 | `taze` | You daze a wild beast, at the same moment | `target`. A `land` comes right after if it was in the air |
 | `pull` | You move one of yours | `target`, `from`, `to` |
 | `haul` | You move a tree or the boulder | `target`: which one, in `s.solids`. `from`, `to`, `on` (`boulder` or `tree`) |
-| `recover` | End of round, beat 5 counting from 0 | `side`, `gain` |
 
-`guard` says what a brace did: `held` or `broken`. A bite with `out` goes under it, so it never has one. `might` says how much bellows add to each side's hits after the event.
+`guard` says what a brace did: `held` or `broken`. A bite with `out` goes under it, so it never has one. `might` says how much breaks add to each side's hits after the event.
 
 `broke: true` means a side broke. On a crash or a clash it is the side that charged, otherwise the side that was hit.
 

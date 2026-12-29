@@ -5,7 +5,7 @@ import { TUNE } from '../tuning.js';
 export function territorial(u, R) {
   const { s, map } = R, worked = s.worked[u.key] || 0, home = map.burrows.includes(u.pos), foes = R.foes(u);
   const near = p => foes.filter(f => map.dist(p, f.pos) === 1);
-  const bite = (t, o) => { s.worked[u.key] = 0; R.strike(u, t, TUNE.bite + worked, 'nip', { hits: 2 }, { worked: 0, ...o }); };
+  const bite = (t, o) => { s.worked[u.key] = 0; R.strike(u, t, u.stats.bite + R.boost(u.kind, worked), 'nip', { hits: 2 }, { worked: 0, ...o }); };
 
   if (near(u.pos).length) return bite(R.softer(u, near(u.pos))[0]);
   if (!home) return R.walk(u, 2, p => Math.min(...map.burrows.filter(b => b === p || R.free(b)).map(b => map.dist(p, b))));

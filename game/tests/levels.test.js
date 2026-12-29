@@ -26,7 +26,7 @@ test('each break makes the herd hit harder from that moment on, and the bar says
   for (const r of ALL) {
     const { rage } = LEVELS[r.before.level], full = TUNE.breaks[1] - 1; let was = r.before.breaks[1], shown = might(r.before)[1];
     for (const e of r.events) {
-      if (e.breaks[1] > was) { was = e.breaks[1]; if (was <= full && e.guard !== 'broken') { grew++; assert.equal(e.might[1], shown + rage); } else if (was > full) assert.ok(e.might[1] <= shown, 'the break that wins makes it stronger'); }
+      if (e.breaks[1] > was) { was = e.breaks[1]; if (was <= full) { grew++; assert.equal(e.might[1], shown + rage); } else if (was > full) assert.ok(e.might[1] <= shown, 'the break that wins makes it stronger'); }
       shown = e.might[1];
     }
     assert.deepEqual(r.events.at(-1).might, might(r.after));

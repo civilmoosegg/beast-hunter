@@ -1,0 +1,16 @@
+// The default values of each animal: how much what it does takes, or gives, when nothing changes it. One line for each, so any of
+// them can be set without touching the others. In a fight the herd can be a little above or below this, see shifts.js.
+// What they all share is in tuning.js: ranges, braces, crashes, and `charge`, for whoever has none of its own and is provoked.
+export const STATS = {
+  restless: { charge: 4, counter: 1 },            // counter: what it takes back, once a round, from whoever hurts it from beside it. Never more, whatever else adds to a hit
+  dominant: { strike: 3, fury: 2, charge: 4 },    // fury: what its next strike gains each time it works itself up. It only charges when it is enraged
+  wary: { rally: 1 },                             // bravery its bellow gives its side for each of its own that hears it, and it does nothing else
+  nimble: { bite: 2 },                            // two bites of 1, and each wins 1 bravery
+  territorial: { bite: 2, fury: 1 },
+  cheeky: {},                                     // it takes nothing itself
+  finisher: { dive: 8, graze: 3 },                // dive: the most it takes, and only when that breaks the other side. graze: on the last beat, when it couldn't
+  scavenger: { peck: 2 },                         // its own side gets what it takes
+  thrower: { stone: 4 },                          // dropped from the air
+};
+// whether what it does is giving bravery to its own, and not taking it from the others
+export const gives = kind => 'rally' in STATS[kind];

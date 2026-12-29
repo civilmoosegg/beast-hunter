@@ -110,7 +110,6 @@ export const SOUNDS = {
     [[0.32, 0.45], [0.64, 0.26], [0.96, 0.14]].forEach(([at, gain], i) => { tone({ at, dur: 0.45, attack: 0.004, wave: 'triangle', hz: [165 * 0.84 ** i, 55 * 0.84 ** i], gain: gain * v }); noise({ at, dur: 0.07, attack: 0.002, gain: gain * 0.5 * v, filter: { hz: 900 - 220 * i } }); });
   } },
   brave: { gap: 80, play({ tone }, v) { tone({ at: 0.18, dur: 0.3, attack: 0.04, wave: 'triangle', hz: [440, 660], gain: 0.2 * v }); tone({ at: 0.28, dur: 0.34, attack: 0.04, hz: [660, 990], gain: 0.13 * v }); } },
-  recover: { gap: 80, play({ tone }, v) { [330, 440, 554].forEach((hz, i) => tone({ at: i * 0.09, dur: 0.4, attack: 0.05, wave: 'triangle', hz: [hz, hz * 1.02], gain: 0.15 * v })); } },
 
   // --- the ship ---
   // Nothing on the plains sounds like this: pure tones that wobble and glide, with a buzz inside, and never any noise.

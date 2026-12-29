@@ -1,5 +1,6 @@
 // The bars, the squad and the start button around the map. It shows what it is told and reports what is clicked.
-import { TUNE, TOOLS, boost, kindOf, roundsLeft, usable } from '../rules/index.js';
+import { TUNE, TOOLS, boost, gives, kindOf, roundsLeft, told, unread, usable } from '../rules/index.js';
+import { signed } from '../core/shapes.js';
 import { text, letter } from '../text/index.js';
 import { icon, sign } from './icons.js';
 import { createBet } from './bet.js';
@@ -17,17 +18,17 @@ export function createHud({ settings, portraits, demo, on }) {
   // who did it, or who it was done to: a letter for a wild one, a picture for yours
   const who = key => (key === undefined ? '<s></s>' : key[0] === 'e' ? `<s class="wild">${letter(key)}</s>` : `<s><img src="${portraits.picture(kindOf(key))}" alt=""></s>`);
   // what came of it: a number, or one word
-  const outcome = e => {
+  const outcome = (e, sure) => {
     const out = [];
-    if (e.type === 'scan') out.push(e.right ? text.CAME.right : text.CAME.wrong, ...(e.gain ? [`+${e.gain}`] : []));
+    if (e.type === 'scan' && e.shift !== undefined) out.push(differs(e.kind, e.shift));
+    else if (e.type === 'scan') out.push(e.right ? text.CAME.right : text.CAME.wrong, ...(e.gain ? [`+${e.gain}`] : []));
     if (e.type === 'taze' || e.type === 'pull') out.push(stride(e.type === 'pull' ? 1 : -1));
     if (e.slips?.length) out.push(text.CAME.dodged);
     if (e.guard === 'held') out.push(text.CAME.blocked);
     if (e.dmg) out.push(`−${e.dmg + (e.slam || 0)}`);
     if (e.self) out.push(`${text.CAME.crash} −${e.self}`);
     if (e.end === 'clash') out.push(text.CAME.clash);
-    if (e.type === 'recover' || e.heal) out.push(`+${e.heal || e.gain}`);
-    if (e.roar && e.heal === undefined) out.push(`${icon('hit')}+${e.roar}`);
+    if (e.heal && sure) out.push(`+${e.heal}`);
     if (e.worked) out.push(e.side ? icon('hit') : `${icon('hit')}+${boost(kindOf(e.key), e.worked)}`);        // a wild one doesn't say how much
     const theirs = e.end === 'crash' || e.end === 'clash' ? e.side : 1 - e.side;
     return `<b class="${e.broke ? (theirs ? 'broke theirs' : 'broke') : ''}">${out.map(o => `<span>${o}</span>`).join('')}</b>`;
@@ -35,17 +36,22 @@ export function createHud({ settings, portraits, demo, on }) {
 
   // it goes farther, or not as far
   const stride = n => (n ? `<i class="stride">${n > 0 ? '»+' + n : '«−' + -n}</i>` : '');
+  // what it does is more, less or the same as its kind always does. Nothing until that is certain
+  const differs = (kind, n) => (n === null ? '' : `<i class="differs">${icon(gives(kind) ? 'wary' : 'hit')}${signed(n)}</i>`);
   const side = i => ({ num: $('n' + i), bar: $('b' + i), ghost: $('g' + i), pips: $('k' + i), box: $('p' + i) });
-  // a button for each wild one, with what the player takes it for. Pressing it goes to the next kind, until it has been investigated
-  function name(wild, { names, known, span }) {
-    $('guess').innerHTML = wild.map((w, i) => { const at = letter(w.key), as = names[w.key], sure = known[w.key]; return `<button data-guess="${i}" class="${sure ? 'sure' : as ? '' : 'open'}" ${sure ? 'disabled' : ''} aria-label="${sure ? text.KNOWN(at, as) : text.WILD(at, as)}" title="${text.SHORT[as] ?? text.UI.which}"><b>${at}</b><canvas></canvas>${as ? sign(as, { guess: !sure }) : ''}${stride(span[w.key])}</button>`; }).join('');
+  // a button for each wild one, with what the player takes it for. Pressing it goes to the next kind, until it is certain. tool: the one in hand,
+  // because a certain one can still be investigated
+  function name(s, tool) {
+    const { wild, names, known, span } = s;
+    $('guess').innerHTML = wild.map((w, i) => { const at = letter(w.key), as = names[w.key], sure = known[w.key], n = told(s, w.key); return `<button data-guess="${i}" class="${sure ? 'sure' : as ? '' : 'open'}" ${sure && !(tool === 'scan' && unread(s, w.key)) ? 'disabled' : ''} aria-label="${sure ? text.KNOWN(at, as, n) : text.WILD(at, as)}" title="${text.SHORT[as] ?? text.UI.which}"><b>${at}</b><canvas></canvas>${as ? sign(as, { guess: !sure }) : ''}<span class="marks">${differs(w.kind, n)}${stride(span[w.key])}</span></button>`; }).join('');
     [...$('guess').children].forEach((b, i) => { const { key } = wild[i], sure = known[key]; portraits.show(b.querySelector('canvas'), sure ? names[key] : 'restless', { wild: !sure }); });      // its own coat only once it is certain
   }
   const bet = createBet({ box: $('bet'), settings, portraits, say: on.say });
   const hud = {
     // what the player says a wild one is, and whether that was right. Without an event it is over
     bet, judge(e) { if (e) bet.judge(e); else bet.close(); },
-    bravery(pool, breaks) {
+    // quiet: a number changes, and nothing calls attention to it
+    bravery(pool, breaks, { quiet } = {}) {
       [0, 1].forEach(i => {
         const el = side(i), before = shown[i];
         el.num.textContent = pool[i];
@@ -53,11 +59,11 @@ export function createHud({ settings, portraits, demo, on }) {
         el.box.classList.toggle('low', pool[i] <= 5);
         el.pips.innerHTML = Array.from({ length: TUNE.breaks[i] }, (_, n) => `<i class="${n < breaks[i] ? 'out' : ''}"></i>`).join('');
         el.pips.setAttribute('aria-label', text.BROKEN(breaks[i], TUNE.breaks[i]));
-        if (before !== null && pool[i] !== before) { const c = pool[i] < before ? 'hit' : 'gain'; el.box.classList.remove('hit', 'gain'); void el.box.offsetWidth; el.box.classList.add(c); }
+        if (!quiet && before !== null && pool[i] !== before) { const c = pool[i] < before ? 'hit' : 'gain'; el.box.classList.remove('hit', 'gain'); void el.box.offsetWidth; el.box.classList.add(c); }
         shown[i] = pool[i]; lost[i] = breaks[i];
       });
     },
-    // what bellows and breaks have added to every hit of a side, and what all of the herd have learned. Without `tricks`, those don't change
+    // what breaks have added to every hit of a side, and what all of the herd have learned. Without `tricks`, those don't change
     might(list, tricks = taught) {
       const fresh = tricks.length > taught.length; taught = tricks;
       list.forEach((n, i) => {
@@ -81,7 +87,7 @@ export function createHud({ settings, portraits, demo, on }) {
     round(n) { $('rn').textContent = n; $('bt').textContent = `/ ${TUNE.limit}`; $('round').className = ''; $('round').setAttribute('aria-label', text.ROUND(n, TUNE.limit)); },
     beat(b) { $('round').className = 'playing'; $('bt').innerHTML = Array.from({ length: TUNE.beats }, (_, n) => `<i class="${n < b ? 'past' : n === b ? 'now' : ''}"></i>`).join(''); },
     // only spoken: the fight, the map and the cards show the same without words
-    tell(e) { hud.message(text.sentence(e)); },
+    tell(e, sure) { hud.message(text.sentence(e, sure)); },
     message(t) { $('msg').textContent = t; },
     // shakes a card, or all of them: that is where to look
     nudge(id) { for (const b of $('squad').children) if (!id || b.dataset.id === id) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); } },
@@ -101,9 +107,11 @@ export function createHud({ settings, portraits, demo, on }) {
       }).join('');
       [...$('squad').children].forEach((b, i) => portraits.show(b.firstChild, kindOf(st.squad[i]), { asleep: b.disabled }));
       $('squad').classList.toggle('wait', !st.mine.length && !st.selected);       // nothing in hand yet: this is where it starts
-      name(s.wild, s);
+      name(s);
       $('recap').hidden = !st.last.length || !settings.get('words');
-      $('recaplist').innerHTML = st.last.map((e, i) => `<li class="${i && st.last[i - 1].beat !== e.beat ? 'next' : ''}" aria-label="${text.sentence(e)}">${TOOLS[e.type] ? `<s class="ship">${icon(e.type)}</s>` : e.key === null ? `<s class="${e.side ? 'wild' : ''}">${e.side ? text.UI.herd : text.UI.you}</s>` : who(e.key)}<span>${text.DID[e.type === 'enrage' && e.side && !s.known[e.key] ? 'bellow' : e.type]}</span>${who(e.type === 'haul' ? undefined : e.target)}${outcome(e)}</li>`).join('');
+      // two of them have the same name until it is certain who did it
+      const sure = e => !e.side || !!s.known[e.key], did = e => (['bellow', 'enrage'].includes(e.type) ? (!sure(e) ? 'bellow' : e.type === 'bellow' ? 'rally' : 'enrage') : e.type);
+      $('recaplist').innerHTML = st.last.map((e, i) => `<li class="${i && st.last[i - 1].beat !== e.beat ? 'next' : ''}" aria-label="${text.sentence(e, sure(e))}">${TOOLS[e.type] ? `<s class="ship">${icon(e.type)}</s>` : e.key === null ? `<s class="${e.side ? 'wild' : ''}">${e.side ? text.UI.herd : text.UI.you}</s>` : who(e.key)}<span>${text.DID[did(e)]}</span>${who(e.type === 'haul' ? undefined : e.target)}${outcome(e, sure(e))}</li>`).join('');
       const free = TUNE.field - st.mine.length;
       $('go').disabled = free > 0; $('go').setAttribute('aria-label', free ? text.MORE.place(free) : text.UI.round);
       $('go').innerHTML = `<span>${text.UI.start}</span><i class="slots">${dots(st.mine.length, TUNE.field)}</i>`;
@@ -111,7 +119,7 @@ export function createHud({ settings, portraits, demo, on }) {
     },
     // the round has stopped: names, tools, and going on. s: the fight as it is now. tool: the one in hand
     visit(s, tool) {
-      name(s.wild, s);
+      name(s, tool);
       $('recap').hidden = true;
       $('tools').innerHTML = Object.keys(TOOLS).map(t => `<button data-tool="${t}" aria-pressed="${t === tool}" aria-label="${text.USE[t]}" ${usable(s, t) ? '' : 'disabled'}>${icon(t)}<b>${text.TOOL[t]}</b></button>`).join('');
       $('go').disabled = false; $('go').setAttribute('aria-label', text.UI.on); $('go').innerHTML = `<span>${text.UI.on}</span>`;
@@ -121,7 +129,7 @@ export function createHud({ settings, portraits, demo, on }) {
     end(st) {
       const s = st.fight, as = w => s.names[w.key], how = w => (s.known[w.key] ? 'sure' : as(w) ? (as(w) === w.kind ? 'right' : 'wrong') : ''), SIGN = { sure: 'scan', right: 'yes', wrong: 'no' };
       $('end').innerHTML = `<h2>${text.RESULT[s.over]}</h2>
-        <ul>${s.wild.map(w => `<li class="${how(w)}" aria-label="${text.WAS(letter(w.key), w.kind, s.known[w.key] ? '' : as(w))}"><b>${letter(w.key)}</b><canvas></canvas><span>${text.SHORT[w.kind]}</span>${how(w) && icon(SIGN[how(w)])}</li>`).join('')}</ul>
+        <ul>${s.wild.map(w => `<li class="${how(w)}" aria-label="${text.WAS(letter(w.key), w.kind, s.known[w.key] ? '' : as(w), s.shifts[w.kind])}"><b>${letter(w.key)}</b><canvas></canvas><span>${text.SHORT[w.kind]}</span>${differs(w.kind, s.shifts[w.kind] ?? null)}${how(w) && icon(SIGN[how(w)])}</li>`).join('')}</ul>
         <div><button class="go" data-again>${icon('again')}${text.UI.again}</button><button data-squad aria-label="${text.UI.squad}" title="${text.UI.squad}">${icon('back')}</button></div>`;
       $('end').querySelectorAll('canvas').forEach((c, i) => portraits.show(c, s.wild[i].kind));      // who they were, in the coat you know them by
       $('end').hidden = false;

@@ -63,11 +63,7 @@ export const wary = {
     // looks over its shoulder once it stops. When it is scared, it barely dares to
     glance: { ms: 340, rate: 34, pose: (p, k, a) => { if (scared(a)) return cower(p, 0.8 * hump(k)); tall(p); p.ear = 0.8 * hump(k); }, marks: [{ at: 0.05, turn: 'threat' }] },
     watch: { ms: 460, rate: 34, pose: (p, k) => { tall(p); p.head -= 0.14 * hump(k); p.hy = -7 - 5 * hump(k); p.ear = 0.9 * flick(k, 26); }, marks: [{ at: 0, turn: 'threat' }, { at: 0.15, sound: 'huff', power: 0.5, fx: 'steam', n: 1 }] },
-    bellow: {
-      ms: 1250, rate: 20,
-      pose: (p, k) => { const v = span(k, 0, 0.22) * (1 - span(k, 0.85, 1)); p.head = 0.35 * hump(k / 0.2) - 0.95 * v; p.hy = -9 * v; p.jaw = v; p.br = 0.05 * v + Math.sin(k * 60) * 0.008 * v; p.f1 = 10 * v; p.f0 = -7 * v; p.ear = -0.5 * v; p.lid = 0.7 * v; },
-      marks: [{ at: 0.12, sound: 'bellow', power: 1 }, { at: 0.2, fx: 'waves', n: 4 }, { at: 0.6, fx: 'waves', n: 2 }],
-    },
+    bellow: bison.clips.cry,      // the same one, and once the player is certain of it, what it gives can be seen too
     recover: { ms: 420, pose: (p, k, a) => { if (a.state) return; tall(p); p.ear = flick(k, 26); }, marks: [{ at: 0.2, sound: 'huff', power: 0.3 }] },
   },
 };

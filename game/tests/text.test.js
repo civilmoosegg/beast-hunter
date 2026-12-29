@@ -36,13 +36,16 @@ test('everything that happens in a round can be said in every language', () => {
     const s = newFight(HERDS[i], SQUADS[(i * 4) % SQUADS.length]);
     const next = () => { const mine = randomChoice(s, rand); return playRound(s, mine, randomTurn(s, mine, rand)); };
     while (!s.over) for (const e of next()) {
-      const said = Object.keys(ALL).map(l => ALL[l].sentence(e));
+      const said = Object.keys(ALL).map(l => ALL[l].sentence(e, true));
+      // until it is certain who did it, nobody says which bellow it was
+      if (['bellow', 'enrage'].includes(e.type)) for (const l in ALL) for (const not of [false, undefined]) { const t = ALL[l].sentence(e, not); assert.equal(t, ALL[l].sentence({ ...e, type: 'bellow', heal: 0 }, false)); assert.notEqual(t, ALL[l].sentence(e, true)); }
       said.forEach((t, n) => assert.doesNotMatch(t, /undefined|null|NaN|\[object|  | a el |^,|,,/, `${Object.keys(ALL)[n]}: ${t}`));
       assert.equal(new Set(said.map(t => !!t)).size, 1, `only some languages say something about ${e.type}`);
       if (said[0]) { assert.equal(new Set(said).size, said.length, `the same in two languages: ${said[0]}`); seen.add(e.type); }
       if (told.has(e.type)) for (const l in ALL) assert.ok(ALL[l].DID[e.type], `${l}.DID.${e.type}`);
     }
   }
+  for (const l in ALL) assert.ok(ALL[l].DID.rally && ALL[l].SAY.rally !== ALL[l].SAY.bellow, l);
   for (const t of told) assert.ok(seen.has(t), `${t} never happened, so nobody knows how it reads`);
 });
 

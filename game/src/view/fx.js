@@ -2,7 +2,7 @@
 import { TAU, rand, clamp, mix, ease } from '../core/math.js';
 import { SLANT } from './layout.js';
 import { LOADS } from './loads.js';
-import { plate, turn } from './badges.js';
+import { differs, differsWide, plate, turn } from './badges.js';
 import { DEEP, GLOW } from './visitor.js';
 import { shade } from './soft.js';
 
@@ -38,6 +38,7 @@ export function createFx() {
     // something thrown, on its way. `from` and `to` are { x, y, z }, and it takes `ms`
     fling(what, from, to, ms) { add('load', { what, x: from.x, y: from.y, z: from.z, from, to, arc: 26, life: ms, rot: 0, vr: (to.x > from.x ? 1 : -1) * 9 }); },
     // it hits harder from now on: a red plate, with how much if the player may know
+    differs(x, y, n, gives, { z = 100 } = {}) { add('sign', { x, y, z, life: 1500, draw: ctx => differs(ctx, n, gives), half: differsWide(n) / 2, from: 1.7, rise: 14 }); },
     power(x, y, text = '', { z = 100 } = {}) { add('sign', { x, y, z, life: 1250, draw: ctx => plate(ctx, text), half: text ? 54 : 24, from: 1.7, rise: 14 }); },
     // the number it was wearing on the first beat goes off: this one acts now
     turn(x, y, n, { z = 100, wild = false } = {}) { add('sign', { x, y, z, life: 460, draw: ctx => turn(ctx, n, wild), half: 24, from: 1, to: 1.7, rise: 6 }); },
