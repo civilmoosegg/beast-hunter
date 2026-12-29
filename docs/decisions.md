@@ -16,7 +16,8 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **What the ship is pointed at is the only thing in its own colors.** The beasts stayed in full color while the ground went violet, so none of them stood out.
 - **While you choose what to do in person, time almost stops, but not quite.** The beasts keep moving very slowly, so it feels like you are fast and not like the game is paused.
 - **Investigating is saying what a beast is and finding out, in one step.** It is a bet with nothing to lose: being right wins bravery, and being wrong still teaches you. It doesn't need a name from before, and a mistake has to be impossible to miss.
-- **The other tools work once a fight each:** taze a wild beast, pull one of yours, lift a tree or the boulder. Each one helps right now and also changes the rest of the fight, so when to spend it matters as much as on whom.
+- **The other tools work once a fight each:** taze a wild beast, pull one of yours, lift a tree or the boulder. Each one helps right now and also changes the rest of the fight, so when to spend it matters as much as on whom. Getting them back three rounds later was tried and made fights too easy.
+- **When nothing is left to use, you give your side a little bravery, and that's it.** The round doesn't stop for nothing.
 - **Everything of yours looks and sounds alien:** violet and a cold blue light, round shapes, pure tones that wobble. Nothing that belongs to the animals looks or sounds like that.
 
 ## Beasts
@@ -76,7 +77,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **A charge is drawn as a wide ">" on each place of its path,** solid where it can hit and faint where it can't. Thick bars with an arrow inside covered too much of the map, and looked just as dangerous where nothing can happen.
 - **Marks have a soft shadow, half see-through, and never a dark border.** On the map and in the cards alike. Black outlines on everything were tiring to look at. (`shade` in `game/src/view/soft.js`, and `--drop` in the styles)
 - **One sign, one meaning: a bellow only gives bravery.** It used to heal or strengthen depending on how much was left, and testers couldn't tell which one was coming. What makes hits harder is breaking the herd, and a beast that works itself up, for its own next attack only: the dominant bison and the territorial prairie dog, which stays as it is.
-- **Bravery only comes from something you can see happen:** a hit that lands, a rally, or being right about a wild beast. Nobody recovers any just because a round ended. The herd used to, with the same golden particles as a rally, and it was taken for the wary bison's.
+- **Bravery only comes from something you can see happen:** a hit that lands, a rally, being right about a wild beast, or being cheered on when no tool is left. Nobody recovers any just because a round ended. The herd used to, with the same golden particles as a rally, and it was taken for the wary bison's.
 - **A rally gives bravery for each friend that hears it,** the ones inside the wary bison's border at that moment. So where you put it, and who you put near it, matters.
 - **What lasts into the next round is shown:** what breaks have added by the herd's bar, and on your own beasts, working up and being enraged. A wild beast shows it only with its body, because a mark would name the dominant one.
 - **A beast that stands out is balanced before the round it is in.** A round that makes up for one beast is wrong for all the others. Finer balance between beasts waits until there are more behaviors and actions.
@@ -86,6 +87,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **A beast is balanced when it reaches the target on average.** It can be a bad pick against one herd and a great one against another, from 20% to 80% of fights won, and never beyond that. No beast solves every problem, and none is useless.
 - **Only the main campaign has to be fair. Some random battles can't be beaten,** like some shuffles in solitaire. No formula will make every battle fair and enjoyable, so we don't look for one. The fights of the campaign, once there is one, are chosen and checked one by one. Outside it, whatever comes up comes up.
   - A random battle can send any herd that isn't three of a kind. The ones that are too easy, too hard or too slow (`unfair`, in `game/src/rules/areas.js`) stay out of the campaign, and out of the averages the beasts are balanced with.
+- **A random battle has 30 rounds, and running out of them is a loss.** Enough for nobody to be cut short, but nothing drags forever. A fight of the campaign can have its own number.
 - **Several beasts are never changed to fix one herd.** That moves all the others too. In the campaign, a herd that gives trouble is left out.
 - **Actions are free.** They just happen, so a cost would feel like a fee. Only a crash hurts whoever charges.
 - **No beast does nothing for a whole round by design.** Two rounds on the map are too few for that, so waiting for the right moment always ends in something, even if it is small.
@@ -129,7 +131,6 @@ Used in the game, and not yet confirmed by play:
 
 - Being broken three times is how you lose.
 - Four breaks for the herd, and three for you.
-- Break fights have a limit of eight rounds.
 - Every hit that lands wins its side a little bravery.
 - All the numbers in [Rules](rules.md).
 

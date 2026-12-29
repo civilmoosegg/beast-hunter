@@ -6,7 +6,7 @@ import { SPEEDS } from './core/settings.js';
 import { screen } from './core/screen.js';
 import { text, letter } from './text/index.js';
 
-const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'counter', 'bellow', 'horn', 'chatter', 'enrage', 'scan', 'taze', 'pull', 'haul']);   // worth a line in the recap
+const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'counter', 'bellow', 'horn', 'chatter', 'enrage', 'scan', 'taze', 'pull', 'haul', 'cheer']);   // worth a line in the recap
 
 export function createFight({ world, stage, sound, settings, steps, area = 'plains' }) {
   const map = mapOf(area), { board } = stage;
@@ -25,7 +25,7 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
     world.side(0).forEach(a => { a.sign = a.kind; a.name = text.SHORT[a.kind]; });
   }
   const any = l => l[Math.floor(Math.random() * l.length)];
-  const bars = s => { hud.round(s.round); hud.bravery(s.pool, s.breaks); hud.might(might(s), learned(s)); };
+  const bars = s => { hud.round(s.round, s.limit); hud.bravery(s.pool, s.breaks); hud.might(might(s), learned(s)); };
   const shuffle = list => { const l = [...list]; return list.map(() => l.splice(Math.floor(Math.random() * l.length), 1)[0]); };
   function anyHerd() {
     const kinds = AREAS[area].wild; let h;
@@ -75,7 +75,7 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
   async function announce() {
     const me = turn, first = st.fight.round === 1;
     if (first) { await steps.goal(); if (me !== turn) return; }
-    steps.band('place', { on: text.ROUND(st.fight.round, TUNE.limit), title: text.STEP.place, sub: first ? text.STEP.tap : '', ms: first ? 1900 : 1200, sound: 'whoosh' });
+    steps.band('place', { on: text.ROUND(st.fight.round, st.fight.limit), title: text.STEP.place, sub: first ? text.STEP.tap : '', ms: first ? 1900 : 1200, sound: 'whoosh' });
   }
   // Another one comes in from outside the map.
   function joins(w) {
@@ -184,7 +184,7 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
     if (me !== turn) return;
     if (!st.fight.over) {
       for (const { id } of mine) Object.assign(world.get(id), { raging: !!st.fight.raging[id], state: resting(st.fight, id) ? 'asleep' : null });      // the map says the same as the cards
-      await steps.review(st.fight, mine.map(m => m.id), { on: text.ROUND(st.fight.round - 1, TUNE.limit), title: text.STEP.over });
+      await steps.review(st.fight, mine.map(m => m.id), { on: text.ROUND(st.fight.round - 1, st.fight.limit), title: text.STEP.over });
       if (me !== turn) return;
     }
     busy = false;

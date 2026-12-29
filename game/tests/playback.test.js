@@ -6,7 +6,7 @@ import { playback } from '../src/cues/index.js';
 import { CUES } from '../src/cues/handlers.js';
 import { text } from '../src/text/index.js';
 import { SOUNDS } from '../src/audio/sounds.js';
-import { rng, randomChoice, randomTurn, HERDS, SQUADS } from './helpers.js';
+import { rng, randomChoice, randomTurn, HERDS, SQUADS, ENOUGH } from './helpers.js';
 import { setup, run, watch } from './stage.js';
 
 for (const body of [true, false]) test(`what you see is what the rules decided (body language ${body ? 'on' : 'off'})`, async t => {
@@ -17,7 +17,7 @@ for (const body of [true, false]) test(`what you see is what the rules decided (
   const [part, parts] = (process.env.PART || '0/1').split('/').map(Number);
   const levels = Object.keys(LEVELS), kinds = Object.keys(KINDS);
   for (let i = part; i < HERDS.length; i += parts) {
-    const herdNow = HERDS[i % HERDS.length], ways = deals(herdNow), s = newFight(herdNow, SQUADS[(i * 4) % SQUADS.length], { level: levels[i % levels.length], spare: kinds[i % kinds.length], shifts: ways[i % ways.length] });
+    const herdNow = HERDS[i % HERDS.length], ways = deals(herdNow), s = newFight(herdNow, SQUADS[(i * 4) % SQUADS.length], { limit: ENOUGH, level: levels[i % levels.length], spare: kinds[i % kinds.length], shifts: ways[i % ways.length] });
     while (!s.over) {
       const mine = randomChoice(s, rand);
       world.clear();

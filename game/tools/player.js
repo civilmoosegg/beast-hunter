@@ -68,5 +68,7 @@ export function herdsOf({ KINDS, AREAS, fairHerd = () => true, canCome = fairHer
   }
   return [...count].map(([h, n]) => [h.split(','), n]).map(([herd, n]) => ({ herd, share: fairHerd(herd, area) ? n / all : 0, often: canCome(herd, area) ? n / every : 0 }));
 }
+// A fight with more rounds than this starts to drag, long before it runs out of them. It was the limit once.
+export const LONG = 8;
 export const combos = (list, n) => (n === 0 ? [[]] : list.flatMap((x, i) => combos(list.slice(i + 1), n - 1).map(c => [x, ...c])));
 export const pc = (a, b = 1) => (b ? Math.round(100 * a / b) + '%' : '-');

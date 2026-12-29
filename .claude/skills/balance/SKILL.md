@@ -75,7 +75,7 @@ Look for one before touching the round. A round that makes up for one beast is w
 
 ### 2. The herds that come up
 
-**A herd outside its limits doesn't go in the campaign.** Outside means won less than 40% or more than 85% of the time, or out of rounds in more than 25%.
+**A herd outside its limits doesn't go in the campaign.** Outside means won less than 40% or more than 85% of the time, or taking more than 8 rounds in more than 25%.
 
 Those are in `unfair`, in `game/src/rules/areas.js`. They come up in random battles, but not in the averages, so a beast isn't balanced around a herd that nobody has to beat. The report measures them under "Not fair, only in random battles", and says when one becomes fair. What the player gets by choosing an unknown herd is the line "unknown herd", which has no limits. Never change a beast to protect a random battle.
 
@@ -89,7 +89,7 @@ Only when no beast stands out, or when what is left is the same for all of them.
 |---|---|---|
 | **Breaks needed** | `breaks` | 82% with 3 for the herd, 51% with 5. The strongest, and it makes fights shorter or longer |
 | **Obstacles** | `trees` in `areas.js` | 52% without trees, 72% with five instead of three |
-| **Number of rounds** | `limit` | 63% with 7, 72% with 10. It mostly changes herds that run out of rounds |
+| **Number of rounds** | `limit` | 63% with 7, 72% with 10, measured when it was 8. It is 30 now, and hardly any fight gets there. It mostly changes herds with a wary one |
 | **Burrows** | `burrows` in `areas.js` | 64% with two, 71% with six instead of four |
 | **Size of the map** | `cols` and `rows` in `areas.js`, and everything standing on it | 64% with 11 by 9, and more fights run out of rounds |
 | **Buffs** | `rally` in `stats.js`, `call`, `worked`, `rouse` | `rally` is strong: from 1 to 2 took 13 points and half of the fights ran out of rounds. A bellow heard from 2 hexes instead of 3 gave 11 points. Both sides get them. `worked` alone did nothing, because the dominant bison already goes hunting at `rouse` |

@@ -130,7 +130,7 @@ export const SAY = {
   charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', counter: 'Back at you!', bellow: 'Bellow!', rally: 'Rally!', taunt: 'Taunt!', enrage: 'Enraged!',
   dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', braces: 'Brace!', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!',
 };
-export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', counter: 'Hit back', bellow: 'Bellow', rally: 'Rally', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift' };
+export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', counter: 'Hit back', bellow: 'Bellow', rally: 'Rally', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift', cheer: 'Cheer' };
 export const CAME = { right: 'Right', wrong: 'Wrong', dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
 
 const name = (key, first) => { const t = wild(key) ? `bison ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
@@ -143,6 +143,7 @@ export function sentence(e, sure) {
   if (e.type === 'taze') return `You taze ${name(e.target)}. It is out for the rest of the round, and slower from now on.`;
   if (e.type === 'pull') return `You pull ${name(e.target)}. It goes farther from now on.`;
   if (e.type === 'haul') return `You move the ${e.on}.`;
+  if (e.type === 'cheer') return `You cheer your beasts on: +${e.gain}.`;
   const who = name(e.key, true), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' vanishes into a burrow' : ' slips aside')).join(', ');
   const at = e.target && name(e.target), foe = 1 - e.side, end = (e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '') + (e.shows ? ` Now you know ${name(e.shows.key)}: it is ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');
   const hit = `${e.guard === 'broken' ? ' and breaks its brace' : ''}: −${e.dmg}.`;

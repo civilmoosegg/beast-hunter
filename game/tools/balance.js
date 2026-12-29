@@ -9,7 +9,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { player, tune, herdsOf, combos, pc } from './player.js';
+import { player, tune, herdsOf, combos, pc, LONG } from './player.js';
 import { share, answer, isMainThread } from './pool.js';
 
 const LIMITS = {
@@ -23,7 +23,7 @@ const LIMITS = {
   beast: [0.55, 0.7],       // wins with a beast in the squad, on average
   match: [0.2, 0.8],        // the same against any single herd: good and bad picks, but never the answer to everything or to nothing
   random: [0, 0.1],         // wins without thinking: choices have to matter
-  late: [0, 0.1],           // fights that run out of rounds
+  late: [0, 0.1],           // fights that take more than LONG rounds, or that run out of them
   herdLate: [0, 0.25],      // the same against any single herd
   stuck: [0, 0.05],         // trios that take nothing from a herd
   rounds: [4.5, 7],
@@ -36,7 +36,7 @@ const load = (dir, f) => import(pathToFileURL(join(dir, 'src', f)));
 const JOBS = {
   // whole fights against one herd
   async fights({ herd, n, seed, K, tools, level = 'regular' }, rules) {
-    const { TUNE, ROSTER, AREAS, LEVELS, newFight, playRound, resting } = rules, p = player(rules, seed, K), r = { n, won: 0, late: 0, rounds: 0, beasts: {} };
+    const { TUNE, ROSTER, AREAS, LEVELS, newFight, playRound, resting } = rules, p = player(rules, seed, K), r = { n, won: 0, late: 0, stuck: 0, rounds: 0, beasts: {} };
     for (let i = 0; i < n; i++) {
       const squad = p.draw(ROSTER.map(b => b.id), TUNE.bring), wild = p.draw(herd, herd.length), spare = LEVELS?.[level].joins ? p.draw(AREAS.plains.wild, 1)[0] : null, s = newFight(wild, squad, { level, spare, shifts: p.deal(spare ? [...wild, spare] : wild) });
       while (!s.over) {
@@ -44,7 +44,7 @@ const JOBS = {
         const mine = p.choose(s); if (K) p.round(s, mine, tools); else playRound(s, mine); r.rounds++;
         for (const m of mine) r.beasts[m.id][2]++;
       }
-      const won = +(s.over === 'won'); r.won += won; r.late += s.over === 'left';
+      const won = +(s.over === 'won'); r.won += won; r.late += s.over === 'left' || s.round > LONG; r.stuck += s.over === 'left';
       for (const id of squad) { r.beasts[id][0] += won; r.beasts[id][1]++; }
     }
     return r;
@@ -95,7 +95,7 @@ async function measure(dir, fights) {
     ...[0, 1, 2, 3].map(part => ({ type: 'trios', herds: lists, seed: 7200 + part, part, parts: 4 })),
     ...[0, 1, 2].map(part => ({ type: 'seconds', herds: lists.filter((_, i) => i % 3 === part), seed: 7300 + part })),
   ].map(j => ({ ...j, dir, tune: dir === HERE ? process.env.TUNE : null }));
-  const add = (a, b) => { for (const k of ['n', 'won', 'late', 'rounds']) a[k] = (a[k] || 0) + b[k]; return a; };
+  const add = (a, b) => { for (const k of ['n', 'won', 'late', 'stuck', 'rounds']) a[k] = (a[k] || 0) + b[k]; return a; };
   return { jobs, read(out) {
     const of = f => jobs.map((j, i) => [j, out[i]]).filter(([j]) => f(j)), byHerd = herds.map((h, i) => ({ ...h, ...of(j => j.h === i).reduce((a, [, r]) => add(a, r), {}) })), beasts = {};
     for (const [j, r] of of(j => j.h !== undefined)) for (const [id, v] of Object.entries(r.beasts)) { const b = beasts[id] ??= [0, 0, 0, 0], w = herds[j.h].share; v.forEach((x, i) => { b[i] += x * w; }); }
@@ -117,14 +117,14 @@ async function measure(dir, fights) {
         ['A regular fight is won', mean(h => h.won / h.n), LIMITS.regular, pc], ['  using the tools', mean(h => h.won / h.n, tooled), LIMITS.tools, pc], ['  one of each', single.won / single.n, null, pc], ['  unknown herd', unknown(h => h.won / h.n), null, pc],
         ['  by random choices', random.won / random.n, LIMITS.random, pc], ['  by a careful player', careful.won / careful.n, null, pc],
         ...harder('medium'), ...harder('boss'),
-        ['Rounds in a fight', mean(h => h.rounds / h.n), LIMITS.rounds, x => x.toFixed(1)], ['Fights that run out of rounds', mean(h => h.late / h.n), LIMITS.late, pc], ['  with an unknown herd', unknown(h => h.late / h.n), null, pc],
+        ['Rounds in a fight', mean(h => h.rounds / h.n), LIMITS.rounds, x => x.toFixed(1)], [`Fights longer than ${LONG} rounds`, mean(h => h.late / h.n), LIMITS.late, pc], ['  with an unknown herd', unknown(h => h.late / h.n), null, pc], ['  that run out of them', unknown(h => h.stuck / h.n), null, x => (100 * x).toFixed(1) + '%'],
         ['Seconds in half of the rounds', times[times.length >> 1], LIMITS.seconds, x => x.toFixed(0) + ' s'], ['  in the longest', times.at(-1), LIMITS.longest, x => x.toFixed(0) + ' s'],
         ['Trios that get nowhere', trios.filter(t => t.took <= 1).length / trios.length, LIMITS.stuck, x => (x * 100).toFixed(1) + '%'],
         ['Won against'],
         ...fair.map(h => ['  ' + h.herd.join(' '), h.won / h.n, LIMITS.herd, pc]),
         ...(left.length ? [['Not fair, only in random battles']] : []),
-        ...left.map(h => ['  ' + h.herd.join(' '), h.won / h.n, LIMITS.herd, pc, { left: h.late / h.n > LIMITS.herdLate[1] ? `   runs out of rounds in ${pc(h.late / h.n)}` : '   <-- fair enough now' }]),
-        ['Runs out of rounds against'],
+        ...left.map(h => ['  ' + h.herd.join(' '), h.won / h.n, LIMITS.herd, pc, { left: h.late / h.n > LIMITS.herdLate[1] ? `   takes more than ${LONG} rounds in ${pc(h.late / h.n)}` : '   <-- fair enough now' }]),
+        [`Takes more than ${LONG} rounds against`],
         ...fair.map(h => ['  ' + h.herd.join(' '), h.late / h.n, LIMITS.herdLate, pc]),
         ['Won with it in the squad'],
         ...rules.ROSTER.map(b => ['  ' + b.kind, beasts[b.id][0] / beasts[b.id][1], LIMITS.beast, pc]),

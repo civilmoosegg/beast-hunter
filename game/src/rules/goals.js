@@ -5,5 +5,5 @@ export const GOALS = {
   break: s =>
     s.breaks[0] >= TUNE.breaks[0] ? 'lost'
       : s.breaks[1] >= TUNE.breaks[1] ? 'won'
-        : s.round >= TUNE.limit ? 'left' : null,
+        : s.round >= s.limit ? 'left' : null,
 };

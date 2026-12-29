@@ -9,6 +9,9 @@ export const HERDS = kinds.flatMap((a, i) => kinds.slice(i).flatMap((b, j) => ki
 export const SQUADS = [];
 for (let m = 0; m < 1 << ROSTER.length; m++) { const q = ROSTER.map(b => b.id).filter((_, i) => m >> i & 1); if (q.length === TUNE.bring) SQUADS.push(q); }
 
+// How many rounds a fight in a test has, or random choices would play all of them against herds that never come up in the game.
+export const ENOUGH = 8;
+
 // Rested beasts on random hexes, and half of the time close to the herd, where more happens.
 export function randomChoice(s, rand) {
   const draw = (list, n) => { list = [...list]; return Array.from({ length: n }, () => list.splice(Math.floor(rand() * list.length), 1)[0]); };

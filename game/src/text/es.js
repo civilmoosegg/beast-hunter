@@ -124,7 +124,7 @@ export const SAY = {
   charge: '¡Embestida!', dive: '¡Picada!', drop: '¡Tiro!', strike: '¡Golpe!', peck: '¡Picotazo!', counter: '¡Toma!', bellow: '¡Bramido!', rally: '¡Ánimo!', taunt: '¡Burla!', enrage: '¡Rabia!',
   dodged: 'Esquivó', blocked: '¡Bloqueado!', open: 'Sin guardia', braces: '¡En guardia!', provoked: 'Provocado', dazed: 'Aturdido', clash: '¡A los suyos!',
 };
-export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', counter: 'Revancha', bellow: 'Bramido', rally: 'Ánimo', horn: 'Furia', chatter: 'Furia', enrage: 'Rabia', scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar' };
+export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', counter: 'Revancha', bellow: 'Bramido', rally: 'Ánimo', horn: 'Furia', chatter: 'Furia', enrage: 'Rabia', scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar', cheer: 'Aliento' };
 export const CAME = { right: 'Acierto', wrong: 'Error', dodged: 'Esquivado', blocked: 'Bloqueado', crash: 'Choque', clash: 'A los suyos' };
 
 const name = key => (wild(key) ? `el bisonte ${letter(key)}` : `tu ${NAMES[kindOf(key)].toLowerCase()}`);
@@ -139,6 +139,7 @@ export function sentence(e, sure) {
   if (e.type === 'scan') return `Investigas ${to(e.target)}: es ${SHORT[e.kind].toLowerCase()}. ${e.right ? `Acertaste: +${e.gain}.` : `Dijiste ${SHORT[e.as].toLowerCase()}, así que no ganas valentía.`}`;
   if (e.type === 'taze') return `Paralizas ${to(e.target)}. Queda fuera el resto de la ronda, y desde ahora es más lento.`;
   if (e.type === 'pull') return `Arrastras ${to(e.target)}. Desde ahora llega más lejos.`;
+  if (e.type === 'cheer') return `Alientas a tus bestias: +${e.gain}.`;
   if (e.type === 'haul') return `Mueves ${ON[e.on]}.`;
   const who = first(name(e.key)), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' desaparece en una madriguera' : ' se aparta')).join(', ');
   const at = e.target && name(e.target), whom = e.target && to(e.target), foe = 1 - e.side, end = (e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '') + (e.shows ? ` Ahora conoces ${to(e.shows.key)}: es ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');

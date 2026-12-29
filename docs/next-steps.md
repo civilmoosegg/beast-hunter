@@ -34,8 +34,12 @@ Playtests felt like an autochess, and the guess changed nothing. Five changes, a
 
 **And after that, the dominant bison gets enraged:** a round without landing an attack, and in the next one it charges.
 
+**The latest, because nobody knew what came next in a fight:** each step says its name, the order is a bar, "Round over" shows what each beast is left with, and the herd glows red. Sideways, a phone has a column on each side, and the settings can turn the game.
+
 Then play it, and even better, watch somebody who has never seen it:
 
+- **Do they say what comes next before it happens?** Do they look at the order, and at the cards of "Round over"? By the fifth round, does any of it get in the way?
+- On a phone, do they hold it upright or sideways, and do they find the setting when it doesn't turn?
 - Do they name anybody before being told to? Do they notice that their beasts listen?
 - Is stopping once a round the right rhythm, or does it cut the fight?
 - Do they understand that the ship is them?
@@ -63,11 +67,12 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 ## Known weak spots
 
-A regular fight is won 62% of the time, and 64% when nobody differs from its default values. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
+A regular fight is won 70% of the time, and 72% when nobody differs from its default values. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
 
-- **How the herd differs in each fight has numbers that nobody has chosen yet.** With them 12% of fights run out of rounds, over the limit of 10%, almost only because of a wary bison that gives 1 more with each bellow. What to decide is in [Balance that follows the round](parked.md#balance-that-follows-the-round). The rest of this list was measured without it.
+- **Fights are too easy since they have 30 rounds:** 92% won with tools, for a limit of 85%. What was tried is in [Rules](rules.md#simulated-win-rates). A herd that hits 1 harder brings it to 84%, but to 53% for somebody who never uses a tool. The rest of this list was measured with eight rounds.
+- **How the herd differs in each fight has numbers that nobody has chosen yet.** With them 11% of fights take more than eight rounds, over the limit of 10%, almost only because of a wary bison that gives 1 more with each bellow. What to decide is in [Balance that follows the round](parked.md#balance-that-follows-the-round). The rest of this list was measured without it.
 
-- **With the tools a regular fight is won 85% of the time,** right at its limit. It waits for people playing it, because the simulated player sees how each use of a tool would end.
+- **How much the tools help** waits for people playing it, because the simulated player sees how each use of a tool would end.
 - **Two dominant bison and a restless one** went from 44% to 24% when the dominant one could get enraged, and to about 14% when bellows stopped making hits stronger, so they aren't fair. **All three herds that are have a wary one,** so a campaign made only with those would be easy to guess.
 - **The finisher has no good or bad herd:** it never moves more than 3 points from the average squad. The thrower was like that until it aimed at braces.
 - **Two restless bison and a dominant one** are won 15% of the time. That could be the first "slightly unfair" fight that asks for a boost. If restless bison ran twice between charges it would be about 50%, but regular fights would get much easier too.
@@ -115,6 +120,6 @@ The squad and the beasts on both sides feel fresh and distinctive. In simulation
 
 ## Open questions
 
-- Is eight rounds the right limit for breaking the herd four times? It was added so that slow, safe squads aren't the answer to everything.
+- How many rounds should a fight of the campaign have? With eight, slow and safe squads weren't the answer to everything. Random battles have 30 now, and are easier for it.
 - What happens when you lose a survive fight?
 - Does winning a fight catch anything, now that beasts are caught in the wild area?

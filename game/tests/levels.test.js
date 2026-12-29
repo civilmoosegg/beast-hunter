@@ -2,14 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newFight, playRound, opening, learned, might, threatened, lanes, groundOf, kindOf, KINDS, charges, LEVELS, TUNE } from '../src/rules/index.js';
-import { rng, randomChoice, randomNames, randomTurn, HERDS, SQUADS } from './helpers.js';
+import { rng, randomChoice, randomNames, randomTurn, HERDS, SQUADS, ENOUGH } from './helpers.js';
 
 const PLACE = new Set(['strike', 'nip', 'peck', 'counter']), kinds = Object.keys(KINDS);
 // every round of many fights at each level
 const ROUNDS = Object.fromEntries(Object.keys(LEVELS).map((level, l) => {
   const rand = rng(31 + l), out = [];
   for (let i = 0; i < 260; i++) {
-    const s = newFight(HERDS[(i * 7) % HERDS.length], SQUADS[(i * 5) % SQUADS.length], { level, spare: LEVELS[level].joins ? kinds[i % kinds.length] : null });
+    const s = newFight(HERDS[(i * 7) % HERDS.length], SQUADS[(i * 5) % SQUADS.length], { limit: ENOUGH, level, spare: LEVELS[level].joins ? kinds[i % kinds.length] : null });
     s.breaks[1] = i % 2;      // half of them well under way, because random choices seldom get far
     while (!s.over) {
       s.names = randomNames(s, rand);

@@ -23,6 +23,7 @@ export function createHud({ settings, portraits, demo, on }) {
     const out = [];
     if (e.type === 'scan' && e.shift !== undefined) out.push(differs(e.kind, e.shift));
     else if (e.type === 'scan') out.push(e.right ? text.CAME.right : text.CAME.wrong, ...(e.gain ? [`+${e.gain}`] : []));
+    if (e.type === 'cheer') out.push(`+${e.gain}`);
     if (e.type === 'taze' || e.type === 'pull') out.push(stride(e.type === 'pull' ? 1 : -1));
     if (e.slips?.length) out.push(text.CAME.dodged);
     if (e.guard === 'held') out.push(text.CAME.blocked);
@@ -85,7 +86,7 @@ export function createHud({ settings, portraits, demo, on }) {
       c.hidden = $('grey').hidden = false; crying = setTimeout(hud.calm, ms);
     },
     calm() { clearTimeout(crying); $('cry').hidden = $('grey').hidden = true; },
-    round(n) { $('rn').textContent = n; $('bt').textContent = `/ ${TUNE.limit}`; $('round').className = ''; $('round').setAttribute('aria-label', text.ROUND(n, TUNE.limit)); },
+    round(n, all) { $('rn').textContent = n; $('bt').textContent = `/ ${all}`; $('round').className = ''; $('round').setAttribute('aria-label', text.ROUND(n, all)); },
     beat(b) { $('round').className = 'playing'; $('bt').innerHTML = Array.from({ length: TUNE.beats }, (_, n) => `<i class="${n < b ? 'past' : n === b ? 'now' : ''}"></i>`).join(''); },
     // only spoken: the fight, the map and the cards show the same without words
     tell(e, sure) { hud.message(text.sentence(e, sure)); },

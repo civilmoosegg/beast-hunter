@@ -11,7 +11,7 @@ import { KINDS, kindOf, boost, charges } from './kinds.js';
 import { groundOf } from './map.js';
 import { GOALS } from './goals.js';
 import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
-import { use, learn, taken } from './tools.js';
+import { use, idle, cheer, learn, taken } from './tools.js';
 import { LEVELS, learned, might, join } from './levels.js';
 import { STATS, gives } from './stats.js';
 import { unread, read } from './shifts.js';
@@ -304,10 +304,13 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
   const { R, units, queue, events, act, done, close } = table(s, [...mine.map(m => ({ ...m, key: m.id, kind: kindOf(m.id), side: 0 })), ...s.wild.map(w => ({ ...w, side: 1 }))], learned(s));
   for (; R.beat < TUNE.beats && !done(); R.beat++) {
     if (R.beat === TUNE.pause) {
-      if (stop) { s.now = units.map(({ key, side, pos, air }) => ({ key, side, pos, air })); return events; }
+      s.now = units.map(({ key, side, pos, air }) => ({ key, side, pos, air }));
+      const rest = idle(s);
+      if (stop && !rest) return events;
+      delete s.now;
       if (names) s.names = { ...names };
       s.wild.forEach(w => { if (s.known[w.key]) s.names[w.key] = w.kind; });
-      if (does) use(does, R);
+      if (rest) cheer(R); else if (does) use(does, R);
     }
     for (const u of queue) { if (done()) break; act(u); }
   }

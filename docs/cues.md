@@ -155,6 +155,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 | `taze` | You daze a wild beast, at the same moment | `target`. A `land` comes right after if it was in the air |
 | `pull` | You move one of yours | `target`, `from`, `to` |
 | `haul` | You move a tree or the boulder | `target`: which one, in `s.solids`. `from`, `to`, `on` (`boulder` or `tree`) |
+| `cheer` | You have nothing left to use, so the round goes on without stopping. The ship flies over your beasts, with nothing going dark, and its lights reach each of them | `gain`. It has no `key` |
 
 `guard` says what a brace did: `held` or `broken`. A bite with `out` goes under it, so it never has one. `might` says how much breaks add to each side's hits after the event.
 

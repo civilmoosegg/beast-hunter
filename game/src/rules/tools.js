@@ -79,6 +79,10 @@ export const says = (s, act) => (TOOLS[act.type].says && act.target !== undefine
 export const acts = (s, type) => aims(s, { type }).flatMap(a => (whole(a.act) ? [a.act] : TOOLS[type].says ? says(s, a.act) : aims(s, a.act).map(b => b.act)));
 export const usable = (s, type) => aims(s, { type }).length > 0;
 
+// Once nothing can be used any more, the round doesn't stop. The player cheers their own on instead, and that is all.
+export const idle = s => !Object.keys(TOOLS).some(t => usable(s, t));
+export function cheer(R) { const gain = R.gain(0, TUNE.cheer); if (gain) R.log(null, 'cheer', { side: 0, gain }); }
+
 export function use(act, R) { if (TOOLS[act.type].once) R.s.used[act.type] = true; TOOLS[act.type].use(act, R); }
 
 // What the player takes a wild beast for, or undefined. Their own beasts trust it, right or wrong. Nobody tells the wild ones anything.

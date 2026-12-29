@@ -1,8 +1,8 @@
 // Plays thousands of random rounds, with every kind of beast on both sides, and checks that no event breaks a rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNE, STATS, KINDS, ROSTER, charges, AREAS, LEVELS, canCome, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, says, whole, acts } from '../src/rules/index.js';
-import { rng, randomChoice, randomNames, randomTurn, follow, HERDS, SQUADS } from './helpers.js';
+import { TUNE, STATS, KINDS, ROSTER, charges, AREAS, LEVELS, canCome, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, says, whole, acts, usable, TOOLS } from '../src/rules/index.js';
+import { rng, randomChoice, randomNames, randomTurn, follow, HERDS, SQUADS, ENOUGH } from './helpers.js';
 
 const map = mapOf('plains'), at = (c, r) => r * map.cols + c;
 const LINE = new Set(['charge', 'dive', 'drop']), PLACE = new Set(['strike', 'nip', 'peck', 'counter']);
@@ -12,7 +12,7 @@ const ROUNDS = [];
 {
   const rand = rng(11);
   for (let i = 0; i < 2200; i++) {
-    const s = newFight(HERDS[i % HERDS.length], SQUADS[(i * 7) % SQUADS.length]);
+    const s = newFight(HERDS[i % HERDS.length], SQUADS[(i * 7) % SQUADS.length], { limit: ENOUGH });
     while (!s.over) {
       s.names = randomNames(s, rand);
       const mine = randomChoice(s, rand), turn = randomTurn(s, mine, rand), before = structuredClone(s), events = playRound(s, mine, turn);
@@ -357,7 +357,9 @@ test('what happens before the round stops is the same whatever the player does t
   for (const { before, mine, events } of ROUNDS.slice(0, 1500)) {
     const { events: first, s } = opening(before, mine);
     assert.deepEqual(first, events.filter(e => (s.now ? e.beat < TUNE.pause : true)));
-    assert.equal(!!s.now, events.some(e => e.beat >= TUNE.pause)); n += !!s.now;
+    // the only ones that go on without stopping are those with nothing left to use
+    if (!s.now && events.some(e => e.beat >= TUNE.pause)) assert.ok(s.wild.every(w => s.known[w.key]) && ['taze', 'pull', 'haul'].every(t => s.used[t]), 'it should have stopped');
+    if (s.now) n++;
     if (s.now) assert.ok(before.wild.every(w => s.now.some(u => u.key === w.key)) && s.now.length === 2 * TUNE.field);
   }
   often(n, 'a round that stops');
@@ -512,6 +514,29 @@ test('bravery stays within its limits, and events tell the truth about it', () =
 
 test('someone in every area can attack', () => {
   for (const a of Object.values(AREAS)) assert.ok(!a.wild.length || a.wild.some(k => !KINDS[k].supports));
+});
+
+test('with nothing left to use the round never stops, and yours win a little bravery', () => {
+  let n = 0, full = 0;
+  for (const { before, mine } of ROUNDS.slice(0, 1500)) {
+    const s = structuredClone(before), { s: stopped } = opening(s, mine);
+    if (!stopped.now) continue;      // it was over before
+    assert.ok(Object.keys(TOOLS).some(t => usable(stopped, t))); assert.ok(!playRound(structuredClone(s), mine).some(e => e.type === 'cheer'), 'there was something left to use');
+    for (const w of s.wild) s.known[w.key] = true;
+    s.used = { taze: true, pull: true, haul: true };
+    const { events, s: after } = opening(s, mine), all = events.filter(e => e.type === 'cheer'), pool = stopped.pool[0];
+    assert.ok(!after.now, 'it stopped for nothing'); assert.equal(all.length, +(pool < TUNE.max[0])); full += !all.length;
+    for (const e of all) { n++; assert.deepEqual([e.beat, e.side, e.key, e.gain, e.pool[0]], [TUNE.pause, 0, null, Math.min(TUNE.cheer, TUNE.max[0] - pool), pool + e.gain]); }
+  }
+  often(n, 'a cheer'); assert.ok(full > 5, 'nobody was at full bravery');
+});
+
+test('a fight goes on until one side is broken or there are no rounds left, and that is not a win', () => {
+  const ends = limit => { const s = newFight(['wary', 'wary', 'restless'], SQUADS[0], { limit }), rand = rng(5); s.round = TUNE.limit; playRound(s, randomChoice(s, rand)); return s.over; };
+  assert.equal(ends(undefined), 'left'); assert.equal(ends(TUNE.limit + 1), null);
+  let last = 0;
+  for (const { before: s, after } of ROUNDS) { last += s.round === ENOUGH; assert.equal(after.over, after.breaks[0] >= TUNE.breaks[0] ? 'lost' : after.breaks[1] >= TUNE.breaks[1] ? 'won' : s.round === ENOUGH ? 'left' : null); }
+  assert.ok(last > 5, 'no fight got to its last round');
 });
 
 test('a random battle sends every herd that is not all alike, fair or not, and the unfair ones stay out of the campaign in any order', () => {
