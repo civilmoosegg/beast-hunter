@@ -67,7 +67,7 @@ export const LEVELS = {
 export const TRICK = { stampede: 'Todos embisten primero', brace: 'Todos se ponen en guardia' };
 export const JOINS = 'Otro bisonte se une a la manada.';
 export const WHY = {
-  pick: 'Primero elige una de tus bestias.', near: 'Demasiado cerca de la manada.', solid: 'Ahí no se puede poner nada.',
+  pick: 'Primero elige una de tus bestias.', solid: 'Ahí no se puede poner nada.',
   full: `Solo pueden jugar ${word(TUNE.field)}. Toca la que quieras reemplazar.`, resting: 'Esa bestia descansa esta ronda.',
 };
 

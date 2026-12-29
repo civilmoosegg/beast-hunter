@@ -40,6 +40,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 
 - **Bravery is the only resource.** No HP, MP, items or cooldowns. At zero, that side breaks. ([Combat](combat.md))
 - **Beasts move on a [map](map.md)** and act for five beats a round.
+- **Beasts can be placed anywhere nothing stands,** also right beside a wild one. With a distance to keep, the player had to wait for the herd to move away, and waiting isn't fun.
 - **The herd wanders while you place, and stops when you press go.** So a place is only right for a while, and when to start is a choice too. All of them step at the same pace whatever they are: what they do in a fight is saved for the fight.
 - **Every break changes the fight, for both sides.** When you break the herd it answers and gets stronger. When it breaks you, you learn for certain what one of them is. So whoever is behind gets help, and what you have found out matters most at the end.
 - **The harder the fight, the stranger the answer:** only numbers in a regular one, an unknown fourth beast in a medium one, and something new that all of them do in a boss. The boss only uses what the player has already seen some beast do.

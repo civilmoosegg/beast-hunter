@@ -14,7 +14,7 @@ Exactly what `game/src/rules/` does today. If this and the code disagree, the co
 | You win | Break the herd four times |
 | You lose | Broken three times, or eight rounds pass |
 | Resting | After two rounds in a row on the map, a beast rests for one |
-| Placement | Every round starts with none of your beasts on the map. Any free hex at least two away from every wild beast |
+| Placement | Every round starts with none of your beasts on the map. Any free hex, also right beside a wild beast |
 | The herd while you place | It wanders: one step at a time, never more than 2 hexes from where it was, onto a burrow, or next to a beast you have placed. It stops when you press go |
 | What lasts between rounds | Bravery, what bellows have added, and how worked up each beast is, also while it rests |
 
@@ -132,27 +132,27 @@ At the end of a round your side recovers 1 bravery and the herd 3.
 
 | Fight | Without tools | Target | With tools | Target |
 |---|---|---|---|---|
-| **Regular** | 65% | 65% | **89%** | 80% |
-| **Medium** | 55% | 55% | 81% | 70% |
-| **Boss** | 42% | 45% | 64% | 60% |
+| **Regular** | 62% | 65% | 84% | 80% |
+| **Medium** | 54% | 55% | 75% | 70% |
+| **Boss** | 38% | 45% | 65% | 60% |
 
-**With tools a regular fight is won too often, and the size of what they do isn't why.** Less bravery for being right, shorter pulls and shorter lifts, all at once, only took 4 points off. What counts is how well a tool is chosen, and the simulated player sees exactly how each use it weighs would end: 71% weighing one, 82% weighing three, 89% weighing six. No person sees that, so this waits for people playing it.
+**With tools it is won a little too often, and the size of what they do isn't why.** Measured when a regular fight with tools was at 89%: less bravery for being right, shorter pulls and shorter lifts, all at once, only took 4 points off. What counts is how well a tool is chosen, and the simulated player sees exactly how each use it weighs would end: 71% weighing one, 82% weighing three, 89% weighing six. No person sees that, so this waits for people playing it.
 
 The simulated player names a beast once it has seen it do something only its kind does. A regular fight without tools, 800 for each herd (400 for those that never come up), with random squads of six, for a player who weighs six options each round and sees how each would end:
 
 | Herd | Wins | Ran out of rounds |
 |---|---|---|
-| **One of each** | **67%** | 6% |
-| Two dominant, one wary | 77% | 2% |
-| Two restless, one wary | 63% | 17% |
-| Two dominant, one restless | 46% | 1% |
-| *Two wary, one dominant* | *82%* | Never at random, though it could come back |
+| **One of each** | **63%** | 6% |
+| Two dominant, one wary | 73% | 1% |
+| Two restless, one wary | 63% | 15% |
+| Two dominant, one restless | 41% | 0% |
+| *Two wary, one dominant* | *80%* | Never at random, though it could come back |
 | *Two wary, one restless* | *51%* | Never at random: it runs out of rounds about half of the time |
 | *Two restless, one dominant* | *27%* | Never at random |
 
 **A herd won less than 40% or more than 85% of the time, or that runs out of rounds in more than one fight in four, never comes up at random.** Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one could come back.
 
-An unknown herd averages 64%, so both choices on the start screen together give 65%. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
+An unknown herd averages 61%, so both choices on the start screen together give 62%. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
 
 Why the herd has more bravery, a fourth break and harder hits, and not only one of them:
 
@@ -162,10 +162,11 @@ Why the herd has more bravery, a fourth break and harder hits, and not only one 
 - **From 3 to 4 more damage** when the finisher, the cheeky and the nimble one got better, because together they took a regular fight to 73%. More bravery instead gave the same win rate, but 13 to 15% of fights ran out of rounds.
 - **From 4 to 3 for a crash** when any beast that attacks could be provoked, because crashes became much more common.
 - **From 2 to 1 for what you recover** when the thrower got better and the hardest herd stopped coming up, because together they took a regular fight to 72%. One more damage from the herd instead took it to 63%, but it left the dominant bison at 49%, since it is the one that gets hit the most.
+- **Placing right beside a wild beast is allowed** since the herd moves while you place. It took about 3 points off everything, because the ones placed there get struck first.
 - **From always 3 more damage to 2, and 1 more with each break,** when the herd began to answer. A fight is won as often as with 3 all along, and the end is harder than the beginning.
 - **From 4 to 3 more damage** when the dominant bison could work itself up beside any tree. Wild ones start next to one, so they strike a beat earlier and more often, and a regular fight had fallen to 50%. Its strike also went from 5 to 3, and what it gains each time from 1 to 2. A weaker strike alone wasn't enough: 57%.
 
-By beast, wins with it in the squad go from 55% (dominant) to 70% (wary), both right at their limits. **0.3% of the possible trios get nowhere** against a herd, and no trio fails against every herd.
+By beast, wins with it in the squad go from 51% (dominant) to 69% (wary). The dominant one is under its limit of 55%. **0.3% of the possible trios get nowhere** against a herd, and no trio fails against every herd.
 
 ## What the map shows while placing
 

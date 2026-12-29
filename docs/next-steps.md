@@ -17,7 +17,7 @@ Then play it, and even better, watch somebody who has never seen it:
 - Do they understand that the ship is them?
 - Do they wait for a good moment to press go, or do they not care that the herd moves? Does it annoy them?
 - Do they notice that the herd changes after a break, and that being broken taught them something?
-- **How often do they win using the tools?** The simulated player wins 89%, but it sees the future.
+- **How often do they win using the tools?** The simulated player wins 84%, but it sees the future.
 - Do they save the tools for the right moment, or spend them in the first rounds?
 - Is each demo clear without a word, and what did they tap first?
 
@@ -32,15 +32,16 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 ## Known weak spots
 
-A regular fight is won 65% of the time. What stays outside its limits, and waits for a decision:
+A regular fight is won 62% of the time. What stays outside its limits, and waits for a decision:
 
-- **The dominant bison is still the weakest choice,** at 55%, ten points under the average. Its marked places, now beside any tree too, went from 1.5 bravery worse to no difference. A third time working itself up, and other strengths were tried again with the new rule. Going hunting after working itself up once gave 2 points, not enough to be sure, and would take away what its demo shows.
-- **Two dominant bison and a wary one** are won 77% of the time. Only a wary one of yours still wins too much there, 91%, because every attack in place stops at its brace.
+- **The dominant bison is still the weakest choice,** at 51%, under its limit of 55% since beasts can be placed right beside the herd. The territorial prairie dog is at 54%. Its marked places, now beside any tree too, went from 1.5 bravery worse to no difference. A third time working itself up, and other strengths were tried again with the new rule. Going hunting after working itself up once gave 2 points, not enough to be sure, and would take away what its demo shows.
+- **Two dominant bison and a wary one** are won 73% of the time. Only a wary one of yours still wins too much there, 93%, because every attack in place stops at its brace.
 - **The finisher has no good or bad herd:** it never moves more than 3 points from the average squad. The thrower was like that until it aimed at braces.
 - **Two restless bison and a dominant one** are won 27% of the time, so they never come up at random. That could be the first "slightly unfair" fight that asks for a boost. If restless bison ran twice between charges it would be about 50%, but regular fights would get much easier too.
 - **A restless bison with two wary ones** runs out of rounds more than half of the time, so it doesn't come up at random. Both of them heal and strengthen the herd, and neither can be provoked. A brace that opens after stopping one attack made it end sooner, but then two dominant bison with a restless one were won only 39% of the time.
-- **Two wary bison and a dominant one** are won 82% of the time, so they could come up at random again. **Not decided:** it would be a fifth herd, and an easy one.
-- **The wary bison is at the top, at 70%,** right at its limit.
+- **Two wary bison and a dominant one** are won 80% of the time, so they could come up at random again. **Not decided:** it would be a fifth herd, and an easy one.
+- **The wary bison is at the top, at 69%,** almost at its limit.
+- **A boss is won 38% of the time without tools,** for a target of 45%, and 65% with them, for a target of 60%. Everybody has the tools, so the second one says more.
 - The finisher never gives itself away before beat 3, and the nimble prairie dog uses a burrow, one way or the other, in about two rounds out of three. Fine while they are only yours, a problem once they are wild.
 
 The win rates come from a simulated player that sees how each of six options would end. How a person does is not measured yet.

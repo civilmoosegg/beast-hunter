@@ -476,6 +476,10 @@ test('a random fight never sends an unfair herd, in any order, and still sends e
   }
 });
 
+test('a beast can be placed anywhere nothing stands, also right beside a wild one', () => {
+  for (const { before: s } of ROUNDS.slice(0, 300)) for (let p = 0; p < map.cells; p++) assert.equal(canPlace(s, p), !groundOf(s).solid(p) && s.wild.every(w => w.pos !== p));
+});
+
 test('the herd wanders the same way whatever it is, and never undoes what the player placed', () => {
   const rand = rng(31); let taken = 0, blocked = 0;
   for (const { before, mine } of ROUNDS.slice(0, 1500)) {
@@ -488,8 +492,8 @@ test('the herd wanders the same way whatever it is, and never undoes what the pl
       const { key, to } = all[Math.floor(rand() * all.length)], w = s.wild.find(x => x.key === key); taken++;
       assert.ok(map.next[w.pos].includes(to) && !ground.solid(to) && !map.burrows.includes(to) && map.dist(to, home[key]) <= TUNE.roam, 'that is not a step it can take');
       w.pos = to; assert.equal(new Set(s.wild.map(x => x.pos)).size, s.wild.length, 'two of them in one place');
-      // what was allowed when the player did it still is
-      for (const m of mine) assert.ok(canPlace(s, m.pos), 'it walked up to a beast already placed');
+      // whoever the player put beside one stays beside it only until it moves, and nobody else comes closer
+      for (const m of mine) assert.ok(canPlace(s, m.pos) && map.dist(to, m.pos) >= 2, 'it walked up to a beast already placed');
     }
   }
   often(taken, 'a step'); often(blocked, 'a step it could not take because of a beast');

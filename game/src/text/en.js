@@ -73,7 +73,7 @@ export const TRICK = { stampede: 'All of them charge first', brace: 'All of them
 export const JOINS = 'Another bison joins the herd.';
 // why a hex can't be chosen. On the screen, whatever is in the way reacts
 export const WHY = {
-  pick: 'Choose one of your beasts first.', near: 'Too close to the herd.', solid: 'Nothing can stand there.',
+  pick: 'Choose one of your beasts first.', solid: 'Nothing can stand there.',
   full: `Only ${word(TUNE.field)} can play. Tap the one it should replace.`, resting: 'That beast is resting this round.',
 };
 

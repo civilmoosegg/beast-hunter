@@ -1,6 +1,6 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, playRound, opening, aims, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, groundOf, fairHerd, learned, might, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
+import { newFight, playRound, opening, aims, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, fairHerd, learned, might, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
 import { playback, lineUp } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { text, letter } from './text/index.js';
@@ -41,7 +41,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     if (here) return me && !on ? { id: me, instead: here.id } : { id: here.id, select: true };
     const last = st.before.find(g => g.pos === hex && !placed(g.id)), tired = last && resting(st.fight, last.id), back = last && !tired && !ready() && (!me || on);
     if (!back && !me) return { why: tired ? 'resting' : 'pick' };
-    if (!canPlace(st.fight, hex)) return { why: groundOf(st.fight).solid(hex) ? 'solid' : 'near' };
+    if (!canPlace(st.fight, hex)) return { why: 'solid' };
     if (back) return { id: last.id };
     return !on && ready() ? { why: 'full' } : { id: me };
   }
@@ -116,7 +116,6 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   // Nothing happens there, and whatever is in the way shows it.
   function refuse(why, hex) {
     if (why === 'solid') world.props.at(hex).jolt = 0.7;
-    if (why === 'near') board.no = { hexes: st.fight.wild.map(w => w.pos), at: performance.now() };
     if (why === 'full') st.mine.forEach(m => world.perform(world.get(m.id), 'arrive', { wait: false }));
     if (why === 'pick') hud.nudge();
     if (why === 'resting') hud.nudge(st.before.find(g => g.pos === hex).id);

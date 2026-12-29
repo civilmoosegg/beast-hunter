@@ -28,14 +28,12 @@ export function newFight(wild, squad, { area = 'plains', goal = 'break', level =
 export const roundsLeft = (s, id) => Math.max(0, TUNE.stay - s.streak[id]);
 export const resting = (s, id) => roundsLeft(s, id) === 0;
 
-export function canPlace(s, p) {
-  const map = groundOf(s);
-  return !map.solid(p) && s.wild.every(w => map.dist(w.pos, p) >= 2);
-}
+// Anywhere nothing stands, also right beside a wild one: the herd moves while the player places, so any distance would mean waiting for it.
+export const canPlace = (s, p) => !groundOf(s).solid(p) && !s.wild.some(w => w.pos === p);
 
 // The herd grazes while the player places: now and then one of them takes a step. Every step one could take right now, as { key, to }.
 // They are the same for every personality. home: where each one was when the placing began, like { e0: 40 }.
-// It never goes far from there, onto a burrow, or next to a beast that is already placed, so nothing the player did stops being allowed.
+// It never goes far from there, onto a burrow, or next to a beast that is already placed, so it never spoils what the player set up.
 export function strolls(s, mine, home) {
   const map = groundOf(s), { dist } = map;
   return s.wild.flatMap(w => map.next[w.pos].filter(p => p >= 0 && !map.solid(p) && !map.burrows.includes(p) && dist(p, home[w.key]) <= TUNE.roam && mine.every(m => dist(m.pos, p) >= 2)

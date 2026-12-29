@@ -214,3 +214,7 @@ Newest at the bottom.
 - Won 65%, 55% and 42% of the time, for targets of 65%, 55% and 45%. The herd that wanders had made it too easy, and this brought it back.
 - **A boss that dodges was too much:** 26%, and with all three tricks 6%.
 - **With tools, 89%, and it stays outside the limit.** Making the tools weaker hardly changes it. The simulated player sees how each use would end, so only people can say if they are too strong.
+
+**44. Place them anywhere.** From the first playtest of the five changes, which felt "lovely". With a herd that moves, keeping two steps away meant waiting for it, so that rule is gone.
+- It costs about 3 points in every kind of fight, and brings the tools inside their limit: a regular fight is won 62% of the time, and 84% with tools.
+- The dominant bison drops to 51% and a boss without tools to 38%, both a little under their limits.

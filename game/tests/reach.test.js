@@ -69,9 +69,9 @@ for (const [kind, by] of Object.entries(BY)) test(`the border of a ${kind} one i
   assert.ok(inside > 40 && outside > 40, `${inside} inside, ${outside} outside`);
 });
 
-test('on its marked hexes, a dominant one works itself up at once', () => {
+test('on its marked hexes, a dominant one works itself up at once, unless somebody to strike is right there', () => {
   const s = newFight(['wary', 'wary', 'wary'], ['d']);
-  for (const pos of reach(s, 'd', []).spots) assert.equal(playRound(structuredClone(s), [{ id: 'd', pos }]).find(e => e.key === 'd').type, 'horn');
+  for (const pos of reach(s, 'd', []).spots) assert.equal(playRound(structuredClone(s), [{ id: 'd', pos }]).find(e => e.key === 'd').type, s.wild.some(w => map.dist(w.pos, pos) === 1) ? 'strike' : 'horn');
 });
 
 test('a charge at a place recommended to a cheeky one runs into something', () => {

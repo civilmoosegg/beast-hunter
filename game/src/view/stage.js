@@ -14,9 +14,9 @@ export function createStage(canvas, world, { ground = true } = {}) {
   let dpr = 1, w = 1, h = 1;
   // What the screen wants shown on the board. Set by whoever runs the fight.
   // danger: the ways they could charge, each as { from, path }    outlook: what the beast in hand reaches, and where it does best
-  // open: choosing the hex under the pointer would do something    no: the hexes nothing can be put next to, since the moment `at`
+  // open: choosing the hex under the pointer would do something
   // aims: hexes the ship can be pointed at    held: the hex of what it has already taken hold of, while it is choosing where to    beasts: it is after beasts, and not trees
-  const board = { aims: null, held: null, beasts: true, lift: null, no: null, danger: null, open: false, hover: -1, cursor: -1, selected: null, outlook: null };
+  const board = { aims: null, held: null, beasts: true, lift: null, danger: null, open: false, hover: -1, cursor: -1, selected: null, outlook: null };
 
   const fit = () => {
     dpr = Math.min(2, globalThis.devicePixelRatio || 1); w = canvas.clientWidth; h = canvas.clientHeight;
@@ -38,8 +38,6 @@ export function createStage(canvas, world, { ground = true } = {}) {
   function drawBoard() {
     const beat = 0.5 + 0.5 * Math.sin(performance.now() / 420);
     drawDanger(performance.now(), beat);
-    const gone = board.no ? (performance.now() - board.no.at) / 700 : 1;
-    if (gone < 1) { ctx.fillStyle = `rgba(163,31,8,${0.62 * (1 - gone)})`; ctx.fill(board.no.shape ??= blob(board.no.hexes.map(p => ({ a: world.layout.spot(p), r: wide(1) })))); }
     if (board.hover >= 0 && board.open) tint(board.hover, '#fff3c9d0');
     if (board.outlook) outlook.draw(ctx, board.outlook, readable(world.camera.scale, 9, 5));
     if (board.cursor >= 0) { patch(ctx, world.layout.spot(board.cursor), 1.06); ctx.strokeStyle = '#2a150b'; ctx.lineWidth = 5; ctx.stroke(); }
