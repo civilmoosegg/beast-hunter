@@ -71,6 +71,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **The pace is right:** like a fast auto-battler where you choose the troops and the strategy, and nothing is random. A round takes about 25 seconds, and up to 10 seconds a beat would still be fine.
 - **Bravery is shown where it is won or lost,** on a dial over the beast, so nobody has to look away from the fight. The bars on top stay. Winning and losing it use the same dial.
 - **A break is shown on that side's bar,** because it happens to the whole side and not to the beast that was hit.
+- **A break stops everything.** It is the only step towards winning or losing, so for two seconds it is the only thing with color: green when you break them, red when they break you. Nothing else in a round may be as big or as loud.
 - **Hitting harder never looks like bravery.** It has its own sign everywhere, a red plate with claw marks: over the beast, at its feet, on its card and under the bar.
 - **On the first beat your beasts wear the order they act in.** Wild ones don't, because the order comes from what a beast is and would name it.
 

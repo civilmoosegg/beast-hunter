@@ -40,7 +40,7 @@ export function createMixer(settings) {
     play(name, { x = 0, power = 1 } = {}) {
       const s = SOUNDS[name];
       if (!s) return console.warn('No sound called', name);
-      if (!ac || ac.state !== 'running' || !level() || performance.now() < asleep && name !== 'break') return;
+      if (!ac || ac.state !== 'running' || !level() || performance.now() < asleep && !s.over) return;
       const now = performance.now();
       if (now - (last[name] ?? -1e9) < s.gap) return;
       last[name] = now;

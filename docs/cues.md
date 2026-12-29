@@ -60,8 +60,11 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 | Bellows add up | A tab under that side's bar: the same red plate and "+2". It goes away when the brace breaks | The bellow itself |
 | Bravery lost | A dial over the beast drains. The part just lost stays white for a moment, with the amount beside it | The hit itself |
 | Bravery won | Particles from loser to winner, then the same dial over the winner. The part just won is white before it fills up | Soft rising tone |
-| Break | **It happens to the side, so it is said on its bar:** a red sign over all of it, with the breaks it has left. Everything slows, the whole map comes into view, and every beast of that side reels at once | Low drop, then silence |
+| You break them | **It happens to the side, so it is said on its bar, and it stops everything.** The screen loses most of its color, except for a green sign that grows out of their bar with the breaks they have left. The picture holds still while the sound climbs. Then the sign bursts and all of them reel at once, with the whole map in view | A roll that gets louder and faster for half a second, and a bright, sharp burst |
+| They break you | The same in red, over your bar, with no wait: it falls at its biggest and slowly sinks | The sharp hit comes first, and three echoes sink and fade |
 | First beat | Each of your beasts wears its place in the order, and the number goes off when it acts. Yours never move at the same time on that beat | |
+
+The two breaks can be told apart without color: green is dark on light and red is light on dark, each one is on its own side of the screen, and one grows while the other sinks. They last the same at every game speed, because the sound does. With **reduced motion** on in the player's system the sign only fades in and out, already at full size, and the color still goes away.
 
 Bravery belongs to the whole side, so each side has one dial. It jumps to whoever wins or loses some, and at the end of the round it appears between that side's beasts. In a demo there are no bars, so there the dial shatters when a side breaks. It stays on with **Words** switched off, because it says nothing about personality.
 

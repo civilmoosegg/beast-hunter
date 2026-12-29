@@ -176,3 +176,9 @@ Newest at the bottom.
 - **The scavenger looked like it attacked.** Its demo starts right beside an enemy, where it does nothing. Then two different friends hit, and it joins both times. It is the only demo that shows your own dial, because what it takes is yours.
 - **The dominant one looked arbitrary.** It went to the boulder, but also worked itself up anywhere when it felt challenged. Now there is one rule: it goes for whatever is closer, an enemy or something solid, and the enemy on a tie. It works itself up beside any tree or the boulder and nowhere else, and gains 2 each time instead of 1, so its strike goes from 3 to 7.
 - That made the wild one much stronger, because it starts next to a tree: a regular fight fell from 71% to 50%. Wild beasts hit for 3 more instead of 4, and it is 64% now. The herd with two dominant ones and a wary one went from 85% to 67%.
+
+**38. A break was still easy to miss.** The sign was in the right place, but it was small, at the top, and red for both sides, while the fight went on below it.
+- Now the rest of the screen loses its color for two seconds, and the sign grows out of the bar: green when you break them, red when they break you.
+- The two feel opposite. Breaking them climbs and bursts, and the picture holds still for half a second until it does. Being broken hits first and sinks.
+- They were the same length only at normal speed: on fast, the fight went on before the sound was over. Now they last the same at any speed.
+- The designer's computer has animations switched off in Windows, and the game respects that, so the first version of the sign never moved there. It has to be clear standing still too.

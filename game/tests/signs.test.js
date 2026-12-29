@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newFight, playRound, kindOf, KINDS } from '../src/rules/index.js';
 import { playback, lineUp } from '../src/cues/index.js';
+import { SOUNDS } from '../src/audio/sounds.js';
 import { rng, randomChoice, HERDS, SQUADS } from './helpers.js';
 import { setup, run } from './stage.js';
 
@@ -45,4 +46,30 @@ test('a break is said once for the whole side, and hitting harder never looks li
     if (events[0].heal) { assert.deepEqual(plates, []); assert.deepEqual(gains, [[0, '+2']]); }
     if (events[0].broke) { assert.deepEqual(broke, [1]); assert.ok(!words.some(x => /broken/i.test(x)), 'the break is said over a beast'); }
   }
+});
+
+// every part of a sound, as [when it is loudest, how loud]
+const parts = name => { const out = [], hear = ({ at = 0, attack = 0.005, gain = 0.5 }) => out.push([at + attack, gain]); SOUNDS[name].play({ tone: hear, noise: hear }, 1); return out; };
+const loudest = name => parts(name).sort((a, b) => b[1] - a[1])[0][0];
+
+test('breaking the herd climbs and bursts, being broken hits and fades, and both last the same at any speed', async t => {
+  t.mock.method(console, 'warn', m => assert.fail(m));
+  assert.ok(Math.abs(loudest('break') - 0.46) < 0.01 && loudest('broken') < 0.01);
+  const { world, clock, heard } = setup(true), { update } = world, lasts = { break: [], broken: [] };
+  for (const speed of [0.6, 1, 2]) for (const [name, key, foe] of [['break', 'r', 'e0'], ['broken', 'e0', 'r']]) {
+    const side = +(key === 'e0'), pool = side ? [15, 21] : [11, 21], breaks = side ? [1, 0] : [0, 1], before = side ? { pool: [4, 20], breaks: [0, 0] } : { pool: [10, 4], breaks: [0, 0] };
+    let real = 0, sign, burst, end;      // real time, which is what a sound runs on
+    world.clear(); heard.clear(); clock.speed = speed;
+    world.add({ key: 'r', kind: 'restless', side: 0, hex: side ? 12 : 9 }); world.add({ key: 'e0', kind: 'restless', side: 1, hex: side ? 9 : 12 });
+    world.update = (dt, ms) => { real += ms; return update(dt, ms); };
+    const perform = world.perform; world.perform = (a, clip, o) => { if (clip === 'stagger') burst ??= real; return perform(a, clip, o); };
+    clock.wait = ms => { const mine = burst !== undefined && end === undefined; if (mine) end = null; return clock.tween(ms).then(() => { if (mine) end = real; }); };      // the first wait after the burst is the break's own
+    const hud = { beat() {}, tell() {}, bravery() {}, might() {}, broke: i => { assert.equal(i, 1 - side); sign = real; } };
+    await run(world, clock, playback(world, hud, [{ beat: 0, key, side, type: 'charge', path: [10, 11], slips: [], end: 'hit', target: foe, dmg: 4, gain: 1, broke: true, pool, breaks }], before));
+    world.perform = perform; world.update = update; delete clock.wait;
+    assert.ok(heard.has(name) && !heard.has(name === 'break' ? 'broken' : 'break'));
+    assert.ok(Math.abs(burst - sign - (side ? 0 : 460)) <= 48, `${name} bursts ${burst - sign} ms after its sign, at speed ${speed}`);
+    lasts[name].push(end - sign);
+  }
+  for (const [name, l] of Object.entries(lasts)) assert.ok(Math.min(...l) > 1500 && Math.max(...l) - Math.min(...l) < 70, `${name} takes ${l}`);
 });

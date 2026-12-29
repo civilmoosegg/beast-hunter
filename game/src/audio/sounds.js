@@ -2,7 +2,7 @@
 //   thud: { gap, play({ tone, noise }, power) }            made from nothing
 //   thud: { gap, files: ['sounds/thud-1.ogg', ...] }       recorded. One is picked at random each time
 // Replacing a sound means replacing its entry. Nothing else has to know.
-// gap: shortest time between two of the same, in milliseconds.
+// gap: shortest time between two of the same, in milliseconds. over: heard while everything else is hushed.
 export const SOUNDS = {
   // --- feet ---
   hoof: { gap: 24, play({ tone, noise }, v) {
@@ -90,9 +90,18 @@ export const SOUNDS = {
     for (const at of [0.2, 0.29, 0.41, 0.56]) noise({ at, dur: 0.04, gain: 0.16 * v, filter: { type: 'bandpass', hz: 900 + Math.random() * 900, q: 3 } });
   } },
   whoosh: { gap: 60, play({ noise }, v) { noise({ dur: 0.26, attack: 0.09, hold: 0.45, gain: 0.95 * v, filter: { type: 'bandpass', hz: [500, 2300, 700], q: 1.2 } }); } },
-  break: { gap: 400, play({ tone, noise }, v) {
-    tone({ dur: 1.5, hz: [230, 74, 31], gain: 0.8 * v }); tone({ dur: 1.1, wave: 'triangle', hz: [116, 37], gain: 0.35 * v });
-    noise({ dur: 0.6, attack: 0.003, gain: 0.4 * v, filter: { hz: [1900, 130] } });
+  // the herd breaks: a roll that climbs, louder and faster, and bursts at 0.46. handlers.js holds the picture until then
+  break: { gap: 400, over: true, play({ tone, noise }, v) {
+    [[0, 0.26], [0.13, 0.38], [0.24, 0.52], [0.33, 0.7], [0.4, 0.78]].forEach(([at, gain], i) => { tone({ at, dur: 0.24, attack: 0.004, wave: 'triangle', hz: [196 * 1.189 ** i, 98 * 1.189 ** i], gain: gain * v }); noise({ at, dur: 0.05, attack: 0.002, gain: gain * 0.6 * v, filter: { type: 'bandpass', hz: 1500 + 500 * i, q: 1 } }); });
+    for (const k of [1, 1.5]) tone({ dur: 0.47, attack: 0.44, wave: 'sawtooth', hz: [98 * k, 147 * k, 392 * k], gain: 0.24 * v, filter: { hz: [500, 4600], q: 1.2 } });
+    noise({ at: 0.46, dur: 0.12, attack: 0.001, gain: 0.62 * v, filter: { type: 'highpass', hz: 1700 } }); tone({ at: 0.46, dur: 0.7, attack: 0.002, hz: [210, 42], gain: 0.8 * v });
+    [392, 494, 587, 784, 1175].forEach((hz, i) => tone({ at: 0.46, dur: 1.7 - i * 0.15, attack: 0.003, wave: i < 3 ? 'sawtooth' : 'triangle', hz, gain: 0.14 * v, filter: { hz: [6000, 700] } }));
+  } },
+  // you break: the loudest comes first, and it sinks and fades from there
+  broken: { gap: 400, over: true, play({ tone, noise }, v) {
+    noise({ dur: 0.14, attack: 0.001, gain: 0.6 * v, filter: { type: 'highpass', hz: 1300 } }); tone({ dur: 2, attack: 0.002, hz: [230, 74, 31], gain: 0.75 * v });
+    for (const hz of [311, 330, 165]) tone({ dur: 2.4, attack: 0.003, wave: 'sawtooth', hz: [hz, hz * 0.72, hz * 0.4], gain: 0.15 * v, filter: { hz: [4200, 900, 160] } });
+    [[0.32, 0.45], [0.64, 0.26], [0.96, 0.14]].forEach(([at, gain], i) => { tone({ at, dur: 0.45, attack: 0.004, wave: 'triangle', hz: [165 * 0.84 ** i, 55 * 0.84 ** i], gain: gain * v }); noise({ at, dur: 0.07, attack: 0.002, gain: gain * 0.5 * v, filter: { hz: 900 - 220 * i } }); });
   } },
   brave: { gap: 80, play({ tone }, v) { tone({ at: 0.18, dur: 0.3, attack: 0.04, wave: 'triangle', hz: [440, 660], gain: 0.2 * v }); tone({ at: 0.28, dur: 0.34, attack: 0.04, hz: [660, 990], gain: 0.13 * v }); } },
   recover: { gap: 80, play({ tone }, v) { [330, 440, 554].forEach((hz, i) => tone({ at: i * 0.09, dur: 0.4, attack: 0.05, wave: 'triangle', hz: [hz, hz * 1.02], gain: 0.15 * v })); } },

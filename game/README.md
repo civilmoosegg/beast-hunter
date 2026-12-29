@@ -57,6 +57,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 
 - No round breaks a rule: thousands of random rounds, with every kind of beast on both sides, are checked event by event.
 - Whole fights are performed without a screen: every beast ends where the rules left it, and the bars and the dial show the rules' numbers, with body language on and off.
+- Breaking them climbs and bursts with its sound, being broken hits at once, and both last the same at any speed.
 - A break is said once and for the whole side, hitting harder never uses the bravery dial, and only your beasts wear a number on the first beat.
 - What the map shows while placing is true, and it is the same whatever the wild beasts are.
 - Every kind has all the movements and sounds it needs, and a demo in which it does what it is brought for.

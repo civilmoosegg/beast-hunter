@@ -94,15 +94,19 @@ function solidHit(w, hex, dir, power) {
 }
 
 // It is the whole side that breaks, not whoever was hit: all of them reel together, in view, and the sign is on that side's bar.
+// When it is theirs, everything holds still while the sound climbs, and they reel as it bursts. When it is yours, it falls on you at once.
+// It takes the same at every speed, because the sound and the sign do.
+const PEAK = 460;
 async function breaks(w, tally, who, e) {
   const { side } = who;
   await w.clock.wait(140);
   w.camera.relax();
   tally.burst(side, who, e);
-  w.sound.hush(1900); w.play('break', null, { power: 1 });
+  w.sound.hush(side ? 2400 : 1900); w.play(side ? 'break' : 'broken', null, { power: 1 });
+  if (side) { w.clock.freeze(PEAK); await w.clock.wait(1); }
   w.clock.slow(0.38, 900); w.camera.shake(0.5);
-  for (const a of w.side(side)) { a.flash = 1; w.perform(a, 'stagger', { wait: false }); const f = a.foot(); w.fx.ring(f.x, f.y, { size: 96, color: '#dd3516', life: 700, width: 9 }); }
-  await w.clock.wait(1050);
+  for (const a of w.side(side)) { a.flash = 1; w.perform(a, 'stagger', { wait: false }); const f = a.foot(); w.fx.ring(f.x, f.y, { size: 96, color: side ? '#3fbf5a' : '#dd3516', life: 700, width: 9 }); }
+  await w.clock.wait(1050 * w.clock.speed);
 }
 
 // --- getting out of the way ---

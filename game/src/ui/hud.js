@@ -7,8 +7,8 @@ const $ = id => document.getElementById(id);
 
 // demo: a small stage that shows what the beast in hand does
 export function createHud({ settings, portraits, demo, on }) {
-  const shown = [null, null], lost = [0, 0], crying = [0, 0];
-  let planned = 0;      // the round the cards were last drawn for
+  const shown = [null, null], lost = [0, 0];
+  let planned = 0, crying;      // the round the cards were last drawn for, and when the sign of a break goes away
   // the rounds in a row it can play, and then its rest: a dot for each one, empty once it is used, and a moon. spent: one was used just now
   const track = (left, spent) => Array.from({ length: TUNE.stay }, (_, n) => { const used = TUNE.stay - left; return `<u class="${n < used ? 'out' : ''}${spent && n === used - 1 ? ' spent' : ''}"></u>`; }).join('') + icon('rest');
   // one dot for each place taken
@@ -26,7 +26,8 @@ export function createHud({ settings, portraits, demo, on }) {
     if (e.type === 'recover' || e.heal) out.push(`+${e.heal || e.gain}`);
     if (e.roar && e.heal === undefined) out.push(`${icon('hit')}+${e.roar}`);
     if (e.worked) out.push(e.side ? icon('hit') : `${icon('hit')}+${boost(kindOf(e.key), e.worked)}`);        // a wild one doesn't say how much
-    return `<b class="${e.broke ? 'broke' : ''}">${out.map(o => `<span>${o}</span>`).join('')}</b>`;
+    const theirs = e.end === 'crash' || e.end === 'clash' ? e.side : 1 - e.side;
+    return `<b class="${e.broke ? (theirs ? 'broke theirs' : 'broke') : ''}">${out.map(o => `<span>${o}</span>`).join('')}</b>`;
   };
 
   const side = i => ({ num: $('n' + i), bar: $('b' + i), ghost: $('g' + i), pips: $('k' + i), box: $('p' + i) });
@@ -53,12 +54,16 @@ export function createHud({ settings, portraits, demo, on }) {
         el.classList.remove('up'); void el.offsetWidth; if (n > was) el.classList.add('up');
       });
     },
-    // the whole side breaks: a sign over its bar, with the breaks it has left
+    // The whole side breaks, and nothing matters more: the screen loses its color, except for a sign that grows out of that
+    // side's bar, with the breaks it has left. Theirs swells for as long as its sound climbs (PEAK in cues/handlers.js, a fifth of it)
     broke(i) {
-      const c = $('c' + i);
+      const c = $('cry'), ms = i ? 2300 : 1900;
+      hud.calm(); void c.offsetWidth;       // from the start, also when another one was still there
+      c.className = i ? 'theirs' : 'yours'; $('hud').style.setProperty('--cry', ms + 'ms');
       c.innerHTML = `${settings.get('words') ? `<b>${text.UI.broken}</b>` : ''}<span class="pips">${Array.from({ length: TUNE.breaks[i] }, (_, n) => `<i class="${n < lost[i] - 1 ? 'out' : n < lost[i] ? 'now' : ''}"></i>`).join('')}</span>`;
-      c.hidden = false; clearTimeout(crying[i]); crying[i] = setTimeout(() => { c.hidden = true; }, 2000);
+      c.hidden = $('grey').hidden = false; crying = setTimeout(hud.calm, ms);
     },
+    calm() { clearTimeout(crying); $('cry').hidden = $('grey').hidden = true; },
     round(n) { $('rn').textContent = n; $('bt').textContent = `/ ${TUNE.limit}`; $('round').className = ''; $('round').setAttribute('aria-label', text.ROUND(n, TUNE.limit)); },
     beat(b) { $('round').className = 'playing'; $('bt').innerHTML = Array.from({ length: TUNE.beats }, (_, n) => `<i class="${n < b ? 'past' : n === b ? 'now' : ''}"></i>`).join(''); },
     // only spoken: the fight, the map and the cards show the same without words
@@ -101,7 +106,7 @@ export function createHud({ settings, portraits, demo, on }) {
       $('end').hidden = false;
     },
     hideEnd() { $('end').hidden = true; },
-    show(v) { $('hud').hidden = !v; if (!v) { hud.hint(); shown[0] = shown[1] = null; planned = 0; $('c0').hidden = $('c1').hidden = true; hud.might([0, 0]); $('end').hidden = true; } },
+    show(v) { $('hud').hidden = !v; if (!v) { hud.hint(); shown[0] = shown[1] = null; planned = 0; hud.calm(); hud.might([0, 0]); $('end').hidden = true; } },
     // how much of the window the controls cover, so the map can fit in the rest
     insets() {
       const top = $('top').getBoundingClientRect().bottom + 4, c = $('controls');

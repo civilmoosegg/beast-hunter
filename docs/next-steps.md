@@ -8,7 +8,7 @@ The sentences are gone from every screen. Three-step demos show what a beast doe
 - **What did they tap first,** and did they get stuck before the first round started?
 - Does the finisher's last dive feel like something, or like a consolation prize?
 - Is placing three beasts every round engaging, or a chore? With nothing to change, it is three taps.
-- **Did the signs from the first playtest work?** Ask what the red plate means, what the moon is, and who broke. Nobody should need to be told.
+- **Did the signs from the first playtest work?** Ask what the red plate means, what the moon is, and who broke. Nobody should need to be told. Is the sign of a break clear every time, and does it still feel good the fifth time in a fight?
 - How often does a person win? The simulated player doesn't look at any of this.
 
 Possible next part, not decided: **the guess.** Once the player guesses that bison A is wary, the map shows how far a wary bison reaches. It works for wrong guesses too, so it never gives the answer away.
