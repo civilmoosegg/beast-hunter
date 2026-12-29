@@ -154,15 +154,16 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     }
     camera.relax(); visitor.come();                                                       // and time goes on
     const who = [found, ...tokens.map(t => t.key)], won = right.length >= WILDS.right;
-    if (won) await take(kind, [found, ...right]); else { beep('lost', 0.8); visitor.feel(-1); panel.lost(); tokens = []; expel(who); }
+    if (won) await take(kind, [found]); else { beep('lost', 0.8); visitor.feel(-1); panel.lost(); tokens = []; expel(who); }
     tokens = []; found = null; signals.kind = null; visitor.go(); visitor.come(); mode = 'watch'; shown = null;
     if (won) refill();
     roam.play(arrivals(9));      // others come at once, without waiting for the next beat
     rest(2400);
   }
-  // The ship takes them, each in its own light, and that kind is the player's for good
+  // The ship takes the one that was identified, and that kind is the player's for good. Only one, because a squad has one of each. Those with the right
+  // tokens stay, with their coat on
   async function take(kind, keys) {
-    // up they go as they are. Whatever they were in the middle of ends without them
+    // up it goes as it is. Whatever it was in the middle of ends without it
     const all = keys.map(k => { const a = world.get(k); world.remove(k); return Object.assign(world.add({ key: 'up ' + k, kind: a.kind, side: a.side, hex: a.hex }), a, { key: 'up ' + k, pose: { ...a.pose }, clip: null, gait: null, load: null, sink: 0 }); });
     field.leave(keys); journal.leave(keys); tokens = [];
     const a = all[0]; camera.go(a.x, a.y); visitor.over(a); visitor.feel(1); beep('lift');

@@ -80,7 +80,7 @@ You have three tokens. Place each one on an animal you think is the same as the 
 - **It is a bet, so nothing answers until the end.** Tap an animal to put a token on it, and tap it again to take the token back.
 - The identified animal stays there with its cards, to compare with.
 - With the three placed, you call it. It is answered right then, whatever everybody is in the middle of: time almost stops, all turns violet in a second, half of what it takes in a fight, and the three are revealed one after another with a drumroll. Then they go on with what they were doing.
-- **Two out of three, and that kind is yours forever.** The ship takes the ones you were right about.
+- **Two out of three, and that kind is yours forever.** The ship takes the one you identified, and only that one, because a squad has one of each. The others you were right about stay, in their own coat until you leave.
 - **Otherwise all four run away:** the identified one and the three with tokens. Four others come in at once. The one you had identified can come back later, looking like any other, and if you happen to observe it again its cards are still there.
 - A wrong token only says no. It doesn't say what that animal was.
 

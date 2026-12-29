@@ -123,12 +123,14 @@ test('a beast is observed, identified with three behaviors, bet on, and caught f
   for (const k of same) await v.token(k);
   v.wild.judge(); assert.equal(v.wild.mode, 'bet', 'it needs all three'); await v.token(other); v.wild.undo(); assert.equal(v.wild.state.tokens.length, 2); await v.token(other);
   const beat = v.wild.field.beat; v.wild.judge(); assert.equal(v.wild.mode, 'judge');
-  await v.live(60000, () => v.has('caught')); assert.ok(v.wild.field.beat <= beat + 1, 'time goes on while the answers come');
+  const up = new Set(); await v.live(60000, () => v.has('caught'), () => v.wild.signals.rising.forEach(a => up.add(a.key))); assert.ok(v.wild.field.beat <= beat + 1, 'time goes on while the answers come');
   assert.deepEqual(v.told.filter(x => x[0] === 'answer'), [['answer', 0, true], ['answer', 1, true], ['answer', 2, false]]);
-  assert.ok(v.journal.has('restless') && createJournal(v.s).has('restless')); for (const k of [one, ...same]) assert.ok(!v.world.get(k) && !v.journal.who(k)); assert.ok(v.world.get(other) && !v.world.get(other).sure);
+  assert.ok(v.journal.has('restless') && createJournal(v.s).has('restless')); assert.ok(v.world.get(other) && !v.world.get(other).sure);
+  // a squad has one of each, so the ship takes one: the one that was identified. The others it was right about stay, and show what they are
+  assert.deepEqual([...up], ['up ' + one]); assert.ok(!v.world.get(one) && !v.journal.who(one)); for (const k of same) assert.ok(v.world.get(k)?.sure && v.wild.field.has(k) && v.journal.who(k), 'one with a right token was taken too');
   assert.ok(await v.live(12000, () => v.here().length === WILDS.herd && !v.wild.state.coming.length), 'nobody comes in their place');
-  // one of a kind that has been caught is recognized at once, and nothing else has to be done
-  await v.live(4000); const again = v.here('restless')[0]; if (again) { await v.go(again.key); await v.live(30000, () => v.world.get(again.key).sure, v.hold(again.key)); v.free(again.key); assert.ok(v.world.get(again.key).sure); await v.live(500); assert.equal(v.wild.mode, 'watch'); }
+  // one of a kind that has been caught is recognized at once, and nothing else has to be done. On the next visit all of them look alike again
+  await v.live(4000); v.wild.leave(); v.wild.enter(); await v.live(4000); const again = v.here('restless')[0]; assert.ok(!v.world.get(again.key).sure); await v.go(again.key); await v.live(30000, () => v.world.get(again.key).sure, v.hold(again.key)); v.free(again.key); assert.ok(v.world.get(again.key).sure); await v.live(500); assert.equal(v.wild.mode, 'watch');
 });
 
 test('the one that ran out is easy to find again: it has a shadow, and an arrow when it is out of the window', async () => {

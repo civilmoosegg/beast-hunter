@@ -374,6 +374,11 @@ Newest at the bottom.
 - The averages the beasts are balanced with still count only the fair herds, so they can be compared with the older ones.
 - What it frees: changes of any size in a random battle, and no more beasts changed to rescue one herd.
 
+**73. The ship takes one.** Winning a bet lifted the identified animal and every one with a right token, two or three more. But a squad has one of each, so what was seen didn't match what could be used in a fight.
+
+- Only the identified one goes up. The others stay in the field, showing their coat, and look like any other on the next visit.
+- One comes in to replace it, instead of three or four.
+
 **74. Thirty rounds, and nothing drags forever.** The designer took the limit of eight rounds off random battles, and then set it at 30, with running out of them as a loss. A test that plays random fights had already shown why: without a limit it never finished.
 
 - Taze, pull and lift coming back three rounds after they are used was tried: 94% won with tools. The designer had said to leave them at once a fight if it got too easy, so they stay.

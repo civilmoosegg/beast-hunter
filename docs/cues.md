@@ -82,7 +82,7 @@ The ship's part, all in its colors:
 - **The tokens arrive:** the name of the last step has three chips in it. They jump out of it, spin down to the panel one after another, and land with a clink. Then a dotted ring turns around every animal they can go on, for a second.
 - **A token:** a chip with that symbol, over its head, and one less in the panel.
 - **The answers:** dusk falls at once, in one second instead of two. The ship has its own clock, so whoever was in the middle of something stays there, almost still, and goes on afterwards. For each one the camera goes there, the chip spins with a drumroll that climbs, and the last takes longer. Right, and it shows its coat. Wrong, a pink cross and nothing else.
-- **Caught:** a light takes each of them up at once.
+- **Caught:** a light takes up the one that was identified, and nobody else. The ones with the right tokens stay, in their own coat.
 
 ## Shared moments
 
