@@ -77,7 +77,7 @@ Look for one before touching the round. A round that makes up for one beast is w
 
 **A herd outside its limits doesn't go in the campaign.** Outside means won less than 40% or more than 85% of the time, or out of rounds in more than 25%.
 
-The herds in `unfair`, in `game/src/rules/areas.js`, don't come up at random either. That is from before random battles were allowed to be impossible, so don't add more to it, and don't change a beast to protect a random battle. The report still measures them, under "Left out of random fights".
+Those are in `unfair`, in `game/src/rules/areas.js`. They come up in random battles, but not in the averages, so a beast isn't balanced around a herd that nobody has to beat. The report measures them under "Not fair, only in random battles", and says when one becomes fair. What the player gets by choosing an unknown herd is the line "unknown herd", which has no limits. Never change a beast to protect a random battle.
 
 **When one herd gives trouble in the campaign, leave it out instead of changing several beasts to fix it.** Changing beasts for one herd moves all the others too: a brace that opens after one stop helped two wary bison finish, and made two dominant ones with a restless one too hard. But say how many herds are left. With fewer there is less to find out, and every kind has to be able to come up.
 

@@ -160,21 +160,21 @@ The medium and boss fights are hidden, and balanced again when they come back. T
 
 **With tools it is won a little too often, and the size of what they do isn't why.** Measured when a regular fight with tools was at 89%: less bravery for being right, shorter pulls and shorter lifts, all at once, only took 4 points off. What counts is how well a tool is chosen, and the simulated player sees exactly how each use it weighs would end: 71% weighing one, 82% weighing three, 89% weighing six. No person sees that, so this waits for people playing it.
 
-The simulated player names a beast once it has seen it do something only its kind does. A bellow isn't one of those things. A regular fight without tools, 600 for each herd (300 for those that never come up), with random squads of six, for a player who weighs six options each round and sees how each would end:
+The simulated player names a beast once it has seen it do something only its kind does. A bellow isn't one of those things. A regular fight without tools, 600 for each herd (300 for those that aren't fair), with random squads of six, for a player who weighs six options each round and sees how each would end:
 
 | Herd | Wins | Ran out of rounds |
 |---|---|---|
 | **One of each** | **63%** | 8% |
 | Two restless, one wary | 85% | 5% |
 | Two dominant, one wary | 52% | 14% |
-| *Two wary, one dominant* | *53%* | Never at random: it runs out of rounds in 47% of fights |
-| *Two wary, one restless* | *54%* | Never at random: it runs out of rounds in 46% of fights |
-| *Two dominant, one restless* | *14%* | Never at random |
-| *Two restless, one dominant* | *15%* | Never at random |
+| *Two wary, one dominant* | *53%* | *47%* |
+| *Two wary, one restless* | *54%* | *46%* |
+| *Two dominant, one restless* | *14%* | |
+| *Two restless, one dominant* | *15%* | |
 
-**A herd won less than 40% or more than 85% of the time, or that runs out of rounds in more than one fight in four, never comes up at random, for now.** It was [decided](decisions.md) that random battles don't have to be fair, only the campaign, so this can go. Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one could come back.
+**The ones in italics aren't fair:** won less than 40% or more than 85% of the time, or out of rounds in more than one fight in four. Random battles send them anyway, [as was decided](decisions.md), but they stay out of the campaign and of every average here. Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one becomes fair.
 
-An unknown herd averages 66%, so both choices on the start screen together give 64%. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
+The three fair herds that aren't known average 66%, and with one of each that gives the 64%. **What the player gets by choosing an unknown herd is won 50% of the time,** 49% with the differences there are now, because it can be any of the seven. One of each comes up in one of every four, and the others in one of every eight. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
 
 Why the herd has more bravery, a fourth break and harder hits, and not only one of them:
 

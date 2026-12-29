@@ -7,7 +7,7 @@ export { deals, differences, unread, told } from './shifts.js';
 export { AREAS } from './areas.js';
 export { LEVELS, OFFERED, learned, might } from './levels.js';
 export { mapOf, groundOf } from './map.js';
-export { fairHerd } from './herds.js';
+export { canCome, fairHerd } from './herds.js';
 export { newFight, resting, roundsLeft, canPlace, strolls, lanes, threatened } from './fight.js';
 export { playRound, opening } from './round.js';
 export { TOOLS, aims, says, acts, whole, usable } from './tools.js';

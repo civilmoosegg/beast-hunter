@@ -13,9 +13,10 @@ import { player, tune, herdsOf, combos, pc } from './player.js';
 import { share, answer, isMainThread } from './pool.js';
 
 const LIMITS = {
-  regular: [0.6, 0.7],      // wins of a casual player that uses no tool, over both choices on the start screen
+  // Averages are over the herds that are fair enough for the campaign. A random battle can be any, so it has no limits.
+  regular: [0.6, 0.7],      // wins of a casual player that uses no tool, half of the time against one of each
   tools: [0.75, 0.85],      // the same, when it does something each time the round stops
-  // the harder levels, over every herd a random fight can send: without tools, and with them
+  // the harder levels: without tools, and with them
   medium: [0.5, 0.6], mediumTools: [0.65, 0.75],
   boss: [0.4, 0.5], bossTools: [0.55, 0.65],
   herd: [0.4, 0.85],        // wins against any single herd
@@ -84,7 +85,7 @@ const harderOf = ({ LEVELS = {}, OFFERED = Object.keys(LEVELS) }) => OFFERED.fil
 async function measure(dir, fights) {
   const rules = await load(dir, 'rules/index.js'), herds = herdsOf(rules), lists = herds.filter(h => h.share).map(h => h.herd), one = lists.find(h => new Set(h).size === h.length);
   const jobs = [
-    // herds that never come up at random are only watched, so half of the fights are enough
+    // herds that aren't fair don't count in the averages, so half of the fights are enough
     ...herds.flatMap(({ herd, share }, h) => (share ? [0, 1, 2, 3] : [0, 1]).map(part => ({ type: 'fights', h, herd, n: Math.ceil(fights / 4), seed: 100 * h + part, K: 6 }))),
     ...herds.flatMap(({ herd, share }, h) => (share ? [0, 1].map(part => ({ type: 'fights', tooled: h, herd, n: Math.ceil(fights / 4), seed: 100 * h + 50 + part, K: 6, tools: 6 })) : [])),
     // the harder levels, when they are offered
@@ -98,12 +99,13 @@ async function measure(dir, fights) {
   return { jobs, read(out) {
     const of = f => jobs.map((j, i) => [j, out[i]]).filter(([j]) => f(j)), byHerd = herds.map((h, i) => ({ ...h, ...of(j => j.h === i).reduce((a, [, r]) => add(a, r), {}) })), beasts = {};
     for (const [j, r] of of(j => j.h !== undefined)) for (const [id, v] of Object.entries(r.beasts)) { const b = beasts[id] ??= [0, 0, 0, 0], w = herds[j.h].share; v.forEach((x, i) => { b[i] += x * w; }); }
-    // each beast against each herd that can come up. next: how much better or worse than any squad does there, because some herds are easy for everybody
+    // each beast against each fair herd. next: how much better or worse than any squad does there, because some herds are easy for everybody
     const fair = byHerd.filter(h => h.share), left = byHerd.filter(h => !h.share), initials = h => h.herd.map(k => k[0].toUpperCase()).join('');
     const against = rules.ROSTER.map(({ id, kind }) => ({ kind, herds: fair.map(h => { const [won, all] = of(j => j.h === byHerd.indexOf(h)).reduce(([a, b], [, r]) => [a + (r.beasts[id]?.[0] || 0), b + (r.beasts[id]?.[1] || 0)], [0, 0]); return { rate: won / all, next: won / all - h.won / h.n, name: h.herd.join(' ') }; }) }));
     const worst = b => b.herds.reduce((a, x) => (x.rate < a.rate ? x : a)), top = b => b.herds.reduce((a, x) => (x.rate > a.rate ? x : a)), sign = x => (Math.round(100 * x) > 0 ? '+' : '') + Math.round(100 * x);
-    // the start screen offers one of each, or a random herd
+    // half of it is one of each, and the other half any fair herd
     const single = byHerd.find(h => new Set(h.herd).size === h.herd.length), mean = (f, all = byHerd) => (f(all[byHerd.indexOf(single)]) + all.reduce((n, h) => n + (h.share && h.share * f(h)), 0)) / 2;
+    const unknown = f => byHerd.reduce((n, h) => n + (h.often && h.often * f(h)), 0);
     const tooled = herds.map((h, i) => ({ ...h, ...of(j => j.tooled === i).reduce((a, [, r]) => add(a, r), {}) }));
     const hard = name => of(j => j.hard === name).reduce((n, [j, r]) => n + herds[j.of].share * r.won / r.n, 0), harder = name => (harderOf(rules).includes(name) ? [['Against a ' + (name === 'medium' ? 'medium herd' : name), hard(name), LIMITS[name], pc], [`  with the tools, ${name}`, hard(name + 'Tools'), LIMITS[name + 'Tools'], pc]] : []);
     const extra = as => of(j => j.as === as).reduce((a, [, r]) => add(a, r), {}), trios = of(j => j.type === 'trios').flatMap(([, r]) => r), times = of(j => j.type === 'seconds').flatMap(([, r]) => r).sort((a, b) => a - b);
@@ -112,16 +114,16 @@ async function measure(dir, fights) {
     const everywhere = Object.entries(took).filter(([, l]) => l.every(x => x <= 1)).map(([k]) => k), ranked = Object.entries(took).map(([k, l]) => [k, l.reduce((a, b) => a + b) / l.length]).sort((a, b) => b[1] - a[1]);
     return {
       lines: [
-        ['A regular fight is won', mean(h => h.won / h.n), LIMITS.regular, pc], ['  using the tools', mean(h => h.won / h.n, tooled), LIMITS.tools, pc], ['  one of each', single.won / single.n, null, pc], ['  unknown herd', byHerd.reduce((n, h) => n + h.share * h.won / h.n, 0), null, pc],
+        ['A regular fight is won', mean(h => h.won / h.n), LIMITS.regular, pc], ['  using the tools', mean(h => h.won / h.n, tooled), LIMITS.tools, pc], ['  one of each', single.won / single.n, null, pc], ['  unknown herd', unknown(h => h.won / h.n), null, pc],
         ['  by random choices', random.won / random.n, LIMITS.random, pc], ['  by a careful player', careful.won / careful.n, null, pc],
         ...harder('medium'), ...harder('boss'),
-        ['Rounds in a fight', mean(h => h.rounds / h.n), LIMITS.rounds, x => x.toFixed(1)], ['Fights that run out of rounds', mean(h => h.late / h.n), LIMITS.late, pc],
+        ['Rounds in a fight', mean(h => h.rounds / h.n), LIMITS.rounds, x => x.toFixed(1)], ['Fights that run out of rounds', mean(h => h.late / h.n), LIMITS.late, pc], ['  with an unknown herd', unknown(h => h.late / h.n), null, pc],
         ['Seconds in half of the rounds', times[times.length >> 1], LIMITS.seconds, x => x.toFixed(0) + ' s'], ['  in the longest', times.at(-1), LIMITS.longest, x => x.toFixed(0) + ' s'],
         ['Trios that get nowhere', trios.filter(t => t.took <= 1).length / trios.length, LIMITS.stuck, x => (x * 100).toFixed(1) + '%'],
         ['Won against'],
         ...fair.map(h => ['  ' + h.herd.join(' '), h.won / h.n, LIMITS.herd, pc]),
-        ...(left.length ? [['Left out of random fights']] : []),
-        ...left.map(h => ['  ' + h.herd.join(' '), h.won / h.n, LIMITS.herd, pc, { left: h.late / h.n > LIMITS.herdLate[1] ? `   runs out of rounds in ${pc(h.late / h.n)}` : '   <-- it could come back' }]),
+        ...(left.length ? [['Not fair, only in random battles']] : []),
+        ...left.map(h => ['  ' + h.herd.join(' '), h.won / h.n, LIMITS.herd, pc, { left: h.late / h.n > LIMITS.herdLate[1] ? `   runs out of rounds in ${pc(h.late / h.n)}` : '   <-- fair enough now' }]),
         ['Runs out of rounds against'],
         ...fair.map(h => ['  ' + h.herd.join(' '), h.late / h.n, LIMITS.herdLate, pc]),
         ['Won with it in the squad'],

@@ -33,7 +33,7 @@ export const AREAS = {
     burrows: [[1, 3], [5, 0], [9, 4], [5, 8], [4, 2]],
     wildStart: [[9, 2], [9, 6], [10, 4]],
     wild: ['restless', 'wary', 'dominant'],
-    // Too hard, too easy or too slow to come up at random. game/tools/balance.js measures them too, and says when one could come back.
+    // Too hard, too easy or too slow for the campaign. Random battles send them anyway. game/tools/balance.js says when one becomes fair.
     unfair: [['restless', 'restless', 'dominant'], ['wary', 'wary', 'dominant'], ['restless', 'wary', 'wary'], ['restless', 'dominant', 'dominant']],
   },
 };

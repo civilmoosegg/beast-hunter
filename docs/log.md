@@ -370,5 +370,6 @@ Newest at the bottom.
 
 **72. Not every battle can be won.** The designer gave up on a formula that makes every fight fair and enjoyable: there isn't one. The main campaign will be fair, and a random battle can be one that can't be beaten, like some shuffles in solitaire.
 
-- It replaces the rule that hard, easy and slow herds never come up at random. The game still leaves four of the seven out, until that is changed.
+- It replaces the rule that hard, easy and slow herds never come up at random. All seven come up now, and an unknown herd goes from 63% to 49% won.
+- The averages the beasts are balanced with still count only the fair herds, so they can be compared with the older ones.
 - What it frees: changes of any size in a random battle, and no more beasts changed to rescue one herd.

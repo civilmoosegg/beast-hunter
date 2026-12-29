@@ -1,6 +1,6 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, fairHerd, learned, might, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
+import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, canCome, learned, might, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
 import { playback, lineUp } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { text, letter } from './text/index.js';
@@ -28,7 +28,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   const shuffle = list => { const l = [...list]; return list.map(() => l.splice(Math.floor(Math.random() * l.length), 1)[0]); };
   function anyHerd() {
     const kinds = AREAS[area].wild; let h;
-    do h = Array.from({ length: map.wildStart.length }, () => any(kinds)); while (!fairHerd(h, area));
+    do h = Array.from({ length: map.wildStart.length }, () => any(kinds)); while (!canCome(h));
     return h;
   }
 

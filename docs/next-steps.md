@@ -68,14 +68,14 @@ A regular fight is won 62% of the time, and 64% when nobody differs from its def
 - **How the herd differs in each fight has numbers that nobody has chosen yet.** With them 12% of fights run out of rounds, over the limit of 10%, almost only because of a wary bison that gives 1 more with each bellow. What to decide is in [Balance that follows the round](parked.md#balance-that-follows-the-round). The rest of this list was measured without it.
 
 - **With the tools a regular fight is won 85% of the time,** right at its limit. It waits for people playing it, because the simulated player sees how each use of a tool would end.
-- **Two dominant bison and a restless one** went from 44% to 24% when the dominant one could get enraged, and to about 14% when bellows stopped making hits stronger, so they no longer come up at random. **All three herds that do have a wary one,** and somebody who notices could count on it.
+- **Two dominant bison and a restless one** went from 44% to 24% when the dominant one could get enraged, and to about 14% when bellows stopped making hits stronger, so they aren't fair. **All three herds that are have a wary one,** so a campaign made only with those would be easy to guess.
 - **The finisher has no good or bad herd:** it never moves more than 3 points from the average squad. The thrower was like that until it aimed at braces.
-- **Two restless bison and a dominant one** are won 15% of the time, so they never come up at random. That could be the first "slightly unfair" fight that asks for a boost. If restless bison ran twice between charges it would be about 50%, but regular fights would get much easier too.
-- **A restless bison with two wary ones** runs out of rounds in 46% of fights, so it doesn't come up at random. Both of them give the herd bravery, and neither can be provoked. A brace that opens after stopping one attack made it end sooner, but then two dominant bison with a restless one were won only 39% of the time.
-- **Two wary bison and a dominant one** can't come back now: they run out of rounds in 47% of fights.
+- **Two restless bison and a dominant one** are won 15% of the time. That could be the first "slightly unfair" fight that asks for a boost. If restless bison ran twice between charges it would be about 50%, but regular fights would get much easier too.
+- **A restless bison with two wary ones** runs out of rounds in 46% of fights. Both of them give the herd bravery, and neither can be provoked. A brace that opens after stopping one attack made it end sooner, but then two dominant bison with a restless one were won only 39% of the time.
+- **Two wary bison and a dominant one** run out of rounds in 47% of fights.
 - **The wary bison went from the best one to bring to one of the last,** from 72% to 59%, inside its limits. It is 7 points worse than the average squad against two of the three herds and has no good match, so it needs one.
 - **A wild wary bison is harder to recognize** since its bellow says nothing: something only it does is seen in 62% of rounds instead of 88%.
-- **Two restless bison and a wary one** are won 85% of the time, right at the limit for coming up at random. Its bellows give that herd 2.6 bravery a round, against 4.0 with two dominant ones, because the restless ones are seldom both close to it.
+- **Two restless bison and a wary one** are won 85% of the time, right at the limit for being fair. Its bellows give that herd 2.6 bravery a round, against 4.0 with two dominant ones, because the restless ones are seldom both close to it.
 - **The restless bison and the cheeky prairie dog are at 72% and 71%,** a little over their limit of 70%, and within what the measure can be off by.
 - The finisher never gives itself away before beat 3, and the nimble prairie dog uses a burrow, one way or the other, in about two rounds out of three. Fine while they are only yours, a problem once they are wild.
 

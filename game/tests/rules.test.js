@@ -1,7 +1,7 @@
 // Plays thousands of random rounds, with every kind of beast on both sides, and checks that no event breaks a rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNE, STATS, KINDS, ROSTER, charges, AREAS, LEVELS, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, says, whole, acts } from '../src/rules/index.js';
+import { TUNE, STATS, KINDS, ROSTER, charges, AREAS, LEVELS, canCome, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, says, whole, acts } from '../src/rules/index.js';
 import { rng, randomChoice, randomNames, randomTurn, follow, HERDS, SQUADS } from './helpers.js';
 
 const map = mapOf('plains'), at = (c, r) => r * map.cols + c;
@@ -514,14 +514,16 @@ test('someone in every area can attack', () => {
   for (const a of Object.values(AREAS)) assert.ok(!a.wild.length || a.wild.some(k => !KINDS[k].supports));
 });
 
-test('a random fight never sends an unfair herd, in any order, and still sends every kind', () => {
+test('a random battle sends every herd that is not all alike, fair or not, and the unfair ones stay out of the campaign in any order', () => {
   for (const [name, { wild, unfair = [] }] of Object.entries(AREAS)) {
     if (wild.length < 2) continue;
-    const all = wild.flatMap(a => wild.flatMap(b => wild.map(c => [a, b, c]))), fair = all.filter(h => fairHerd(h, name)), key = h => [...h].sort().join();
+    const all = wild.flatMap(a => wild.flatMap(b => wild.map(c => [a, b, c]))), sent = all.filter(h => canCome(h)), fair = all.filter(h => fairHerd(h, name)), key = h => [...h].sort().join();
+    assert.deepEqual(new Set(sent.map(key)), new Set(all.filter(h => new Set(h).size > 1 && h.some(k => !KINDS[k].supports)).map(key)));
+    for (const h of unfair) assert.ok(canCome(h), `${name} never sends ${h}`);
     for (const h of unfair) assert.ok(h.length === TUNE.field && h.every(k => wild.includes(k)), `${name} leaves out ${h}, which it could never send`);
-    for (const h of fair) assert.ok(new Set(h).size > 1 && h.some(k => !KINDS[k].supports) && !unfair.some(x => key(x) === key(h)), `${name} can send ${h}`);
+    for (const h of fair) assert.ok(canCome(h) && !unfair.some(x => key(x) === key(h)), `${name} calls ${h} fair`);
     assert.deepEqual(new Set(fair.flat()), new Set(wild));
-    assert.ok(new Set(fair.map(key)).size >= 3, `${name} always sends the same herds`);
+    assert.ok(new Set(fair.map(key)).size >= 3, `${name} hardly has any fair herd`);
   }
 });
 

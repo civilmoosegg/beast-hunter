@@ -57,16 +57,16 @@ export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, 
   return { rand, draw, deal, free, option, life, value, best, choose, round };
 }
 
-// Every herd that could be made in an area, and its share of the random fights: 0 for one that is left out.
-// Versions from before there was a rule for that have none left out.
-export function herdsOf({ KINDS, AREAS, fairHerd = () => true }, area = 'plains') {
-  const wild = AREAS[area].wild, count = new Map(); let all = 0;
+// Every herd that could be made in an area. share: how much it counts in the averages, 0 for one that isn't fair. often: how often a random
+// battle sends it. In versions from before random battles could be unfair, both are the same, and in the first ones every herd was fair.
+export function herdsOf({ KINDS, AREAS, fairHerd = () => true, canCome = fairHerd }, area = 'plains') {
+  const wild = AREAS[area].wild, count = new Map(); let all = 0, every = 0;
   for (const a of wild) for (const b of wild) for (const c of wild) {
     const h = [a, b, c].sort((x, y) => wild.indexOf(x) - wild.indexOf(y));
     if (new Set(h).size === 1 || h.every(k => KINDS[k].supports)) continue;
-    count.set(h.join(), (count.get(h.join()) || 0) + 1); all += fairHerd(h, area);
+    count.set(h.join(), (count.get(h.join()) || 0) + 1); all += fairHerd(h, area); every += canCome(h, area);
   }
-  return [...count].map(([h, n]) => [h.split(','), n]).map(([herd, n]) => ({ herd, share: fairHerd(herd, area) ? n / all : 0 }));
+  return [...count].map(([h, n]) => [h.split(','), n]).map(([herd, n]) => ({ herd, share: fairHerd(herd, area) ? n / all : 0, often: canCome(herd, area) ? n / every : 0 }));
 }
 export const combos = (list, n) => (n === 0 ? [[]] : list.flatMap((x, i) => combos(list.slice(i + 1), n - 1).map(c => [x, ...c])));
 export const pc = (a, b = 1) => (b ? Math.round(100 * a / b) + '%' : '-');
