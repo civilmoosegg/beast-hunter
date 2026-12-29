@@ -31,6 +31,15 @@ export function canPlace(s, p) {
   return !map.solid(p) && s.wild.every(w => map.dist(w.pos, p) >= 2);
 }
 
+// The herd grazes while the player places: now and then one of them takes a step. Every step one could take right now, as { key, to }.
+// They are the same for every personality. home: where each one was when the placing began, like { e0: 40 }.
+// It never goes far from there, onto a burrow, or next to a beast that is already placed, so nothing the player did stops being allowed.
+export function strolls(s, mine, home) {
+  const map = groundOf(s), { dist } = map;
+  return s.wild.flatMap(w => map.next[w.pos].filter(p => p >= 0 && !map.solid(p) && !map.burrows.includes(p) && dist(p, home[w.key]) <= TUNE.roam && mine.every(m => dist(m.pos, p) >= 2)
+    && s.wild.every(x => x === w || dist(x.pos, p) >= Math.min(2, dist(x.pos, w.pos)))).map(to => ({ key: w.key, to })));
+}
+
 // The straight ways any wild beast could charge right now, each as { from, path }. They are the same for every personality, so they give nothing away.
 // Once it has a name the map believes it, right or wrong: whoever never charges leaves nothing to fear.
 export function lanes(s) {

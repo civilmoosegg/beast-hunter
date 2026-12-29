@@ -24,7 +24,8 @@ Why hexes underneath:
 ## A round
 
 1. **Place** three beasts anywhere free, at least two steps away from a wild one. Every round starts with none of yours on the map, and see-through ones show where you placed them last round. Tap one to put it back.
-2. **Watch** five beats. It was three before, but moving takes time.
+2. **Wait for the right moment.** The herd grazes while you place, and what it could charge at moves with it. Nothing you have placed stops being allowed, and there is no hurry. When you press go, whoever was walking finishes its step.
+3. **Watch** five beats. It was three before, but moving takes time.
 
 While you place a beast, the map shows its good places as dashed shapes, how far it reaches as a border, and the lines a restless bison can charge along. It never predicts what will happen. ([What it shows](rules.md#what-the-map-shows-while-placing))
 

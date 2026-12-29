@@ -7,7 +7,7 @@ Playtests felt like an autochess, and the guess changed nothing. Five changes, a
 1. **Done. The round stops before beat 3,** and you do one thing in person. Naming, and investigating.
 2. **Done. Three tools, once a fight each:** taze a wild beast, pull or push one of yours, move an obstacle.
 3. **Done. A bigger map without a grid:** 11 by 9, two more trees and a burrow, and soft shapes instead of hexes.
-4. **A herd that roams** until you press go.
+4. **Done. A herd that roams** until you press go.
 5. **A herd that grows each time you break it.** Plain numbers in a regular fight, one strange thing in a medium one, and new behaviors in a boss. When they break you, you learn something about them.
 
 Then play it, and even better, watch somebody who has never seen it:
@@ -15,6 +15,7 @@ Then play it, and even better, watch somebody who has never seen it:
 - Do they name anybody before being told to? Do they notice that their beasts listen?
 - Is stopping once a round the right rhythm, or does it cut the fight?
 - Do they understand that the ship is them?
+- Do they wait for a good moment to press go, or do they not care that the herd moves? Does it annoy them?
 - Do they save the tools for the right moment, or spend them in the first rounds?
 - Is each demo clear without a word, and what did they tap first?
 

@@ -12,7 +12,7 @@ function spotted(events) {
 }
 
 // rules: everything rules/index.js exports, from this version of the game or an older one. The first tools had no acts()
-export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, resting, playRound, opening, aims, acts = (s, type) => aims(s, type).map(a => a.act), TOOLS }, seed, K = 6) {
+export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, resting, playRound, opening, aims, acts = (s, type) => aims(s, type).map(a => a.act), TOOLS }, seed, K = 6) {
   const rand = rng(seed);
   const draw = (list, n) => { list = [...list]; return Array.from({ length: n }, () => list.splice(Math.floor(rand() * list.length), 1)[0]); };
   const free = s => [...Array(mapOf(s.area).cells).keys()].filter(p => canPlace(s, p));
@@ -21,7 +21,12 @@ export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, resting, playRound
   const life = (s, i) => s.pool[i] + TUNE.reset[i] * (TUNE.breaks[i] - s.breaks[i]);
   const value = s => (s.over === 'won' ? 500 : s.over ? -500 : 0) + life(s, 0) - life(s, 1) + 10 * (s.breaks[1] - s.breaks[0]);
   const best = (s, options) => { let top, tv = -Infinity; for (const o of options) { const c = structuredClone(s); playRound(c, o); const v = value(c); if (v > tv) { tv = v; top = o; } } return top; };
-  const choose = (s, k = K) => (k ? best(s, Array.from({ length: k }, () => option(s))) : option(s));
+  // The herd has wandered before each round, in the versions where it does.
+  function graze(s, steps = 6) {
+    const home = Object.fromEntries(s.wild.map(w => [w.key, w.pos]));
+    for (let i = 0; strolls && i < steps; i++) { const all = strolls(s, [], home); if (all.length) { const [{ key, to }] = draw(all, 1); s.wild.find(w => w.key === key).pos = to; } }
+  }
+  const choose = (s, k = K) => (graze(s), k ? best(s, Array.from({ length: k }, () => option(s))) : option(s));
   // Plays a round, names included. Versions from before the round stopped have neither names nor tools.
   function round(s, mine, tools = 0) {
     if (!opening) return playRound(s, mine);

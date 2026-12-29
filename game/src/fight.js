@@ -1,6 +1,6 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, playRound, opening, aims, whole, canPlace, resting, lanes, reach, kindOf, mapOf, groundOf, fairHerd, AREAS, KINDS, TUNE } from './rules/index.js';
+import { newFight, playRound, opening, aims, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, groundOf, fairHerd, AREAS, KINDS, TUNE } from './rules/index.js';
 import { playback, lineUp } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { text, letter } from './text/index.js';
@@ -9,7 +9,7 @@ const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck'
 
 export function createFight({ world, stage, sound, settings, area = 'plains' }) {
   const map = mapOf(area), { board } = stage;
-  let hud, st = null, busy = false, turn = 0;
+  let hud, st = null, busy = false, turn = 0, grazing = 0;
 
   const planning = () => st && !busy && !st.fight.over;
   // While a round is stopped st.visit is { s: the fight as it is now, act: what is decided so far, like { type } or { type, target }, or null, done: goes on with what was decided }.
@@ -62,7 +62,21 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     for (const a of world.actors.values()) { a.air = !!(KINDS[a.kind].flies || KINDS[a.kind].hovers); a.missing = 1 - st.fight.pool[1 - a.side] / TUNE.max[1 - a.side]; a.worked = st.fight.worked[a.key] || 0; a.span = st.fight.span[a.key] || 0; }
     hud.round(st.fight.round); hud.bravery(st.fight.pool, st.fight.breaks); hud.might(st.fight.roar);
     world.visitor.come(); if (st.fight.round === 1) sound.play('arrive');
-    refresh();
+    refresh(); graze();
+  }
+  // The herd wanders while the player places, all of them at the same pace whatever they are, so when to start is a choice too.
+  async function graze() {
+    const me = ++grazing, home = Object.fromEntries(st.fight.wild.map(w => [w.key, w.pos])), any = l => l[Math.floor(Math.random() * l.length)];
+    st.walks = new Map();
+    for (;;) {
+      await world.clock.wait(700 + Math.random() * 900);
+      if (me !== grazing || !planning()) return;
+      const steps = strolls(st.fight, st.mine, home).filter(o => !st.walks.has(o.key)), key = any([...new Set(steps.map(o => o.key))]), step = any(steps.filter(o => o.key === key)), walks = st.walks;
+      if (!step) continue;
+      st.fight.wild.find(w => w.key === key).pos = world.get(key).hex = step.to;
+      walks.set(key, world.travel(world.get(key), [world.spot(step.to)], 1500, { by: 'line' }).then(() => { walks.delete(key); }));
+      board.danger = lanes(st.fight); look();        // not refresh(): the cards don't change, and a finger may be on one
+    }
   }
   // why: the player just tried something that isn't possible
   function refresh(why) {
@@ -120,6 +134,8 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     sound.play('plan'); busy = true;
     st.before = st.mine.map(m => ({ ...m }));
     world.visitor.go(); go();
+    await Promise.all(st.walks.values());      // whoever was on its way gets there first
+    if (me !== turn) return;
     lineUp(world, st.fight.names);
     await world.clock.wait(1000);      // enough to read the numbers
     // up to where it stops, which is the same whatever the player does then

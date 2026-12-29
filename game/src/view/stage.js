@@ -25,12 +25,19 @@ export function createStage(canvas, world, { ground = true } = {}) {
   new ResizeObserver(fit).observe(canvas); fit();
 
   const tint = (hex, color) => { patch(ctx, world.layout.spot(hex)); ctx.fillStyle = color; ctx.fill(); };
+  // The danger moves with the herd, so what it was fades out while what it is fades in.
+  let danger = [];
+  function drawDanger(now, beat) {
+    const list = board.danger?.length ? board.danger : null, { spot } = world.layout, is = list && (list.is ??= JSON.stringify(list));
+    if (danger[0]?.is !== is) danger = [{ is, at: now, shape: list && blob(list.map(l => ({ a: spot(l.from), b: spot(l.path.at(-1)), r: 34 }))) }, ...danger.slice(0, 1)];
+    danger.forEach(({ shape }, i) => {
+      const k = Math.min(1, (now - danger[0].at) / 380), on = i ? 1 - k : k; if (!shape || !on) return;
+      ctx.fillStyle = `rgba(232,92,38,${(0.42 + 0.1 * beat) * on})`; ctx.fill(shape); ctx.lineWidth = 7; ctx.strokeStyle = `rgba(232,92,38,${0.34 * on})`; ctx.stroke(shape);
+    });
+  }
   function drawBoard() {
     const beat = 0.5 + 0.5 * Math.sin(performance.now() / 420);
-    if (board.danger?.length) {
-      const { spot } = world.layout, shape = board.danger.shape ??= blob(board.danger.map(l => ({ a: spot(l.from), b: spot(l.path.at(-1)), r: 34 })));
-      ctx.fillStyle = `rgba(232,92,38,${0.42 + 0.1 * beat})`; ctx.fill(shape); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(232,92,38,.34)'; ctx.stroke(shape);
-    }
+    drawDanger(performance.now(), beat);
     const gone = board.no ? (performance.now() - board.no.at) / 700 : 1;
     if (gone < 1) { ctx.fillStyle = `rgba(163,31,8,${0.62 * (1 - gone)})`; ctx.fill(board.no.shape ??= blob(board.no.hexes.map(p => ({ a: world.layout.spot(p), r: wide(1) })))); }
     if (board.hover >= 0 && board.open) tint(board.hover, '#fff3c9d0');

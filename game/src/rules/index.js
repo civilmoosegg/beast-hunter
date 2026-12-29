@@ -5,7 +5,7 @@ export { KINDS, ROSTER, kindOf, boost } from './kinds.js';
 export { AREAS } from './areas.js';
 export { mapOf, groundOf } from './map.js';
 export { fairHerd } from './herds.js';
-export { newFight, resting, roundsLeft, canPlace, lanes, threatened } from './fight.js';
+export { newFight, resting, roundsLeft, canPlace, strolls, lanes, threatened } from './fight.js';
 export { playRound, opening } from './round.js';
 export { TOOLS, aims, acts, whole, usable } from './tools.js';
 export { reach } from './reach.js';

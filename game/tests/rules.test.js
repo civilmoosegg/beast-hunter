@@ -1,7 +1,7 @@
 // Plays thousands of random rounds, with every kind of beast on both sides, and checks that no event breaks a rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNE, KINDS, AREAS, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, threatened, resting, roundsLeft, opening, aims, acts } from '../src/rules/index.js';
+import { TUNE, KINDS, AREAS, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, acts } from '../src/rules/index.js';
 import { rng, randomChoice, randomNames, randomTurn, follow, HERDS, SQUADS } from './helpers.js';
 
 const map = mapOf('plains'), at = (c, r) => r * map.cols + c;
@@ -471,4 +471,23 @@ test('a random fight never sends an unfair herd, in any order, and still sends e
     assert.deepEqual(new Set(fair.flat()), new Set(wild));
     assert.ok(new Set(fair.map(key)).size >= 3, `${name} always sends the same herds`);
   }
+});
+
+test('the herd wanders the same way whatever it is, and never undoes what the player placed', () => {
+  const rand = rng(31); let taken = 0, blocked = 0;
+  for (const { before, mine } of ROUNDS.slice(0, 1500)) {
+    const s = structuredClone(before), home = Object.fromEntries(s.wild.map(w => [w.key, w.pos])), ground = groundOf(s);
+    for (let i = 0; i < 8; i++) {
+      const all = strolls(s, mine, home), other = structuredClone(s);
+      other.wild.forEach(w => { w.kind = 'dominant'; }); other.names = {}; assert.deepEqual(strolls(other, mine, home), all);
+      if (all.length < strolls(s, [], home).length) blocked++;
+      if (!all.length) break;
+      const { key, to } = all[Math.floor(rand() * all.length)], w = s.wild.find(x => x.key === key); taken++;
+      assert.ok(map.next[w.pos].includes(to) && !ground.solid(to) && !map.burrows.includes(to) && map.dist(to, home[key]) <= TUNE.roam, 'that is not a step it can take');
+      w.pos = to; assert.equal(new Set(s.wild.map(x => x.pos)).size, s.wild.length, 'two of them in one place');
+      // what was allowed when the player did it still is
+      for (const m of mine) assert.ok(canPlace(s, m.pos), 'it walked up to a beast already placed');
+    }
+  }
+  often(taken, 'a step'); often(blocked, 'a step it could not take because of a beast');
 });

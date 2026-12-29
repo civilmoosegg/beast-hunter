@@ -46,4 +46,7 @@ export const TUNE = {
   prize: 3,         // bravery for being right about a wild beast
   pull: 2,          // how far one of yours can be pulled or pushed
   haul: 3,          // how far a tree or the boulder can be moved
+
+  // the herd, while you place
+  roam: 2,          // how far from where it was a wild beast may wander
 };

@@ -202,3 +202,8 @@ Newest at the bottom.
 - **The herd starts farther apart,** so their names no longer cover each other.
 - Without the fifth burrow the territorial prairie dog fell to 52%, because it had to walk too far. With it, for the first time every beast is inside its limits: from 55% to 70%. A regular fight went from 62% to 65%.
 - It is still 88% with every tool.
+
+**42. The herd doesn't wait for you.** The fourth of the five changes. While you place, now and then one of them takes a step, and the ground it could charge over moves with it.
+- **Only steps.** Nobody runs, strikes or bellows before the round, so they give away no more than how they walk, and all of them set off equally often.
+- **It never undoes what you did:** they don't walk up to a beast you have placed, and they stay within two steps of where they were, so waiting forever doesn't bring them all into a line.
+- A regular fight went from 65% to 70% won, because they end up farther apart than where they start. The last change makes the herd stronger, so both get balanced together.

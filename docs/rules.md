@@ -15,6 +15,7 @@ Exactly what `game/src/rules/` does today. If this and the code disagree, the co
 | You lose | Broken three times, or eight rounds pass |
 | Resting | After two rounds in a row on the map, a beast rests for one |
 | Placement | Every round starts with none of your beasts on the map. Any free hex at least two away from every wild beast |
+| The herd while you place | It wanders: one step at a time, never more than 2 hexes from where it was, onto a burrow, or next to a beast you have placed. It stops when you press go |
 | What lasts between rounds | Bravery, what bellows have added, and how worked up each beast is, also while it rests |
 
 ## You, in person
@@ -116,7 +117,7 @@ At the end of a round your side recovers 1 bravery and the herd 3.
 
 ## Simulated win rates
 
-**The target is about 65% for a regular fight without using any tool, and 80% using them.** Today it is 65% and 88%. That second one is too high, and waits for the herd that grows with each break, which will bring it down. The simulated player names a beast once it has seen it do something only its kind does.
+**The target is about 65% for a regular fight without using any tool, and 80% using them.** Today it is 70% and 92%. Both are too high since the herd wanders, and wait for the herd that grows with each break, which will bring them down. The numbers below are from before it wandered. The simulated player names a beast once it has seen it do something only its kind does.
 
  800 fights for each herd, with random squads of six, for a player who weighs six options each round and sees how each would end.
 
