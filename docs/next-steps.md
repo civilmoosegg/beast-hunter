@@ -20,12 +20,13 @@ Then, one at a time:
 
 ## Known weak spots
 
-A regular fight is won 66% of the time. What stays outside its limits, and waits for a decision:
+A regular fight is won 68% of the time. What stays outside its limits, and waits for a decision:
 
-- **The dominant bison is the weakest choice,** at 52%, and its marked places by the boulder are never better for you: a round ends 1 bravery worse on them. A wild dominant one hunts whoever has fought the least, and a beast waiting by the boulder is exactly that. Next idea: make the boulder worth standing next to.
-- **Two restless bison and a dominant one** are won 35% of the time, up from 26%. That could be the first "slightly unfair" fight that asks for a boost.
-- **A restless bison with two wary ones** runs out of rounds half the time. Both of them heal and strengthen the herd.
-- The wary bison is at the top, at 71%, one point over the limit. That is within what the measurement can be off by.
+- **The dominant bison is the weakest choice,** at 54%, and its marked places by the boulder are never better for you: a round ends 1 bravery worse on them. A wild dominant one hunts whoever has fought the least, and a beast waiting by the boulder is exactly that. Next idea: make the boulder worth standing next to.
+- **Two restless bison and a dominant one** are won 30% of the time. That could be the first "slightly unfair" fight that asks for a boost.
+- **A restless bison with two wary ones** runs out of rounds 57% of the time, up from 49%. Both of them heal and strengthen the herd, and neither can be provoked.
+- **Two wary bison and a dominant one** are won 90% of the time, over the limit of 85%. The only one that attacks can be provoked, and then it doesn't work itself up.
+- The wary bison is at the top, at 70%, right at the limit.
 - The finisher never gives itself away before beat 3, and the nimble prairie dog only in half of its rounds. Fine while they are only yours, a problem once they are wild.
 
 The win rates come from a simulated player that sees how each of six options would end. How a person does is not measured yet.

@@ -21,7 +21,6 @@ From the first prototype: attack, heavy and opening against parry, defend and st
 ## Features
 
 - **Healing.** With a single resource, recovering bravery may already cover it.
-- **A cheeky prairie dog for a second kind of herd.** Species that charge will appear in other areas. If one never does, its taunt needs a use of its own there.
 - **Leveling.** Prefer new options over bigger numbers.
 - **Fusing or combining beasts.**
 

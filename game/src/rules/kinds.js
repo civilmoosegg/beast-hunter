@@ -10,11 +10,11 @@ import { territorial } from './habits/territorial.js';
 import { cheeky } from './habits/cheeky.js';
 import { thrower } from './habits/thrower.js';
 
-// order: who acts first in a beat                            charges: attacks in a line along the ground, so it can be taunted into things
+// order: who acts first in a beat                            charges: attacks in a line along the ground, so a taunt works on it from farther away
 // evades: slips the first attack in a line each round        braces: stops attacks in place, until a line breaks it
 // flies: starts the round out of reach                       burrows: escapes through burrows
 // hovers: moves over everything, but within reach            snatches: adds a hit whenever something near it is hurt
-// frail: takes more damage                                   supports: never attacks first
+// frail: takes more damage                                   supports: never attacks first, so nothing provokes it
 export const KINDS = {
   restless: { species: 'bison', order: 0, charges: true, habit: restless },
   dominant: { species: 'bison', order: 1, habit: dominant },

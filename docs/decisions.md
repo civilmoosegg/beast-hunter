@@ -25,7 +25,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 | Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later |
 | [Nimble prairie dog](beasts/prairie-dog.md) | Evades, dashes in short straight lines, and lands many small hits |
 | Territorial prairie dog | Guards the burrows and bites whoever stands next to one |
-| Cheeky prairie dog | Taunts beasts that charge, so they run into things and into each other. Baits the rest from closer |
+| Cheeky prairie dog | Provokes any beast that attacks into charging, so it runs into things or into its own. Beasts that never attack ignore it |
 
 ## Combat
 

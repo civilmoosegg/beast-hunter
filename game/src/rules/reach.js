@@ -31,7 +31,7 @@ export const REACH = {
   nimble: o => { const lines = straight(o, TUNE.dash); return { lines, range: [...o.around(1), ...lines.flat()] }; },
   // a burrow with something on it is plugged
   territorial: ({ map, pos, free }) => ({ spots: map.burrows, range: map.burrows.filter(b => b === pos || free(b)).flatMap(b => [b, ...map.next[b]]) }),
-  cheeky: ({ map, s, unitAt, me, around }) => ({ spots: map.next.flatMap((_, p) => (s.wild.some(w => wreck(map, unitAt, { pos: w.pos, side: 1 }, p, me)) ? [p] : [])), range: around(TUNE.goad) }),
+  cheeky: ({ map, s, unitAt, me, around }) => ({ spots: map.next.flatMap((_, p) => (s.wild.some(w => wreck(map, unitAt, { pos: w.pos, side: 1 }, p, me, TUNE.tease)) ? [p] : [])), range: around(TUNE.tease) }),
 };
 
 // mine: the beasts placed so far, [{ id, pos }]. pos: the hex to ask about, or nothing for a beast that isn't on the map yet.

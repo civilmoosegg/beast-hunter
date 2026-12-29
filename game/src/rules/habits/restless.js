@@ -2,12 +2,6 @@ import { TUNE } from '../tuning.js';
 
 // Charges the nearest target in a clear line. After a charge it must run before the next one.
 export function restless(u, R) {
-  // taunted: it forgets everything else, even that it needed to run first
-  if (u.taunted) {
-    const l = R.clearLine(u, u.pos, u.taunted);
-    u.taunted = null;
-    if (l) return R.charge(u, l.d, TUNE.charge);
-  }
   if (!u.turned) {
     const l = R.foes(u).map(t => R.clearLine(u, u.pos, t)).filter(Boolean).sort((a, b) => a.path.length - b.path.length)[0];
     if (l) return R.charge(u, l.d, TUNE.charge);

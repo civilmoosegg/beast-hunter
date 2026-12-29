@@ -19,9 +19,10 @@ export function playRound(s, mine) {
   const unit = (key, kind, side, pos, w, still = 0) => ({
     key, kind, side, pos, w, still,
     evade: !!KINDS[kind].evades, brace: !!KINDS[kind].braces, air: !!KINDS[kind].flies,
-    charges: !!KINDS[kind].charges, attacks: !KINDS[kind].supports,
+    hears: KINDS[kind].supports ? 0 : KINDS[kind].charges ? TUNE.goad : TUNE.tease,      // from how far a taunt works on it. Whoever never attacks, never
     dazed: false, turned: false, quiet: false, loaded: false,
     taunted: null,    // whoever taunted it, until it answers
+    fooled: false, mocked: false,      // it has been taunted, or has taunted somebody, this round
     hurt: 0,          // when it was last hurt this round, 0 if it wasn't
     strikes: 0,       // how often it has attacked this round
   });
@@ -33,8 +34,6 @@ export function playRound(s, mine) {
   const free = p => p >= 0 && !solid(p) && !unitAt(p);
   const foes = u => units.filter(x => x.side !== u.side && !x.air);
   const nearest = (u, list) => [...list].sort((a, b) => dist(u.pos, a.pos) - dist(u.pos, b.pos))[0];
-  // who it goes after: whoever taunted it, or else the nearest
-  const prey = u => (u.taunted && !u.taunted.air ? u.taunted : nearest(u, foes(u)));
   const ally = u => nearest(u, units.filter(x => x.side === u.side && x !== u));
   const gap = (u, p) => Math.min(...units.filter(x => x.side !== u.side).map(x => dist(p, x.pos)));
   // a straight way to run at `t` from a hex, with enough room for a run-up
@@ -42,7 +41,7 @@ export function playRound(s, mine) {
     const l = map.line(from, t.pos);
     return l && l.path.length >= TUNE.runup && l.path.length <= reach && l.path.every(p => p === t.pos || p === u.pos || free(p)) ? l : null;
   };
-  const wreck = (f, p, u) => wreckAt(map, unitAt, f, p, u);
+  const wreck = (f, p, u) => wreckAt(map, unitAt, f, p, u, f.hears);
   // how far a hex is from the nearest free place beside a tree or the boulder, 0 when it is one
   const shelter = shelters(map);
   const cover = p => Math.min(...shelter.filter(q => q === p || free(q)).map(q => dist(p, q)));
@@ -105,7 +104,7 @@ export function playRound(s, mine) {
 
   // In place: at a neighbor, and nothing slips it. `also` is anything else the event should tell.
   function strike(u, t, base, type, o, also) {
-    u.strikes++; if (t === u.taunted) u.taunted = null;
+    u.strikes++;
     const e = hit(u, t, base, o);
     log(u, type, { target: t.key, ...e, ...also });
     if (e.dmg) scraps(t);
@@ -147,7 +146,7 @@ export function playRound(s, mine) {
   // In a line too, but from the air. It ends on the ground.
   function dive(u, t, base, land) {
     const from = u.pos, sl = slip(t, 0);
-    u.air = u.attacks = false; u.pos = land; u.strikes++;      // it won't attack again this round
+    u.air = false; u.pos = land; u.strikes++;
     log(u, 'dive', { from, path: [land], target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
     if (!sl) scraps(t);
   }
@@ -155,16 +154,16 @@ export function playRound(s, mine) {
   // Something heavy, dropped from the air. It flies, so it can be slipped, and it breaks a brace.
   function drop(u, t, base) {
     const sl = slip(t, 0);
-    u.loaded = false; u.strikes++; u.taunted = null;
+    u.loaded = false; u.strikes++;
     log(u, 'drop', { target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
     if (!sl) scraps(t);
   }
 
-  // Walks and calls out in the same beat. Whoever is taunted answers on its next beat, and the taunter is ready to step aside again.
+  // Walks and calls out in the same beat. Whoever is taunted charges on its next beat, and the taunter is ready to step aside again.
   function taunt(u, t, path) {
     const from = u.pos;
     if (path.length) u.pos = path.at(-1);
-    u.evade = true; t.taunted = u;
+    u.evade = u.mocked = t.fooled = true; t.taunted = u;
     log(u, 'taunt', { from, path, target: t.key });
   }
 
@@ -208,12 +207,19 @@ export function playRound(s, mine) {
   }
 
   // Everything a habit may use. Habits only talk to the round through this.
-  const R = { s, map, beat: 0, free, solid, within, wreck, cover, taunt, tunnel, drop, settle, foes, prey, ally, nearest, gap, clearLine, landing, log, gain, damage, strike, charge, dive, walk, circle };
+  const R = { s, map, beat: 0, free, solid, within, wreck, cover, taunt, tunnel, drop, settle, foes, ally, nearest, gap, clearLine, landing, log, gain, damage, strike, charge, dive, walk, circle };
 
   function act(u) {
     if (R.beat < u.still) return;
     if (u.dazed) { u.dazed = false; return log(u, 'dazed'); }
     if (!foes(u).length && !u.air) return log(u, 'wait');
+    // provoked: whatever it is, it forgets its habits for a beat and charges, no matter who has stepped in the way.
+    // It only gets over it without room to run, or if whoever mocked it is no longer in a straight line
+    if (u.taunted) {
+      const l = map.line(u.pos, u.taunted.pos);
+      u.taunted = null;
+      if (l && l.path.length >= TUNE.runup && free(l.path[0])) return charge(u, l.d, TUNE.charge);
+    }
     KINDS[u.kind].habit(u, R);
   }
   for (; R.beat < TUNE.beats && !done(); R.beat++) for (const u of queue) { if (done()) break; act(u); }

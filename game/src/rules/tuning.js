@@ -14,7 +14,7 @@ export const TUNE = {
   reach: 5,         // longest charge, in hexes
   runup: 2,         // shortest one: a neighbor is too close to charge
   shatter: 2,       // extra damage when it breaks a brace
-  crash: 4,         // running into something solid
+  crash: 3,         // running into something solid
   slam: 2,          // being pushed into something solid
   charge: 4,
   dive: 8,          // the most a finisher takes, and only when that breaks the other side
@@ -31,7 +31,7 @@ export const TUNE = {
   scraps: 4,        // how close a scavenger must be to snatch at whoever was just hurt
 
   // support
-  goad: 3,          // how far a taunt reaches a beast that charges, in hexes
+  goad: 3,          // how far a taunt reaches a beast that charges by nature, in hexes
   tease: 2,         // and any other that attacks: half, rounded up
   roar: 3,          // most that bellows can add to every hit
   mend: 2,          // recovered by a healing bellow

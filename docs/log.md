@@ -113,3 +113,11 @@ Newest at the bottom.
 - A tap that can't work is answered where the reason is: the tree shakes, the ground around the herd turns red, or the cards jump.
 - "Works itself up" and "hits +1" became the same burst everywhere: over the beast, on its card, by the bar and in the list. On a wild beast it has no number.
 - The words are still there for screen readers.
+
+**29. Provoked means it charges.** A taunt on a beast that didn't charge only made it walk over, so it looked like nothing had happened.
+- Whoever is provoked forgets its habits for a beat and charges, even a prairie dog or a vulture. In 9 of 10 taunts it does. In the rest, something pushed it or the taunter out of the line, or it has no room to run.
+- Beasts that never attack can't be provoked. That keeps the wary bison calm, and gives the player one more way to recognize it.
+- At first the cheeky one only taunted where a good place was already near, and did nothing in up to 58% of rounds. Now it walks to one, and on beat 4 it provokes somebody in any case.
+- That was too much: 74% of regular fights were won. Nobody falls for it twice in a round, it only does the last one if it has provoked nobody, and a crash costs 3 instead of 4. Now it is 68%.
+- Fewer trios get nowhere: 1.9%, from 3.4%.
+- It made two things worse: a dominant bison with two wary ones is too easy, and a restless one with two wary ones runs out of rounds more often.

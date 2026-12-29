@@ -23,9 +23,10 @@ All of them are fragile: when something does catch them, it hurts more.
 - **Answer:** stay away from burrows, stand on one to plug it, or charge it out of its own.
 
 ### C. Cheeky
-- It never attacks. It looks for a beast that charges and taunts it from a place where stepping aside sends the charge into a tree, the boulder or another of the herd.
-- When there is no such place within reach, it travels by burrow to look for one.
-- When nobody charges, it taunts whoever does attack. They only hear it from 2 hexes away, and they go after it past anybody else.
+- It never attacks. It provokes others into charging, from a place where stepping aside sends them into a tree, the boulder or another of the herd.
+- That works on any beast that attacks, even if it never charges by itself. Those that do hear it from farther away.
+- Beasts that never attack don't care. Nobody falls for it twice in a round.
+- When there is no good place within reach, it walks or travels by burrow to one.
 - **Tell:** hops from foot to foot, then turns its back on you and shakes its tail.
 - **Answer:** attack it in place, because it evades everything that comes in a line. Keep your own beasts out of the line behind it.
 
@@ -33,4 +34,4 @@ All of them are fragile: when something does catch them, it hurts more.
 
 - **Nimble:** wastes the biggest charge, keeps your bravery topped up, and is back biting right after it comes out of a burrow. It can't do anything to a wary bison by itself.
 - **Territorial:** turns the burrows into ground the herd shouldn't cross. A herd that starts next to one pays for it right away.
-- **Cheeky:** turns a restless bison against its own herd. It also points at it: the one it lines up with is the one that charges. Against the others it is bait, and keeps a strong one busy.
+- **Cheeky:** turns the strongest of the herd against trees, the boulder and its own. While a dominant bison charges it, it isn't working itself up. It also tells you something: whoever it never bothers may be a wary one.

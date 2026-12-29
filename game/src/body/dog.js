@@ -16,6 +16,8 @@ export const dog = {
   pace: { walk: n => 90 + n * 130, charge: n => n * 90 }, by: 'line',
   states: {
     dazed(p, t) { p.stand = 0.6; p.pitch = Math.sin(t * 6) * 0.12; p.lid = 1; }, brace(p, t) { p.stand = 0.25; p.y = -3; p.head = 0.25; p.sq = 0.92; },
+    // taunted: down on all fours, stiff and shaking, until it gets to answer
+    provoked(p, t) { p.stand = 0.12; p.pitch = 0.1; p.head = 0.2; p.x = Math.sin(t * 34) * 1.6; p.tail = 0.9; p.l0 = 7 * Math.max(0, Math.sin(t * 11)); },
   },
   clips: {
     windup: { ms: 150, pose: (p, k) => { p.stand = 0.2; p.x = -8 * k; p.sq = 0.9; } }, miss: { ms: 120 },
@@ -24,6 +26,7 @@ export const dog = {
     slip: { ms: 200, rate: 45, pose: p => { p.stand = 0.05; p.pitch = 0.5; }, marks: [{ at: 0, sound: 'chirp', power: 0.5 }] },
     pop: { ms: 300, rate: 40, pose: (p, k) => { p.stand = 1; p.sq = 1 + 0.2 * hump(k * 1.4); p.head = -0.2; }, marks: [{ at: 0.4, sound: 'chirp', power: 0.45 }] },
     chatter: { ms: 520, rate: 40, pose: (p, k) => { p.y = 9 * hump(k); p.head = -0.3 * hump(k); }, marks: [{ at: 0.2, sound: 'chirp', power: 0.5 }] },
+    provoked: { ms: 420, rate: 40, pose: (p, k) => { p.stand = 1 - 0.88 * span(k, 0.4, 0.7); p.y = 11 * hump(span(k, 0, 0.5)); p.head = -0.3 * hump(k); p.tail = 0.9; }, marks: [{ at: 0.05, sound: 'yelp', power: 0.5 }, { at: 0.5, sound: 'step', power: 0.6, fx: 'dust', n: 3 }] },
     taunt: { ms: 700, rate: 40, pose: (p, k) => { p.y = 12 * hump(k * 2 % 1); p.paws = 1.2 * hump(k); }, marks: [{ at: 0.1, sound: 'jeer', power: 0.8, fx: 'waves', n: 2 }] },
     stagger: { ms: 1100, pose: (p, k) => { p.stand = 0.7; p.pitch = Math.sin(k * 15) * 0.22 * (1 - k); p.lid = 1; p.head = 0.4; } },
     dazed: { ms: 420 },

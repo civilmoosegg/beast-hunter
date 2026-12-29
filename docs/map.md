@@ -46,4 +46,4 @@ So baiting is not a special rule. You put a beast that evades in front of the bo
 | Thrower vulture | On the ground beside a tree or the boulder. Up on one beat, throws on the next, and down beside one again |
 | Nimble prairie dog | Dashes in a short straight line and bites. Drops into a burrow when charged |
 | Territorial prairie dog | Stays on a burrow. Comes out of whichever one somebody gets close to |
-| Cheeky prairie dog | Lines up with a beast that charges, with something hard behind itself. Taunts anyone else from closer. Travels by burrow when there is no good place |
+| Cheeky prairie dog | Lines up with a beast that attacks, with something hard behind itself, and provokes it into charging. Gets to a good place on foot or by burrow |

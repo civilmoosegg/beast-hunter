@@ -98,10 +98,10 @@ test('a finisher dives to break the other side, and otherwise only on the last b
 
 test('a nimble prairie dog bites in the same beat as it dashes, in a straight line and not too far', () => {
   let dashes = 0, near = 0, held = 0;
-  for (const r of ROUNDS) follow(r, (e, { pos, air, side, i }) => {
+  for (const r of ROUNDS) follow(r, (e, { pos, air, side }) => {
     if (r.kind[e.key] !== 'nimble') return;
-    assert.ok(['walk', 'nip', 'dazed', 'wait'].includes(e.type), `a nimble prairie dog did ${e.type}`);
-    if (e.type === 'walk' && !r.events.slice(0, i).some(x => x.type === 'taunt' && x.target === e.key)) { const foes = Object.keys(r.kind).filter(k => side(k) !== side(e.key) && !air.has(k)); assert.ok(foes.every(f => map.dist(pos[e.key], pos[f]) > 1), 'it ran past somebody it could bite'); }
+    assert.ok(['walk', 'nip', 'charge', 'dazed', 'wait'].includes(e.type), `a nimble prairie dog did ${e.type}`);
+    if (e.type === 'walk') { const foes = Object.keys(r.kind).filter(k => side(k) !== side(e.key) && !air.has(k)); assert.ok(foes.every(f => map.dist(pos[e.key], pos[f]) > 1), 'it ran past somebody it could bite'); }
     if (e.type !== 'nip') return;
     if (!e.path) { near++; assert.equal(map.dist(pos[e.key], pos[e.target]), 1); return; }
     dashes++; held += e.guard === 'held';
@@ -145,7 +145,7 @@ test('a territorial prairie dog bites whoever stands next to a burrow, and works
     follow(r, (e, { pos, air, side }) => {
       if (kind[e.key] !== 'territorial') return;
       const next = p => Object.keys(kind).some(f => side(f) !== side(e.key) && !air.has(f) && map.dist(p, pos[f]) === 1);
-      assert.ok(['nip', 'chatter', 'walk', 'dazed', 'wait'].includes(e.type), `a territorial prairie dog did ${e.type}`);
+      assert.ok(['nip', 'chatter', 'walk', 'charge', 'dazed', 'wait'].includes(e.type), `a territorial prairie dog did ${e.type}`);
       if (e.type === 'chatter') {
         alone++; worked[e.key] = Math.min(TUNE.worked, (worked[e.key] || 0) + 1);
         assert.ok(map.burrows.includes(pos[e.key]) && !next(pos[e.key]));
@@ -163,40 +163,51 @@ test('a territorial prairie dog bites whoever stands next to a burrow, and works
   often(bites, 'a bite'); often(tunnels, 'a bite from another burrow'); often(alone, 'a quiet beat'); often(saved, 'a stronger bite');
 });
 
-test('a cheeky prairie dog makes beasts that charge run into things', () => {
-  let answered = 0, wrecked = 0, drawn = 0, tunnels = 0;
+test('a cheeky prairie dog provokes others into running into things, and never those that never attack', () => {
+  let aimed = 0, wrecked = 0, wasted = 0, tunnels = 0; const who = {};
   for (const r of ROUNDS) {
-    const { events, kind } = r;
+    const { events, kind } = r, fooled = new Set(), mocked = new Set();
     follow(r, (e, { pos, air, i }) => {
       if (kind[e.key] !== 'cheeky') return;
       assert.ok(['taunt', 'tunnel', 'walk', 'wait'].includes(e.type), `a cheeky prairie dog did ${e.type}`);
       if (e.type === 'tunnel') { tunnels++; assert.ok(map.burrows.includes(e.out)); assert.equal(e.from, pos[e.key]); }
       if (e.type !== 'taunt') return;
+      const K = KINDS[kind[e.target]], l = map.line(pos[e.target], e.path.at(-1) ?? pos[e.key]);
       assert.ok(e.path.length <= 2 && e.beat < TUNE.beats - 1 && !air.has(e.target));
-      assert.ok(KINDS[kind[e.target]].charges || !KINDS[kind[e.target]].supports, 'there is no point in taunting it');
-      assert.ok(map.dist(e.path.at(-1) ?? pos[e.key], pos[e.target]) <= (KINDS[kind[e.target]].charges ? TUNE.goad : TUNE.tease), 'too far to be heard');
-      const answer = events.slice(i + 1).find(x => x.key === e.target && x.type !== 'dazed' && x.type !== 'peck');
-      if (!KINDS[kind[e.target]].charges) { drawn++; return; }
+      assert.ok(!K.supports, `it provoked a ${kind[e.target]}, who never attacks`);
+      assert.ok(l && l.path.length >= TUNE.runup && l.path.length <= (K.charges ? TUNE.goad : TUNE.tease), 'too far to be heard, or not in a line');
+      assert.ok(!fooled.has(e.target), 'it fell for it twice in a round'); fooled.add(e.target);
+      const last = e.beat === TUNE.beats - 2 && !mocked.has(e.key); mocked.add(e.key);      // its last chance, which may be for nothing
+      const answer = events.slice(i + 1).find(x => x.key === e.target && x.type !== 'dazed');
       if (!answer) return;
-      answered++; if (answer.end === 'crash' || answer.end === 'clash') wrecked++;
+      who[kind[e.target]] = (who[kind[e.target]] || 0) + 1;
+      const wreck = answer.end === 'crash' || answer.end === 'clash';
+      if (last) wasted += !wreck; else { aimed++; wrecked += wreck; }
     });
   }
-  often(answered, 'a taunt that was answered'); often(drawn, 'a taunt at someone who does not charge'); often(tunnels, 'a tunnel');
-  assert.ok(wrecked / answered > 0.7, `only ${wrecked} of ${answered} taunts ended in a wreck`);
+  for (const k of Object.keys(KINDS)) if (!KINDS[k].supports && !KINDS[k].flies) often(who[k] || 0, `a provoked ${k}`);
+  often(tunnels, 'a tunnel'); often(wasted, 'a last chance that only wasted a beat');
+  assert.ok(wrecked / aimed > 0.8, `only ${wrecked} of ${aimed} taunts ended in a wreck`);
 });
 
-test('whoever is taunted and does not charge goes after the taunter', () => {
-  let bitten = 0, mixed = 0;
+test('whoever is provoked charges next, even if it never does by nature, unless it has a reason not to', () => {
+  let charged = 0, calm = 0;
   for (const r of ROUNDS) {
-    const { events, kind } = r;
-    events.forEach((e, i) => {
-      if (e.type !== 'taunt' || KINDS[kind[e.target]].charges) return;
-      mixed += Object.entries(kind).some(([k, v]) => k !== e.target && KINDS[v].charges && (k[0] === 'e') === (e.target[0] === 'e'));
-      const hit = events.slice(i + 1).find(x => x.key === e.target && ['nip', 'drop'].includes(x.type));
-      if (hit && ['nimble', 'thrower'].includes(kind[e.target])) { bitten++; assert.equal(hit.target, e.key, 'it went after somebody else'); }
+    const { events, kind } = r, by = new Map();
+    follow(r, (e, { pos, air }) => {
+      const natural = KINDS[kind[e.key]]?.charges;
+      if (e.type === 'charge' && !natural) { charged++; assert.ok(by.has(e.key), `a ${kind[e.key]} charged without a reason`); }
+      else if (by.has(e.key) && !['charge', 'dazed'].includes(e.type)) {
+        calm++;
+        const l = map.line(pos[e.key], pos[by.get(e.key)]), first = l?.path[0];
+        const blocked = l && (map.solid(first) || Object.keys(pos).some(k => pos[k] === first && !air.has(k)));
+        assert.ok(!l || l.path.length < TUNE.runup || blocked, `a provoked ${kind[e.key]} chose to ${e.type}`);
+      }
+      if (e.type !== 'dazed') by.delete(e.key);
+      if (e.type === 'taunt') by.set(e.target, e.key);
     });
   }
-  often(bitten, 'an answer'); often(mixed, 'a taunt at one of them while another one charges');
+  often(charged, 'a provoked charge'); often(calm, 'a beast that could not answer');
 });
 
 test('running into one of its own hurts its own side, and nobody wins bravery for it', () => {
@@ -215,7 +226,7 @@ test('a thrower takes off beside a tree or the boulder, drops, and comes down be
     const { kind, events } = r, count = {}, loaded = new Set(), first = {};
     follow(r, (e, { pos, air }) => {
       if (kind[e.key] !== 'thrower') return;
-      assert.ok(['walk', 'fly', 'rise', 'drop', 'land', 'dazed', 'wait'].includes(e.type), `a thrower did ${e.type}`);
+      assert.ok(['walk', 'fly', 'rise', 'drop', 'land', 'charge', 'dazed', 'wait'].includes(e.type), `a thrower did ${e.type}`);
       if (e.type === 'rise') { assert.ok(beside(pos[e.key]) && !air.has(e.key)); loaded.add(e.key); first[e.key] ??= e.beat; }
       if (e.type === 'drop') { assert.ok(loaded.delete(e.key), 'it had nothing to drop'); assert.ok(map.dist(pos[e.key], pos[e.target]) <= TUNE.lob); drops++; count[e.key] = (count[e.key] || 0) + 1; }
       if (e.type === 'land') assert.ok(beside(e.path[0]));
@@ -265,7 +276,7 @@ test('a wary bison only supports: it bellows until its brace breaks', () => {
 test('a dominant bison works itself up before every strike', () => {
   often(each((e, r) => {
     if (r.kind[e.key] !== 'dominant') return false;
-    assert.ok(['walk', 'horn', 'strike', 'dazed', 'wait'].includes(e.type), `a dominant bison did ${e.type}`);
+    assert.ok(['walk', 'horn', 'strike', 'charge', 'dazed', 'wait'].includes(e.type), `a dominant bison did ${e.type}`);
     if (e.type !== 'strike') return false;
     const i = r.events.indexOf(e), last = r.events.slice(0, i).filter(x => x.key === e.key && (x.type === 'horn' || x.type === 'strike')).at(-1);
     assert.ok(last ? last.type === 'horn' : r.before.worked[e.key] > 0, 'it struck without working itself up');

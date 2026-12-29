@@ -16,8 +16,8 @@ const files = readdirSync(SRC, { recursive: true }).filter(f => f.endsWith('.js'
 const importsOf = f => [...readFileSync(join(SRC, f), 'utf8').matchAll(/from '(\.[^']+)'/g)].map(m => relative(SRC, join(SRC, f, '..', m[1])).replaceAll('\\', '/'));
 
 // Movements the cues ask for by name. Optional ones are skipped when a body doesn't have them.
-const NEEDED = ['windup', 'miss', 'strike', 'hurt', 'slip', 'stagger', 'brace', 'recover', 'arrive'];
-const EXTRA = { bison: ['smash', 'horn', 'bellow', 'watch', 'provoked'], vulture: ['grounded', 'rise', 'toss', 'settle'], dog: ['pop', 'chatter', 'taunt'] };
+const NEEDED = ['windup', 'miss', 'strike', 'hurt', 'slip', 'stagger', 'brace', 'recover', 'arrive', 'provoked'];
+const EXTRA = { bison: ['smash', 'horn', 'bellow', 'watch'], vulture: ['grounded', 'rise', 'toss', 'settle'], dog: ['pop', 'chatter', 'taunt'] };
 
 test('every kind of beast has a rig, a body and every movement it needs', () => {
   for (const [kind, K] of Object.entries(KINDS)) {

@@ -16,7 +16,7 @@ export const ABOUT = {
   thrower: 'Takes off beside a tree or the boulder, throws a beat later, and lands beside one again. Placed beside one, it throws twice.',
   nimble: 'Dodges the first charge by dropping into another burrow. Dashes in a short straight line and bites. Fragile.',
   territorial: 'Bites whoever stands next to any burrow. While nobody does, its next bite grows. Fragile.',
-  cheeky: 'Never attacks. Taunts a beast that charges, from where stepping aside sends it into a tree, the boulder or its own herd. Anyone else has to be closer to hear it, and goes after it.',
+  cheeky: 'Never attacks. Taunts others into charging it, even those that never charge, and steps aside so they run into a tree, the boulder or their own herd. Beasts that never attack ignore it.',
 };
 // what the marks on the ground mean for the beast in hand
 export const PLACE = {
@@ -27,7 +27,7 @@ export const PLACE = {
   scavenger: 'Scavenger: adds a hit whenever something is hurt inside the border.',
   nimble: 'Nimble: bites anyone inside the border right away. Farther than that, it runs closer first.',
   territorial: 'Territorial: best on a marked hex, a burrow. It bites anyone inside the border.',
-  cheeky: 'Cheeky: taunts inside the border. A charge at a marked hex runs into something, or into its own herd.',
+  cheeky: 'Cheeky: whoever it taunts inside the border charges it. At a marked hex, that charge runs into something, or into its own herd.',
   thrower: 'Thrower: best on a marked hex, where it throws twice. It throws inside the border.',
 };
 // why a hex can't be chosen. On the screen, whatever is in the way reacts

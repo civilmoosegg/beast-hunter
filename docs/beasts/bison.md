@@ -10,7 +10,7 @@ Every bison shares the same body. What changes is the behavior driving it.
 ### A. Restless
 - When it has a clear line to someone, it charges.
 - After a charge, it runs until it is lined up again.
-- When something taunts it, it charges that next, whatever is behind it.
+- When something taunts it, it charges that next, whatever is behind it. It hears a taunt from farther away than the others.
 - **Tell:** never stands still.
 - **Answer:** something that evades, or no straight line to you. A brace is the worst choice.
 

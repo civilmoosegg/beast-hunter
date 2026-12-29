@@ -54,7 +54,7 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 | Crash | Shake, chips or leaves fly, dazed wobble | Crack for a tree, stone boom for the boulder |
 | Clash | The same as a hit, on one of its own, with "Own side!" over it | The same as a hit |
 | Hits harder from now on | A burst over the beast, with how much. A wild one that works itself up shows the burst without a number | The call or the grinding that caused it |
-| Taunted | Head up, then low and glaring, steam, and it paws until it gets to answer | Snort and a stomp |
+| Provoked | Head up, then low and glaring, steam, and it paws until it charges. A prairie dog drops on all fours and shakes, a vulture stretches its neck and half opens its wings | Snort and a stomp, a yelp, or a cry |
 | Slip aside | Quick lean and a dust trail | Whoosh |
 | Worked up | Breathes harder and faster, with more steam, until it attacks. It lasts between rounds. Yours also say how much, wild ones don't | Heavier breathing |
 | Bellows add up | A tab under that side's bar: the same burst and "+2". It goes away when the brace breaks | The bellow itself |
@@ -70,7 +70,7 @@ Bravery belongs to the whole side, so each side has one dial. It jumps to whoeve
 
 | Event | When | Useful fields |
 |---|---|---|
-| `charge` | Any straight-line attack | `path`, `end` (`hit`, `clash`, `crash`, `edge`, `open`, `blocked`), `slips`, `target`, `dmg`, `push`, `slam`, `against` (what it was slammed into), `into` |
+| `charge` | Any straight-line attack on the ground. Any beast that attacks can do it when it is provoked | `path`, `end` (`hit`, `clash`, `crash`, `edge`, `open`, `blocked`), `slips`, `target`, `dmg`, `push`, `slam`, `against` (what it was slammed into), `into` |
 | `run` | Restless running | `from`, `path` |
 | `walk`, `back` | Walking. Bolting back to its own | `from`, `path` |
 | `watch`, `bellow` | Wary | `heal`, or `roar`: how much stronger its side hits now |

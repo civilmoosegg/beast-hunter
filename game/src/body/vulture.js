@@ -26,9 +26,11 @@ export const vulture = {
   pulse: null, every: [3000, 6500],
   fidgets: [{ ms: 500, marks: [{ at: 0.1, sound: 'flap', power: 0.3 }] }],
   gaits: { walk: { stride: 78, beats: [0.25], step: { sound: 'flap', power: 0.45 }, pose: (p, a) => { beat(p, a); p.pitch = 0.12; p.head = 0.2; } }, charge: { stride: 200, beats: [], step: {}, pose: p => { p.spread = 0.75; p.flap = 0.85; p.legs = 0.5; p.pitch = 0.62; p.head = -0.3; } } },
-  pace: { walk: n => 180 + n * 200, charge: () => 300 }, by: 'in',
+  pace: { walk: n => 180 + n * 200, charge: n => Math.max(300, n * 90) }, by: 'in',
   states: {
     dazed(p, t) { p.pitch = Math.sin(t * 5) * 0.1; p.head = 0.5; p.lid = 1; }, brace(p) { p.neck = -0.5; },
+    // taunted: neck out, wings half open, until it gets to answer
+    provoked(p, t) { p.neck = -0.7; p.head = 0.3; p.pitch = 0.12; p.spread = 0.35 + Math.sin(t * 12) * 0.08; p.flap = 0.5; p.jaw = 0.5; },
   },
   clips: {
     windup: { ms: 460, rate: 20, pose: (p, k) => { p.spread = 1; p.legs = 0.4; p.flap = 0.9 * span(k, 0, 0.6); p.pitch = -0.3 * hump(k) + 0.4 * span(k, 0.6, 1); p.jaw = hump(k); p.y = 8 * span(k, 0, 0.6); }, marks: [{ at: 0.05, sound: 'cry', power: 0.9, fx: 'waves', n: 2 }] },
@@ -38,6 +40,7 @@ export const vulture = {
     hurt: { ms: 440, rate: 40, pose: (p, k) => { const v = 1 - k; p.pitch = -0.4 * v; p.spread = v; p.flap = 0.9 * v; p.head = -0.5 * v; p.x = -12 * v; }, marks: [{ at: 0, sound: 'cry', power: 0.4 }] },
     slip: { ms: 260, pose: (p, k) => { p.spread = 1; p.flap = Math.cos(k * 9); p.y = 16 * hump(k); }, marks: [{ at: 0, sound: 'flap', power: 0.7 }] },
     stagger: { ms: 1100, pose: (p, k, a) => { p.pitch = Math.sin(k * 14) * 0.2; p.spread = a.air ? 1 : 0.5 * hump(k * 3 % 1); p.flap = Math.sin(k * 30); p.head = 0.5; p.lid = 1; } },
+    provoked: { ms: 440, rate: 34, pose: (p, k) => { p.spread = 0.5 * hump(k); p.flap = 0.8 * hump(k); p.neck = -0.7 * k; p.jaw = hump(k); p.y = 8 * hump(k); }, marks: [{ at: 0.05, sound: 'cry', power: 0.5 }, { at: 0.5, sound: 'flap', power: 0.6, fx: 'dust', n: 3 }] },
     // off the ground with something in its claws, letting go of it, and back on the ground. `hit` is when it lets go
     rise: { ms: 700, pose: (p, k) => { p.spread = span(k, 0.1, 0.35); p.flap = 0.1 + Math.cos(k * 14) * 0.8; p.sq = 1 - 0.12 * hump(k * 2 % 1) * (k < 0.4); }, marks: [{ at: 0.3, sound: 'flap', power: 0.8, fx: 'dust', n: 4 }, { at: 0.7, sound: 'flap', power: 0.7 }] },
     toss: { ms: 520, hit: 0.5, pose: (p, k) => { p.spread = 1; p.flap = 0.8 - k; p.pitch = -0.2 * hump(k); p.legs = 0.8; }, marks: [{ at: 0.4, sound: 'whoosh', power: 0.5 }] },

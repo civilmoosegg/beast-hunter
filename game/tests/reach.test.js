@@ -69,7 +69,7 @@ test('beside the boulder, a dominant one works itself up at once', () => {
 test('a charge at a place recommended to a cheeky one runs into something', () => {
   let n = 0;
   for (const { before } of BOARDS.slice(0, 300)) for (const pos of reach(before, 'p3', []).spots) {
-    const lines = before.wild.map(w => map.line(w.pos, pos)).filter(l => l && l.path.length >= TUNE.runup && l.path.length <= TUNE.goad);
+    const lines = before.wild.map(w => map.line(w.pos, pos)).filter(l => l && l.path.length >= TUNE.runup && l.path.length <= TUNE.tease);
     n++; assert.ok(lines.some(l => { for (let p = map.next[pos][l.d]; p >= 0; p = map.next[p][l.d]) if (map.solid(p) || before.wild.some(w => w.pos === p)) return true; return false; }));
   }
   assert.ok(n > 40);
