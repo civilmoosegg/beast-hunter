@@ -12,12 +12,15 @@ Playtests felt like an autochess, and the guess changed nothing. Five changes, a
 
 **Also done, from the first playtest:** beasts can be placed anywhere, charges are wide arrows, investigating asks what the beast is and answers at once, time almost stops while you choose, and only the chosen one keeps its colors.
 
+**And from the second:** only regular fights can be chosen, soft shadows instead of dark borders, symbols instead of names on the map, what a beast is shows in its coat and its arrows only once it is certain, and time takes two seconds to wind down.
+
 Then play it, and even better, watch somebody who has never seen it:
 
 - Do they name anybody before being told to? Do they notice that their beasts listen?
 - Is stopping once a round the right rhythm, or does it cut the fight?
 - Do they understand that the ship is them?
-- Do they know what the three signs mean when they investigate (arrows, waves and a burst), or do they go by the color of the coat?
+- Can they tell the nine symbols apart on the map, and say what each beast does from them? Do they find the names by pointing or tapping?
+- Do they feel that finding out was worth it, now that the coat and the arrows come with it?
 - Do they place beasts right beside the herd, and learn why that can go wrong?
 - Do they wait for a good moment to press go, or do they not care that the herd moves? Does it annoy them?
 - Do they notice that the herd changes after a break, and that being broken taught them something?
@@ -38,7 +41,7 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 A regular fight is won 62% of the time. What stays outside its limits, and waits for a decision:
 
-- **The dominant bison is still the weakest choice,** at 51%, under its limit of 55% since beasts can be placed right beside the herd. The territorial prairie dog is at 54%. Its marked places, now beside any tree too, went from 1.5 bravery worse to no difference. A third time working itself up, and other strengths were tried again with the new rule. Going hunting after working itself up once gave 2 points, not enough to be sure, and would take away what its demo shows.
+- **The dominant bison is still the weakest choice,** at 51%, under its limit of 55% since beasts can be placed right beside the herd. It takes as much as the others, 7.5 a round, but loses 10.4, more than anybody, because it trades blows with no brace, dodge or wings. More strength, speed or working up doesn't change that. **Suggested, not decided:** its strike shakes whoever it hits, once a round each, so they lose their next beat, for both sides. It would be at 57%, regular fights at 63%, and your wary one against two dominant and a wary would go from 93% to 81%. But two dominant with a restless one would go from 41% to 37%, and fights with the tools from 84% to 86%, just outside their limits. The territorial prairie dog is at 54%. Its marked places, now beside any tree too, went from 1.5 bravery worse to no difference. A third time working itself up, and other strengths were tried again with the new rule. Going hunting after working itself up once gave 2 points, not enough to be sure, and would take away what its demo shows.
 - **Two dominant bison and a wary one** are won 73% of the time. Only a wary one of yours still wins too much there, 93%, because every attack in place stops at its brace.
 - **The finisher has no good or bad herd:** it never moves more than 3 points from the average squad. The thrower was like that until it aimed at braces.
 - **Two restless bison and a dominant one** are won 27% of the time, so they never come up at random. That could be the first "slightly unfair" fight that asks for a boost. If restless bison ran twice between charges it would be about 50%, but regular fights would get much easier too.
