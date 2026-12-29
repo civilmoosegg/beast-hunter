@@ -56,6 +56,8 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **A boost is worth 15 points:** 80%, 70% and 60%. It has to be decisive and not an afterthought.
 - **You place your beasts again every round,** over see-through marks of the last placement. Where they stand is a choice each time, not something left over.
 - **The map shows only what is certain about your own beasts:** the places that suit them, how far they reach and the lines they can charge along. Never a prediction. An arrow for the first move was tried, and it distracted more than it helped because the herd could change it.
+- **The map shows where a wild beast can charge only once you are certain of what it is.** Arrows around all of them said to be careful everywhere, and gave finding out nothing to offer. Now that is what you win.
+- **A coat of its own is what being certain looks like.** Wild beasts of a species look alike until you investigate one, or it teaches you by breaking you. A name you only guessed never changes the color.
 - **A charge is drawn as a wide ">" on each place of its path,** solid where it can hit and faint where it can't. Thick bars with an arrow inside covered too much of the map, and looked just as dangerous where nothing can happen.
 - **Marks have a soft shadow, half see-through, and never a dark border.** On the map and in the cards alike. Black outlines on everything were tiring to look at. (`shade` in `game/src/view/soft.js`, and `--drop` in the styles)
 - **What lasts into the next round is shown:** bellows by each side's bar, and working up on your own beasts. A wild beast shows it only with its body, because a mark would name the dominant one.

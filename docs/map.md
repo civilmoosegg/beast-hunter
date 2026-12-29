@@ -29,7 +29,7 @@ Why hexes underneath:
 
 While you place a beast, the map shows its good places as dashed shapes, how far it reaches as a border, and the lines a restless bison can charge along. It never predicts what will happen. ([What it shows](rules.md#what-the-map-shows-while-placing))
 
-Red arrows on the ground show where a wild bison could charge, for every bison alike, so they never give away a personality. **They are solid where it can hit and faint where it can't:** right beside it, because a charge needs a run-up.
+Red arrows on the ground show where a wild bison can charge, **once you are certain that it does.** Before that the map says nothing, and a name you gave it doesn't change that, or it would tell you whether you were right. **They are solid where it can hit and faint where it can't:** right beside it, because a charge needs a run-up.
 
 ## Terrain
 

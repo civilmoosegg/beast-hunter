@@ -41,7 +41,7 @@ Rules first, and play them in the simulator before drawing anything: half of the
 | Its three-step demo | Its board in `game/src/rules/demos.js`, and its line in `game/tests/demos.test.js`. This is how the player meets it, see the screen-check skill |
 | Wild somewhere | `game/src/rules/areas.js` |
 
-If it can be wild: what gives it away goes in `SIGNS` in `game/tools/player.js`, so the simulated player can name it. It shares the coat of its species, its name appears nowhere, and what it builds up shows only in its body.
+If it can be wild: what gives it away goes in `SIGNS` in `game/tools/player.js`, so the simulated player can name it. Until the player is certain of what it is, it shares the coat of its species, its name and its reach appear nowhere, and what it builds up shows only in its body.
 
 ## 3. Test it
 

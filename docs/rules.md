@@ -39,7 +39,6 @@ What a name changes:
 | Nobody yet | Go for the closest |
 | One that braces | The thrower goes for it first, and so does the restless one if it is in a clear line. The dominant, nimble and territorial ones leave it for last, unless they come from below. The finisher counts on the brace to know whether its dive is enough |
 | One that never attacks | The nimble one comes up beside it before anybody else |
-| One that never charges | Its lines go away from the map |
 
 A brace you have already seen breaking counts for nothing. **A named beast also wears its turn,** which comes from the name and not from what it is. If it acts out of turn, the name is wrong.
 
@@ -56,7 +55,7 @@ A brace you have already seen breaking counts for nothing. **A named beast also 
 | **Boss** | The same | **All of them learn something,** whatever they are, from the next round on. After the first break, whoever has a clear line on beat 1 charges. After the second, all of them brace, like the wary one |
 
 - **Being broken says for certain what one of them is:** the one that did it, or if you already knew, or it was your own crash, another you weren't sure of. It works like investigating, without the bravery. The break that ends the fight teaches nothing.
-- Your beasts know what all of them have learned. They leave a boss that braces for last, like a wary one, and the map shows charges from all of them.
+- Your beasts know what all of them have learned. They leave a boss that braces for last, like a wary one, and once you are certain of one, the map shows its charges whatever it is.
 
 ## Order within a beat
 

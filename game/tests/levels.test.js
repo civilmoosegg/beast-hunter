@@ -82,11 +82,11 @@ test('a boss learns one thing after each of the first breaks, and only from the 
   often(rushed, 'a charge from one that never charges'); often(held, 'a brace from one that has none', 15);
 });
 
-test('what they have learned gives nothing away: the map fears all of them the same, whatever their names', () => {
+test('once all of them have learned to charge, whoever is certain shows where, also one that never did', () => {
   let more = 0;
   for (const r of ROUNDS.boss) if (learned(r.before).includes('stampede')) {
-    const s = structuredClone(r.before), named = threatened(s); s.names = {};
-    assert.deepEqual(named, threatened(s)); more += lanes(s).length > 0;
+    const s = structuredClone(r.before); s.known = {}; assert.equal(threatened(s).size, 0);
+    for (const w of s.wild) if (!KINDS[w.kind].charges) { s.known = { [w.key]: true }; more += lanes(s).length > 0; }
   }
   often(more, 'a danger');
 });

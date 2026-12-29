@@ -55,7 +55,7 @@ export const GOAL = {
   times: times(TUNE.breaks[1]),
   about: `You have ${word(TUNE.limit)} rounds. If your side is broken ${times(TUNE.breaks[0])} first, you lose.`,
   how: `Pick ${word(TUNE.bring)} beasts. Each round you place ${word(TUNE.field)} on the map, and they act for themselves. After ${word(TUNE.stay)} rounds in a row, a beast rests for one.`,
-  place: `Choose a beast and then a spot, ${times(TUNE.field)}. A charge could come over the orange ground.`,
+  place: `Choose a beast and then a spot, ${times(TUNE.field)}. Red arrows show where a bison you are sure about can charge.`,
   again: `Place ${word(TUNE.field)} beasts again. Tap a see-through one to put it back where it was.`,
 };
 export const HERDS = {

@@ -12,7 +12,7 @@ export class Actor {
   constructor({ key, kind, side, hex = 0, x = 0, y = 0, label = '' }) {
     Object.assign(this, { key, kind, side, hex, x, y, label });
     this.rig = RIGS[KINDS[kind].species];
-    this.look = side === 1 ? this.rig.looks.wild : this.rig.looks[kind] || this.rig.looks.wild;   // every wild beast of a species shares one coat
+    this.dress(side === 0);
     this.pose = { ...this.rig.rest };
     this.face = this.flip = side === 1 ? -1 : 1;
     this.px = x; this.py = y;
@@ -30,6 +30,8 @@ export class Actor {
     this.tazed = false;              // out for the rest of the round
     this.sure = false;               // it has been investigated, so its label is certain
   }
+  // Every wild beast of a species shares one coat, until it is certain what it is. known: whether it shows its own
+  dress(known) { const { looks } = this.rig; this.look = known && looks[this.kind] || looks.wild; }
   get dir() { return this.face; }
   mouth() { const m = this.rig.mouth; return { x: this.x + this.ox + m.x * this.face, y: this.y + this.oy + FOOT, z: m.z + this.z }; }
   foot() { return { x: this.x + this.ox, y: this.y + this.oy + FOOT }; }

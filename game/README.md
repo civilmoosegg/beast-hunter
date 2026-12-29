@@ -68,4 +68,4 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 - Every kind has all the movements and sounds it needs, and a demo in which it does what it is brought for.
 - The rules don't import anything from outside, and only `fight.js` plays rounds.
 - Every language says everything, and no word is written outside `src/text/`.
-- Wild bison share one coat, and are identical with body language off.
+- Wild bison share one coat until it is certain what they are (`dress` in `view/actor.js`), and are identical with body language off.

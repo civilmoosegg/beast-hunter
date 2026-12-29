@@ -8,6 +8,7 @@ import { KINDS, AREAS, mapOf } from '../src/rules/index.js';
 import { RIGS, FLASH } from '../src/view/rigs/index.js';
 import { bodyOf } from '../src/body/index.js';
 import { SOUNDS } from '../src/audio/sounds.js';
+import { Actor } from '../src/view/actor.js';
 import { createFx } from '../src/view/fx.js';
 import { createLayout, CORNERS, ACROSS } from '../src/view/layout.js';
 
@@ -55,10 +56,12 @@ test('poses only move joints the rig has, and marks only name sounds and effects
   }
 });
 
-test('wild bison share one coat, and look the same with body language off', () => {
-  const wild = Object.keys(KINDS).filter(k => KINDS[k].species === 'bison');
-  assert.equal(new Set(wild.map(k => bodyOf(k, false).shown)).size, 1);
-  assert.doesNotMatch(readFileSync(join(SRC, 'view/actor.js'), 'utf8').match(/this\.look = side === 1 \? ([^:]+):/)[1], /kind/);
+test('wild bison share one coat until it is certain what they are, and look the same with body language off', () => {
+  const wild = Object.keys(KINDS).filter(k => KINDS[k].species === 'bison').map(kind => new Actor({ key: 'e0', kind, side: 1 }));
+  assert.equal(new Set(wild.map(a => a.look)).size, 1);
+  wild.forEach(a => a.dress(true)); assert.equal(new Set(wild.map(a => a.look)).size, wild.length);
+  wild.forEach(a => { a.dress(false); assert.equal(a.look, a.rig.looks.wild); assert.equal(new Actor({ key: 'r', kind: a.kind, side: 0 }).look, a.rig.looks[a.kind]); });
+  assert.equal(new Set(wild.map(a => bodyOf(a.kind, false).shown)).size, 1);
 });
 
 test('the rules never look outside their folder, and use no page and no chance', () => {

@@ -39,7 +39,7 @@ export function createHud({ settings, portraits, demo, on }) {
   // a button for each wild one, with what the player takes it for. Pressing it goes to the next kind, until it has been investigated
   function name(wild, { names, known, span }) {
     $('guess').innerHTML = wild.map((w, i) => { const at = letter(w.key), as = names[w.key], sure = known[w.key]; return `<button data-guess="${i}" class="${sure ? 'sure' : as ? '' : 'open'}" ${sure ? 'disabled' : ''} aria-label="${sure ? text.KNOWN(at, as) : text.WILD(at, as)}" title="${text.SHORT[as] ?? text.UI.which}"><b>${at}</b><canvas></canvas>${stride(span[w.key])}</button>`; }).join('');
-    [...$('guess').children].forEach((b, i) => { const as = names[wild[i].key]; portraits.show(b.querySelector('canvas'), as || 'restless', { wild: !as }); });
+    [...$('guess').children].forEach((b, i) => { const { key } = wild[i], sure = known[key]; portraits.show(b.querySelector('canvas'), sure ? names[key] : 'restless', { wild: !sure }); });      // its own coat only once it is certain
   }
   const bet = createBet({ box: $('bet'), settings, portraits, say: on.say });
   const hud = {

@@ -52,7 +52,7 @@ export const GOAL = {
   times: times(TUNE.breaks[1]),
   about: `Tienes ${word(TUNE.limit)} rondas. Si antes doblegan a tu bando ${times(TUNE.breaks[0])}, pierdes.`,
   how: `Elige ${word(TUNE.bring)} bestias. En cada ronda pones ${word(TUNE.field)} en el mapa, y actúan por su cuenta. Después de ${word(TUNE.stay)} rondas seguidas, una bestia descansa una.`,
-  place: `Elige una bestia y luego un sitio, ${times(TUNE.field)}. Una embestida podría pasar por el suelo naranja.`,
+  place: `Elige una bestia y luego un sitio, ${times(TUNE.field)}. Las flechas rojas muestran por dónde puede embestir un bisonte del que ya estás seguro.`,
   again: `Pon ${word(TUNE.field)} bestias otra vez. Toca una transparente para devolverla a donde estaba.`,
 };
 export const HERDS = {

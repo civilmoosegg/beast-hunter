@@ -20,7 +20,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
 
   function label() {
     const { wild, names, known } = now(), end = st.fight.over && !busy;
-    for (const w of wild) { const a = world.get(w.key), as = names[w.key]; a.sure = !!known[w.key] && !end; a.label = end ? text.SHORT[w.kind] : known[w.key] ? text.SHORT[as] : as ? text.GUESS(as) : letter(w.key); }
+    for (const w of wild) { const a = world.get(w.key), as = names[w.key]; a.sure = !!known[w.key] && !end; a.dress(known[w.key] || end); a.label = end ? text.SHORT[w.kind] : known[w.key] ? text.SHORT[as] : as ? text.GUESS(as) : letter(w.key); }
     world.side(0).forEach(a => { a.label = text.SHORT[a.kind]; });
   }
   const any = l => l[Math.floor(Math.random() * l.length)];

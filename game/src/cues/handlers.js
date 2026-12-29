@@ -121,7 +121,7 @@ async function enraged(w, e) {
 // Being broken teaches the player what one of them is. It is as certain as if the ship had looked, so it wears the ship's colors.
 async function lesson(w, { key, kind }) {
   const t = w.get(key), f = t.foot();
-  t.label = text.SHORT[kind]; t.sure = true; t.as = kind; t.flash = 1;
+  t.label = text.SHORT[kind]; t.sure = true; t.as = kind; t.flash = 1; t.dress(true);
   w.play('eureka', t); w.fx.ring(f.x, f.y, { size: 84, color: '#74f1ff', width: 9, life: 620 });
   w.say(t, text.SHORT[kind], 'sure');
   await w.clock.wait(760);
@@ -435,7 +435,7 @@ async function scan(w, e, hud, tally) {
   w.play('scan', t);
   await w.clock.tween(260, k => visitor.shine(t, k, { sweep: 0 }));
   await w.clock.tween(980, k => visitor.shine(t, 1, { sweep: 0.5 - 0.5 * Math.cos(k * 4 * Math.PI) }));
-  t.label = text.SHORT[e.kind]; t.sure = true; t.flash = 1; t.as = e.kind;
+  t.label = text.SHORT[e.kind]; t.sure = true; t.flash = 1; t.as = e.kind; t.dress(true);      // out of the flash comes its own coat
   if (!e.right) number(w);
   visitor.feel(e.right ? 1 : -1); w.play(e.right ? 'eureka' : 'puzzled', t); hud.judge(e);
   const f = t.foot(), wrong = !e.right; w.fx.ring(f.x, f.y, { size: 84, color: wrong ? WRONG : GLOW, width: 9, life: 620 });

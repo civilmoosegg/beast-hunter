@@ -1,7 +1,7 @@
 // What the map shows while placing: it has to be true, and it may not say anything about the herd.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AREAS, KINDS, TUNE, ROSTER, canPlace, kindOf, mapOf, newFight, playRound, reach, threatened } from '../src/rules/index.js';
+import { AREAS, KINDS, TUNE, ROSTER, canPlace, kindOf, mapOf, lanes, newFight, playRound, reach, threatened } from '../src/rules/index.js';
 import { REACH } from '../src/rules/reach.js';
 import { rng, randomChoice, HERDS, SQUADS } from './helpers.js';
 
@@ -24,19 +24,23 @@ test('every kind of beast says what it reaches', () => assert.deepEqual(Object.k
 test('what the map shows is the same whatever the wild beasts are', () => {
   for (const { before, mine } of BOARDS.slice(0, 500)) {
     const shown = all(before, mine), s = structuredClone(before), orange = threatened(before);
-    for (const h of herds) { s.wild.forEach((w, i) => { w.kind = h[i]; }); assert.deepEqual(all(s, mine), shown); assert.deepEqual(threatened(s), orange); }
+    for (const h of herds) { s.wild.forEach((w, i) => { if (!s.known[w.key]) w.kind = h[i]; }); assert.deepEqual(all(s, mine), shown); assert.deepEqual(threatened(s), orange); }
     // what a wild beast has been through doesn't show either
     s.wild.forEach(w => { s.worked[w.key] = 3; });
     assert.deepEqual(all(s, mine), shown);
   }
 });
 
-test('naming one that never charges takes its orange away, right or wrong', () => {
+test('a wild one shows where it can charge once it is certain that it does, and a name says nothing', () => {
+  let seen = 0;
   for (const { before } of BOARDS.slice(0, 200)) for (const w of before.wild) {
-    const s = structuredClone(before); s.names = {}; const all = threatened(s), only = structuredClone(before); only.wild = only.wild.filter(x => x.key === w.key);
-    s.names = { [w.key]: 'restless' }; assert.deepEqual(threatened(s), all);
-    for (const k of ['wary', 'dominant']) { s.names = only.names = { [w.key]: k }; const left = threatened(s); assert.ok([...left].every(p => all.has(p))); assert.equal(threatened(only).size, 0); }
+    const s = structuredClone(before); s.known = {};
+    for (const k of [undefined, ...wild]) { s.names = k ? { [w.key]: k } : {}; assert.equal(threatened(s).size, 0); }
+    s.known = { [w.key]: true }; s.names = { [w.key]: w.kind };
+    const from = new Set(lanes(s).map(l => l.from)); assert.ok([...from].every(p => p === w.pos));
+    if (!KINDS[w.kind].charges) assert.equal(from.size, 0); else seen += from.size;
   }
+  assert.ok(seen > 40);
 });
 
 test('the places it recommends are places the beast can be put', () => {

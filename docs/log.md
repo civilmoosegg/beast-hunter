@@ -246,3 +246,7 @@ Newest at the bottom.
 **51. Two beasts that didn't say enough.**
 - **The nimble one's demo shows its run now.** It stood one step from its target, so the dash was over before it could be seen. It starts from as far as it can dash, with the same arrow a charge has.
 - **The wary one has a border while you place it:** how close a friend has to be for it to bellow. It always had that range, 3 hexes, and nothing said so.
+
+**52. Finding out is what you win.** Arrows around the whole herd showed something about beasts nobody knew yet, and finding out only changed a word.
+- The map shows where a wild beast can charge only once you are certain that it does. A name you guessed changes nothing on the map.
+- Once it is certain, it changes into its own coat, out of the flash of the ship's light. It keeps it for the rest of the fight, and has it in the tray too.
