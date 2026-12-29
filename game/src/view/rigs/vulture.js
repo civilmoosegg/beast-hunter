@@ -5,6 +5,7 @@ export const vulture = {
   rest: { x: 0, y: 0, pitch: 0, sq: 1, flap: 0.5, spread: 0, head: 0, neck: 0, legs: 1, lid: 0, jaw: 0 },
   looks: {
     wild: { dark: '#2f2530', light: '#4a3a48', skin: '#dd3516', ruff: '#fff', beak: '#f3b62f' },
+    finisher: { dark: '#7c1f2d', light: '#a83c44', skin: '#f3b62f', ruff: '#ffe9c9', beak: '#2f1a12', tips: '#3d0f18' },
     scavenger: { dark: '#5b3c29', light: '#80593d', skin: '#ea8a2f', ruff: '#f4e0bb', beak: '#3d2a20' },
     thrower: { dark: '#efe4cd', light: '#cdbd9c', skin: '#f08a1d', ruff: '#fffaf0', beak: '#3a2a22', tips: '#2f2530' },      // tips: the ends of its wings, if they are another color
   },

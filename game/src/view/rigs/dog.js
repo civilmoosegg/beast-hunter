@@ -6,6 +6,7 @@ export const dog = {
   rest: { x: 0, y: 0, pitch: 0, sq: 1, stand: 1, head: 0, paws: 0, tail: 0, lid: 0, f0: 0, f1: 0, l0: 0, l1: 0 },
   looks: {
     wild: { coat: '#d9954a', belly: '#fbe3bd', dark: '#b87330' },
+    nimble: { coat: '#5b4038', belly: '#ecd3ae', dark: '#33211c' },
     territorial: { coat: '#a8643a', belly: '#f0cfa0', dark: '#6b3a1f' },
     cheeky: { coat: '#b3a08c', belly: '#fff3dc', dark: '#6a5747', cheek: '#4a2f20' },      // cheek: a dark patch under the eye, if it has one
   },

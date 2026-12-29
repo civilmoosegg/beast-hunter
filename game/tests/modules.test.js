@@ -57,8 +57,8 @@ test('poses only move joints the rig has, and marks only name sounds and effects
   }
 });
 
-test('wild bison share one coat until it is certain what they are, and look the same with body language off', () => {
-  const wild = Object.keys(KINDS).filter(k => KINDS[k].species === 'bison').map(kind => new Actor({ key: 'e0', kind, side: 1 }));
+for (const species of Object.keys(RIGS)) test(`wild ones share one coat until it is certain what they are, and look the same with body language off: ${species}`, () => {
+  const wild = Object.keys(KINDS).filter(k => KINDS[k].species === species).map(kind => new Actor({ key: 'e0', kind, side: 1 }));
   assert.equal(new Set(wild.map(a => a.look)).size, 1);
   wild.forEach(a => a.dress(true)); assert.equal(new Set(wild.map(a => a.look)).size, wild.length);
   wild.forEach(a => { a.dress(false); assert.equal(a.look, a.rig.looks.wild); assert.equal(new Actor({ key: 'r', kind: a.kind, side: 0 }).look, a.rig.looks[a.kind]); });

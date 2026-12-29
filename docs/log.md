@@ -272,3 +272,5 @@ Newest at the bottom.
 - A first version had 2 or 3 animals. With three tokens there was nothing to choose, so now they are 20, in a field that can be dragged and zoomed.
 - A simulation of wild animals on their own showed that four of the nine only do two clearly different things. For the scavenger, the finisher and the territorial one, doing nothing in their own way counts. The restless bison got a new habit.
 - Turned down: that a caught kind shows itself in fights. The mystery would be over before the first one.
+
+**57. A coat for everybody.** The nimble prairie dog and the finisher vulture wore the plain coat of their species, so finding out what they were didn't show. The nimble one is dark brown now, and the finisher burgundy with a yellow head.
