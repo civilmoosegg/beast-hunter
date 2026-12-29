@@ -1,6 +1,7 @@
 // Puts the modules together and turns the crank. To replace a module, change what is created here.
 import { Clock } from './core/clock.js';
 import { createSettings } from './core/settings.js';
+import { screen as shape } from './core/screen.js';
 import { createMixer } from './audio/mixer.js';
 import { createWorld } from './view/world.js';
 import { createStage } from './view/stage.js';
@@ -23,6 +24,7 @@ import { createGreeter } from './ui/greeter.js';
 
 const $ = id => document.getElementById(id), canvas = $('stage');
 const settings = createSettings(), clock = new Clock(), sound = createMixer(settings);
+shape.turn(settings.get('screen'));      // before anything is measured
 const world = createWorld({ clock, sound, settings }), stage = createStage(canvas, world), portraits = createPortraits(settings);
 const demos = { setup: createDemo($('demo')), hint: createDemo($('hint')) };       // what a beast does, while choosing the squad and with it in hand
 const steps = createSteps({ sound, portraits, calm: settings.calm }), fight = createFight({ world, stage, sound, settings, steps });
@@ -69,8 +71,9 @@ addEventListener('keydown', e => {
   if (e.key === 'm' || e.key === 'M') settings.set('muted', !settings.get('muted'));
   if ((e.key === 'r' || e.key === 'R') && fight.state) fight.begin();
 });
-addEventListener('resize', () => { options.fit(); fight.refit(); wild?.refit(); });
-settings.listen((k, v) => { if (k === 'words') fight.words(); if (k === 'language') speak(v); if (k === 'all') { menu.write(); setup.write(); } });
+const fit = () => { shape.turn(settings.get('screen')); options.fit(); fight.refit(); wild?.refit(); };
+addEventListener('resize', fit);
+settings.listen((k, v) => { if (k === 'words') fight.words(); if (k === 'language') speak(v); if (k === 'screen') fit(); if (k === 'all') { menu.write(); setup.write(); } });
 document.addEventListener('visibilitychange', () => (document.hidden ? sound.pause() : sound.resume()));
 
 let last = performance.now();

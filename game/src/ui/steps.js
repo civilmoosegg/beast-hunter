@@ -3,6 +3,7 @@
 import { TUNE, boost, kindOf, roundsLeft } from '../rules/index.js';
 import { text, letter } from '../text/index.js';
 import { icon } from './icons.js';
+import { screen } from '../core/screen.js';
 
 const $ = id => document.getElementById(id);
 
@@ -50,7 +51,7 @@ export function createSteps({ sound, portraits, calm }) {
       await wait(820);
       for (const d of dots.slice(1)) { d.className = 'now'; beep('thud', 0.6); jolt(box, 8); await wait(210); }
       await wait(620);
-      const to = home.getBoundingClientRect(), from = box.getBoundingClientRect();
+      const to = screen.box(home), from = screen.box(box);
       g.classList.add('goes'); beep('whoosh', 0.5);
       box.animate([{ transform: 'none' }, { transform: `translate(${to.left + to.width / 2 - from.left - from.width / 2}px,${to.top + to.height / 2 - from.top - from.height / 2}px) scale(${to.width / from.width})` }], { duration: calm() ? 1 : 420, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
       await wait(430); end();

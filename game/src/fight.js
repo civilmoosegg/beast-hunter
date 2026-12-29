@@ -3,6 +3,7 @@
 import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, canCome, learned, might, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
 import { playback } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
+import { screen } from './core/screen.js';
 import { text, letter } from './text/index.js';
 
 const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'counter', 'bellow', 'horn', 'chatter', 'enrage', 'scan', 'taze', 'pull', 'haul']);   // worth a line in the recap
@@ -126,7 +127,7 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
   function follow() {
     const a = st && hud.bet.opened && world.get(st.bet); if (!a) return;
     const f = a.foot(), { camera } = world, low = camera.toScreen(f.x, f.y), { top, bottom } = camera.view;
-    hud.bet.place({ x: low.x, top: camera.toScreen(f.x, f.y - a.rig.tall).y, bottom: low.y + 34 * camera.scale, half: 78 * camera.scale }, { top: top + 4, bottom: innerHeight - bottom - 4 });
+    hud.bet.place({ x: low.x, top: camera.toScreen(f.x, f.y - a.rig.tall).y, bottom: low.y + 34 * camera.scale, half: 78 * camera.scale }, { top: top + 4, bottom: screen.h - bottom - 4 });
   }
   // Nothing happens there, and whatever is in the way shows it.
   function refuse(why, hex) {

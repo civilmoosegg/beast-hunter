@@ -1,9 +1,10 @@
 // The alien at the top of the first screen: this is who the player is.
 import { drawShip } from '../view/visitor.js';
+import { screen } from '../core/screen.js';
 
 export function createGreeter(canvas, calm) {
   let t = 0, look = { x: -0.5, y: 0.6 };
-  addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2, far = Math.hypot(x, y) || 1; look = { x: x / far, y: y / far }; });
+  addEventListener('pointermove', e => { const b = screen.box(canvas), p = screen.at(e), x = p.x - b.left - b.width / 2, y = p.y - b.top - b.height / 2, far = Math.hypot(x, y) || 1; look = { x: x / far, y: y / far }; });
   return {
     update(real) {
       const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);

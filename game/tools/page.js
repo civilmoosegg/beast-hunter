@@ -9,6 +9,7 @@
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
 // It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
 import { createDemo } from '../src/demo.js';
+import { screen } from '../src/core/screen.js';
 import { text } from '../src/text/index.js';
 import { KINDS, LEVELS, OFFERED, TOOLS, TRAITS, TUNE, aims, says, usable } from '../src/rules/index.js';
 
@@ -159,7 +160,7 @@ async function heard(play) {
 
 // --- what doesn't fit ---
 export function fits() {
-  const out = [], box = e => e.getBoundingClientRect(), name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = innerWidth, H = innerHeight;
+  const out = [], box = screen.box, name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = screen.w, H = screen.h;
   const over = $('options'), o = box(over);
   if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
   const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,#watch,#step div,#band div,#aim,#menu h1,#doors button,#roster button')].filter(seen);
@@ -188,9 +189,9 @@ const arrive = () => { for (const a of document.getAnimations()) if (a.playState
 
 // Goes through every screen at the current size.
 export async function look(id = language()) {
-  const was = language(), out = { size: `${innerWidth} by ${innerHeight}`, language: id }, note = k => { arrive(); out[k] = { ...words(), fits: fits() }; };
+  const was = language(), out = { size: `${screen.w} by ${screen.h}`, language: id }, note = k => { arrive(); out[k] = { ...words(), fits: fits() }; };
   // the map learns the size of the window a moment later
-  for (let i = 0; i < 40 && world.camera.view.w !== innerWidth; i++) await new Promise(r => setTimeout(r, 50));
+  for (let i = 0; i < 40 && world.camera.view.w !== screen.w; i++) await new Promise(r => setTimeout(r, 50));
   const { roam, home, open, panel } = globalThis.game; speak(id); home(); await run(100); note('the main menu');
   open('squad'); await run(100); note('choosing the squad');
   $('gear').click(); note('settings'); $('gear').click();
@@ -218,7 +219,7 @@ export async function look(id = language()) {
   note('the end');
   // the wild area: only its panel is filled in, so nothing that is remembered changes
   const three = k => Object.keys(TRAITS[k]).slice(0, 3); roam(); await live(3000); note('wild, nobody observed');
-  for (const n of [1, 2, 3]) { panel.step(n, 3000, n === 2 && { x: innerWidth / 2, y: innerHeight / 2 }); for (const a of $('step').getAnimations({ subtree: true })) { a.pause(); a.currentTime = 1000; } note('wild, step ' + n + ' begins'); panel.step(n, 0); }
+  for (const n of [1, 2, 3]) { panel.step(n, 3000, n === 2 && { x: screen.w / 2, y: screen.h / 2 }); for (const a of $('step').getAnimations({ subtree: true })) { a.pause(); a.currentTime = 1000; } note('wild, step ' + n + ' begins'); panel.step(n, 0); }
  
   for (const k of Object.keys(KINDS)) { panel.step(2, 0); panel.watch(k, three(k)); await hop(); note('wild, observing ' + k); panel.step(3, 0); panel.bet(k, three(k), 3); await hop(); note('wild, betting on ' + k); }
   panel.caught('territorial'); await hop(); note('wild, caught'); panel.lost(); await hop(); note('wild, lost'); home(); speak(was);

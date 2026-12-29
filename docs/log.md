@@ -393,3 +393,5 @@ Newest at the bottom.
 
 - The three buttons on the corner are one: the way back and the sound are inside the settings.
 - "Round over" covers the bars for a moment there, and that is fine.
+
+**77. The game can turn itself.** A phone's own rotation can be locked or fail, and a web page can only ask for it on some phones, never on an iPhone. So the setting doesn't ask: it turns the whole page inside the window, and touches are turned with it. Turning the phone the same way undoes it.

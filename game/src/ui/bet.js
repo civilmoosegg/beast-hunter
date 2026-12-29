@@ -3,6 +3,7 @@
 import { TUNE } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { icon } from './icons.js';
+import { screen } from '../core/screen.js';
 
 export function createBet({ box, settings, portraits, say }) {
   const SIGN = 48;      // room for how it went, under the pictures
@@ -34,8 +35,8 @@ export function createBet({ box, settings, portraits, say }) {
     place({ x, top, bottom, half }, room) {
       const w = box.offsetWidth, h = box.offsetHeight, within = (v, a, b) => Math.max(a, Math.min(v, Math.max(a, b))), low = room.bottom - (box.classList.contains('laid') ? SIGN : 0);
       beside ??= bottom + h > low;
-      const left = !beside ? x - w / 2 : x > innerWidth / 2 ? x - half - w : x + half;
-      box.style.transform = `translate(${Math.round(within(left, 8, innerWidth - w - 8))}px,${Math.round(within(beside ? (top + bottom - h) / 2 : bottom, room.top, low - h))}px)`;
+      const left = !beside ? x - w / 2 : x > screen.w / 2 ? x - half - w : x + half;
+      box.style.transform = `translate(${Math.round(within(left, 8, screen.w - w - 8))}px,${Math.round(within(beside ? (top + bottom - h) / 2 : bottom, room.top, low - h))}px)`;
     },
     get opened() { return !box.hidden; },
   };

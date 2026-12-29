@@ -78,6 +78,12 @@ test('every beast has a symbol of its own', () => {
   assert.equal(new Set([...all, CLAWS]).size, all.length + 1);
 });
 
+test('only core/screen.js asks the window for its size or where something is, because the game can be turned inside it', () => {
+  for (const f of files.filter(f => f !== 'core/screen.js')) assert.doesNotMatch(readFileSync(join(SRC, f), 'utf8'), /\b(innerWidth|innerHeight|clientX|clientY|pageX|pageY|offsetX|offsetY|getBoundingClientRect)\b/, f);
+  const css = readFileSync(fileURLToPath(new URL('../css/style.css', import.meta.url)), 'utf8');
+  assert.doesNotMatch(css, /\d(vw|vh|dvh|svh|vmin|vmax)\b/); assert.doesNotMatch(css, /@media[^{]*(width|height|orientation)/);
+});
+
 test('the rules never look outside their folder, and use no page and no chance', () => {
   for (const f of files.filter(f => f.startsWith('rules/'))) {
     for (const i of importsOf(f)) assert.ok(i.startsWith('rules/'), `${f} imports ${i}`);

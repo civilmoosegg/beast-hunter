@@ -8,6 +8,7 @@ import { SPEEDS } from './core/settings.js';
 import { clamp } from './core/math.js';
 import { GLOW, WRONG } from './view/visitor.js';
 import { text } from './text/index.js';
+import { screen } from './core/screen.js';
 
 const BEAT = 2100, LONG = 4200;      // the shortest a beat takes, and how long the others wait for something that lasts longer
 const MARK = 2300;            // how long the player has to tap something new
@@ -182,7 +183,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
 
   // --- what the player points at ---
   const points = new Map(); let press = null, pinch = null;
-  const spot = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const spot = e => { const r = screen.box(canvas), p = screen.at(e); return { x: p.x - r.left, y: p.y - r.top }; };
   // Whoever is under a point of the window, with some room to spare, and more for the one the player already has
   function under({ x, y }) {
     const p = camera.toWorld(x, y), least = 30 / camera.scale;

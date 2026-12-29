@@ -7,6 +7,7 @@ import { boost, gives, TUNE } from '../rules/index.js';
 import { paintGround, clearing, dice, drawProp, flat, SKY, SOIL } from './scenery.js';
 import { patch, shade } from './soft.js';
 import { createLanes } from './lanes.js';
+import { screen } from '../core/screen.js';
 
 // ground: true for the whole landscape, 'clearing' for only where they fight, false for nothing
 // rings: whether each beast stands on the color of its side    over: draws something else on top of everything    under: and on the ground, at the feet of the beasts
@@ -99,7 +100,7 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
     if (a.side === 0 && a.raging) { const s = 0.6 * big; ctx.save(); ctx.translate(right + 21 * s, y); ctx.scale(s, s); plate(ctx, '', true); ctx.restore(); }
   }
 
-  const at = e => { const r = canvas.getBoundingClientRect(); return world.camera.toWorld(e.clientX - r.left, e.clientY - r.top); };
+  const at = e => { const r = screen.box(canvas), p = screen.at(e); return world.camera.toWorld(p.x - r.left, p.y - r.top); };
   return {
     board, fit,
     draw() {

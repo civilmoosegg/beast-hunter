@@ -3,6 +3,7 @@
 import { KINDS, ENOUGH, WILDS } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { icon, sign } from './icons.js';
+import { screen } from '../core/screen.js';
 
 const $ = id => document.getElementById(id), ALL = Object.keys(KINDS);
 
@@ -29,8 +30,8 @@ export function createFieldPanel({ portraits, journal, calm, on }) {
   function near(s, { x, y }) {
     const w = s.offsetWidth, h = s.offsetHeight, EDGE = 16, within = (v, size, all) => Math.max(EDGE, Math.min(all - size - EDGE, v));
     let left = x - w / 2, top = y - h;
-    if (top < 6) { top = 6; const free = x > innerWidth / 2 ? x - 46 - w : x + 46; if (within(free, w, innerWidth) === free) left = free; }
-    s.style.left = within(left, w, innerWidth) + 'px'; s.style.top = top + 'px';
+    if (top < 6) { top = 6; const free = x > screen.w / 2 ? x - 46 - w : x + 46; if (within(free, w, screen.w) === free) left = free; }
+    s.style.left = within(left, w, screen.w) + 'px'; s.style.top = top + 'px';
   }
 
   const panel = {
@@ -41,14 +42,14 @@ export function createFieldPanel({ portraits, journal, calm, on }) {
       if (!ms) return;
       const what = helps() ? [hold, tap, same][n - 1] : '', { top, bottom } = panel.insets(), three = n === 3 ? `<span class="three">${chip('', shape).repeat(WILDS.tokens)}</span>` : '';
       if (n === 3) { settle(); here = 0; chips(); }
-      s.className = at ? 'near' : ''; s.style.left = ''; s.style.top = `${(top + innerHeight - bottom) / 2}px`; s.style.setProperty('--ms', ms + 'ms'); s.innerHTML = `<div>${pips()}${three || what ? `<p>${three}${what ? `<span>${what}</span>` : ''}</p>` : ''}</div>`;
+      s.className = at ? 'near' : ''; s.style.left = ''; s.style.top = `${(top + screen.h - bottom) / 2}px`; s.style.setProperty('--ms', ms + 'ms'); s.innerHTML = `<div>${pips()}${three || what ? `<p>${three}${what ? `<span>${what}</span>` : ''}</p>` : ''}</div>`;
       void s.offsetWidth; s.hidden = false; if (at) near(s, at); panel.say(`${text.WILDS.steps[n - 1]}. ${what}`);
     },
     // The tokens leave the name of the step for the panel, one after another. land: each time one gets there
     deal(land) {
       settle(); here = 0; chips(0); const to = [...$('chips').children];
       $('step').querySelectorAll('.chip').forEach((c, i) => {
-        const a = c.getBoundingClientRect(), b = to[i].getBoundingClientRect(), e = c.cloneNode(true), x = b.left + b.width / 2 - a.left - a.width / 2, y = b.top + b.height / 2 - a.top - a.height / 2;
+        const a = screen.box(c), b = screen.box(to[i]), e = c.cloneNode(true), x = b.left + b.width / 2 - a.left - a.width / 2, y = b.top + b.height / 2 - a.top - a.height / 2;
         Object.assign(e.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' }); $('deal').append(e); c.style.visibility = 'hidden';
         const end = `translate(${x}px,${y}px) scale(${b.width / a.width || 1})`, way = calm() ? [{ transform: 'none' }, { transform: end }]
           : [{ transform: 'none', easing: 'ease-out' }, { transform: `translate(${x * 0.06}px,-30px) scale(1.35) rotate(-25deg)`, offset: 0.3, easing: 'cubic-bezier(.5,0,.85,.7)' }, { transform: end + ' rotate(360deg)' }];
@@ -93,7 +94,7 @@ export function createFieldPanel({ portraits, journal, calm, on }) {
     say(t) { $('said').textContent = t; },
     show(v) { $('field').hidden = !v; settle(); if (v) { nine(); ready = null; $('zap').innerHTML = `${icon('taze')}`; $('zap').setAttribute('aria-label', text.WILDS.taze); $('zap').title = text.TOOL.taze; $('reveal').textContent = text.WILDS.reveal; } },
     write() { if (!$('field').hidden) panel.show(true); },
-    insets() { return { top: $('nine').getBoundingClientRect().bottom + 4, bottom: innerHeight - $('watch').getBoundingClientRect().top + 6 }; },
+    insets() { return { top: screen.box($('nine')).bottom + 4, bottom: screen.h - screen.box($('watch')).top + 6 }; },
   };
   $('zap').onclick = () => on.arm(); $('chips').onclick = () => on.undo(); $('reveal').onclick = () => on.judge(); $('step').onpointerdown = () => on.skip();
   return panel;
