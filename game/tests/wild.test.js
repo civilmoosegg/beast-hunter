@@ -39,8 +39,12 @@ test('what has been caught and registered is remembered, and a broken memory doe
   const s = store(), j = createJournal(s), [a, b] = j.settle([{ kind: 'wary', side: 0 }, { kind: 'cheeky', side: 1 }]);
   assert.notEqual(a.key, b.key);
   j.note(a.key, 'watch'); j.note(a.key, 'watch'); j.note(a.key, 'bellow'); j.catch('nimble'); j.leave([b.key]);
-  const again = createJournal(s);
-  assert.deepEqual([again.caught, again.herd], [['nimble'], [{ key: a.key, kind: 'wary', side: 0, seen: ['watch', 'bellow'] }]]);
+  const again = createJournal(s), mine = { key: a.key, kind: 'wary', side: 0, seen: ['watch', 'bellow'] };
+  assert.deepEqual([again.caught, again.herd], [['nimble'], [mine]]);
+  // one that goes away with something registered is remembered, and comes back when one of its kind is missing. One with nothing isn't
+  const [c] = again.settle([{ kind: 'wary', side: 2 }]); again.part([a.key, c.key]); assert.deepEqual([again.herd, again.away.map(h => h.key)], [[], [a.key]]); assert.deepEqual(createJournal(s).away, [mine]);
+  assert.notEqual(again.settle([{ kind: 'wary', side: 1 }], () => false)[0].key, a.key, 'it came back too soon'); assert.notEqual(again.settle([{ kind: 'cheeky', side: 1 }])[0].key, a.key);
+  assert.deepEqual(again.settle([{ kind: 'wary', side: 1 }]), [{ ...mine, side: 1 }]); assert.deepEqual(again.away, []); again.leave(again.herd.map(h => h.key).filter(k => k !== a.key));
   assert.ok(![a.key, b.key].includes(again.settle([{ kind: 'wary', side: 0 }])[0].key), 'a key is never used twice');
   for (const bad of ['{', 'null', '{"caught":3,"herd":[null,{"key":"e1"}]}']) { const x = createJournal({ getItem: () => bad, setItem() { throw new Error('full'); } }); assert.deepEqual([x.caught, x.herd], [[], []]); x.catch('wary'); assert.ok(x.has('wary')); }
 });
@@ -74,7 +78,7 @@ async function roaming(caught, seed, beats, body) {
   for (const a of world.actors.values()) assert.ok(a.look === a.rig.looks.wild && a.side === 1 && !a.sure && !a.name);
 }
 const BISON = kindsOf('bison'), DOGS = kindsOf('dog');
-for (const [name, caught] of [['bison and prairie dogs', []], ['prairie dogs and vultures', BISON], ['bison and vultures', DOGS]]) for (const body of [true, false]) test(`everything in a beat is seen at once, and ends where the rules say: ${name}, body language ${body ? 'on' : 'off'}`, async () => { for (const seed of (process.env.SEEDS || '3,8').split(',').map(Number)) await roaming(caught, seed, 14, body); });
+for (const [name, caught] of [['nothing caught', []], ['the bison caught', BISON], ['the prairie dogs caught', DOGS]]) for (const body of [true, false]) test(`everything in a beat is seen at once, and ends where the rules say: ${name}, body language ${body ? 'on' : 'off'}`, async () => { for (const seed of (process.env.SEEDS || '3,8').split(',').map(Number)) await roaming(caught, seed, 14, body); });
 
 // A player with a pointer and nothing else. The panel only takes note of what it is told.
 function visit({ seed = 5, caught = [], s = store() } = {}) {
@@ -106,7 +110,7 @@ function visit({ seed = 5, caught = [], s = store() } = {}) {
 
 test('a beast is observed, identified with three behaviors, bet on, and caught for good', async () => {
   const v = visit(), one = v.here('restless')[0].key, mine = v.here('restless').map(h => h.key);
-  assert.equal(v.here().length, WILDS.each * WILDS.species);
+  assert.equal(v.here().length, WILDS.herd);
   await v.tap(one); await v.live(300); assert.equal(v.wild.gaze.on, false); assert.ok(v.has('nudge'), 'a tap isn\'t enough');
   assert.ok(await v.live(20000, () => v.wild.gaze.on, v.hold(one)), 'it was never observed');
   assert.ok(!v.world.get(one).sure, 'observing it already said what it is');
@@ -121,7 +125,7 @@ test('a beast is observed, identified with three behaviors, bet on, and caught f
   await v.live(60000, () => v.has('caught')); assert.ok(v.wild.field.beat <= beat + 1, 'time goes on while the answers come');
   assert.deepEqual(v.told.filter(x => x[0] === 'answer'), [['answer', 0, true], ['answer', 1, true], ['answer', 2, false]]);
   assert.ok(v.journal.has('restless') && createJournal(v.s).has('restless')); for (const k of [one, ...same]) assert.ok(!v.world.get(k) && !v.journal.who(k)); assert.ok(v.world.get(other) && !v.world.get(other).sure);
-  await v.live(60000, () => v.here().length === 20 && !v.wild.state.away.length); assert.equal(v.here().length, 20, 'others come in');
+  assert.ok(await v.live(12000, () => v.here().length === WILDS.herd && !v.wild.state.coming.length), 'nobody comes in their place');
   // one of a kind that has been caught is recognized at once, and nothing else has to be done
   const again = v.here('restless')[0]; if (again) { await v.go(again.key); await v.live(30000, () => v.world.get(again.key).sure, v.hold(again.key)); v.free(again.key); assert.ok(v.world.get(again.key).sure); await v.live(500); assert.equal(v.wild.mode, 'watch'); }
 });
@@ -152,14 +156,16 @@ test('the answers come at once, wherever everybody is, and then whatever they we
   }
 });
 
-test('a lost bet sends all four away, and they come back like any other with their cards kept', async () => {
+test('a lost bet sends all four away, others come at once, and the one with cards can come back with them', async () => {
   const v = visit({ seed: 9 }), one = v.here('wary')[0].key; await v.identify(one);
   const three = v.here().filter(h => h.kind !== 'wary').slice(0, 3).map(h => h.key); for (const k of three) await v.token(k);
-  v.wild.judge(); await v.live(60000, () => v.has('lost')); assert.ok(!v.journal.has('wary'));
+  const were = new Set(v.world.actors.keys()); v.wild.judge(); await v.live(60000, () => v.has('lost')); assert.ok(!v.journal.has('wary'));
+  assert.ok(await v.live(9000, () => [...v.world.actors.keys()].filter(k => !were.has(k) && v.wild.field.has(k)).length === 4), 'nobody comes in their place');
   await v.live(20000, () => [one, ...three].every(k => !v.world.get(k))); for (const k of [one, ...three]) assert.ok(!v.world.get(k), 'it stayed');
   assert.equal(v.journal.who(one).seen.length, ENOUGH);
-  await v.live(120000, () => !v.wild.state.away.length && [one, ...three].every(k => v.wild.field.has(k))); await v.live(3000);
-  for (const k of [one, ...three]) assert.ok(v.wild.field.has(k) && !v.world.get(k).sure && v.world.get(k).look === v.world.get(k).rig.looks.wild, 'it came back with its name on');
+  assert.deepEqual(v.journal.away.map(h => h.key), [one]); for (const k of three) assert.ok(!v.journal.who(k), 'one with nothing registered is remembered');
+  // it comes back in the place of another of its kind, on the next visit at the latest
+  v.journal.leave([v.here('wary')[0].key]); v.wild.leave(); v.wild.enter(); await v.live(500); assert.ok(v.wild.field.has(one) && v.here().length === WILDS.herd); assert.ok(!v.world.get(one).sure && v.world.get(one).look === v.world.get(one).rig.looks.wild, 'it came back with its name on');
   // it is known as soon as it is observed again
   await v.go(one); const from = v.told.length; await v.live(40000, () => v.wild.mode === 'bet', v.hold(one)); v.free(one); assert.equal(v.wild.mode, 'bet'); assert.ok(!v.told.slice(from).some(x => x[0] === 'cards' && x[3]), 'it had to be registered again');
 });
@@ -176,16 +182,25 @@ test('leaving in the middle of anything stops it, and coming back finds the same
   const v = visit({ seed: 4 }), one = v.here('cheeky')[0].key; await v.go(one); await v.live(9000, null, v.hold(one)); v.free(one);
   const before = v.journal.herd.map(h => h.key), seen = [...v.journal.who(one).seen];
   v.wild.leave(); assert.ok(!v.wild.active && !v.world.actors.size); await v.live(3000); v.wild.enter(); await v.live(4000);
-  assert.deepEqual(v.journal.herd.map(h => h.key), before); assert.deepEqual(v.journal.who(one).seen, seen); assert.equal(v.here().length, 20); assert.equal(v.wild.mode, 'watch');
+  assert.deepEqual(v.journal.herd.map(h => h.key), before); assert.deepEqual(v.journal.who(one).seen, seen); assert.equal(v.here().length, WILDS.herd); assert.equal(v.wild.mode, 'watch');
   // and they are alive: time goes on, and whoever was busy when the player left can be identified
   const { beat } = v.wild.field; await v.live(30000); assert.ok(v.wild.field.beat >= beat + 5, 'everybody is frozen'); await v.identify(one);
 });
 
-test('when a species is complete it leaves, and the next one comes', async () => {
-  const v = visit({ seed: 6, caught: ['restless', 'wary'] }), one = v.here('dominant')[0].key; await v.identify(one);
-  for (const h of v.here('dominant').filter(h => h.key !== one).slice(0, 3)) await v.token(h.key);
-  v.wild.judge(); await v.live(60000, () => v.has('caught')); await v.live(200000, () => v.here().length === 20 && !v.wild.state.away.length && v.here().every(h => KINDS[h.kind].species !== 'bison'));
-  assert.deepEqual([...new Set(v.here().map(h => KINDS[h.kind].species))].sort(), ['dog', 'vulture']); assert.equal(v.here().length, 20);
+test('some wander off and others come in, but nobody like the one that is observed, that ran out, or with something registered', async () => {
+  const v = visit({ seed: 6 }), like = kind => v.here(kind).map(h => h.key).sort(), one = v.here('territorial')[0].key, were = v.here().map(h => h.key);
+  const [mine] = v.here('cheeky'); v.journal.note(mine.key, 'taunt');
+  await v.go(one); await v.live(20000, () => v.wild.gaze.on, v.hold(one)); const same = like('territorial');
+  // holding on to it, without registering anything
+  const look = v.hold(one), stay = () => { const { mark } = v.wild.state; if (mark) mark.t = 1e9; else look(); };
+  await v.live(110000, null, stay); assert.deepEqual(like('territorial'), same, 'one like it went away, or came'); assert.equal(v.wild.gaze.key, one);
+  const gone = were.filter(k => !v.wild.field.has(k)); assert.ok(gone.length >= 6, `only ${gone.length} went away`); assert.ok(v.wild.field.has(mine.key), 'one with something registered went away');
+  assert.ok(Math.abs(v.here().length + v.wild.state.coming.length - WILDS.herd) <= 1); for (const k of gone) assert.ok(!v.journal.who(k));
+  v.free(one); await v.live(GAZE.last + 1000, () => !v.wild.gaze.key); assert.equal(v.wild.state.last, one); await v.live(100000, () => v.wild.field.beat % WILDS.every === WILDS.every - 1); assert.deepEqual(like('territorial'), same, 'one like the one that ran out went away');
+});
+
+test('nobody wanders off while the player bets, or whoever left couldn\'t be of that kind', async () => {
+  const v = visit({ seed: 13 }), one = v.here('thrower')[0].key; await v.identify(one); const were = v.here().map(h => h.key).sort(); await v.live(90000); assert.deepEqual(v.here().map(h => h.key).sort(), were);
 });
 
 test('nobody stands waiting for a long fight between others', async () => {

@@ -1,6 +1,6 @@
 // Runs the wild area: lets its beasts live, and turns what the player does with them into what the player knows. Observing, identifying and betting,
 // as docs/wild-area.md says. What the beasts do is decided in rules/field.js, and this never changes it.
-import { createField, missing, species, shows, KINDS, ENOUGH, WILDS } from './rules/index.js';
+import { createField, missing, wanderers, shows, KINDS, ENOUGH, WILDS } from './rules/index.js';
 import { createRoam } from './cues/roam.js';
 import { createGaze } from './core/gaze.js';
 import { Clock } from './core/clock.js';
@@ -22,7 +22,8 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   let mode = 'off';           // 'watch', 'named' for the moment after identifying one, 'bet', and 'judge' while the answers come
   let found = null;           // the key of the one that has just been identified
   let last = null;            // the one that was being observed until it ran out, until another one is
-  let tokens = [], mark = null, armed = false, away = [], extra = [], shown = null, asked = false;
+  let tokens = [], mark = null, armed = false, coming = [], going = [], shift = 0, extra = [], shown = null, asked = false;
+  const absent = new Map();   // since when those that went away have
   const kindOf = key => journal.who(key).kind, known = a => a.sure, subject = () => gaze.key ?? found;
   const roam = createRoam(world, { watched: subject });
   const beep = (name, power = 1) => sound.play(name, { power });
@@ -30,33 +31,39 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
 
   // --- who lives there ---
   const join = o => world.add({ key: o.key, kind: o.kind, side: 1, hex: o.pos });      // the side is the same for all of them, so nothing on the stage can tell their groups
-  // Whoever is missing is on its way, and a species with nothing left to catch goes, and makes room for the next
-  function refill() {
-    const now = species(journal.caught), over = journal.herd.filter(h => !now.includes(KINDS[h.kind].species)).map(h => h.key);
-    if (over.length) expel(over);
-    journal.settle(missing(journal.caught, journal.herd, rand)).forEach((h, i) => away.push({ key: h.key, at: field.beat + 1 + Math.floor(i / 2) }));
-  }
-  // Out of the field. forget: they never come back. Otherwise they do, looking like any other
-  function expel(keys, forget = true) {
-    const here = keys.filter(k => field.has(k));
-    field.leave(here); roam.play(here.map(key => ({ type: 'exit', key }))); away = away.filter(x => !keys.includes(x.key));
+  // Whoever is missing is on its way. Those that went away can be among them, once they have been away for a while
+  function refill() { coming.push(...journal.settle(missing(journal.caught, journal.herd, rand), key => !world.get(key) && !(field.beat - absent.get(key) < WILDS.away)).map(h => h.key)); }
+  // Out of the field, and others come at once. calm: it wanders off. Otherwise it runs
+  function expel(keys, calm = false) {
+    field.leave(keys); roam.play(keys.map(key => ({ type: 'exit', key, calm })));
     if (keys.includes(last)) last = null;
-    if (forget) journal.leave(keys); else away.push(...keys.map((key, i) => ({ key, at: field.beat + WILDS.away + i * 2 })));
+    for (const k of keys) absent.set(k, field.beat);
+    journal.part(keys); refill();
   }
+  // Some wander off now and then, one by one. Nobody of the kind the player is observing, or that ran out, or they would run out of others like it.
+  // And nobody with something registered. While the player bets nobody does, because whoever left couldn't be of that kind
+  const stays = h => h.seen.length > 0 || coming.includes(h.key) || [gaze.key, last].some(k => k && kindOf(k) === h.kind);
+  function drift() {
+    if (mode !== 'watch' || field.beat % 2) return;
+    if (field.beat >= shift) { shift = field.beat + WILDS.every; going = wanderers(journal.herd, stays, rand); }
+    const key = going.find(k => { const h = journal.who(k); return h && field.has(k) && !stays(h) && !field.out(k); });
+    if (key) { going = going.filter(k => k !== key); expel([key], true); }
+  }
+  // Those it could be alike, close to where the player is looking. While the player bets they are up to something, so there is something to compare
+  const alike = () => { const c = middle(true), { species } = KINDS[kindOf(found)]; return [...world.actors.values()].filter(a => a.key !== found && !a.sure && field.has(a.key) && KINDS[a.kind].species === species).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)).slice(0, 4).map(a => a.key); };
   function arrivals() {
-    const back = away.filter(x => x.at <= field.beat && !world.get(x.key)).slice(0, 3);
-    if (!back.length) return [];
-    away = away.filter(x => !back.includes(x));
-    return field.arrive(back.map(x => journal.who(x.key)).filter(Boolean)).map(o => { join(o).alpha = 0; return { type: 'enter', key: o.key, path: [o.pos] }; });
+    const back = coming.splice(0, 2);
+    return field.arrive(back.map(k => journal.who(k))).map(o => { join(o).alpha = 0; return { type: 'enter', key: o.key, path: [o.pos] }; });
   }
 
   // --- time goes by ---
-  const middle = () => { const { view } = camera, c = camera.toWorld(view.w / 2, view.top + (view.h - view.top - view.bottom) / 2); return [...world.actors.values()].sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]?.key; };
+  // whoever is closest to the middle of the window, or where that is
+  const middle = where => { const { view } = camera, c = camera.toWorld(view.w / 2, view.top + (view.h - view.top - view.bottom) / 2); return where ? c : [...world.actors.values()].sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]?.key; };
   async function live(mine) {
     let before = null;
     while (mine === turn) {
       if (mode === 'judge') { await clock.wait(40); continue; }
-      const come = arrivals(), events = [...extra.splice(0), ...come, ...field.step(...[subject()].filter(Boolean))];
+      drift(); const come = arrivals(), events = [...extra.splice(0), ...come, ...field.step(subject(), ...(mode === 'bet' ? alike() : []))];
       const now = roam.play(events, began);
       await Promise.all([before, clock.wait(BEAT), Promise.race([now, clock.wait(LONG)])]); before = now;
       for (const a of world.actors.values()) if (field.has(a.key) && roam.free(a.key)) { a.raging = field.raging(a.key); a.tazed = field.out(a.key); a.state = field.stance(a.key); }
@@ -121,7 +128,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     }
     camera.relax(); visitor.come();                                                       // and time goes on
     const who = [found, ...tokens.map(t => t.key)], won = right.length >= WILDS.right;
-    if (won) await take(kind, [found, ...right]); else { beep('lost', 0.8); visitor.feel(-1); panel.lost(); tokens = []; expel(who, false); }
+    if (won) await take(kind, [found, ...right]); else { beep('lost', 0.8); visitor.feel(-1); panel.lost(); tokens = []; expel(who); }
     tokens = []; found = null; signals.kind = null; visitor.go(); visitor.come(); mode = 'watch'; shown = null;
     if (won) refill();
     rest(2400);
@@ -222,24 +229,22 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
 
   const wild = {
     get active() { return mode !== 'off'; }, get mode() { return mode; }, get field() { return field; }, gaze, world, signals,
-    get state() { return { mode, found, mark, last, tokens: tokens.map(t => t.key), away: [...away] }; },      // for checking it, see tools/page.js
+    get state() { return { mode, found, mark, last, tokens: tokens.map(t => t.key), coming: [...coming], going: [...going] }; },      // for checking it, see tools/page.js
     // how much of a beast, or of a place, is heard: all of the one being observed, and little of the rest
     heeds: at => (at.key !== undefined && at.key === subject() ? 1 : !camera.sees(at.x, at.y) ? 0 : subject() ? 0.16 : 0.3),
     enter() {
       wild.leave(); turn++;
-      const caught = journal.caught, now = species(caught), gone = journal.herd.filter(h => !now.includes(KINDS[h.kind].species)).map(h => h.key);
-      if (gone.length) journal.leave(gone);
-      const more = missing(caught, journal.herd, rand); if (more.length) journal.settle(more);
+      const caught = journal.caught, more = missing(caught, journal.herd, rand); if (more.length) journal.settle(more);
       field = createField(journal.herd.map(({ key, kind, side }) => ({ key, kind, side })), { rand });
       world.clear(); clock.speed = SPEEDS[settings.get('speed')];
       for (const h of field.here) join(h);
-      mode = 'watch'; asked = caught.length > 0 || journal.herd.some(h => h.seen.length);
+      mode = 'watch'; shift = WILDS.every; asked = caught.length > 0 || journal.herd.some(h => h.seen.length);
       panel.show(true); panel.look(); stage.fit(); wild.refit(true);
       visitor.come(); live(turn);
     },
     leave() {
       if (mode === 'off') return;
-      turn++; mode = 'off'; world.clear(); show.reset(); roam.clear(); signals.clear(); gaze.drop(); points.clear(); press = pinch = mark = found = shown = last = null; tokens = []; away = []; extra = []; armed = false; panel.show(false);
+      turn++; mode = 'off'; world.clear(); show.reset(); roam.clear(); signals.clear(); gaze.drop(); points.clear(); press = pinch = mark = found = shown = last = null; tokens = []; coming = []; going = []; extra = []; absent.clear(); armed = false; panel.show(false);
     },
     // starts close enough to tell what they are doing, over the middle of the field
     refit(fresh = false) {

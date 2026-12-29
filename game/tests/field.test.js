@@ -1,32 +1,38 @@
 // The wild area: who lives there, what they do while nobody wins or loses, and how a beast gives itself away.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { KINDS, TRAITS, ENOUGH, TUNE, WILDS, createField, missing, species, kindsOf, shows, mapOf } from '../src/rules/index.js';
+import { KINDS, TRAITS, ENOUGH, TUNE, WILDS, createField, missing, wanderers, kindsOf, shows, mapOf } from '../src/rules/index.js';
 import { rng } from './helpers.js';
 
-const map = mapOf('wilds'), ALL = Object.keys(KINDS), CAUGHT = [[], ['restless'], kindsOf('bison'), [...kindsOf('bison'), ...kindsOf('dog')], ALL];
+const map = mapOf('wilds'), ALL = Object.keys(KINDS), SPECIES = [...new Set(ALL.map(k => KINDS[k].species))], CAUGHT = [[], ['restless'], kindsOf('bison'), [...kindsOf('bison'), ...kindsOf('dog')], ALL];
 const herd = (caught, rand) => missing(caught, [], rand).map((h, i) => ({ ...h, key: 'e' + i }));
 const field = (seed, caught = []) => { const rand = rng(seed), who = herd(caught, rand); return { who, rand, f: createField(who, { rand }) }; };
 const count = (list, k) => list.filter(h => h.kind === k).length;
 
-test('two species live there, three or four of each kind, in groups of the same size, until they have been caught', () => {
+test('every kind lives there, three or four of those there are to catch and fewer of the others, in groups of about the same size', () => {
   for (const caught of CAUGHT) for (let i = 0; i < 20; i++) {
-    const who = herd(caught, rng(i)), kinds = [...new Set(who.map(h => h.kind))];
-    assert.equal(who.length, WILDS.species * WILDS.each);
-    assert.deepEqual([...new Set(who.map(h => KINDS[h.kind].species))].sort(), species(caught).sort());
-    for (const k of kinds) assert.ok(count(who, k) >= WILDS.tokens && count(who, k) <= WILDS.tokens + 1, `${count(who, k)} of ${k}`);
+    const who = herd(caught, rng(i)), open = ALL.filter(k => !caught.includes(k));
+    assert.equal(who.length, WILDS.herd);
+    for (const k of ALL) assert.ok(open.includes(k) || !open.length ? count(who, k) >= WILDS.least && count(who, k) <= WILDS.most : count(who, k) >= WILDS.known, `${count(who, k)} of ${k}`);
     // while a kind is out there to catch, there are enough like it to be right, and enough unlike it to be wrong
-    for (const k of kinds) { const others = who.filter(h => h.kind !== k && KINDS[h.kind].species === KINDS[k].species).length; assert.ok(count(who, k) - 1 >= WILDS.right && others > WILDS.tokens); }
-    for (let g = 0; g < WILDS.groups; g++) assert.equal(who.filter(h => h.side === g).length, who.length / WILDS.groups);
+    for (const k of open) { const others = who.filter(h => h.kind !== k && KINDS[h.kind].species === KINDS[k].species).length; assert.ok(count(who, k) - 1 >= WILDS.right && others > WILDS.tokens); }
+    const sizes = Array.from({ length: WILDS.groups }, (_, g) => who.filter(h => h.side === g).length); assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 2, `groups of ${sizes}`);
   }
-  assert.deepEqual(species([]), ['bison', 'dog']); assert.deepEqual(species(kindsOf('bison')), ['dog', 'vulture']);
 });
 
-test('whoever is taken is replaced by the same kind, and nobody else comes', () => {
+test('some wander off, never those that can\'t, and enough of each kind are there again', () => {
+  for (const caught of CAUGHT) for (let i = 0; i < 30; i++) {
+    const rand = rng(i), who = herd(caught, rand), kind = who[i % who.length].kind, gone = wanderers(who, h => h.kind === kind, rand), left = who.filter(h => !gone.includes(h.key)), back = missing(caught, left, rand);
+    assert.equal(gone.length, Math.round(WILDS.herd * WILDS.wander)); assert.equal(back.length, gone.length); assert.equal(count(left, kind), count(who, kind));
+    for (const k of ALL) if (!caught.includes(k)) assert.ok(count([...left, ...back], k) >= WILDS.least);
+    assert.ok(new Set(back.map(h => h.kind)).size > 2, 'those that come in together are alike');
+  }
+});
+
+test('whoever is taken is replaced, and nobody else comes', () => {
   for (let i = 0; i < 60; i++) {
     const rand = rng(i), who = herd([], rand), gone = who.filter(h => rand() < 0.2), left = who.filter(h => !gone.includes(h)), more = missing([], left, rand);
-    assert.equal(more.length, gone.length);
-    for (const k of new Set(who.map(h => h.kind))) assert.ok(count([...left, ...more], k) >= WILDS.tokens);
+    assert.equal(more.length, gone.length); for (const k of ALL) assert.ok(count([...left, ...more], k) >= WILDS.tokens);
   }
 });
 
@@ -52,10 +58,10 @@ test('everybody is always somewhere, nobody shares a place on the ground, and no
 
 test('whoever is observed does three different things soon enough, whatever it is, and only what is in its nature', () => {
   for (const kind of ALL) {
-    const caught = CAUGHT.find(c => species(c).includes(KINDS[kind].species)), took = [];
+    const took = [];
     assert.ok(Object.keys(TRAITS[kind]).length >= ENOUGH);
     for (let i = 0; i < 40; i++) {
-      const { f, who } = field(i, caught), me = who.find(h => h.kind === kind).key, seen = new Set(); let b = 0;
+      const { f, who } = field(i, []), me = who.find(h => h.kind === kind).key, seen = new Set(); let b = 0;
       for (; seen.size < ENOUGH && b < 100; b++) for (const e of f.step(me)) { const t = shows(kind, me, e); if (t) seen.add(t); }
       took.push(b);
     }
@@ -69,7 +75,7 @@ test('no three things are the same for two kinds of a species', () => {
 });
 
 test('most of them are idle, each species in the same ways whatever they are, and none of it counts as something of theirs', () => {
-  const IDLE = ['stroll', 'hide', 'emerge', 'perch', 'up'], SPECIES = new Set(ALL.map(k => KINDS[k].species)), does = {}; let harsh = 0, beats = 0;
+  const IDLE = ['stroll', 'hide', 'emerge', 'perch', 'up'], does = {}; let harsh = 0, beats = 0;
   for (let i = 0; i < 30; i++) {
     const { f, who } = field(i, CAUGHT[i % 4 === 1 ? 2 : i % 4]);
     for (let b = 0; b < 60; b++) {

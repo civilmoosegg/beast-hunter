@@ -34,10 +34,12 @@ const WILD = {
   async flee(w, e) { const a = w.get(e.key), { gait, ms } = bolt(w, a, e.path.length); await along(w, a, e.path.map(w.spot), ms, gait); w.put(a, e.path.at(-1)); },
   // in from outside, and out for good
   async enter(w, e) { const a = w.get(e.key), to = w.spot(e.path[0]); Object.assign(a, outside(w, to)); a.px = a.x; a.py = a.y; a.alpha = 1; const { gait, ms } = bolt(w, a, 3); await along(w, a, [to], ms, gait); w.put(a, e.path[0]); },
+  // calm: it had been there long enough. Otherwise something scared it
   async exit(w, e) {
-    const a = w.get(e.key), to = outside(w, a), { gait, ms } = bolt(w, a, 1 + Math.hypot(to.x - a.x, to.y - a.y) / 100);
-    a.air = a.air && !a.load; a.load = null;
-    await along(w, a, [to], Math.min(2600, ms), gait); w.remove(e.key);
+    const a = w.get(e.key), to = outside(w, a), far = Math.hypot(to.x - a.x, to.y - a.y) / 100, bird = KINDS[a.kind].species === 'vulture', { gait, ms } = bolt(w, a, 1 + far);
+    a.load = null; a.state = null; if (bird && !a.air) await WILD.up(w, e);
+    if (e.calm) await along(w, a, [to], Math.min(9000, far * (bird ? 420 : 760)), 'walk'); else await along(w, a, [to], Math.min(2600, ms), gait);
+    w.remove(e.key);
   },
 };
 const sink = (w, a, to, ms) => { const from = a.sink; return w.clock.tween(ms, k => { a.sink = from + (to - from) * k; }); };

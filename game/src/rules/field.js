@@ -6,7 +6,9 @@ import { mapOf } from './map.js';
 import { table } from './round.js';
 
 export const WILDS = {
-  species: 2, each: 10,           // how many species at a time, and beasts of each
+  herd: 27,                       // how many beasts there are, of every species
+  least: 3, most: 4, known: 2,    // of each kind there is to catch, and of each one that has been caught
+  wander: 0.3, every: 30,         // this share of them wanders off, every so many beats, and others come
   groups: 4,                      // friends are the ones in the same group. Nothing says who is with whom
   awake: 0.1,                     // the share of them that is up to something, in turns. The rest are idle, so it isn't a battle
   near: 3,                        // and these many around the one the player observes always are, like the one itself
@@ -15,7 +17,7 @@ export const WILDS = {
   nerve: 2, flee: 3, spare: 4,    // hurt this many times it has had enough: it runs this far, and is left alone for this many beats
   nap: 3,                         // beats that a tazed one stays out
   recharge: 16,                   // beats until the ship can do it again
-  away: 8,                        // beats before those that ran away come back
+  away: 8,                        // beats before one that ran away can come back
   tokens: 3, right: 2,            // how many the player bets, and how many have to be right
   squad: TUNE.bring,              // kinds it takes to break a herd
 };
@@ -31,30 +33,21 @@ const IDLE = {
 const LOOKS = { eat: 'graze', sleep: 'asleep', stand: 'calm', wander: 'calm', hide: 'calm' };
 
 const shuffle = (list, rand) => { list = [...list]; return Array.from({ length: list.length }, () => list.splice(Math.floor(rand() * list.length), 1)[0]); };
-const ALL = [...new Set(Object.values(KINDS).map(k => k.species))].sort((a, b) => order(a) - order(b));
-function order(species) { return Object.values(KINDS).findIndex(k => k.species === species); }
 export const kindsOf = species => Object.keys(KINDS).filter(k => KINDS[k].species === species);
 
-// The species that live there now: the first ones that still have something to catch. Once there is nothing left, any of them.
-export function species(caught) {
-  const open = ALL.filter(s => kindsOf(s).some(k => !caught.includes(k)));
-  return [...open, ...ALL.filter(s => !open.includes(s))].slice(0, WILDS.species);
-}
 // Who has to come so the field is as it should be: [{ kind, side }]. have: who is there, or on their way back, as [{ kind, side }]
 export function missing(caught, have, rand) {
-  const out = [], size = Array.from({ length: WILDS.groups }, (_, side) => have.filter(h => h.side === side).length);
-  for (const s of species(caught)) {
-    const kinds = kindsOf(s), base = Math.floor(WILDS.each / kinds.length);
-    // three or four of each. The spare one goes to a kind that already has it, or to whoever is least known
-    const count = k => have.filter(h => h.kind === k).length, spare = kinds.find(k => count(k) > base) ?? shuffle(kinds.filter(k => !caught.includes(k)), rand)[0] ?? kinds[0];
-    for (const k of kinds) for (let n = count(k); n < base + (k === spare ? WILDS.each - base * kinds.length : 0); n++) {
-      // to the smallest group, and better if it has none of that kind
-      const same = side => [...have, ...out].filter(h => h.side === side && h.kind === k).length, side = size.map((_, i) => i).sort((a, b) => same(a) - same(b) || size[a] - size[b])[0];
-      size[side]++; out.push({ kind: k, side });
-    }
-  }
-  return out;
+  const out = [], all = () => [...have, ...out], kinds = Object.keys(KINDS), fresh = k => !caught.includes(k), done = !kinds.some(fresh), count = k => all().filter(h => h.kind === k).length;
+  // to the smallest group, and better if it has none of that kind
+  const add = kind => { const same = side => all().filter(h => h.side === side && h.kind === kind).length, size = side => all().filter(h => h.side === side).length; out.push({ kind, side: Array.from({ length: WILDS.groups }, (_, i) => i).sort((a, b) => same(a) - same(b) || size(a) - size(b))[0] }); };
+  for (const k of kinds) while (count(k) < (done || fresh(k) ? WILDS.least : WILDS.known)) add(k);
+  // and the rest, one more of those there are to catch, and then of any
+  const fewest = list => shuffle(list, rand).sort((a, b) => count(a) - count(b))[0];
+  while (all().length < WILDS.herd) add(fewest(kinds.filter(k => fresh(k) && count(k) < WILDS.most)) ?? fewest(kinds));
+  return shuffle(out, rand);      // or whoever comes in together would be alike
 }
+// Now and then some of them have been there long enough. stays(h): whether one can't go
+export const wanderers = (have, stays, rand) => shuffle(have.filter(h => !stays(h)), rand).slice(0, Math.round(have.length * WILDS.wander)).map(h => h.key);
 
 // herd: [{ key, kind, side }]. rand: chance comes from outside, so the same one always gives the same field
 export function createField(herd, { area = 'wilds', rand }) {
@@ -166,9 +159,10 @@ export function createField(herd, { area = 'wilds', rand }) {
     // what it is up to, for whoever measures it: one of IDLE, or nothing
     idle: key => active(key) ? null : moods.get(key)?.what ?? 'stand',
     raging: key => !!s.raging[key],
-    // One beat, and what happened in it. watched: whoever the player is looking at, as keys. They and the ones around them are up to something
-    step(...watched) {
-      after.clear(); close = new Set(watched.flatMap(around));
+    // One beat, and what happened in it. one: whoever the player observes, by its key. It and some of the ones around it are up to something.
+    // others: more that are
+    step(one, ...others) {
+      after.clear(); close = new Set([...around(one), ...others]);
       if (!t || t.R.beat >= TUNE.beats) begin();
       const { R, events, queue } = t;
       for (const u of queue) u.after = after.get(u.key);

@@ -10,6 +10,6 @@ export { newFight, resting, roundsLeft, canPlace, strolls, lanes, threatened } f
 export { playRound, opening } from './round.js';
 export { TOOLS, aims, says, acts, whole, usable } from './tools.js';
 export { TRAITS, ENOUGH, shows } from './traits.js';
-export { WILDS, createField, missing, species, kindsOf } from './field.js';
+export { WILDS, createField, missing, wanderers, kindsOf } from './field.js';
 export { reach } from './reach.js';
 export { demo } from './demos.js';
