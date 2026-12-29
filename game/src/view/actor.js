@@ -23,6 +23,8 @@ export class Actor {
     this.rest = rand(300, 1400);     // until the next fidget
     this.load = null;                // what it carries: a name from loads.js
     this.threat = null; this.missing = 0; this.tight = 0; this.worked = 0;
+    this.spends = false;             // it is using up what it had built up
+    this.turn = 0;                   // its place in the order, worn as a number until it acts. Never on a wild one
   }
   get dir() { return this.face; }
   mouth() { const m = this.rig.mouth; return { x: this.x + this.ox + m.x * this.face, y: this.y + this.oy + FOOT, z: m.z + this.z }; }

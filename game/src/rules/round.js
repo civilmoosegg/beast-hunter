@@ -7,7 +7,7 @@
 //   attack in place       always hits        stopped, and the attacker loses a beat       strike, bite, peck
 //   out of a burrow       always hits        goes under it, and leaves it as it was       a bite that starts in another burrow
 import { TUNE } from './tuning.js';
-import { KINDS, kindOf } from './kinds.js';
+import { KINDS, kindOf, boost } from './kinds.js';
 import { mapOf } from './map.js';
 import { GOALS } from './goals.js';
 import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
@@ -15,7 +15,6 @@ import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
 // mine: [{ id, pos }, ...], as many as TUNE.field says. In a demo, `still` keeps a beast from acting until that beat.
 export function playRound(s, mine) {
   const map = mapOf(s.area), { next, dist, solid } = map, events = [];
-  let wounds = 0;
 
   const unit = (key, kind, side, pos, w, still = 0) => ({
     key, kind, side, pos, w, still,
@@ -24,7 +23,6 @@ export function playRound(s, mine) {
     dazed: false, turned: false, quiet: false, loaded: false,
     taunted: null,    // whoever taunted it, until it answers
     fooled: false, mocked: false,      // it has been taunted, or has taunted somebody, this round
-    hurt: 0,          // when it was last hurt this round, 0 if it wasn't
     strikes: 0,       // how often it has attacked this round
   });
   const units = [...mine.map(m => unit(m.id, kindOf(m.id), 0, m.pos, undefined, m.still)), ...s.wild.map(w => unit(w.key, w.kind, 1, w.pos, w, w.still))];
@@ -71,11 +69,9 @@ export function playRound(s, mine) {
   // An attack reaches its target. Returns what the event should tell.
   // Running into one of its own counts just the same, and wins nothing.
   function hit(u, t, base, { line = false, below = false, hits = 1, steals = false } = {}) {
-    if (t.w) t.w.angry = true;
     if (t.brace && !line && !below) { u.dazed = true; return { dmg: 0, guard: 'held' }; }
     const dmg = damage(u, t, base, line), guard = t.brace && line ? 'broken' : undefined;
     if (guard) { t.brace = false; t.quiet = true; s.roar[t.side] = 0; }
-    t.hurt = ++wounds;
     const broke = lose(t.side, dmg), won = t.side === u.side ? 0 : steals ? dmg : hits;
     gain(u.side, won);
     return { dmg, gain: won, broke, ...(guard && { guard }) };
@@ -90,7 +86,6 @@ export function playRound(s, mine) {
       : SIDEWAYS.map(k => next[from][(dir + k) % 6]).find(free) ?? -1;
     if (to < 0) return null;
     t.evade = false; t.pos = to;
-    if (t.w) t.w.angry = true;
     return { key: t.key, from, to, burrow };
   }
 
@@ -122,7 +117,7 @@ export function playRound(s, mine) {
       if (p < 0) { end = 'edge'; break; }
       if (solid(p)) {
         const broke = lose(u.side, TUNE.crash);
-        u.dazed = true; u.hurt = ++wounds; bled = u; end = 'crash'; extra = { into: p, self: TUNE.crash, broke };
+        u.dazed = true; bled = u; end = 'crash'; extra = { into: p, self: TUNE.crash, broke };
         break;
       }
       const t = unitAt(p);
@@ -209,7 +204,7 @@ export function playRound(s, mine) {
   }
 
   // Everything a habit may use. Habits only talk to the round through this.
-  const R = { s, map, beat: 0, free, solid, within, wreck, cover, taunt, tunnel, drop, settle, foes, ally, nearest, gap, clearLine, landing, log, gain, damage, strike, charge, dive, walk, circle };
+  const R = { s, map, beat: 0, free, solid, within, wreck, cover, taunt, tunnel, drop, settle, foes, ally, nearest, gap, clearLine, landing, boost, log, gain, damage, strike, charge, dive, walk, circle };
 
   function act(u) {
     if (R.beat < u.still) return;

@@ -1,5 +1,5 @@
 // The symbols that stand in for words. Each one sits next to a label for whoever can't see it.
-import { BURST } from '../core/shapes.js';
+import { CLAWS } from '../core/shapes.js';
 
 const line = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`, solid = d => `<path d="${d}" fill="currentColor"/>`;
 const speaker = solid('M3.5 9v6H8l6 5V4L8 9z');
@@ -10,7 +10,7 @@ const DRAW = {
   settings: line('M3 7h8M18 7h3M3 17h3M13 17h8') + line('M14.5 4.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6zM9.5 14.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6z'),
   again: line('M20 12a8 8 0 11-2.4-5.7M20.5 3v4.6h-4.6'),
   past: line('M4 12a8 8 0 102.4-5.7M3.5 3v4.6h4.6M12 8v4.5l3 1.8'),
-  hit: solid(BURST),
+  hit: solid(CLAWS),
   rest: solid('M20.5 14.8A9 9 0 019.2 3.5a9 9 0 1011.3 11.3z'),
   yes: line('M4.5 12.5l5 5L20 6.5'), no: line('M6 6l12 12M18 6L6 18'),
   to: line('M4 12h15M13.5 6.5L19 12l-5.5 5.5'),

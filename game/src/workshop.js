@@ -35,7 +35,7 @@ const MOMENTS = {
   'Slam into tree': { e: hit({ path: row(2, 3, 4), push: undefined, slam: 2, against: at(6, 1), dmg: 6 }), foe: at(5, 1), only: ['restless'] },
   'Break the other side': { e: hit({ dmg: 9, broke: true }), only: ['restless'] },
   'Work up on the boulder': { me: at(3, 3), e: { type: 'horn', into: at(4, 3), worked: 1 }, only: ['dominant'] },
-  'Work up anywhere': { e: { type: 'horn', worked: 1 }, only: ['dominant'] },
+  'Work up on a tree': { me: at(5, 1), foe: at(3, 4), e: { type: 'horn', into: at(6, 1), worked: 2 }, only: ['dominant'] },
   'Strike': { me: at(3, 1), e: { type: 'strike', target: 'foe', dmg: 8, gain: 1 }, at: 'restless', only: ['dominant'] },
   'Strike, blocked': { me: at(3, 1), e: { type: 'strike', target: 'foe', dmg: 0, guard: 'held' }, at: 'wary', only: ['dominant'] },
   'Bellow, stronger hits': { e: { type: 'bellow', roar: 2 }, only: ['wary'] },

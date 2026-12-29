@@ -8,7 +8,7 @@ import { playback } from '../src/cues/index.js';
 
 const map = mapOf('clearing'), settings = { get: k => k === 'body', calm: () => true }, sound = { play() {}, hush() {} }, hud = { beat() {}, tell() {}, bravery() {}, broke() {}, might() {} };
 // what each one is brought for. A new beast needs its line here, and its board in rules/demos.js
-const THING = { restless: ['charge', 'run'], wary: ['watch', 'bellow'], dominant: ['horn', 'strike'], finisher: ['fly', 'dive'], scavenger: ['peck'], thrower: ['rise', 'drop', 'land'], nimble: ['nip'], territorial: ['chatter', 'nip'], cheeky: ['taunt'] };
+const THING = { restless: ['charge', 'run'], wary: ['watch', 'bellow'], dominant: ['horn', 'strike'], finisher: ['fly', 'dive'], scavenger: ['fly', 'peck'], thrower: ['rise', 'drop', 'land'], nimble: ['nip'], territorial: ['chatter', 'nip'], cheeky: ['taunt'] };
 
 test('every beast has a demo in which it does what it is brought for, and nothing gets in the way', () => {
   for (const kind of Object.keys(KINDS)) {
@@ -25,11 +25,21 @@ test('the parts that depend on somebody else are in them too', () => {
   has('wary', e => e.type === 'strike' && e.guard === 'held');              // it stops an attack
   has('wary', e => e.type === 'bellow' && e.roar);                          // and makes its friend stronger
   has('scavenger', e => e.type === 'charge' && e.end === 'hit');            // it joins somebody else's hit
+  has('scavenger', e => e.type === 'nip' && e.dmg);                         // whoever it is
+  has('dominant', e => e.type === 'strike' && e.dmg > TUNE.strike);         // what it built up is in its strike
   has('nimble', e => e.type === 'nip' && e.path);                           // it dashes at the one close by
   has('nimble', e => e.type === 'nip' && e.out !== undefined);              // and comes up beside the other one
   has('territorial', e => e.type === 'nip' && e.out !== undefined);         // it comes out of another one
   has('cheeky', e => e.type === 'charge' && e.end === 'crash');             // the charge ends in a tree
   has('finisher', e => e.type === 'dive' && e.broke);
+});
+
+test('the scavenger never starts it: alone beside an enemy it does nothing, and it only snatches right after a friend hits', () => {
+  const { events, star, cast } = demo('scavenger'), foe = cast.find(c => c.side === 1), me = cast.find(c => c.key === star);
+  assert.equal(map.dist(me.hex, foe.hex), 1);
+  assert.deepEqual([events[0].key, events[0].type], [star, 'fly']);
+  events.forEach((e, i) => { if (e.type === 'peck') { assert.ok(events[i - 1].dmg && events[i - 1].key !== star); assert.equal(e.gain, e.dmg); assert.ok(e.gain > 0); } });
+  assert.equal(events.filter(e => e.type === 'peck').length, 2);
 });
 
 test('a demo takes a few seconds, and ends where the rules say', async () => {

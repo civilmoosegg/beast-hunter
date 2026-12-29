@@ -16,6 +16,7 @@ export function createDemo(canvas) {
   function set(d) {
     world.clear();
     for (const c of d.cast) { const a = world.add(c); a.missing = 1 - d.before.pool[1 - c.side] / TUNE.max[1 - c.side]; a.rest = 1e9; }
+    world.dials.shows = (side, at) => side === 1 || (d.keeps && at?.key === d.star);      // what it wins for you, if that is what it is brought for
     const xs = d.frame.map(p => world.spot(p).x), ys = d.frame.map(p => world.spot(p).y);
     world.camera.bounds = { left: Math.min(...xs) - 98, right: Math.max(...xs) + 98, top: Math.min(...ys) - 150, bottom: Math.max(...ys) + 52 };
   }
@@ -25,7 +26,7 @@ export function createDemo(canvas) {
     for (let n = 0; n < times; n++) {
       set(d); canvas.classList.remove('out');
       stage.board.outlook = d.aim && { from: d.aim.from, lines: [d.aim.line], range: [], spots: [] };
-      await clock.wait(d.aim ? 850 : 450);
+      await clock.wait(d.aim ? 850 : d.keeps ? 800 : 450);
       stage.board.outlook = null;
       await playback(world, HUD, d.events, d.before);
       await clock.wait(650);

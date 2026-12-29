@@ -8,8 +8,8 @@ const R = 28, COUNT = 320, HOLD = 1050, FADE = 220, SHATTER = 430, REFILL = 480;
 const INK = '#2a150b', COLOR = ['#f3b62f', '#ff6a45'], HOT = '#dd3516';
 
 // max and breaks: one number per side. sides: the ones that are shown. least: how small a dial may look, in pixels from its center.
-// spare: how far past the bounds a number may go
-export function createDials({ camera, max, breaks, sides = [0, 1], least = 21, spare = 30 }) {
+// spare: how far past the bounds a number may go    alone: there are no bars on top, so the dial also says when a side breaks
+export function createDials({ camera, max, breaks, sides = [0, 1], least = 21, spare = 30, alone = false }) {
   const make = side => ({ side, at: null, age: 1e9, from: max[side], to: max[side], shown: max[side], ghost: max[side], text: '', size: 1, dir: 1, burst: null, out: 0, next: null });
   let dials = [make(0), make(1)];
 
@@ -21,6 +21,7 @@ export function createDials({ camera, max, breaks, sides = [0, 1], least = 21, s
   const visible = d => d.at && (d.burst ?? d.age) < life(d) + FADE;
 
   return {
+    shows: side => sides.includes(side),       // (side, at) => whether a dial is drawn there
     // at: a beast, or a place { x, y }. delay: wait for the particles to arrive
     show(side, at, { delay = 0, ...o }) {
       const d = dials[side];
@@ -28,7 +29,7 @@ export function createDials({ camera, max, breaks, sides = [0, 1], least = 21, s
       if (delay) d.next = { at, ...o, delay }; else begin(d, { at, ...o });
     },
     // the dial shatters, and fills up again to where the side recovers
-    burst(side, at, { to, out }) { const d = dials[side]; Object.assign(d, { at, from: 0, to, burst: 0, out, text: '', size: 1.15 }); },
+    burst(side, at, { to, out }) { if (!alone) return; const d = dials[side]; Object.assign(d, { at, from: 0, to, burst: 0, out, text: '', size: 1.15 }); },
     clear() { dials = [make(0), make(1)]; },
 
     update(dt) {
@@ -40,14 +41,15 @@ export function createDials({ camera, max, breaks, sides = [0, 1], least = 21, s
           d.shown = d.ghost = d.to * ease.both(clamp((d.burst - SHATTER) / REFILL));
         } else {
           d.shown = mix(d.from, d.to, ease.out(clamp(d.age / COUNT)));
-          d.ghost = mix(d.from, d.to, ease.both(clamp((d.age - COUNT) / 380)));    // what was just lost stays white for a moment
+          // what was just lost stays white for a moment, and so does what is won before it fills up
+          if (d.to > d.from) { d.ghost = d.to; d.shown = mix(d.from, d.to, ease.both(clamp((d.age - 260) / 420))); } else d.ghost = mix(d.from, d.to, ease.both(clamp((d.age - COUNT) / 380)));
         }
       }
     },
 
     draw(ctx) {
       const big = readable(camera.scale, R, least), bounds = camera.bounds;
-      const list = dials.filter(d => sides.includes(d.side) && visible(d)).map(d => {
+      const list = dials.filter(d => visible(d) && this.shows(d.side, d.at)).map(d => {
         const a = d.at, f = a.foot ? a.foot() : a, r = R * big * d.size;
         const lift = a.rig ? a.z + a.rig.tall + 12 : 30;
         return { d, r, x: clamp(f.x, bounds.left + r + 8, bounds.right - r - 8), y: Math.max(bounds.top + r + 8, f.y - lift - r) };

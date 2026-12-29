@@ -165,3 +165,14 @@ Newest at the bottom.
 - To break the herd is "doblegar", the brace is "guardia" and the cheeky one is "burlón". The other words the game always uses are at the top of `game/src/text/es.js`.
 - The bars say "Ellos" and not "Manada", because on a phone the longer word covered the number.
 - Longer words uncovered two things that also happened in English: a word over a beast at the edge of a phone was cut off, and in the list of the last round a long outcome ran over the picture. Both are fixed.
+
+## 2026-12-29
+
+**37. What the first playtesters didn't understand.** Six things, and most were signs that looked like something else.
+- **Hitting harder looked like winning bravery:** both were a yellow number over a beast, and a bellow sent the same particles for either. Hitting harder is now a red plate with claw marks, everywhere, and nothing flies. Bravery won uses the same dial as bravery lost, at the same size.
+- **A break looked like it happened to one beast,** because the dial shattered over whoever was hit. The sign is now on that side's bar, and all of them reel at once with the whole map in view.
+- **The order was a mystery.** On the first beat your beasts wear 1, 2 and 3 until they act, and yours don't move at the same time then. Wild ones have no number: the order comes from what a beast is, so it would name it.
+- **The dots on a card didn't say what they counted.** They end in a moon now, the same one a resting beast shows: two dots and a moon, one dot and a moon, and then the moon.
+- **The scavenger looked like it attacked.** Its demo starts right beside an enemy, where it does nothing. Then two different friends hit, and it joins both times. It is the only demo that shows your own dial, because what it takes is yours.
+- **The dominant one looked arbitrary.** It went to the boulder, but also worked itself up anywhere when it felt challenged. Now there is one rule: it goes for whatever is closer, an enemy or something solid, and the enemy on a tie. It works itself up beside any tree or the boulder and nowhere else, and gains 2 each time instead of 1, so its strike goes from 3 to 7.
+- That made the wild one much stronger, because it starts next to a tree: a regular fight fell from 71% to 50%. Wild beasts hit for 3 more instead of 4, and it is 64% now. The herd with two dominant ones and a wary one went from 85% to 67%.

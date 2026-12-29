@@ -22,11 +22,11 @@ Every bison shares the same body. What changes is the behavior driving it.
 - **Answer:** charge it early. Every bellow makes the others more dangerous.
 
 ### C. Dominant
-- When left alone, it works itself up on the boulder.
-- When attacked or crowded, it works itself up right there.
-- When worked up, it walks to whoever has fought the least and strikes in place.
-- **Tell:** horning the boulder, or pawing the ground.
-- **Answer:** a brace. Or stay out of its reach, because it is slow.
+- When a tree or the boulder is closer than any enemy, it goes there and works itself up. It can't do that anywhere else.
+- When an enemy is as close or closer, it goes for them and strikes in place.
+- When it has worked itself up twice, it hunts whoever has fought the least.
+- **Tell:** horning a tree or the boulder.
+- **Answer:** a brace. Or get close to it early: it strikes at once, but for much less than when it is left alone.
 
 ## On your side
 
@@ -34,4 +34,4 @@ They do exactly the same.
 
 - **Restless:** steady damage, whether you like it or not. It opens braces.
 - **Wary:** makes the others decisive. It also raises the point from which a finisher breaks the herd.
-- **Dominant:** the heaviest single hit, for beasts that evade.
+- **Dominant:** the heaviest single hit, for beasts that evade. Beside a tree or the boulder, and with nobody near, it more than doubles its strike in two beats.

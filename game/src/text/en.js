@@ -15,9 +15,9 @@ const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
   restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one.',
   wary: 'Never attacks. Bellows to heal you when you are low, and to strengthen every hit when you are not. Has a brace.',
-  dominant: 'Works itself up, then hunts whoever has fought the least and strikes. Slow and heavy.',
+  dominant: 'Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on, which makes its next strike much harder. Worked up twice, it hunts whoever has fought the least.',
   finisher: `Circles out of reach. From beat ${TUNE.hunt} on it dives as soon as that breaks the herd, for up to ${TUNE.dive}. If it never could, it dives on the last beat, for ${TUNE.graze}.`,
-  scavenger: 'Hovers low, within reach. When something near it gets hurt, it adds a hit, and you win what it takes.',
+  scavenger: 'Never starts anything. Hovers low, within reach, and whenever something near it gets hurt it adds a hit. You win the bravery it takes.',
   thrower: 'Takes off beside a tree or the boulder, throws a beat later at whoever is bracing or else the closest, and lands beside one again. Placed beside one, it throws twice.',
   nimble: 'Once a round, it comes up from a burrow beside whoever has fought the least and bites, which no brace stops. Or it drops into one to dodge a charge. Otherwise it dashes in a short straight line and bites. Fragile.',
   territorial: 'Bites whoever stands next to any burrow. While nobody does, its next bite grows. Fragile.',
@@ -27,7 +27,7 @@ export const ABOUT = {
 export const PLACE = {
   restless: 'Restless: charges in a line at the closest target inside the border.',
   wary: 'Wary: place it close to a friend, or it spends its first beats walking there.',
-  dominant: 'Dominant: best on a marked hex, beside the boulder. It strikes inside the border.',
+  dominant: 'Dominant: best on a marked hex, beside a tree or the boulder, where it works itself up. It strikes inside the border.',
   finisher: 'Finisher: circles above the herd, and can dive on any of them. It has no best place.',
   scavenger: 'Scavenger: adds a hit whenever something is hurt inside the border.',
   nimble: 'Nimble: bites anyone inside the border right away. Farther than that, it runs closer first.',
@@ -38,7 +38,7 @@ export const PLACE = {
 export const NEXT = { territorial: n => `Next bite +${n}`, dominant: n => `Next strike +${n}` };
 export const MIGHT = n => `Every hit +${n}`;
 // how many more rounds in a row a beast can play
-export const LEFT = n => (n === 0 ? 'Resting' : `${n} ${n === 1 ? 'round' : 'rounds'} left`);
+export const LEFT = n => (n === 0 ? 'Resting' : `${n} more ${n === 1 ? 'round' : 'rounds'}, then rests`);
 
 // --- wild ones: a letter, and what the player thinks it is ---
 export const GUESS = kind => `${SHORT[kind].toLowerCase()}?`;
@@ -71,7 +71,7 @@ export const UI = {
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
   settings: 'Settings', language: 'Language', speed: 'Speed', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
   you: 'You', herd: 'Herd', last: 'Last round', result: 'Result', which: 'Which one?',
-  pick: 'Pick', fight: 'Fight', begin: 'Start the fight', start: 'Start', round: 'Start round', again: 'Again', squad: 'Change squad',
+  pick: 'Pick', fight: 'Fight', begin: 'Start the fight', start: 'Start', round: 'Start round', again: 'Again', squad: 'Change squad', broken: 'Broken!',
 };
 export const SPEED = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
 export const MUTE = { on: 'Sound on', off: 'Sound off' };
@@ -83,7 +83,7 @@ export const RESULT = { won: 'Herd broken!', lost: 'You were broken', left: 'Out
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
   charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', bellow: 'Bellow!', taunt: 'Taunt!',
-  dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!', broken: 'Broken!',
+  dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!',
 };
 export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', recover: 'Recover' };
 export const CAME = { dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
@@ -110,6 +110,6 @@ export function sentence(e, area = 'plains') {
   const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at' }[e.type];
   if (verb) return e.guard === 'held' ? `${who} ${verb}, but ${at} braces and stops it.` : `${who} ${verb} ${at}${hit}${e.type === 'peck' ? ` It keeps ${e.gain}.` : ''}${end}`;
   if (e.type === 'bellow') return e.heal === undefined ? `${who} bellows. Its side hits ${e.roar} harder.` : `${who} bellows and heals its side: +${e.heal}.`;
-  const does = { horn: e.into === undefined ? 'paws the ground and gets worked up' : 'horns the boulder and gets worked up', chatter: 'calls out and gets worked up', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];
+  const does = { horn: `horns the ${e.into === mapOf(area).boulder ? 'boulder' : 'tree'} and gets worked up`, chatter: 'calls out and gets worked up', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];
   return does ? `${who} ${does}.` : '';
 }

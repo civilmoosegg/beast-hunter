@@ -26,7 +26,7 @@ test('what the map shows is the same whatever the wild beasts are', () => {
     const shown = all(before, mine), s = structuredClone(before);
     for (const h of herds) { s.wild.forEach((w, i) => { w.kind = h[i]; }); assert.deepEqual(all(s, mine), shown); }
     // what a wild beast has been through doesn't show either
-    s.wild.forEach(w => { w.angry = !w.angry; s.worked[w.key] = 3; });
+    s.wild.forEach(w => { s.worked[w.key] = 3; });
     assert.deepEqual(all(s, mine), shown);
   }
 });
@@ -61,7 +61,7 @@ for (const [kind, by] of Object.entries(BY)) test(`the border of a ${kind} one i
   assert.ok(inside > 40 && outside > 40, `${inside} inside, ${outside} outside`);
 });
 
-test('beside the boulder, a dominant one works itself up at once', () => {
+test('on its marked hexes, a dominant one works itself up at once', () => {
   const s = newFight(['wary', 'wary', 'wary'], ['d']);
   for (const pos of reach(s, 'd', []).spots) assert.equal(playRound(structuredClone(s), [{ id: 'd', pos }]).find(e => e.key === 'd').type, 'horn');
 });

@@ -93,14 +93,15 @@ function solidHit(w, hex, dir, power) {
   w.camera.shake(0.3 + 0.45 * power);
 }
 
+// It is the whole side that breaks, not whoever was hit: all of them reel together, in view, and the sign is on that side's bar.
 async function breaks(w, tally, who, e) {
   const { side } = who;
   await w.clock.wait(140);
+  w.camera.relax();
   tally.burst(side, who, e);
   w.sound.hush(1900); w.play('break', null, { power: 1 });
   w.clock.slow(0.38, 900); w.camera.shake(0.5);
-  for (const a of w.side(side)) { w.perform(a, 'stagger', { wait: false }); const f = a.foot(); w.fx.ring(f.x, f.y, { size: 96, color: '#dd3516', life: 700, width: 9 }); }
-  w.say(who, text.SAY.broken, 'hurt', -56);
+  for (const a of w.side(side)) { a.flash = 1; w.perform(a, 'stagger', { wait: false }); const f = a.foot(); w.fx.ring(f.x, f.y, { size: 96, color: '#dd3516', life: 700, width: 9 }); }
   await w.clock.wait(1050);
 }
 
@@ -245,12 +246,13 @@ function burst(w, what, at, power) {
 // In place, and heavy: it closes in, and hits at the moment its movement says so.
 async function strike(w, e, hud, tally) {
   const a = w.get(e.key), t = w.get(e.target), clip = bodyOf(a.kind, w.settings.get('body')).shown.clips.smash, home = { x: a.x, y: a.y }, near = toward(home, t, 0.4);
-  a.state = null; a.turnTo(t.x);
+  a.state = null; a.spends = true; a.turnTo(t.x);
   w.camera.look(t.x, t.y, 1.05);
   w.say(a, text.SAY.strike); plant(w, t, e);
   w.perform(a, 'smash', { wait: false });
   await w.clock.tween(clip.ms * clip.hit, k => Object.assign(a, toward(home, near, k * k)));
   await (e.guard === 'held' ? stopped(w, hud, a, t) : impact(w, hud, tally, a, t, e));
+  a.worked = 0; a.spends = false;
   await w.clock.tween(300, k => Object.assign(a, toward(near, home, k)));
   w.put(a, a.hex);
   if (e.broke) await breaks(w, tally, t, e);
@@ -261,7 +263,7 @@ async function strike(w, e, hud, tally) {
 // In place, and quick: two bites. With `out`, it comes out of another burrow first. With `path`, it dashes up to its target.
 async function nip(w, e, hud, tally) {
   const a = w.get(e.key), t = w.get(e.target), held = e.guard === 'held', bites = held ? 1 : 2;
-  a.state = null;
+  a.state = null; a.spends = true;
   w.camera.look(t.x, t.y, 1.05);
   if (e.out !== undefined) await tunnel(w, a, e.out);
   a.turnTo(t.x); plant(w, t, e);
@@ -281,6 +283,7 @@ async function nip(w, e, hud, tally) {
     await w.clock.tween(120, k => { Object.assign(a, toward(near, home, k)); a.z = hump(k) * 8; });
     a.z = 0;
   }
+  a.worked = 0; a.spends = false;
   if (e.broke) await breaks(w, tally, t, e);
   await w.clock.wait(260);
   w.camera.relax();
@@ -310,33 +313,38 @@ async function peck(w, e, hud, tally) {
 async function horn(w, e, hud) {
   const a = w.get(e.key);
   a.state = null;
-  if (e.into === undefined) { a.face = a.threat > a.x ? 1 : -1; w.power(a, e.worked, a.side === 0); hud.tell(); return w.perform(a, 'windup'); }     // paws the ground instead
-  const rock = w.props.at(e.into), clip = bodyOf(a.kind, w.settings.get('body')).shown.clips.horn, home = { x: a.x, y: a.y };
+  const rock = w.props.at(e.into), tree = rock.kind === 'tree', clip = bodyOf(a.kind, w.settings.get('body')).shown.clips.horn, home = { x: a.x, y: a.y };
   a.turnTo(rock.x);
-  w.power(a, e.worked, a.side === 0); hud.tell();
-  // leans its horns into the stone, and chips fly at every scrape
-  const near = toward(home, rock, 0.24), chip = () => { rock.jolt = 0.5; rock.dir = a.face; w.fx.chips((a.x + rock.x) / 2, (a.y + rock.y) / 2 + 14, { n: 6, power: 0.45, z: 34 }); };
+  hud.tell();
+  // leans its horns into it, and chips or leaves fly at every scrape. Each time leaves it hitting harder
+  const near = toward(home, rock, 0.24), chip = () => { rock.jolt = 0.5; rock.dir = a.face; if (tree) { w.play('crack', rock, { power: 0.3 }); w.fx.leaves(rock.x, rock.y + 10, { n: 6, power: 0.5, z: 72 }); } else w.fx.chips((a.x + rock.x) / 2, (a.y + rock.y) / 2 + 14, { n: 6, power: 0.45, z: 34 }); };
   await w.clock.tween(160, k => Object.assign(a, toward(home, near, k)));
   w.perform(a, 'horn', { wait: false });
   const touches = (clip.marks || []).filter(m => m.touch);
   for (const m of touches.length ? touches : [{ at: 0.3 }]) w.clock.wait(m.at * clip.ms).then(chip);
-  await w.clock.wait(clip.ms);
+  await w.clock.wait(clip.ms * 0.72);
+  w.fury(a, e.worked); a.worked = e.worked;
+  await w.clock.wait(clip.ms * 0.28);
   await w.clock.tween(180, k => Object.assign(a, toward(near, home, k)));
   w.put(a, a.hex);
 }
 
-async function chatter(w, e) { const a = w.get(e.key); a.state = null; w.power(a, e.worked, a.side === 0); await w.perform(a, 'chatter'); }
+async function chatter(w, e) { const a = w.get(e.key); a.state = null; w.fury(a, e.worked); a.worked = e.worked; await w.perform(a, 'chatter'); }
 
 async function bellow(w, e, hud, tally) {
-  const a = w.get(e.key), friends = w.allies(a), color = e.heal ? '#ffe27a' : '#ffb35c';
+  const a = w.get(e.key), friends = w.allies(a), color = '#ffe27a';
   relax(a);
   w.say(a, text.SAY.bellow); hud.tell();
   await w.perform(a, 'bellow');
   if (!friends.length) return;
+  if (!e.heal) {      // no bravery changes hands, so nothing flies: they are the ones that change
+    for (const f of friends) { w.power(f, e.roar); w.perform(f, 'arrive', { wait: false }); }
+    return w.clock.wait(620);
+  }
   for (const f of friends) w.fx.motes(a.foot(), f, { n: 5, color });        // the others take heart
   await w.clock.wait(380);
-  for (const x of friends) { const f = x.foot(); w.fx.ring(f.x, f.y, { color, size: 56 }); if (!e.heal) w.power(x, e.roar); }
-  if (e.heal) tally.gain(e.side, friends[0], e.pool[e.side]);
+  for (const x of friends) { const f = x.foot(); w.fx.ring(f.x, f.y, { color, size: 56 }); }
+  tally.gain(e.side, friends[0], e.pool[e.side]);
   await Promise.all(friends.map(f => w.perform(f, 'recover')));
 }
 

@@ -2,6 +2,8 @@
 import { TAU } from '../core/math.js';
 import { readable } from './layout.js';
 import { createOutlook } from './outlook.js';
+import { plate, turn } from './badges.js';
+import { boost } from '../rules/index.js';
 import { paintGround, tiles, drawProp, flat, trace, SKY, SOIL } from './scenery.js';
 
 // ground: true for the whole landscape, 'tiles' for only the hexes, false for nothing
@@ -44,12 +46,25 @@ export function createStage(canvas, world, { ground = true } = {}) {
     ctx.restore();
   }
   function label(a) {
-    const text = a.label && a.side === 0 && a.worked ? `${a.label} +${a.worked}` : a.label;     // only yours: on a wild one it would say who it is
-    if (!text || a.sink > 0.5 || !world.settings.get('words')) return;
-    const f = a.foot();
-    const size = 17 * readable(world.camera.scale, 17, 12), x = f.x - a.ox, y = f.y - a.oy + 21;
-    ctx.font = `800 ${size}px Archivo, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    ctx.lineWidth = size * 0.3; ctx.strokeStyle = '#2a150b'; ctx.globalAlpha = Math.min(1, a.alpha * 1.8); ctx.strokeText(text, x, y); ctx.fillStyle = '#fff'; ctx.fillText(text, x, y); ctx.globalAlpha = 1;
+    if (a.sink > 0.5) return;
+    const f = a.foot(), text = world.settings.get('words') && a.label, big = readable(world.camera.scale, 17, 12), size = 17 * big, x = f.x - a.ox, y = f.y - a.oy + 21;
+    let end = null;
+    if (text) {
+      ctx.font = `800 ${size}px Archivo, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      ctx.lineWidth = size * 0.3; ctx.strokeStyle = '#2a150b'; ctx.globalAlpha = Math.min(1, a.alpha * 1.8); ctx.strokeText(text, x, y); ctx.fillStyle = '#fff'; ctx.fillText(text, x, y); ctx.globalAlpha = 1;
+      end = x + ctx.measureText(text).width / 2;
+    }
+    // how much harder it hits next. Only yours: on a wild one it would say who it is
+    if (a.side === 0 && a.worked) {
+      const k = 0.6 * big * (a.spends ? 1.5 : 1);
+      ctx.save(); ctx.translate(end === null ? x : end + 30 * k + 10, y); ctx.scale(k, k); plate(ctx, '+' + boost(a.kind, a.worked)); ctx.restore();
+    }
+  }
+  // the order yours act in, on the first beat
+  function number(a) {
+    if (!a.turn) return;
+    const f = a.foot(), k = readable(world.camera.scale, 17, 13);
+    ctx.save(); ctx.translate(f.x, f.y - a.z - a.rig.tall - 8 - 20 * k); ctx.scale(k, k); turn(ctx, a.turn); ctx.restore();
   }
 
   return {
@@ -71,6 +86,7 @@ export function createStage(canvas, world, { ground = true } = {}) {
       const things = [...world.props.all.filter(p => !flat(p)).map(p => ({ y: p.y + 14, draw: () => drawProp(ctx, p) })), ...[...ghosts, ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: () => a.draw(ctx) }))];
       things.sort((a, b) => a.y - b.y).forEach(t => t.draw());
       [...ghosts, ...actors].forEach(label);
+      actors.forEach(number);
       world.fx.draw(ctx, false, readable(world.camera.scale, 20, 13), { left: world.camera.toWorld(0, 0).x, right: world.camera.toWorld(w, 0).x });
       world.dials.draw(ctx);
     },

@@ -16,9 +16,9 @@ const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
   restless: 'No para de correr. Embiste todo lo que tenga en línea recta, y luego necesita correr antes de la siguiente.',
   wary: 'Nunca ataca. Brama para curarte cuando te queda poca valentía, y para reforzar cada ataque cuando no. Sabe ponerse en guardia.',
-  dominant: 'Se enfurece, y luego va por quien menos ha peleado y lo golpea. Lento y pesado.',
+  dominant: 'Va por lo que tenga más cerca: un enemigo para golpearlo, o un árbol o la roca para enfurecerse, y así su próximo golpe es mucho más fuerte. Enfurecido dos veces, va por quien menos ha peleado.',
   finisher: `Vuela en círculos, fuera de alcance. Desde el tiempo ${TUNE.hunt} se lanza en picada en cuanto eso doblegue a la manada, y quita hasta ${TUNE.dive}. Si nunca pudo, se lanza en el último tiempo, y quita ${TUNE.graze}.`,
-  scavenger: 'Vuela bajo, al alcance. Cuando algo cerca sale herido, le da un picotazo, y tú ganas lo que quita.',
+  scavenger: 'Nunca empieza nada. Vuela bajo, al alcance, y cada vez que algo cerca sale herido le da un picotazo. Tú ganas la valentía que quita.',
   thrower: 'Despega junto a un árbol o a la roca, un tiempo después le lanza algo a quien esté en guardia o, si no, al más cercano, y vuelve a posarse junto a uno de ellos. Si empieza junto a uno, lanza dos veces.',
   nimble: 'Una vez por ronda sale de una madriguera junto a quien menos ha peleado y lo muerde, y ninguna guardia lo frena. O se mete en una para esquivar una embestida. Si no, corre un tramo corto en línea recta y muerde. Frágil.',
   territorial: 'Muerde a quien se ponga junto a cualquier madriguera. Mientras nadie lo haga, su próxima mordida crece. Frágil.',
@@ -27,7 +27,7 @@ export const ABOUT = {
 export const PLACE = {
   restless: 'Inquieto: embiste en línea recta al más cercano dentro del borde.',
   wary: 'Cauteloso: ponlo cerca de un compañero, o pasará los primeros tiempos caminando hacia él.',
-  dominant: 'Dominante: mejor en una casilla marcada, junto a la roca. Golpea dentro del borde.',
+  dominant: 'Dominante: mejor en una casilla marcada, junto a un árbol o a la roca, donde se enfurece. Golpea dentro del borde.',
   finisher: 'Rematador: vuela en círculos sobre la manada, y puede lanzarse sobre cualquiera. No tiene un lugar mejor que otro.',
   scavenger: 'Carroñero: da un picotazo cada vez que algo sale herido dentro del borde.',
   nimble: 'Ágil: muerde enseguida a cualquiera dentro del borde. Si está más lejos, primero se acerca corriendo.',
@@ -37,7 +37,7 @@ export const PLACE = {
 };
 export const NEXT = { territorial: n => `Próxima mordida +${n}`, dominant: n => `Próximo golpe +${n}` };
 export const MIGHT = n => `Cada ataque +${n}`;
-export const LEFT = n => (n === 0 ? 'Descansa' : n === 1 ? 'Queda 1 ronda' : `Quedan ${n} rondas`);
+export const LEFT = n => (n === 0 ? 'Descansa' : `${n} ${n === 1 ? 'ronda' : 'rondas'} más, y descansa`);
 
 // --- wild ones: a letter, and what the player thinks it is ---
 export const GUESS = kind => `¿${SHORT[kind].toLowerCase()}?`;
@@ -69,7 +69,7 @@ export const UI = {
   settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
   you: 'Tú', herd: 'Ellos',        // "Manada" leaves no room for the number on a phone
   last: 'Última ronda', result: 'Resultado', which: '¿Cuál es?',
-  pick: 'Elige', fight: 'Luchar', begin: 'Empezar la pelea', start: 'Empezar', round: 'Empezar la ronda', again: 'Otra vez', squad: 'Cambiar de equipo',
+  pick: 'Elige', fight: 'Luchar', begin: 'Empezar la pelea', start: 'Empezar', round: 'Empezar la ronda', again: 'Otra vez', squad: 'Cambiar de equipo', broken: '¡Doblegados!',
 };
 export const SPEED = { slow: 'Lenta', normal: 'Normal', fast: 'Rápida' };
 export const MUTE = { on: 'Con sonido', off: 'Sin sonido' };
@@ -81,7 +81,7 @@ export const RESULT = { won: '¡Manada doblegada!', lost: 'Te doblegaron', left:
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
   charge: '¡Embestida!', dive: '¡Picada!', drop: '¡Tiro!', strike: '¡Golpe!', peck: '¡Picotazo!', bellow: '¡Bramido!', taunt: '¡Burla!',
-  dodged: 'Esquivó', blocked: '¡Bloqueado!', open: 'Sin guardia', provoked: 'Provocado', dazed: 'Aturdido', clash: '¡A los suyos!', broken: '¡Doblegado!',
+  dodged: 'Esquivó', blocked: '¡Bloqueado!', open: 'Sin guardia', provoked: 'Provocado', dazed: 'Aturdido', clash: '¡A los suyos!',
 };
 export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', bellow: 'Bramido', horn: 'Furia', chatter: 'Furia', recover: 'Respiro' };
 export const CAME = { dodged: 'Esquivado', blocked: 'Bloqueado', crash: 'Choque', clash: 'A los suyos' };
@@ -110,6 +110,6 @@ export function sentence(e, area = 'plains') {
   const verb = { strike: 'golpea', nip: e.out === undefined ? 'muerde' : 'sale de una madriguera y muerde', peck: 'le da un picotazo' }[e.type];
   if (verb) return e.guard === 'held' ? `${first(at)} se pone en guardia y frena ${to(e.key)}.` : `${who} ${verb} ${whom}${hit}${e.type === 'peck' ? ` Se queda con ${e.gain}.` : ''}${end}`;
   if (e.type === 'bellow') return e.heal === undefined ? `${who} brama. Los ataques de su bando quitan ${e.roar} más.` : `${who} brama y cura a su bando: +${e.heal}.`;
-  const does = { horn: e.into === undefined ? 'escarba el suelo y se enfurece' : 'cornea la roca y se enfurece', chatter: 'chilla y se enfurece', dazed: 'queda aturdido', grounded: 'está en el suelo, al alcance' }[e.type];
+  const does = { horn: `cornea ${e.into === mapOf(area).boulder ? 'la roca' : 'el árbol'} y se enfurece`, chatter: 'chilla y se enfurece', dazed: 'queda aturdido', grounded: 'está en el suelo, al alcance' }[e.type];
   return does ? `${who} ${does}.` : '';
 }

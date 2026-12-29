@@ -14,9 +14,9 @@ export function createTally(w, hud, { pool, breaks }) {
     gain(side, at, to, o = {}) {
       const from = now[side]; if (to <= from) return;                   // already full
       now[side] = to;
-      w.dials.show(side, at, { from, to, text: say('+', to - from), size: 0.8, ...o }); bars();
+      w.dials.show(side, at, { from, to, text: say('+', to - from), ...o }); bars();
     },
-    // broken: back up to where the rules say this side recovers
+    // broken: back up to where the rules say this side recovers. The bar on top says it, because it happens to all of them
     burst(side, at, e) { now[side] = e.pool[side]; out[side] = e.breaks[side]; w.dials.burst(side, at, { to: now[side], out: out[side] }); bars(); hud.broke(side); },
     // the rules have the last word
     sync(e) {

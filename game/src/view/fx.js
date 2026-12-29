@@ -2,13 +2,13 @@
 import { TAU, rand, clamp, mix, ease } from '../core/math.js';
 import { SLANT } from './layout.js';
 import { LOADS } from './loads.js';
-import { BURST } from '../core/shapes.js';
+import { plate, turn } from './badges.js';
 
 const DUST = ['#e9c477', '#d9a94f', '#f3d899'], DIRT = ['#8a5a26', '#6b431b', '#b07a37'], STONE = ['#a8968a', '#7d6a5c', '#5c4a3f'], LEAF = ['#7aa63d', '#4f7d2b', '#94bf52'];
 const any = list => list[Math.floor(Math.random() * list.length)];
 
 export function createFx() {
-  let list = [], burst;
+  let list = [];
   const add = (kind, o) => list.push({ kind, t: 0, life: 500, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, size: 6, rot: rand(0, TAU), vr: 0, ...o });
 
   const puffs = colors => (x, y, { n = 5, power = 0.5, dir = 0, z = 0 } = {}) => {
@@ -32,8 +32,10 @@ export function createFx() {
     },
     // something thrown, on its way. `from` and `to` are { x, y, z }, and it takes `ms`
     fling(what, from, to, ms) { add('load', { what, x: from.x, y: from.y, z: from.z, from, to, arc: 26, life: ms, rot: 0, vr: (to.x > from.x ? 1 : -1) * 9 }); },
-    // it hits harder from now on: a burst, and how much if the player may know
-    power(x, y, text = '', { z = 100 } = {}) { add('word', { x, y, z, text, style: 'power', life: 1150 }); },
+    // it hits harder from now on: a red plate, with how much if the player may know
+    power(x, y, text = '', { z = 100 } = {}) { add('sign', { x, y, z, life: 1250, draw: ctx => plate(ctx, text), half: text ? 54 : 24, from: 1.7, rise: 14 }); },
+    // the number it was wearing on the first beat goes off: this one acts now
+    turn(x, y, n, { z = 100 } = {}) { add('sign', { x, y, z, life: 460, draw: ctx => turn(ctx, n), half: 24, from: 1, to: 1.7, rise: 6 }); },
     word(x, y, text, { style = 'call', z = 100 } = {}) { add('word', { x, y, z, text, style, life: style === 'call' ? 820 : 1050 }); },
 
     update(dt) {
@@ -75,24 +77,21 @@ export function createFx() {
         else if (p.kind === 'ring') { const r = p.size * (0.3 + 0.9 * ease.out(k)); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = p.width; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * SLANT * 0.8, 0, 0, TAU); ctx.stroke(); }
         else if (p.kind === 'wave') { const r = 12 + p.size * ease.out(k); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = 6 * (1 - k * 0.5); ctx.lineCap = 'round'; ctx.beginPath(); const mid = p.dir > 0 ? -0.35 : Math.PI + 0.35; ctx.arc(p.x, y, r, mid - 0.6, mid + 0.6); ctx.stroke(); }
         else if (p.kind === 'word') this.drawWord(ctx, p, k, big, left, right);
+        else if (p.kind === 'sign') {      // it slams down, stays, and goes
+          const size = (k < 0.14 ? mix(p.from, 0.92, k / 0.14) : mix(0.92, p.to ?? 1, clamp((k - 0.14) / 0.1))) * big;
+          ctx.globalAlpha = clamp((1 - k) * 5); ctx.translate(clamp(p.x, left + p.half * big, right - p.half * big), y - ease.out(k) * p.rise); ctx.scale(size, size); p.draw(ctx);
+        }
         ctx.restore();
       }
     },
     drawWord(ctx, p, k, big, left, right) {
-      if (p.style === 'power') burst ??= new Path2D(BURST);
       const hurt = p.style !== 'call', pop = k < 0.12 ? mix(0.5, 1.12, k / 0.12) : mix(1.12, 1, clamp((k - 0.12) / 0.1));
       ctx.globalAlpha = clamp((1 - k) * 5);
       ctx.font = hurt ? '400 34px "Alfa Slab One", Rockwell, serif' : '800 20px Archivo, system-ui, sans-serif';
       const half = (ctx.measureText(p.text).width / 2 + 14) * big;
       ctx.translate(clamp(p.x, left + half, right - half), p.y - p.z - ease.out(k) * (hurt ? 26 : 8)); ctx.scale(pop * big, pop * big);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (p.style === 'power') {
-        const wide = p.text ? ctx.measureText(p.text).width + 4 : 0;
-        ctx.save(); ctx.translate(-wide / 2, 0); ctx.scale(1.5, 1.5); ctx.translate(-12, -12);
-        ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#2a150b'; ctx.stroke(burst); ctx.fillStyle = '#ffb35c'; ctx.fill(burst); ctx.restore();
-        ctx.translate(18, 1);
-      }
-      if (hurt) { ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#2a150b'; ctx.strokeText(p.text, 0, 0); ctx.fillStyle = p.style === 'gain' || p.style === 'power' ? '#ffe27a' : '#fff'; ctx.fillText(p.text, 0, 0); return; }
+      if (hurt) { ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#2a150b'; ctx.strokeText(p.text, 0, 0); ctx.fillStyle = p.style === 'gain' ? '#ffe27a' : '#fff'; ctx.fillText(p.text, 0, 0); return; }
       const w = ctx.measureText(p.text).width + 22;
       ctx.fillStyle = '#2a150b'; ctx.beginPath(); ctx.roundRect(-w / 2, -16, w, 32, 9); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.fillText(p.text, 0, 1);

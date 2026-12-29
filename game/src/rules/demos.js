@@ -13,9 +13,10 @@ const AREA = 'clearing', NEVER = TUNE.beats;
 const BOARDS = {
   restless: { at: [0, 1], foes: [['restless', 4, 1]], end: 'run' },
   dominant: { at: [12, 1], foes: [['restless', 15, 1]], end: 'strike' },
-  wary: { at: [3, 1], pals: [['restless', 1, 1]], foes: [['dominant', 4, 1, 0]], end: 'bellow' },
+  wary: { at: [3, 1], pals: [['restless', 1, 1]], foes: [['dominant', 4, 1, 1]], end: 'bellow' },
   finisher: { at: [1, 1], foes: [['restless', 3, 1]], pool: [20, TUNE.dive], end: 'dive' },
-  scavenger: { at: [2, 0], pals: [['restless', 0, 1, 0]], foes: [['restless', 4, 1]], end: 'peck' },
+  // right beside somebody it does nothing. Then two friends hit, one after the other, and it joins both times
+  scavenger: { at: [4, 0], pals: [['nimble', 6, 1, 1], ['restless', 0, 1, 2]], foes: [['restless', 4, 1]], pool: [8, TUNE.start[1]], end: 'peck', times: 2 },
   thrower: { at: [21, 1], foes: [['restless', 24, 1]], end: 'land' },
   nimble: { at: [22, 1], foes: [['restless', 24, 1], ['restless', 27, 1]], end: 'nip', times: 2 },
   territorial: { at: [26, 1], foes: [['dominant', 32, 1, 1]], enters: true, end: 'nip' },
@@ -35,5 +36,5 @@ export function demo(kind) {
   const frame = [...new Set([...cast.filter(c => !b.enters || c.side === 0).map(c => c.hex), ...events.flatMap(e => [...(e.path || []), e.out, e.push, e.into, ...(e.slips || []).map(x => x.to)])])].filter(p => p >= 0);
   // the straight way its first attack goes, to be shown before it happens
   const first = events.find(e => e.key === mine[0].id && e.target && !KINDS[kind].flies), aim = first?.type === 'charge' ? { from: mine[0].pos, line: [...first.path, cast.find(c => c.key === first.target).hex] } : null;
-  return { area: AREA, star: mine[0].id, cast, events, before, frame, aim };
+  return { area: AREA, star: mine[0].id, cast, events, before, frame, aim, keeps: !!KINDS[kind].snatches };
 }

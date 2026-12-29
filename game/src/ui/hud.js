@@ -1,5 +1,5 @@
 // The bars, the squad and the start button around the map. It shows what it is told and reports what is clicked.
-import { TUNE, kindOf, roundsLeft } from '../rules/index.js';
+import { TUNE, boost, kindOf, roundsLeft } from '../rules/index.js';
 import { text, letter } from '../text/index.js';
 import { icon } from './icons.js';
 
@@ -7,9 +7,12 @@ const $ = id => document.getElementById(id);
 
 // demo: a small stage that shows what the beast in hand does
 export function createHud({ settings, portraits, demo, on }) {
-  const shown = [null, null];
-  // one dot for each round in a row it could still play
-  const dots = (left, all = TUNE.stay) => Array.from({ length: all }, (_, n) => `<u class="${n < left ? '' : 'out'}"></u>`).join('');
+  const shown = [null, null], lost = [0, 0], crying = [0, 0];
+  let planned = 0;      // the round the cards were last drawn for
+  // the rounds in a row it can play, and then its rest: a dot for each one, empty once it is used, and a moon. spent: one was used just now
+  const track = (left, spent) => Array.from({ length: TUNE.stay }, (_, n) => { const used = TUNE.stay - left; return `<u class="${n < used ? 'out' : ''}${spent && n === used - 1 ? ' spent' : ''}"></u>`; }).join('') + icon('rest');
+  // one dot for each place taken
+  const dots = (left, all) => Array.from({ length: all }, (_, n) => `<u class="${n < left ? '' : 'out'}"></u>`).join('');
   // who did it, or who it was done to: a letter for a wild one, a picture for yours
   const who = key => (key === undefined ? '<s></s>' : key[0] === 'e' ? `<s class="wild">${letter(key)}</s>` : `<s><img src="${portraits.picture(kindOf(key))}" alt=""></s>`);
   // what came of it: a number, or one word
@@ -22,7 +25,7 @@ export function createHud({ settings, portraits, demo, on }) {
     if (e.end === 'clash') out.push(text.CAME.clash);
     if (e.type === 'recover' || e.heal) out.push(`+${e.heal || e.gain}`);
     if (e.roar && e.heal === undefined) out.push(`${icon('hit')}+${e.roar}`);
-    if (e.worked) out.push(e.side ? icon('hit') : `${icon('hit')}+${e.worked}`);        // a wild one doesn't say how much
+    if (e.worked) out.push(e.side ? icon('hit') : `${icon('hit')}+${boost(kindOf(e.key), e.worked)}`);        // a wild one doesn't say how much
     return `<b class="${e.broke ? 'broke' : ''}">${out.map(o => `<span>${o}</span>`).join('')}</b>`;
   };
 
@@ -37,7 +40,7 @@ export function createHud({ settings, portraits, demo, on }) {
         el.pips.innerHTML = Array.from({ length: TUNE.breaks[i] }, (_, n) => `<i class="${n < breaks[i] ? 'out' : ''}"></i>`).join('');
         el.pips.setAttribute('aria-label', text.BROKEN(breaks[i], TUNE.breaks[i]));
         if (before !== null && pool[i] !== before) { const c = pool[i] < before ? 'hit' : 'gain'; el.box.classList.remove('hit', 'gain'); void el.box.offsetWidth; el.box.classList.add(c); }
-        shown[i] = pool[i];
+        shown[i] = pool[i]; lost[i] = breaks[i];
       });
     },
     // what bellows have added to every hit of a side. It lasts until its brace breaks
@@ -50,7 +53,12 @@ export function createHud({ settings, portraits, demo, on }) {
         el.classList.remove('up'); void el.offsetWidth; if (n > was) el.classList.add('up');
       });
     },
-    broke(i) { const b = side(i).box; b.classList.remove('broke'); void b.offsetWidth; b.classList.add('broke'); },
+    // the whole side breaks: a sign over its bar, with the breaks it has left
+    broke(i) {
+      const c = $('c' + i);
+      c.innerHTML = `${settings.get('words') ? `<b>${text.UI.broken}</b>` : ''}<span class="pips">${Array.from({ length: TUNE.breaks[i] }, (_, n) => `<i class="${n < lost[i] - 1 ? 'out' : n < lost[i] ? 'now' : ''}"></i>`).join('')}</span>`;
+      c.hidden = false; clearTimeout(crying[i]); crying[i] = setTimeout(() => { c.hidden = true; }, 2000);
+    },
     round(n) { $('rn').textContent = n; $('bt').textContent = `/ ${TUNE.limit}`; $('round').className = ''; $('round').setAttribute('aria-label', text.ROUND(n, TUNE.limit)); },
     beat(b) { $('round').className = 'playing'; $('bt').innerHTML = Array.from({ length: TUNE.beats }, (_, n) => `<i class="${n < b ? 'past' : n === b ? 'now' : ''}"></i>`).join(''); },
     // only spoken: the fight, the map and the cards show the same without words
@@ -67,10 +75,10 @@ export function createHud({ settings, portraits, demo, on }) {
 
     // the planning controls. `st` is the fight's state
     plan(st) {
-      const s = st.fight;
+      const s = st.fight, fresh = planned !== s.round; planned = s.round;
       $('squad').innerHTML = st.squad.map(id => {
-        const left = roundsLeft(s, id), tired = left === 0, up = st.mine.some(m => m.id === id), on = id === st.selected, kind = kindOf(id), ready = s.worked[id] && text.NEXT[kind]?.(s.worked[id]);
-        return `<button data-id="${id}" class="${on ? 'on' : ''}" aria-pressed="${up}" aria-label="${text.NAMES[kind]}. ${text.LEFT(left)}. ${ready || ''}" title="${text.LEFT(left)}" ${tired ? 'disabled' : ''}><canvas></canvas><b>${text.SHORT[kind]}${ready ? `<mark>${icon('hit')}+${s.worked[id]}</mark>` : ''}</b><em class="${left < 2 ? 'low' : ''}">${tired ? icon('rest') : dots(left)}</em></button>`;
+        const left = roundsLeft(s, id), tired = left === 0, up = st.mine.some(m => m.id === id), on = id === st.selected, kind = kindOf(id), more = boost(kind, s.worked[id] || 0), ready = more && text.NEXT[kind]?.(more), spent = fresh && st.before.some(b => b.id === id);
+        return `<button data-id="${id}" class="${on ? 'on' : ''}" aria-pressed="${up}" aria-label="${text.NAMES[kind]}. ${text.LEFT(left)}. ${ready || ''}" title="${text.LEFT(left)}" ${tired ? 'disabled' : ''}><canvas></canvas><b>${text.SHORT[kind]}${ready ? `<mark>${icon('hit')}+${more}</mark>` : ''}</b><em class="${tired ? 'rests' : left < 2 ? 'last' : ''}">${track(left, spent)}</em></button>`;
       }).join('');
       [...$('squad').children].forEach((b, i) => portraits.show(b.firstChild, kindOf(st.squad[i]), { asleep: b.disabled }));
       $('squad').classList.toggle('wait', !st.mine.length && !st.selected);       // nothing in hand yet: this is where it starts
@@ -78,8 +86,8 @@ export function createHud({ settings, portraits, demo, on }) {
       [...$('guess').children].forEach((b, i) => portraits.show(b.lastChild, st.guess[i] || 'restless', { wild: !st.guess[i] }));
       $('recap').hidden = !st.last.length || !settings.get('words');
       $('recaplist').innerHTML = st.last.map((e, i) => `<li class="${i && st.last[i - 1].beat !== e.beat ? 'next' : ''}" aria-label="${text.sentence(e)}">${e.key === null ? `<s class="${e.side ? 'wild' : ''}">${e.side ? text.UI.herd : text.UI.you}</s>` : who(e.key)}<span>${text.DID[e.type]}</span>${who(e.target)}${outcome(e)}</li>`).join('');
-      const more = TUNE.field - st.mine.length;
-      $('go').disabled = more > 0; $('go').setAttribute('aria-label', more ? text.MORE.place(more) : text.UI.round);
+      const free = TUNE.field - st.mine.length;
+      $('go').disabled = free > 0; $('go').setAttribute('aria-label', free ? text.MORE.place(free) : text.UI.round);
       $('go').innerHTML = `<span>${text.UI.start}</span><i class="slots">${dots(st.mine.length, TUNE.field)}</i>`;
       $('controls').hidden = false;
     },
@@ -93,7 +101,7 @@ export function createHud({ settings, portraits, demo, on }) {
       $('end').hidden = false;
     },
     hideEnd() { $('end').hidden = true; },
-    show(v) { $('hud').hidden = !v; if (!v) { hud.hint(); shown[0] = shown[1] = null; hud.might([0, 0]); $('end').hidden = true; } },
+    show(v) { $('hud').hidden = !v; if (!v) { hud.hint(); shown[0] = shown[1] = null; planned = 0; $('c0').hidden = $('c1').hidden = true; hud.might([0, 0]); $('end').hidden = true; } },
     // how much of the window the controls cover, so the map can fit in the rest
     insets() {
       const top = $('top').getBoundingClientRect().bottom + 4, c = $('controls');

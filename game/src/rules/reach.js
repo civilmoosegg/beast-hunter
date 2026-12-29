@@ -23,7 +23,7 @@ const straight = ({ map, pos, mineAt, wildAt }, far) => {
 export const REACH = {
   restless: o => { const lines = straight(o, TUNE.reach); return { lines, range: lines.flatMap(l => l.slice(TUNE.runup - 1)) }; },
   wary: () => ({}),
-  dominant: ({ map, around }) => ({ spots: map.next[map.boulder], range: around(1) }),
+  dominant: ({ map, around }) => ({ spots: shelters(map), range: around(1) }),
   finisher: () => ({}),
   scavenger: ({ around }) => ({ range: around(TUNE.scraps) }),
   thrower: ({ map, around }) => ({ spots: shelters(map), range: around(TUNE.lob) }),

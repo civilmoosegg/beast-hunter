@@ -1,7 +1,7 @@
 // The only door into the rules. Everything outside this folder imports from here,
 // and nothing in here knows that a screen or a speaker exists.
 export { TUNE } from './tuning.js';
-export { KINDS, ROSTER, kindOf } from './kinds.js';
+export { KINDS, ROSTER, kindOf, boost } from './kinds.js';
 export { AREAS } from './areas.js';
 export { mapOf } from './map.js';
 export { fairHerd } from './herds.js';

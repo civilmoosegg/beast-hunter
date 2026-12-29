@@ -1,7 +1,7 @@
 // Everything on the stage, and the few verbs the cues use to direct it: perform, travel, say, shake.
 // It has no idea what the rules are, and it runs without a screen, which is how the tests play whole fights.
 import { mix, ease, clamp } from '../core/math.js';
-import { mapOf, TUNE } from '../rules/index.js';
+import { mapOf, boost, TUNE } from '../rules/index.js';
 import { bodyOf } from '../body/index.js';
 import { createLayout } from './layout.js';
 import { createCamera } from './camera.js';
@@ -14,7 +14,7 @@ import { Actor } from './actor.js';
 export function createWorld({ clock, sound, settings, area = 'plains', small = false }) {
   const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout);
   camera.bounds = layout.bounds;
-  const dials = createDials({ camera, max: TUNE.max, breaks: TUNE.breaks, ...(small && { sides: [1], least: 15, spare: 0 }) });
+  const dials = createDials({ camera, max: TUNE.max, breaks: TUNE.breaks, ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
   const actors = new Map(), ghosts = new Map();
 
   const w = {
@@ -82,7 +82,9 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
     },
     play(name, at, o = {}) { sound.play(name, { ...o, x: at ? clamp((at.x - layout.width / 2) / (layout.width / 2), -1, 1) : 0 }); },
     // it hits harder from now on. A wild one doesn't say how much
-    power(a, n, known = true) { const f = a.foot(); fx.power(f.x, f.y, known ? '+' + n : '', { z: a.rig.tall + 34 + a.z }); },
+    power(a, n, known = true) { const f = a.foot(); fx.power(f.x, f.y, known ? '+' + n : '', { z: a.rig.tall + 34 + a.z }); fx.ring(f.x, f.y, { size: 64, color: '#c81f12', width: 8 }); },
+    // it has worked itself up this many times
+    fury(a, times) { w.power(a, boost(a.kind, times), a.side === 0); },
     say(at, text, style, z) { if (settings.get('words')) { const f = at.foot ? at.foot() : at; fx.word(f.x, f.y, text, { style, z: z ?? (at.rig ? at.rig.tall + 26 + at.z : 80) }); } },
 
     update(dt, real) {

@@ -9,15 +9,17 @@ import { nimble } from './habits/nimble.js';
 import { territorial } from './habits/territorial.js';
 import { cheeky } from './habits/cheeky.js';
 import { thrower } from './habits/thrower.js';
+import { TUNE } from './tuning.js';
 
 // order: who acts first in a beat                            charges: attacks in a line along the ground, so a taunt works on it from farther away
 // evades: slips the first attack in a line each round        braces: stops attacks in place, until a line breaks it
 // flies: starts the round out of reach                       burrows: escapes through burrows
 // hovers: moves over everything, but within reach            snatches: adds a hit whenever something near it is hurt
 // frail: takes more damage                                   supports: never attacks first, so nothing provokes it
+// heavy: gains more each time it works itself up
 export const KINDS = {
   restless: { species: 'bison', order: 0, charges: true, habit: restless },
-  dominant: { species: 'bison', order: 1, habit: dominant },
+  dominant: { species: 'bison', order: 1, heavy: true, habit: dominant },
   wary: { species: 'bison', order: 2, braces: true, supports: true, habit: wary },
   nimble: { species: 'dog', order: 3, evades: true, burrows: true, frail: true, habit: nimble },
   territorial: { species: 'dog', order: 4, frail: true, habit: territorial },
@@ -34,3 +36,5 @@ export const ROSTER = [
   { id: 'p1', kind: 'nimble' }, { id: 'p2', kind: 'territorial' }, { id: 'p3', kind: 'cheeky' },
 ];
 export const kindOf = id => ROSTER.find(b => b.id === id).kind;
+// How much harder a beast hits after working itself up `times` times.
+export const boost = (kind, times) => times * (KINDS[kind].heavy ? TUNE.fury : 1);

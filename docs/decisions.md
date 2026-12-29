@@ -19,7 +19,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 |---|---|
 | [Restless bison](beasts/bison.md) | Runs and charges constantly |
 | Wary bison | Pure support: bellows to heal or strengthen its side, and braces |
-| Dominant bison | Works itself up, then strikes in place at whoever fights the least |
+| Dominant bison | Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on |
 | [Finisher vulture](beasts/vulture.md) | Dives when that breaks the other side, and softly on the last beat if it never did |
 | Scavenger vulture | Hovers low and adds a hit whenever something near it is hurt |
 | Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later at whoever is bracing, or else the closest |
@@ -47,7 +47,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **Actions are free.** They just happen, so a cost would feel like a fee. Only a crash hurts whoever charges.
 - **No beast does nothing for a whole round by design.** Two rounds on the map are too few for that, so waiting for the right moment always ends in something, even if it is small.
 - **Three against three.** Beasts that support, guard or combine need others around them.
-- **Squad:** own many, bring six, field three. Two rounds in a row means one round of rest, and each card shows how many rounds a beast has left. Choosing the squad is part of the fun.
+- **Squad:** own many, bring six, field three. Two rounds in a row means one round of rest, and each card shows the way there: a dot for each round it can still play, and then a moon. Choosing the squad is part of the fun.
 - **Resting forces the change, and swapping is free.** Paying bravery to swap was tried in simulation and turned down: being made to change is more fun than being charged for it.
 
 ## Win conditions
@@ -69,7 +69,10 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **The demos are played by the rules,** on a small board for each beast, so they can't show something it wouldn't do.
 - **Phones count too.** It is a strategy game, so tapping should be enough. Screens have to work upright and sideways.
 - **The pace is right:** like a fast auto-battler where you choose the troops and the strategy, and nothing is random. A round takes about 25 seconds, and up to 10 seconds a beat would still be fine.
-- **Bravery is shown where it is won or lost,** on a dial over the beast, so nobody has to look away from the fight. The bars on top stay.
+- **Bravery is shown where it is won or lost,** on a dial over the beast, so nobody has to look away from the fight. The bars on top stay. Winning and losing it use the same dial.
+- **A break is shown on that side's bar,** because it happens to the whole side and not to the beast that was hit.
+- **Hitting harder never looks like bravery.** It has its own sign everywhere, a red plate with claw marks: over the beast, at its feet, on its card and under the bar.
+- **On the first beat your beasts wear the order they act in.** Wild ones don't, because the order comes from what a beast is and would name it.
 
 ## Working assumptions
 

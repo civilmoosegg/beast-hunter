@@ -21,8 +21,8 @@ Hexes in the path of a possible charge are orange, for every bison alike, so the
 
 ## Terrain
 
-- **Boulder:** blocks the way and hurts whoever crashes into it. The dominant bison claims it.
-- **Trees:** block and hurt in the same way. Thrower vultures take off beside trees and the boulder, and land there.
+- **Boulder:** blocks the way and hurts whoever crashes into it.
+- **Trees:** block and hurt in the same way. Thrower vultures take off beside trees and the boulder, and land there. Dominant bison work themselves up on both.
 - **Burrows:** prairie dogs drop into one and come out of another. Standing next to one is dangerous if a territorial prairie dog is around, and standing on one plugs it.
 
 ## Charging
@@ -40,7 +40,7 @@ So baiting is not a special rule. You put a beast that evades in front of the bo
 |---|---|
 | Restless bison | Always running, in long straight lines. Charges, then needs a run before charging again |
 | Wary bison | Stays near the closest of its own and bellows. Runs back once its brace breaks |
-| Dominant bison | Walks to the boulder and works itself up. Then walks up to whoever has fought least and strikes. Standing next to it or its boulder is a challenge |
+| Dominant bison | Goes for the closer of the two: an enemy to strike, or a tree or the boulder to work itself up on. Worked up twice, it walks up to whoever has fought least and strikes |
 | Finisher vulture | Circles, lower the weaker you are. Dives from beat 3 on if that breaks you, and on the last beat in any case |
 | Scavenger vulture | Hovers low, about 4 hexes from every foe. Darts in when one is hurt, and back |
 | Thrower vulture | On the ground beside a tree or the boulder. Up on one beat, throws on the next, and down beside one again |

@@ -312,15 +312,42 @@ test('a wary bison only supports: it bellows until its brace breaks', () => {
   often(bitten, 'a bellow right after a stopped bite');
 });
 
-test('a dominant bison works itself up before every strike', () => {
-  often(each((e, r) => {
-    if (r.kind[e.key] !== 'dominant') return false;
-    assert.ok(['walk', 'horn', 'strike', 'charge', 'dazed', 'wait'].includes(e.type), `a dominant bison did ${e.type}`);
-    if (e.type !== 'strike') return false;
-    const i = r.events.indexOf(e), last = r.events.slice(0, i).filter(x => x.key === e.key && (x.type === 'horn' || x.type === 'strike')).at(-1);
-    assert.ok(last ? last.type === 'horn' : r.before.worked[e.key] > 0, 'it struck without working itself up');
-    return true;
-  }), 'a strike');
+test('a dominant bison works itself up only beside something solid, and hits as hard as it says', () => {
+  let horns = 0, strikes = 0, plain = 0;
+  for (const r of ROUNDS) {
+    const worked = { ...r.before.worked };
+    follow(r, (e, { pos }) => {
+      if (r.kind[e.key] !== 'dominant') return;
+      assert.ok(['walk', 'horn', 'strike', 'charge', 'dazed', 'wait'].includes(e.type), `a dominant bison did ${e.type}`);
+      if (e.type === 'horn') {
+        horns++; assert.ok(map.solid(e.into) && map.dist(pos[e.key], e.into) === 1, 'it worked itself up away from anything solid');
+        worked[e.key] = Math.min(TUNE.worked, (worked[e.key] || 0) + 1); assert.equal(e.worked, worked[e.key]);
+      }
+      if (e.type === 'strike') {
+        strikes++; plain += !worked[e.key];
+        if (e.dmg) assert.ok(e.dmg >= TUNE.strike + TUNE.fury * (worked[e.key] || 0));
+        worked[e.key] = 0;
+      }
+    });
+  }
+  often(horns, 'working itself up'); often(strikes, 'a strike'); often(plain, 'a strike without working up');
+});
+
+test('a dominant bison goes for whatever is closer: an enemy, or something solid to work itself up on', () => {
+  let fights = 0, posts = 0;
+  const cells = [...Array(map.cells).keys()].filter(p => !map.solid(p)), post = p => 1 + Math.min(...cells.filter(q => map.next[q].some(x => x >= 0 && map.solid(x))).map(q => map.dist(p, q)));
+  for (const from of cells) for (const foe of cells) {
+    if (map.dist(from, foe) < 2) continue;
+    // the other two stay out of it, in a corner behind the first one
+    const s = newFight(['wary', 'wary', 'wary'], ['d']), rest = cells.filter(p => p !== foe && p !== from).sort((a, b) => map.dist(b, from) - map.dist(a, from));
+    [foe, rest[0], rest[1]].forEach((p, i) => { s.wild[i].pos = p; });
+    if (map.dist(from, rest[1]) < map.dist(from, foe)) continue;
+    const e = playRound(s, [{ id: 'd', pos: from }]).find(x => x.key === 'd'), near = map.dist(from, foe), end = e.path?.at(-1) ?? from;
+    if (near <= post(from)) { fights++; assert.equal(e.type, 'walk'); assert.ok(map.dist(end, foe) < near, `from ${from} it didn't go for ${foe}`); }
+    else if (post(from) === 1) { posts++; assert.equal(e.type, 'horn', `from ${from}, with ${foe} farther away`); }
+    else { posts++; assert.ok(e.type === 'walk' && post(end) < post(from), `from ${from} it didn't go for something solid`); }
+  }
+  often(fights, 'going for an enemy'); often(posts, 'going for something solid');
 });
 
 test('bravery stays within its limits, and events tell the truth about it', () => {

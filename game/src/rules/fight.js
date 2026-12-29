@@ -12,7 +12,7 @@ export function newFight(wild, squad, { area = 'plains', goal = 'break' } = {}) 
     roar: [0, 0],                     // what bellows have added to every hit
     worked: {},                       // what the boulder has added, per beast
     streak: Object.fromEntries(squad.map(id => [id, 0])),
-    wild: wild.map((kind, i) => ({ key: 'e' + i, kind, pos: map.wildStart[i], angry: false })),
+    wild: wild.map((kind, i) => ({ key: 'e' + i, kind, pos: map.wildStart[i] })),
   };
 }
 

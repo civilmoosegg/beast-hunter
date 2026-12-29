@@ -1,7 +1,7 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
 import { newFight, playRound, canPlace, resting, threatened, reach, kindOf, mapOf, fairHerd, AREAS, KINDS, TUNE } from './rules/index.js';
-import { playback } from './cues/index.js';
+import { playback, lineUp } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { text, letter } from './text/index.js';
 
@@ -101,7 +101,8 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     st.last = events.filter(e => TOLD.has(e.type));
     world.clock.speed = SPEEDS[settings.get('speed')];
     hud.hidePlan(); hud.message(''); refresh();
-    await world.clock.wait(520);
+    lineUp(world);
+    await world.clock.wait(1000);      // enough to read three numbers
     await playback(world, hud, events, before);
     await world.clock.wait(250);
     if (me !== turn) return;

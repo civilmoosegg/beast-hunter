@@ -27,7 +27,7 @@ If layer 1 is already enough, the others are there for feel and don't need to ca
 | **Signature** | Never still | Always watching | Owns the place |
 | **Idle** | Shifts its weight, paws, turns around | Head high, ears flick, turns to face the nearest threat | Head low, slow and heavy, stands square |
 | **Moving** | Fast gallop, dust all along the line | Short quick steps, stops to look back. Once its brace breaks it bolts, low and with its tail tucked | Slow walk, never hurries |
-| **Before acting** | Barely any warning, one hoof scrape | Lifts its head before each bellow | Works itself up for a whole beat: scrapes, snorts, and the ground shakes. Then rears up |
+| **Before acting** | Barely any warning, one hoof scrape | Lifts its head before each bellow | Works itself up for a whole beat, horns against a tree or the boulder. Then rears up |
 | **When its attack or defense fails** | Turns at once and runs again | A startled jump, then curled up: head hidden, eyes shut, trembling, with a quick look now and then | Reels from a brace |
 | **Sound: idle** | Constant hooves | Short alert huffs | Low, slow breathing |
 | **Sound: signature** | Galloping that gets louder | A long, rising bellow | Horn grinding on stone, then a deep grunt |
@@ -53,16 +53,17 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 | Brace breaks | Startled jump back, and it comes down curled up. It stays like that for the rest of the round, also when it is hit again | Crack |
 | Crash | Shake, chips or leaves fly, dazed wobble | Crack for a tree, stone boom for the boulder |
 | Clash | The same as a hit, on one of its own, with "Own side!" over it | The same as a hit |
-| Hits harder from now on | A burst over the beast, with how much. A wild one that works itself up shows the burst without a number | The call or the grinding that caused it |
+| Hits harder from now on | **A red plate with claw marks,** and how much. It never uses the dial, and no particles fly, because no bravery changes hands. A wild one that works itself up shows the plate without a number | The call or the grinding that caused it |
 | Provoked | Head up, then low and glaring, steam, and it paws until it charges. A prairie dog drops on all fours and shakes, a vulture stretches its neck and half opens its wings | Snort and a stomp, a yelp, or a cry |
 | Slip aside | Quick lean and a dust trail | Whoosh |
-| Worked up | Breathes harder and faster, with more steam, until it attacks. It lasts between rounds. Yours also say how much, wild ones don't | Heavier breathing |
-| Bellows add up | A tab under that side's bar: the same burst and "+2". It goes away when the brace breaks | The bellow itself |
+| Worked up | Breathes harder and faster, with more steam, until it attacks. It lasts between rounds. Yours also keep a small plate at their feet, which swells as they strike and is gone. Wild ones don't | Heavier breathing |
+| Bellows add up | A tab under that side's bar: the same red plate and "+2". It goes away when the brace breaks | The bellow itself |
 | Bravery lost | A dial over the beast drains. The part just lost stays white for a moment, with the amount beside it | The hit itself |
-| Bravery won | Particles from loser to winner, then a smaller dial fills over the winner | Soft rising tone |
-| Break | The dial shatters and fills up again, with that side's breaks under it. Everything slows, that side staggers | Low drop, then silence |
+| Bravery won | Particles from loser to winner, then the same dial over the winner. The part just won is white before it fills up | Soft rising tone |
+| Break | **It happens to the side, so it is said on its bar:** a red sign over all of it, with the breaks it has left. Everything slows, the whole map comes into view, and every beast of that side reels at once | Low drop, then silence |
+| First beat | Each of your beasts wears its place in the order, and the number goes off when it acts. Yours never move at the same time on that beat | |
 
-Bravery belongs to the whole side, so each side has one dial. It jumps to whoever wins or loses some, and at the end of the round it appears between that side's beasts. It stays on with **Words** switched off, because it says nothing about personality.
+Bravery belongs to the whole side, so each side has one dial. It jumps to whoever wins or loses some, and at the end of the round it appears between that side's beasts. In a demo there are no bars, so there the dial shatters when a side breaks. It stays on with **Words** switched off, because it says nothing about personality.
 
 ## Hooking into the code
 
@@ -74,7 +75,7 @@ Bravery belongs to the whole side, so each side has one dial. It jumps to whoeve
 | `run` | Restless running | `from`, `path` |
 | `walk`, `back` | Walking. Bolting back to its own | `from`, `path` |
 | `watch`, `bellow` | Wary | `heal`, or `roar`: how much stronger its side hits now |
-| `horn` | Dominant working itself up | `worked`: how much it has built up. `into`, only at the boulder |
+| `horn` | Dominant working itself up | `worked`: how many times it has. `boost()` says how much harder it hits. `into`: the tree or the boulder |
 | `strike`, `nip` | Attacks in place: dominant, prairie dogs | `target`, `dmg`, `gain`. A bite from another burrow adds `from` and `out`, and a dash before it adds `from` and `path`. `worked: 0` when it spends what was built up |
 | `peck` | Scavenger's snatch, always right after the hit that caused it | `target`, `dmg`, `gain` |
 | `chatter` | Territorial prairie dog working itself up | `worked` |

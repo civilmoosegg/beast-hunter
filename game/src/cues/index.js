@@ -1,7 +1,22 @@
 // Turns the list of events from a round into a performance. It follows the events and never changes them:
 // at the end every beast stands where the rules left it, and the bars show the rules' numbers. The tests check that.
+import { KINDS } from '../rules/index.js';
 import { CUES, QUIET } from './handlers.js';
 import { createTally } from './tally.js';
+
+const STEP = 340;      // between two of yours that would move at once while they wear their numbers
+
+// Before a round, each of your beasts wears its place in the order, and loses it when it acts. A wild one never does:
+// the order comes from what a beast is, so its number would say it.
+export function lineUp(world) {
+  world.side(0).sort((a, b) => KINDS[a.kind].order - KINDS[b.kind].order).forEach((a, i) => { a.turn = i + 1; });
+}
+function acts(world, e) {
+  const a = e.key && world.get(e.key);
+  if (!a?.turn || e.type === 'peck') return;       // a snatch is out of turn
+  const f = a.foot(); world.fx.turn(f.x, f.y, a.turn, { z: a.z + a.rig.tall + 26 });
+  a.turn = 0;
+}
 
 // hud: { beat(n), bravery(pool, breaks), might([yours, theirs]), tell(event), broke(side) }. Plain functions, so they can be handed around.
 // before: the bravery and breaks each side had when the round began
@@ -17,9 +32,15 @@ export async function playback(world, hud, events, before) {
       // quiet moves happen together. Anything that matters gets the stage to itself.
       const together = [];
       while (i < now.length && QUIET.has(now[i].type)) together.push(now[i++]);
-      if (together.length) { world.camera.relax(); await Promise.all(together.map(e => cue(world, hud, e, tally))); await world.clock.wait(90); continue; }
+      if (together.length) {
+        const waiting = together.filter(e => world.get(e.key)?.turn);
+        world.camera.relax();
+        await Promise.all(together.map(async e => { await world.clock.wait(STEP * Math.max(0, waiting.indexOf(e))); acts(world, e); await cue(world, hud, e, tally); }));
+        await world.clock.wait(90); continue;
+      }
       // the cue decides when the words appear, so they never spoil the outcome
       const e = now[i++]; let told = false;
+      acts(world, e);
       const tell = () => { if (!told) { told = true; hud.tell(e); } };
       await cue(world, { ...hud, tell }, e, tally);
       tell();
@@ -38,5 +59,5 @@ async function cue(world, hud, e, tally) {
 
 export function settle(world) {
   world.camera.relax();
-  for (const a of world.actors.values()) { a.state = null; a.tight = 0; a.held = false; if (!a.air) a.z = 0; }
+  for (const a of world.actors.values()) { a.state = null; a.tight = 0; a.held = a.spends = false; a.turn = 0; if (!a.air) a.z = 0; }
 }

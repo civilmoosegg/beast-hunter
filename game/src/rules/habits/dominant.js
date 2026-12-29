@@ -1,22 +1,23 @@
 import { TUNE } from '../tuning.js';
 
-// Works itself up on the boulder. Once challenged or worked up enough, it hunts whoever has fought the least
-// and strikes in place. The strike spends what it had built up.
+// Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on. On a tie, the enemy.
+// It can only work itself up beside something solid. Worked up enough, it hunts whoever has fought the least, wherever they are.
+// A strike spends what it had built up.
 export function dominant(u, R) {
-  const { s, map } = R, worked = s.worked[u.key] || 0, foes = R.foes(u);
-  const byRock = p => map.next[map.boulder].includes(p), near = f => map.dist(u.pos, f.pos);
-  const [prey] = foes.sort((a, b) => a.strikes - b.strikes || near(a) - near(b)), close = foes.find(f => near(f) === 1);
-  const challenged = (u.w ? u.w.angry : u.hurt) || close || foes.some(f => byRock(f.pos));
+  const { s, map } = R, worked = s.worked[u.key] || 0, foes = R.foes(u), near = f => map.dist(u.pos, f.pos);
+  const closest = R.nearest(u, foes), roused = worked >= TUNE.rouse, post = R.cover(u.pos) + 1;      // how far the nearest solid thing with room beside it is
 
-  if (worked && close) {
+  if (near(closest) === 1) {
     s.worked[u.key] = 0;
-    if (u.w) u.w.angry = false;
-    return R.strike(u, close, TUNE.strike + worked, 'strike', undefined, { worked: 0 });
+    return R.strike(u, closest, TUNE.strike + R.boost(u.kind, worked), 'strike', undefined, { worked: 0 });
   }
-  if (worked >= TUNE.rouse || (worked && challenged)) return R.walk(u, 2, p => map.dist(p, prey.pos));
-  if (byRock(u.pos) || challenged) {
+  if (roused || near(closest) <= post) {
+    const prey = roused ? [...foes].sort((a, b) => a.strikes - b.strikes || near(a) - near(b))[0] : closest;
+    return R.walk(u, 2, p => map.dist(p, prey.pos));
+  }
+  if (post === 1) {
     s.worked[u.key] = Math.min(TUNE.worked, worked + 1);
-    return R.log(u, 'horn', { worked: s.worked[u.key], ...(byRock(u.pos) && { into: map.boulder }) });     // away from the boulder it paws the ground
+    return R.log(u, 'horn', { worked: s.worked[u.key], into: map.next[u.pos].find(q => q >= 0 && R.solid(q)) });
   }
-  R.walk(u, 2, p => map.dist(p, map.boulder) * 2 + map.dist(p, prey.pos) / 9);
+  R.walk(u, 2, p => R.cover(p));
 }
