@@ -9,12 +9,21 @@ export const AREAS = {
     wildStart: [[4, 1], [5, 1], [6, 1]],
     wild: ['restless'],
   },
-  plains: {
+  // Nor here: the workshop's, small and with everything at hand.
+  bench: {
     cols: 9, rows: 7,
     boulder: [4, 3],
     trees: [[6, 1], [2, 5], [6, 5]],
     burrows: [[1, 2], [4, 0], [7, 3], [4, 6]],
     wildStart: [[7, 2], [7, 4], [8, 3]],
+    wild: ['restless'],
+  },
+  plains: {
+    cols: 11, rows: 9,
+    boulder: [5, 4],
+    trees: [[7, 2], [3, 6], [8, 6], [2, 2], [6, 7]],
+    burrows: [[1, 3], [5, 0], [9, 4], [5, 8], [4, 2]],
+    wildStart: [[9, 2], [9, 6], [10, 4]],
     wild: ['restless', 'wary', 'dominant'],
     // Too hard, too easy or too slow to come up at random. game/tools/balance.js measures them too, and says when one could come back.
     unfair: [['restless', 'restless', 'dominant'], ['wary', 'wary', 'dominant'], ['restless', 'wary', 'wary']],

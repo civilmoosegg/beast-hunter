@@ -31,13 +31,16 @@ export function canPlace(s, p) {
   return !map.solid(p) && s.wild.every(w => map.dist(w.pos, p) >= 2);
 }
 
-// Hexes any wild beast could charge along right now. It is the same for every personality, so it gives nothing away.
-// Once it has a name the map believes it, right or wrong: whoever never charges leaves nothing to fear. A neighbor is too close to charge.
-export function threatened(s) {
-  const map = groundOf(s), out = new Set();
+// The straight ways any wild beast could charge right now, each as { from, path }. They are the same for every personality, so they give nothing away.
+// Once it has a name the map believes it, right or wrong: whoever never charges leaves nothing to fear.
+export function lanes(s) {
+  const map = groundOf(s), out = [];
   for (const w of s.wild) if (!s.names[w.key] || KINDS[s.names[w.key]].charges) for (let d = 0; d < 6; d++) {
-    let p = map.next[w.pos][d];
-    for (let n = 0; p >= 0 && n < TUNE.reach + (s.span[w.key] || 0) && !map.solid(p) && !s.wild.some(x => x.pos === p); n++) { if (n + 1 >= TUNE.runup) out.add(p); p = map.next[p][d]; }
+    const path = [], far = TUNE.reach + (s.span[w.key] || 0);
+    for (let p = map.next[w.pos][d]; p >= 0 && path.length < far && !map.solid(p) && !s.wild.some(x => x.pos === p); p = map.next[p][d]) path.push(p);
+    if (path.length >= TUNE.runup) out.push({ from: w.pos, path });
   }
   return out;
 }
+// Every hex along them where a beast could be hit. A neighbor is too close to charge.
+export const threatened = s => new Set(lanes(s).flatMap(l => l.path.slice(TUNE.runup - 1)));

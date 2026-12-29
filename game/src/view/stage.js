@@ -5,15 +5,16 @@ import { createOutlook } from './outlook.js';
 import { plate, turn, stride, sparks, reticle, frame } from './badges.js';
 import { DEEP, GLOW } from './visitor.js';
 import { boost } from '../rules/index.js';
-import { paintGround, tiles, drawProp, flat, trace, SKY, SOIL } from './scenery.js';
+import { paintGround, clearing, dice, drawProp, flat, SKY, SOIL } from './scenery.js';
+import { patch, blob, wide } from './soft.js';
 
-// ground: true for the whole landscape, 'tiles' for only the hexes, false for nothing
+// ground: true for the whole landscape, 'clearing' for only where they fight, false for nothing
 export function createStage(canvas, world, { ground = true } = {}) {
-  const ctx = canvas.getContext('2d'), scene = ground === true && paintGround(world.map, world.layout), floor = ground === 'tiles' && tiles(world.map, world.layout), outlook = createOutlook(world);
+  const ctx = canvas.getContext('2d'), scene = ground === true && paintGround(world.map, world.layout), floor = ground === 'clearing' && clearing(world.map, world.layout, dice()), outlook = createOutlook(world);
   let dpr = 1, w = 1, h = 1;
   // What the screen wants shown on the board. Set by whoever runs the fight.
-  // danger: hexes in the path of a possible charge    outlook: what the beast in hand reaches, and where it does best
-  // open: choosing the hex under the pointer would do something    no: hexes nothing can be put on, since the moment `at`
+  // danger: the ways they could charge, each as { from, path }    outlook: what the beast in hand reaches, and where it does best
+  // open: choosing the hex under the pointer would do something    no: the hexes nothing can be put next to, since the moment `at`
   // aims: hexes the ship can be pointed at    held: the hex of what it has already taken hold of, while it is choosing where to    beasts: it is after beasts, and not trees
   const board = { aims: null, held: null, beasts: true, lift: null, no: null, danger: null, open: false, hover: -1, cursor: -1, selected: null, outlook: null };
 
@@ -23,15 +24,18 @@ export function createStage(canvas, world, { ground = true } = {}) {
   };
   new ResizeObserver(fit).observe(canvas); fit();
 
-  const tint = (hex, color, k = 0.94) => { trace(ctx, world.layout.spot(hex), k); ctx.fillStyle = color; ctx.fill(); };
+  const tint = (hex, color) => { patch(ctx, world.layout.spot(hex)); ctx.fillStyle = color; ctx.fill(); };
   function drawBoard() {
     const beat = 0.5 + 0.5 * Math.sin(performance.now() / 420);
-    board.danger?.forEach(p => tint(p, `rgba(232,92,38,${0.4 + 0.1 * beat})`));
+    if (board.danger?.length) {
+      const { spot } = world.layout, shape = board.danger.shape ??= blob(board.danger.map(l => ({ a: spot(l.from), b: spot(l.path.at(-1)), r: 34 })));
+      ctx.fillStyle = `rgba(232,92,38,${0.42 + 0.1 * beat})`; ctx.fill(shape); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(232,92,38,.34)'; ctx.stroke(shape);
+    }
     const gone = board.no ? (performance.now() - board.no.at) / 700 : 1;
-    if (gone < 1) board.no.hexes.forEach(p => tint(p, `rgba(163,31,8,${0.62 * (1 - gone)})`));
+    if (gone < 1) { ctx.fillStyle = `rgba(163,31,8,${0.62 * (1 - gone)})`; ctx.fill(board.no.shape ??= blob(board.no.hexes.map(p => ({ a: world.layout.spot(p), r: wide(1) })))); }
     if (board.hover >= 0 && board.open) tint(board.hover, '#fff3c9d0');
     if (board.outlook) outlook.draw(ctx, board.outlook, readable(world.camera.scale, 9, 5));
-    if (board.cursor >= 0) { trace(ctx, world.layout.spot(board.cursor), 0.9); ctx.strokeStyle = '#2a150b'; ctx.lineWidth = 5; ctx.stroke(); }
+    if (board.cursor >= 0) { patch(ctx, world.layout.spot(board.cursor), 1.06); ctx.strokeStyle = '#2a150b'; ctx.lineWidth = 5; ctx.stroke(); }
   }
   function ring(a) {
     if (a.sink > 0.5) return;

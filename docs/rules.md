@@ -6,7 +6,7 @@ Exactly what `game/src/rules/` does today. If this and the code disagree, the co
 
 | | |
 |---|---|
-| Map | 9 by 7 hexes, one boulder, three trees, four burrows |
+| Map | 11 by 9 hexes, one boulder, five trees, five burrows. The screen never shows the hexes: see [The map](map.md#hexes-nobody-sees) |
 | Beats per round | 5 |
 | Sides | Three against three. You bring six beasts |
 | Your bravery | Starts at 20, maximum 25, back to 15 after a break |
@@ -116,23 +116,23 @@ At the end of a round your side recovers 1 bravery and the herd 3.
 
 ## Simulated win rates
 
-**The target is about 65% for a regular fight without using any tool, and 80% using them.** Today it is 62% and 88%. That second one is too high, and waits for the herd that grows with each break, which will bring it down. The simulated player names a beast once it has seen it do something only its kind does.
+**The target is about 65% for a regular fight without using any tool, and 80% using them.** Today it is 65% and 88%. That second one is too high, and waits for the herd that grows with each break, which will bring it down. The simulated player names a beast once it has seen it do something only its kind does.
 
  800 fights for each herd, with random squads of six, for a player who weighs six options each round and sees how each would end.
 
 | Herd | Wins | Ran out of rounds |
 |---|---|---|
-| **One of each** | **67%** | 6% |
-| Two dominant, one wary | 67% | 1% |
-| Two restless, one wary | 64% | 13% |
-| Two dominant, one restless | 42% | 0% |
-| *Two wary, one dominant* | *81%* | Never at random, though it could come back |
-| *Two wary, one restless* | *50%* | Never at random: it runs out of rounds about half of the time |
-| *Two restless, one dominant* | *20%* | Never at random |
+| **One of each** | **67%** | 7% |
+| Two dominant, one wary | 73% | 2% |
+| Two restless, one wary | 65% | 17% |
+| Two dominant, one restless | 45% | 1% |
+| *Two wary, one dominant* | *75%* | Never at random, though it could come back |
+| *Two wary, one restless* | *44%* | Never at random: it runs out of rounds about half of the time |
+| *Two restless, one dominant* | *29%* | Never at random |
 
 **A herd won less than 40% or more than 85% of the time, or that runs out of rounds in more than one fight in four, never comes up at random.** Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one could come back.
 
-An unknown herd averages 61%, so both choices on the start screen together give 64%. Random choices win 1%. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
+An unknown herd averages 63%, so both choices on the start screen together give 65%. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
 
 Why the herd has more bravery, a fourth break and harder hits, and not only one of them:
 
@@ -144,15 +144,15 @@ Why the herd has more bravery, a fourth break and harder hits, and not only one 
 - **From 2 to 1 for what you recover** when the thrower got better and the hardest herd stopped coming up, because together they took a regular fight to 72%. One more damage from the herd instead took it to 63%, but it left the dominant bison at 49%, since it is the one that gets hit the most.
 - **From 4 to 3 more damage** when the dominant bison could work itself up beside any tree. Wild ones start next to one, so they strike a beat earlier and more often, and a regular fight had fallen to 50%. Its strike also went from 5 to 3, and what it gains each time from 1 to 2. A weaker strike alone wasn't enough: 57%.
 
-By beast, wins with it in the squad go from 53% (dominant) to 70% (wary). **2.1% of the possible trios get nowhere** against a herd, and no trio fails against every herd.
+By beast, wins with it in the squad go from 55% (dominant) to 70% (wary). **0.3% of the possible trios get nowhere** against a herd, and no trio fails against every herd.
 
 ## What the map shows while placing
 
-Only what is certain from the hex where a beast stands, for the beast in hand. It never predicts a move. `game/src/rules/reach.js` decides it from where the wild ones stand and never from what they are, and a test checks that it is the same for every possible herd.
+Only what is certain from where a beast stands, for the beast in hand. It never predicts a move. `game/src/rules/reach.js` decides it from where the wild ones stand and never from what they are, and a test checks that it is the same for every possible herd.
 
 | Beast | Good places, marked | Border |
 |---|---|---|
-| Restless bison | | Every hex it can hit with a charge, with a line along each way it can go |
+| Restless bison | | Everywhere it can hit with a charge, with a line along each way it can go |
 | Wary bison | | |
 | Dominant bison | Beside a tree or the boulder | Next to it |
 | Finisher vulture | | |

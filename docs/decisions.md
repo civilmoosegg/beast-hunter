@@ -39,7 +39,8 @@ What is settled, on one page. Details live in the linked documents. Anything can
 ## Combat
 
 - **Bravery is the only resource.** No HP, MP, items or cooldowns. At zero, that side breaks. ([Combat](combat.md))
-- **Beasts move on a [hex map](map.md)** and act for five beats a round.
+- **Beasts move on a [map](map.md)** and act for five beats a round.
+- **The rules count in hexes, and the player never sees one.** Reaches are circles and bars, and the ground is a clearing with a soft edge. With a grid, and a smaller map, it looked like chess.
 - **No plans.** Beasts follow their own habits, on your side too. Orders made them all act alike.
 - **Weaknesses belong to actions, not to species.** An attack in a line misses evasion and breaks a brace. An attack in place always hits, and a brace stops it. A bite that comes out of another burrow gets past both. This has to work for animals from anywhere in the world.
 - **A charge needs a run-up.** Without it, attacks in a line beat everything.

@@ -27,13 +27,13 @@ export const ABOUT = {
 export const PLACE = {
   restless: 'Restless: charges in a line at the closest target inside the border.',
   wary: 'Wary: place it close to a friend, or it spends its first beats walking there.',
-  dominant: 'Dominant: best on a marked hex, beside a tree or the boulder, where it works itself up. It strikes inside the border.',
+  dominant: 'Dominant: best on a marked spot, beside a tree or the boulder, where it works itself up. It strikes inside the border.',
   finisher: 'Finisher: circles above the herd, and can dive on any of them. It has no best place.',
   scavenger: 'Scavenger: adds a hit whenever something is hurt inside the border.',
   nimble: 'Nimble: bites anyone inside the border right away. Farther than that, it runs closer first.',
-  territorial: 'Territorial: best on a marked hex, a burrow. It bites anyone inside the border.',
-  cheeky: 'Cheeky: whoever it taunts inside the border charges it. At a marked hex, that charge runs into something, or into its own herd.',
-  thrower: 'Thrower: best on a marked hex, where it throws twice. It throws inside the border.',
+  territorial: 'Territorial: best on a marked spot, a burrow. It bites anyone inside the border.',
+  cheeky: 'Cheeky: whoever it taunts inside the border charges it. At a marked spot, that charge runs into something, or into its own herd.',
+  thrower: 'Thrower: best on a marked spot, where it throws twice. It throws inside the border.',
 };
 export const NEXT = { territorial: n => `Next bite +${n}`, dominant: n => `Next strike +${n}` };
 export const MIGHT = n => `Every hit +${n}`;
@@ -55,7 +55,7 @@ export const GOAL = {
   times: times(TUNE.breaks[1]),
   about: `You have ${word(TUNE.limit)} rounds. If your side is broken ${times(TUNE.breaks[0])} first, you lose.`,
   how: `Pick ${word(TUNE.bring)} beasts. Each round you place ${word(TUNE.field)} on the map, and they act for themselves. After ${word(TUNE.stay)} rounds in a row, a beast rests for one.`,
-  place: `Choose a beast and then a hex, ${times(TUNE.field)}. A charge could come over the orange ones.`,
+  place: `Choose a beast and then a spot, ${times(TUNE.field)}. A charge could come over the orange ground.`,
   again: `Place ${word(TUNE.field)} beasts again. Tap a see-through one to put it back where it was.`,
 };
 export const HERDS = {

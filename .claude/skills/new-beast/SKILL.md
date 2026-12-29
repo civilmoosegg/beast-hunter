@@ -56,7 +56,7 @@ If it can be wild: what gives it away goes in `SIGNS` in `game/tools/player.js`,
 
 - **Does it do its thing?** Its main habit should show in most rounds. Many rounds with nothing need a reason, like the finisher that waits.
 - **Does it give itself away** soon enough? Something none of its cousins does, in most rounds, by the second beat if possible. A wild one needs this much more than one that is only yours.
-- **Do the marked hexes help?** The map says "it does well here", so it has to be true. If the round doesn't end better there, change the mark or the habit.
+- **Do the marked places help?** The map says "it does well here", so it has to be true. If the round doesn't end better there, change the mark or the habit.
 - **Does something beat it,** and is it what step 1 said?
 
 ## 5. Balance it

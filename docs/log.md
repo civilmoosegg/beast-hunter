@@ -195,3 +195,10 @@ Newest at the bottom.
 - The ship flies over to whatever it works on. At first it did everything from its corner, and the light crossed the whole map, over beasts that had nothing to do with it.
 - Pull and lift take two taps: what, and where to. Every place it could go has a small light, and a see-through copy shows it there first.
 - With all the tools, a regular fight is won 88% of the time, and the limit is 85%. The herd is about to grow with each break, so it stays for now. Without tools nothing changed: 62%.
+
+**41. A bigger place, and no grid.** The third of the five changes. With 63 hexes in sight, the best move was always about the right square, like chess.
+- **11 by 9 hexes that nobody sees,** with two more trees and a fifth burrow. The ground is a clearing with a soft edge. Reaches are circles, charges are bars, and shapes that touch melt into one.
+- The circles are exact: a beast is inside when its feet are. They only stopped being hexagons.
+- **The herd starts farther apart,** so their names no longer cover each other.
+- Without the fifth burrow the territorial prairie dog fell to 52%, because it had to walk too far. With it, for the first time every beast is inside its limits: from 55% to 70%. A regular fight went from 62% to 65%.
+- It is still 88% with every tool.

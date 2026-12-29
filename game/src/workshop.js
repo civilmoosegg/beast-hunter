@@ -8,12 +8,12 @@ import { createStage } from './view/stage.js';
 import { Actor } from './view/actor.js';
 import { bodyOf } from './body/index.js';
 import { playback } from './cues/index.js';
-import { KINDS } from './rules/index.js';
+import { KINDS, mapOf } from './rules/index.js';
 import { text } from './text/index.js';
 
-const $ = id => document.getElementById(id), at = (c, r) => r * 9 + c;
+const $ = id => document.getElementById(id), at = (c, r) => r * mapOf('bench').cols + c;
 const memory = { getItem: () => localStorage.getItem('beast-hunter-workshop'), setItem: (k, v) => localStorage.setItem('beast-hunter-workshop', v) };
-const settings = createSettings(memory), clock = new Clock(), sound = createMixer(settings), world = createWorld({ clock, sound, settings }), stage = createStage($('stage'), world);
+const settings = createSettings(memory), clock = new Clock(), sound = createMixer(settings), world = createWorld({ clock, sound, settings, area: 'bench' }), stage = createStage($('stage'), world);
 settings.set('muted', false);
 const hud = { beat() {}, tell() {}, bravery() {}, broke() {}, might() {} };
 let kind = 'restless';

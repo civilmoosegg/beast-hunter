@@ -6,7 +6,7 @@ Playtests felt like an autochess, and the guess changed nothing. Five changes, a
 
 1. **Done. The round stops before beat 3,** and you do one thing in person. Naming, and investigating.
 2. **Done. Three tools, once a fight each:** taze a wild beast, pull or push one of yours, move an obstacle.
-3. **A bigger map without a grid:** 11 by 9, two more trees, and soft shapes instead of hexes.
+3. **Done. A bigger map without a grid:** 11 by 9, two more trees and a burrow, and soft shapes instead of hexes.
 4. **A herd that roams** until you press go.
 5. **A herd that grows each time you break it.** Plain numbers in a regular fight, one strange thing in a medium one, and new behaviors in a boss. When they break you, you learn something about them.
 
@@ -29,14 +29,14 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 ## Known weak spots
 
-A regular fight is won 64% of the time. What stays outside its limits, and waits for a decision:
+A regular fight is won 65% of the time. What stays outside its limits, and waits for a decision:
 
-- **The dominant bison is still the weakest choice,** at 53%, but closer to the average than before: 8 points under it instead of 11. Its marked places, now beside any tree too, went from 1.5 bravery worse to no difference. A third time working itself up, and other strengths were tried again with the new rule. Going hunting after working itself up once gave 2 points, not enough to be sure, and would take away what its demo shows.
-- **Two dominant bison and a wary one** are no longer a problem, at 67%. Only a wary one of yours still wins too much there, 90%, because every attack in place stops at its brace.
+- **The dominant bison is still the weakest choice,** at 55%, ten points under the average. Its marked places, now beside any tree too, went from 1.5 bravery worse to no difference. A third time working itself up, and other strengths were tried again with the new rule. Going hunting after working itself up once gave 2 points, not enough to be sure, and would take away what its demo shows.
+- **Two dominant bison and a wary one** are won 73% of the time. Only a wary one of yours still wins too much there, 91%, because every attack in place stops at its brace.
 - **The finisher has no good or bad herd:** it never moves more than 3 points from the average squad. The thrower was like that until it aimed at braces.
-- **Two restless bison and a dominant one** are won 20% of the time, so they never come up at random. That could be the first "slightly unfair" fight that asks for a boost. If restless bison ran twice between charges it would be about 50%, but regular fights would get much easier too.
-- **A restless bison with two wary ones** runs out of rounds about half of the time, so it doesn't come up at random. Both of them heal and strengthen the herd, and neither can be provoked. A brace that opens after stopping one attack made it end sooner, but then two dominant bison with a restless one were won only 39% of the time.
-- **Two wary bison and a dominant one** are won 81% of the time, so they could come up at random again. **Not decided:** it would be a fifth herd, and an easy one.
+- **Two restless bison and a dominant one** are won 29% of the time, so they never come up at random. That could be the first "slightly unfair" fight that asks for a boost. If restless bison ran twice between charges it would be about 50%, but regular fights would get much easier too.
+- **A restless bison with two wary ones** runs out of rounds more than half of the time, so it doesn't come up at random. Both of them heal and strengthen the herd, and neither can be provoked. A brace that opens after stopping one attack made it end sooner, but then two dominant bison with a restless one were won only 39% of the time.
+- **Two wary bison and a dominant one** are won 75% of the time, so they could come up at random again. **Not decided:** it would be a fifth herd, and an easy one.
 - **The wary bison is at the top, at 70%,** right at its limit.
 - The finisher never gives itself away before beat 3, and the nimble prairie dog uses a burrow, one way or the other, in about two rounds out of three. Fine while they are only yours, a problem once they are wild.
 

@@ -1,29 +1,30 @@
 // The ground, painted once, and the things standing on it.
 import { TAU, rand } from '../core/math.js';
-import { CORNERS } from './layout.js';
+import { area } from './soft.js';
 
-const AREA = { x: -760, y: -360, w: 2380, h: 1260 }, DETAIL = 1.4, HORIZON = -170;
+const AREA = { x: -700, y: -360, w: 2450, h: 1420 }, DETAIL = 1.4, HORIZON = -170;
 export const SKY = '#8ccbc9', SOIL = '#dd9b20';
 
-export function trace(ctx, { x, y }, k = 1) {
-  ctx.beginPath();
-  CORNERS.forEach(([a, b], i) => ctx[i ? 'lineTo' : 'moveTo'](x + a * k, y + b * k));
-  ctx.closePath();
+// The ground they fight on: a clearing, with no hexes to be seen. It wears off at the edge, and has lighter and darker patches.
+export function clearing(map, layout, rnd) {
+  const all = [...Array(map.cells).keys()], shape = area(map, layout, all), blots = [];
+  for (let i = 0; i < map.cells * 0.5; i++) blots.push({ ...layout.spot(Math.floor(rnd() * map.cells)), dx: (rnd() - 0.5) * 90, dy: (rnd() - 0.5) * 60, r: 34 + rnd() * 70, light: rnd() < 0.5 });
+  return ctx => {
+    ctx.save(); ctx.lineJoin = 'round';
+    for (const [w, c] of [[46, '#e8b037'], [22, '#eeb83f']]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(shape); }
+    ctx.fillStyle = '#f4bf49'; ctx.fill(shape); ctx.clip(shape);
+    for (const b of blots) { ctx.fillStyle = b.light ? '#f9cd6440' : '#e9ad3440'; ctx.beginPath(); ctx.ellipse(b.x + b.dx, b.y + b.dy, b.r, b.r * 0.5, 0, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  };
 }
-
-// Only the hexes.
-export function tiles(map, layout) {
-  const two = [new Path2D(), new Path2D()];
-  for (let p = 0; p < map.cells; p++) { const { x, y } = layout.spot(p); CORNERS.forEach(([a, b], i) => two[p % 2][i ? 'lineTo' : 'moveTo'](x + a, y + b)); two[p % 2].closePath(); }
-  return ctx => { ctx.strokeStyle = '#dc9a1f'; ctx.lineWidth = 2; two.forEach((t, i) => { ctx.fillStyle = i ? '#f2ba40' : '#f6c553'; ctx.fill(t); ctx.stroke(t); }); };
-}
+export const dice = (seed = 11) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // the same plains every time
 
 export function paintGround(map, layout) {
   const c = document.createElement('canvas');
   c.width = AREA.w * DETAIL; c.height = AREA.h * DETAIL;
   const g = c.getContext('2d');
   g.scale(DETAIL, DETAIL); g.translate(-AREA.x, -AREA.y);
-  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // the same plains every time
+  const rnd = dice();
 
   const sky = g.createLinearGradient(0, AREA.y, 0, HORIZON);
   sky.addColorStop(0, SKY); sky.addColorStop(1, '#f9e3a6');
@@ -37,10 +38,7 @@ export function paintGround(map, layout) {
   soil.addColorStop(0, '#eebf55'); soil.addColorStop(0.2, '#e5a62a'); soil.addColorStop(1, SOIL);
   g.fillStyle = soil; g.fillRect(AREA.x, HORIZON, AREA.w, AREA.h);
 
-  for (let p = 0; p < map.cells; p++) {
-    trace(g, layout.spot(p)); g.fillStyle = p % 2 ? '#f2ba40' : '#f6c553'; g.fill();
-    g.strokeStyle = '#dc9a1f'; g.lineWidth = 2; g.stroke();
-  }
+  clearing(map, layout, rnd)(g);
   const tuft = (x, y, s, color) => {
     g.strokeStyle = color; g.lineWidth = 2.4 * s; g.lineCap = 'round';
     for (const a of [-0.55, -0.15, 0.25, 0.6]) { g.beginPath(); g.moveTo(x + a * 6 * s, y); g.quadraticCurveTo(x + a * 9 * s, y - 9 * s, x + a * 19 * s, y - 15 * s); g.stroke(); }

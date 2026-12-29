@@ -1,6 +1,6 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, playRound, opening, aims, whole, canPlace, resting, threatened, reach, kindOf, mapOf, groundOf, fairHerd, AREAS, KINDS, TUNE } from './rules/index.js';
+import { newFight, playRound, opening, aims, whole, canPlace, resting, lanes, reach, kindOf, mapOf, groundOf, fairHerd, AREAS, KINDS, TUNE } from './rules/index.js';
 import { playback, lineUp } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { text, letter } from './text/index.js';
@@ -73,7 +73,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     // whose turn it is when, as soon as there is somebody to compare with
     if (v || on) lineUp(world, now().names);
     if (!v && on && !Object.keys(st.fight.names).length) for (const a of world.actors.values()) a.turn = 0;
-    board.danger = on ? threatened(st.fight) : null;
+    board.danger = on ? lanes(st.fight) : null;
     board.aims = v?.act ? aims(v.s, v.act).map(a => a.hex) : null;
     board.beasts = v?.act?.type !== 'haul';
     board.held = v?.act?.target === undefined ? null : board.beasts ? v.s.now.find(u => u.key === v.act.target).pos : v.s.solids[v.act.target];
@@ -84,7 +84,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   // Nothing happens there, and whatever is in the way shows it.
   function refuse(why, hex) {
     if (why === 'solid') world.props.at(hex).jolt = 0.7;
-    if (why === 'near') board.no = { hexes: [...new Set(st.fight.wild.flatMap(w => [w.pos, ...map.next[w.pos]]))].filter(p => p >= 0 && !groundOf(st.fight).solid(p)), at: performance.now() };
+    if (why === 'near') board.no = { hexes: st.fight.wild.map(w => w.pos), at: performance.now() };
     if (why === 'full') st.mine.forEach(m => world.perform(world.get(m.id), 'arrive', { wait: false }));
     if (why === 'pick') hud.nudge();
     if (why === 'resting') hud.nudge(st.before.find(g => g.pos === hex).id);

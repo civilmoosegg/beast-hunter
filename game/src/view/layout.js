@@ -1,6 +1,7 @@
 // Where each hex sits in the world. The ground is seen at a slant, so rows are squashed.
 export const HEX = 58, SLANT = 0.78;
-const W = HEX * Math.sqrt(3), H = HEX * 1.5 * SLANT;
+export const WIDE = HEX * Math.sqrt(3);      // from the middle of one to the middle of the next
+const W = WIDE, H = HEX * 1.5 * SLANT;
 export const CORNERS = Array.from({ length: 6 }, (_, i) => {
   const a = Math.PI / 3 * i - Math.PI / 2;
   return [Math.cos(a) * HEX, Math.sin(a) * HEX * SLANT];

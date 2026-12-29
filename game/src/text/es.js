@@ -1,6 +1,6 @@
 // Español. The same names as in en.js, and written as a person would say it, not word by word.
 // The player is "tú". The game's own words are always the same ones:
-//   beast bestia · herd manada · side bando · squad equipo · round ronda · beat tiempo · hex casilla · bravery valentía
+//   beast bestia · herd manada · side bando · squad equipo · round ronda · beat tiempo · spot sitio · bravery valentía
 //   break doblegar · brace guardia · charge embestida · bellow bramido · burrow madriguera · boulder roca · worked up furia
 import { KINDS, kindOf, TUNE } from '../rules/index.js';
 import { letter, wild } from './letter.js';
@@ -27,13 +27,13 @@ export const ABOUT = {
 export const PLACE = {
   restless: 'Inquieto: embiste en línea recta al más cercano dentro del borde.',
   wary: 'Cauteloso: ponlo cerca de un compañero, o pasará los primeros tiempos caminando hacia él.',
-  dominant: 'Dominante: mejor en una casilla marcada, junto a un árbol o a la roca, donde se enfurece. Golpea dentro del borde.',
+  dominant: 'Dominante: mejor en un sitio marcado, junto a un árbol o a la roca, donde se enfurece. Golpea dentro del borde.',
   finisher: 'Rematador: vuela en círculos sobre la manada, y puede lanzarse sobre cualquiera. No tiene un lugar mejor que otro.',
   scavenger: 'Carroñero: da un picotazo cada vez que algo sale herido dentro del borde.',
   nimble: 'Ágil: muerde enseguida a cualquiera dentro del borde. Si está más lejos, primero se acerca corriendo.',
-  territorial: 'Territorial: mejor en una casilla marcada, una madriguera. Muerde a cualquiera dentro del borde.',
-  cheeky: 'Burlón: a quien provoque dentro del borde, lo embiste. En una casilla marcada, esa embestida choca contra algo, o contra su propia manada.',
-  thrower: 'Lanzador: mejor en una casilla marcada, donde lanza dos veces. Lanza dentro del borde.',
+  territorial: 'Territorial: mejor en un sitio marcado, una madriguera. Muerde a cualquiera dentro del borde.',
+  cheeky: 'Burlón: a quien provoque dentro del borde, lo embiste. En un sitio marcado, esa embestida choca contra algo, o contra su propia manada.',
+  thrower: 'Lanzador: mejor en un sitio marcado, donde lanza dos veces. Lanza dentro del borde.',
 };
 export const NEXT = { territorial: n => `Próxima mordida +${n}`, dominant: n => `Próximo golpe +${n}` };
 export const MIGHT = n => `Cada ataque +${n}`;
@@ -52,7 +52,7 @@ export const GOAL = {
   times: times(TUNE.breaks[1]),
   about: `Tienes ${word(TUNE.limit)} rondas. Si antes doblegan a tu bando ${times(TUNE.breaks[0])}, pierdes.`,
   how: `Elige ${word(TUNE.bring)} bestias. En cada ronda pones ${word(TUNE.field)} en el mapa, y actúan por su cuenta. Después de ${word(TUNE.stay)} rondas seguidas, una bestia descansa una.`,
-  place: `Elige una bestia y luego una casilla, ${times(TUNE.field)}. Una embestida podría pasar por las naranjas.`,
+  place: `Elige una bestia y luego un sitio, ${times(TUNE.field)}. Una embestida podría pasar por el suelo naranja.`,
   again: `Pon ${word(TUNE.field)} bestias otra vez. Toca una transparente para devolverla a donde estaba.`,
 };
 export const HERDS = {

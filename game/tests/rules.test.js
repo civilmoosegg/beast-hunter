@@ -11,7 +11,7 @@ const LINE = new Set(['charge', 'dive', 'drop']), PLACE = new Set(['strike', 'ni
 const ROUNDS = [];
 {
   const rand = rng(11);
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < 2200; i++) {
     const s = newFight(HERDS[i % HERDS.length], SQUADS[(i * 7) % SQUADS.length]);
     while (!s.over) {
       s.names = randomNames(s, rand);

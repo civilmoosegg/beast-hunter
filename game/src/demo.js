@@ -10,7 +10,7 @@ const QUIET = { play() {}, hush() {} }, HUD = { beat() {}, tell() {}, bravery() 
 const PLAIN = { get: k => k === 'body', calm: () => true };       // body language on, words off, and the camera stays still
 
 export function createDemo(canvas) {
-  const clock = new Clock(), world = createWorld({ clock, sound: QUIET, settings: PLAIN, area: 'clearing', small: true }), stage = createStage(canvas, world, { ground: 'tiles' });
+  const clock = new Clock(), world = createWorld({ clock, sound: QUIET, settings: PLAIN, area: 'clearing', small: true }), stage = createStage(canvas, world, { ground: 'clearing' });
   let turn = 0, on = null;
 
   function set(d) {
@@ -25,7 +25,7 @@ export function createDemo(canvas) {
     on = kind;
     for (let n = 0; n < times; n++) {
       set(d); canvas.classList.remove('out');
-      stage.board.outlook = d.aim && { from: d.aim.from, lines: [d.aim.line], range: [], spots: [] };
+      stage.board.outlook = d.aim && { from: d.aim.from, lines: [d.aim.line], rings: [], bars: [], spots: [] };
       await clock.wait(d.aim ? 850 : d.keeps ? 800 : 450);
       stage.board.outlook = null;
       await playback(world, HUD, d.events, d.before);

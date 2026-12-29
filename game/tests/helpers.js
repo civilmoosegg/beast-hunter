@@ -9,10 +9,11 @@ export const HERDS = kinds.flatMap((a, i) => kinds.slice(i).flatMap((b, j) => ki
 export const SQUADS = [];
 for (let m = 0; m < 1 << ROSTER.length; m++) { const q = ROSTER.map(b => b.id).filter((_, i) => m >> i & 1); if (q.length === TUNE.bring) SQUADS.push(q); }
 
-// Rested beasts on random hexes.
+// Rested beasts on random hexes, and half of the time close to the herd, where more happens.
 export function randomChoice(s, rand) {
   const draw = (list, n) => { list = [...list]; return Array.from({ length: n }, () => list.splice(Math.floor(rand() * list.length), 1)[0]); };
-  const cells = draw([...Array(mapOf(s.area).cells).keys()].filter(p => canPlace(s, p)), TUNE.field);
+  const { cells: all, dist } = mapOf(s.area), near = rand() < 0.5 ? 4 : Infinity;
+  const cells = draw([...Array(all).keys()].filter(p => canPlace(s, p) && s.wild.some(w => dist(w.pos, p) <= near)), TUNE.field);
   return draw(s.squad.filter(id => !resting(s, id)), TUNE.field).map((id, i) => ({ id, pos: cells[i] }));
 }
 

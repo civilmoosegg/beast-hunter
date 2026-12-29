@@ -1,10 +1,21 @@
 # The map
 
-Beasts move on their own, by personality, on a small map. You place them and watch. **How a beast moves is how you recognize it**, so movement does the job that text did before.
+Beasts move on their own, by personality, in a clearing. You place them, watch, and step in once a round. **How a beast moves is how you recognize it**, so movement does the job that text did before.
 
-It is not a real-time strategy game. Rounds stay, nothing is clicked mid-round, and the whole map fits on one screen.
+It is not a real-time strategy game. Rounds stay, a round stops once for you and never in a hurry, and the whole map fits on one screen.
 
-## Why hexes
+## Hexes nobody sees
+
+The rules count in hexes, 11 by 9 of them, and **the screen never shows one.** With a grid it looked like chess. So:
+
+- The ground is a clearing with a soft edge, and patches of light and dark that follow no order.
+- Whatever reaches as far as a distance is a **circle**, and a charge is a **bar**. Shapes that touch melt into one. A beast is inside when its feet are.
+- The good places for a beast are one soft shape around whatever makes them good, like a tree.
+- A see-through beast shows exactly where yours would stand, so you never have to guess where the hexes are.
+
+`game/src/view/soft.js` draws all of them.
+
+Why hexes underneath:
 
 - Every neighbor is the same distance away.
 - There are six clean straight lines, which is exactly what a charging bison needs.
@@ -12,12 +23,12 @@ It is not a real-time strategy game. Rounds stay, nothing is clicked mid-round, 
 
 ## A round
 
-1. **Place** three beasts on any free hex at least two away from a wild one. Every round starts with none of yours on the map, and see-through ones show where you placed them last round. Tap one to put it back.
+1. **Place** three beasts anywhere free, at least two steps away from a wild one. Every round starts with none of yours on the map, and see-through ones show where you placed them last round. Tap one to put it back.
 2. **Watch** five beats. It was three before, but moving takes time.
 
-While you place a beast, the map shows its good places as marked hexes, how far it reaches as a border, and the lines a restless bison can charge along. It never predicts what will happen. ([What it shows](rules.md#what-the-map-shows-while-placing))
+While you place a beast, the map shows its good places as dashed shapes, how far it reaches as a border, and the lines a restless bison can charge along. It never predicts what will happen. ([What it shows](rules.md#what-the-map-shows-while-placing))
 
-Hexes in the path of a possible charge are orange, for every bison alike, so the marking never gives away a personality.
+The ground in the path of a possible charge is orange, for every bison alike, so the marking never gives away a personality.
 
 ## Terrain
 
@@ -40,7 +51,7 @@ So baiting is not a special rule. You put a beast that evades in front of the bo
 |---|---|
 | Restless bison | Always running, in long straight lines. Charges, then needs a run before charging again |
 | Wary bison | Stays near the closest of its own and bellows. Runs back once its brace breaks |
-| Dominant bison | Goes for the closer of the two: an enemy to strike, or a tree or the boulder to work itself up on. Worked up twice, it walks up to whoever has fought least and strikes |
+| Dominant bison | Goes for the closer of the two: an enemy to strike, or a tree or the boulder to work itself up on. Worked up twice, it walks up to the closest enemy and strikes |
 | Finisher vulture | Circles, lower the weaker you are. Dives from beat 3 on if that breaks you, and on the last beat in any case |
 | Scavenger vulture | Hovers low, about 4 hexes from every foe. Darts in when one is hurt, and back |
 | Thrower vulture | On the ground beside a tree or the boulder. Up on one beat, throws on the next, and down beside one again |

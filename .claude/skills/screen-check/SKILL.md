@@ -14,7 +14,7 @@ If the user asked only for a check, change nothing: report and let them choose.
 Say it with the first of these that works:
 
 1. **How a beast moves or stands.**
-2. **A mark on the map:** a border, a marked hex, a line.
+2. **A mark on the map:** a border, a marked place, a line. Never a hex: the player doesn't know there are any.
 3. **A number, a dot or a bar** next to the thing it is about.
 4. **One word,** two at most: a name, a button.
 5. **A sentence.** Last resort. It has to be something the player can't act without and can't find out by trying.
