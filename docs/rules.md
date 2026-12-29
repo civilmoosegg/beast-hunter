@@ -175,11 +175,15 @@ By beast, wins with it in the squad go from 58% (territorial) and 59% (dominant)
 
 ## The wild area
 
-The same habits and the same rounds of five beats, in an open field: 15 by 15, twenty beasts in four groups, and nobody can win. `game/src/rules/field.js` decides it, and [The wild area](wild-area.md) says what the player does there.
+The same habits and the same rounds of five beats, in an open field: 20 by 20, 27 beasts in four groups, and nobody can win. `game/src/rules/field.js` decides it, and [The wild area](wild-area.md) says what the player does there.
 
-- Each beat, 40% of them act, and also the one being observed and the six closest to it. The rest graze: 22% of the time they take one step.
+- Each round, 10% of them act, and also the one being observed and the three closest to it from other groups. One of those three attacks from up close and has eyes for nobody else, unless the observed one is a bird. While the player bets, so do the four of that species closest to the middle of the window.
+- The rest are idle, and choose what to do with the same chances whatever they are: eat for 3 to 7 beats, stepping 22% of the time, sleep for 6 to 13, stand for 2 to 4, or wander for 3 to 6. Prairie dogs can also go to a burrow within 4 hexes and stay 4 to 8. Vultures land first, and take a beat to go up again.
+- Nobody chooses one that sleeps or is in a burrow. Whoever is hurt wakes up and stands for 3 beats.
+- Every 30 beats, 30% of them leave, one every two beats, and for each one another comes in from the left, the right or the bottom. Those that never leave are in [The wild area](wild-area.md#the-place).
+- There are 3 of each kind, and what is left up to 27 goes to those not caught yet, up to 4 of each. Of a kind that has been caught there are at least 2.
 - Whoever has been hurt twice is left alone at once and runs up to 3 hexes away from everybody in its next turn. Nobody chooses it for 4 beats, unless it hurts somebody again.
-- Each group has bravery, but no breaks. It goes back up by itself, and is never shown.
+- Each group has bravery, but no breaks, and it is never shown. It doesn't go up at the end of a round as in a fight: with so little going on it would never go down, and some only act when it does.
 - The taze puts one out for 3 beats, brings it down if it was flying, and needs 16 beats to be ready again.
 
 ## What the map shows while placing

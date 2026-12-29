@@ -40,7 +40,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 
 ## Learning to tell them apart
 
-- **The wild area comes before the fights.** ([The wild area](wild-area.md)) The tester found fights chaotic, and threw beasts at them to see what sticks. A fight asks for something nobody had taught: placing beasts because of what you know about them.
+- **The wild area comes before the fights.** ([The wild area](wild-area.md)) The tester found fights chaotic, and threw beasts at them to see what sticks. A fight asks for something nobody had taught: placing beasts because of what you know about them. **It is calm:** most animals are idle, in ways that are the same for a whole species, and they come and go. Whoever could match the one being observed never leaves.
 - **There is nothing to win there but knowledge:** no bravery, no breaks, no rounds and none of your beasts. Twenty animals that look alike live in a big open field, in hidden groups, and you watch them.
 - **Observe, identify, bet.** Hold on one to observe it, tap it when it does something new, and three different behaviors say what it is. Then three tokens on others you think are the same: two right, and that kind is yours forever.
 - **Doing nothing can be a behavior too,** when it is part of who a beast is.

@@ -71,7 +71,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 - What the player does when the round stops can't change what came before, your beasts believe any name, and the wild ones never hear one.
 - What the map shows while placing is true, and it is the same whatever the wild beasts are.
 - Every kind has all the movements and sounds it needs, and a demo in which it does what it is brought for.
-- The wild area is played from start to end without a screen: a bet that is won, one that is lost, leaving in the middle, and the next species coming in. Nothing on that stage says what a beast is or who it is with.
+- The wild area is played from start to end without a screen: a bet that is won, one that is lost, leaving in the middle, and others coming and going. Nothing on that stage says what a beast is or who it is with.
 - The rules don't import anything from outside, and only `fight.js` plays rounds.
 - Every language says everything, and no word is written outside `src/text/`.
 - Wild bison share one coat until it is certain what they are (`dress` in `view/actor.js`), and are identical with body language off.

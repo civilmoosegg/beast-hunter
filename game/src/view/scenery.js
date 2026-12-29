@@ -3,7 +3,7 @@ import { TAU, rand } from '../core/math.js';
 import { area } from './soft.js';
 
 // What is painted, for a map of this size, with plenty around it
-const around = ({ width, height }) => ({ x: -700, y: -360, w: Math.max(2450, width + 1000), h: Math.max(1420, height + 470) }), TUFTS = 420 / (2450 * 1420);
+const around = ({ width, height }) => ({ x: -700, y: -360, w: Math.max(2450, width + 1390), h: Math.max(1420, height + 470) }), TUFTS = 420 / (2450 * 1420);
 const DETAIL = 1.4, HORIZON = -170;
 export const SKY = '#8ccbc9', SOIL = '#dd9b20';
 

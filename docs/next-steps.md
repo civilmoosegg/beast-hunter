@@ -4,13 +4,13 @@
 
 The tester found the game chaotic, the animals hard to understand, and fights a matter of throwing things to see what sticks. So before the fights comes a place to learn them: [The wild area](wild-area.md).
 
-Built on 2026-12-29 on the branch `action-rules`. **Nobody has played it yet,** only a simulated player with a pointer. Watch somebody who has never seen the game:
+Built on 2026-12-29 on the branch `action-rules`. The designer has played it, and it was too busy: it is bigger and calmer now, with all three species, animals that come and go, and arrows for them. **The tester hasn't seen it yet.** Watch somebody who has never seen the game:
 
 - Do they understand that they have to hold, and then follow?
 - Do they look at what the animal did, or only at the mark that closes?
 - **Do they watch the others before betting, or put the tokens anywhere?**
 - **Later, in a fight, do they place beasts because of what they saw there?** This is what it is for.
-- Are 20 animals too many? Is it still chaotic?
+- Is it calm enough now, or too calm to find something to look at?
 
 Then, one at a time:
 

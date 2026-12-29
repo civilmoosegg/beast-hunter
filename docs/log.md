@@ -284,3 +284,12 @@ Newest at the bottom.
 - "Which three are the same?" wasn't always true, because some kinds only have two others in the field. It asks which others are the same.
 - Added without being asked for: a setting that unlocks every beast, or whoever already plays would lose theirs.
 - Leaving in the middle and coming back froze everybody. Playing it in the browser found it, and now a test does.
+
+**60. The wild area calms down.** The designer played it: animals fought all the time, a slip of the finger lost the one being observed, and it wasn't clear who had come in.
+
+- **Bigger and calmer.** 20 by 20, and nine in ten are idle: they eat, sleep, stand, wander, look out of a burrow or land. With nobody being observed, calls and attacks went from about six a beat to one and a half, and to three around the observed one.
+- With so little going on, some kinds took far too long to show what they are. A restless bison only hits back if somebody bites it, so one enemy nearby only goes for the one being observed. And groups no longer get their bravery back, because a finisher dives when it is low. Now every kind shows three things as soon as before.
+- **All three species, and they come and go.** 27 animals, so there are three of each kind to bet on. 30% wander off every 30 beats and others come. Nobody of the kind being observed, or that ran out, as the designer asked. Two more were needed: whoever has cards stays, and nobody leaves during a bet, because that would say what they aren't.
+- **Arrows** say where each one comes in. After a lost bet four others come at once, instead of the same ones much later.
+- **A second of margin** before another animal takes the place of the one being observed, and a **violet shadow** on the one that ran out.
+- **The bet is answered in the middle of the beat,** and everything turns violet in one second instead of two. In the fights it still takes two, because there the player has something to decide.
