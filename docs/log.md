@@ -392,3 +392,10 @@ Newest at the bottom.
 - The wary bison stays between 1 less and 1 more, because its number is the bravery it gives.
 - With tools a regular fight goes from 92% back to 86% won. Without them, from 70% to 55%.
 - The territorial and the dominant one suffer the most, at 49% and 50% with them in the squad.
+
+**76. Four modes besides breaking the herd.** Planned with the designer, and nothing built. The dummy is next, the race after it, and the high score and the hidden beast later.
+
+- A rough simulation says they are different games. The dominant bison goes from second to last at breaking the herd to the best against the dummy, and the cheeky prairie dog from the best to second to last.
+- The highest bravery has no maximum, so it is a high score. But today bravery goes down for a casual player and barely holds for a careful one, so something has to make it climb.
+- The race began as dragging the animals. That is giving them orders, so you clear their way instead.
+- The evasive beast won't be in the wild area. None of today's could play that part: the nimble prairie dog comes to bite, and gets hurt in most rounds.

@@ -13,10 +13,18 @@ Built on 2026-12-29 on the branch `action-rules`. The designer has played it, an
 - **Later, in a fight, do they place beasts because of what they saw there?** This is what it is for.
 - Is it calm enough now, or too calm to find something to look at?
 
+## Next: the dummy
+
+**The highest priority after the wild area.** A dummy in the center of the map, and as much damage as you can do to it in a set number of rounds. It is the step between the wild area and the fights: it asks where to put each beast, with no herd to read at the same time. What is decided, what is only proposed and what is missing is in [Game modes](modes.md#the-dummy).
+
+It takes the place of the last round before the fights that was planned here. That one also had to teach bravery and breaks, and the dummy doesn't, so they still need a place.
+
 Then, one at a time:
 
-1. **A last round before the fights** that teaches the rest: placing, the order, bravery and breaks. Small, with what you have caught.
+1. **[The race](modes.md#the-race),** the second candidate. You clear the way for a bison and never move it. Only bison at first.
 2. **The journal,** to look again at the cards of what you have caught.
+
+[High score](modes.md#high-score) and [the hidden beast](modes.md#the-hidden-beast) come later, in no order yet.
 
 ## Before that: put the player in the round
 

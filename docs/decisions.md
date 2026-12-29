@@ -101,6 +101,15 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **Per area:** 60% break the herd, 30% the area's own condition, 10% boss.
 - **The plains come first:** bison, and survive eight rounds. ([The plains](areas/plains.md))
 
+## Other modes
+
+None of them is built. ([Game modes](modes.md))
+
+- **The dummy is next.** The most damage to a dummy in the center of the map, in a set number of rounds. It is the step between the wild area and the fights.
+- **The race comes after it. You clear the way for an animal and never move it,** because dragging it would be giving it an order. Only bison at first.
+- **High score is the highest bravery with no maximum,** as in an arcade game.
+- **The evasive beast can't be caught in the wild area.** It is another species or a hidden behavior, found somewhere special, like the hidden grottoes of Pokémon Black and White 2.
+
 ## Building it
 
 - **The game runs in the browser for now,** because it gives the fastest feedback. ([The game](../game/README.md))
