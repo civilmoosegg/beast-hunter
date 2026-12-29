@@ -46,6 +46,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **The herd wanders while you place, and stops when you press go.** So a place is only right for a while, and when to start is a choice too. All of them step at the same pace whatever they are: what they do in a fight is saved for the fight.
 - **Every break changes the fight, for both sides.** When you break the herd it answers and gets stronger. When it breaks you, you learn for certain what one of them is. So whoever is behind gets help, and what you have found out matters most at the end.
 - **The harder the fight, the stranger the answer:** only numbers in a regular one, an unknown fourth beast in a medium one, and something new that all of them do in a boss. The boss only uses what the player has already seen some beast do.
+- **Regular fights come first.** The harder ones are hidden from the start screen until a regular one is right, because they are built from it.
 - **The rules count in hexes, and the player never sees one.** Reaches are circles, charges are wide arrows, and the ground is a clearing with a soft edge. With a grid, and a smaller map, it looked like chess.
 - **No plans.** Beasts follow their own habits, on your side too. Orders made them all act alike.
 - **Weaknesses belong to actions, not to species.** An attack in a line misses evasion and breaks a brace. An attack in place always hits, and a brace stops it. A bite that comes out of another burrow gets past both. This has to work for animals from anywhere in the world.

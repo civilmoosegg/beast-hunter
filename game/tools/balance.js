@@ -78,14 +78,17 @@ const JOBS = {
   },
 };
 
+// the levels above a regular one that can be chosen. Versions from before that could be limited offered all they had
+const harderOf = ({ LEVELS = {}, OFFERED = Object.keys(LEVELS) }) => OFFERED.filter(l => l !== 'regular');
+
 async function measure(dir, fights) {
   const rules = await load(dir, 'rules/index.js'), herds = herdsOf(rules), lists = herds.filter(h => h.share).map(h => h.herd), one = lists.find(h => new Set(h).size === h.length);
   const jobs = [
     // herds that never come up at random are only watched, so half of the fights are enough
     ...herds.flatMap(({ herd, share }, h) => (share ? [0, 1, 2, 3] : [0, 1]).map(part => ({ type: 'fights', h, herd, n: Math.ceil(fights / 4), seed: 100 * h + part, K: 6 }))),
     ...herds.flatMap(({ herd, share }, h) => (share ? [0, 1].map(part => ({ type: 'fights', tooled: h, herd, n: Math.ceil(fights / 4), seed: 100 * h + 50 + part, K: 6, tools: 6 })) : [])),
-    // the harder levels, in the versions that have them
-    ...herds.flatMap(({ herd, share }, h) => (share && rules.LEVELS ? ['medium', 'boss'].flatMap((level, l) => [0, 6].map(tools => ({ type: 'fights', hard: level + (tools ? 'Tools' : ''), of: h, level, herd, n: Math.ceil(fights / 4), seed: 7400 + 100 * l + 10 * h + tools, K: 6, tools }))) : [])),
+    // the harder levels, when they are offered
+    ...herds.flatMap(({ herd, share }, h) => (share ? harderOf(rules).flatMap((level, l) => [0, 6].map(tools => ({ type: 'fights', hard: level + (tools ? 'Tools' : ''), of: h, level, herd, n: Math.ceil(fights / 4), seed: 7400 + 100 * l + 10 * h + tools, K: 6, tools }))) : [])),
     { type: 'fights', as: 'random', herd: one, n: fights, seed: 7001, K: 0 },
     ...[0, 1].map(part => ({ type: 'fights', as: 'careful', herd: one, n: Math.ceil(fights / 8), seed: 7100 + part, K: 25 })),
     ...[0, 1, 2, 3].map(part => ({ type: 'trios', herds: lists, seed: 7200 + part, part, parts: 4 })),
@@ -102,7 +105,7 @@ async function measure(dir, fights) {
     // the start screen offers one of each, or a random herd
     const single = byHerd.find(h => new Set(h.herd).size === h.herd.length), mean = (f, all = byHerd) => (f(all[byHerd.indexOf(single)]) + all.reduce((n, h) => n + (h.share && h.share * f(h)), 0)) / 2;
     const tooled = herds.map((h, i) => ({ ...h, ...of(j => j.tooled === i).reduce((a, [, r]) => add(a, r), {}) }));
-    const hard = name => of(j => j.hard === name).reduce((n, [j, r]) => n + herds[j.of].share * r.won / r.n, 0), harder = name => (rules.LEVELS ? [['Against a ' + (name === 'medium' ? 'medium herd' : name), hard(name), LIMITS[name], pc], [`  with the tools, ${name}`, hard(name + 'Tools'), LIMITS[name + 'Tools'], pc]] : []);
+    const hard = name => of(j => j.hard === name).reduce((n, [j, r]) => n + herds[j.of].share * r.won / r.n, 0), harder = name => (harderOf(rules).includes(name) ? [['Against a ' + (name === 'medium' ? 'medium herd' : name), hard(name), LIMITS[name], pc], [`  with the tools, ${name}`, hard(name + 'Tools'), LIMITS[name + 'Tools'], pc]] : []);
     const extra = as => of(j => j.as === as).reduce((a, [, r]) => add(a, r), {}), trios = of(j => j.type === 'trios').flatMap(([, r]) => r), times = of(j => j.type === 'seconds').flatMap(([, r]) => r).sort((a, b) => a - b);
     const random = extra('random'), careful = extra('careful'), took = {};
     for (const t of trios) { const k = t.trio.map(rules.kindOf).join(' + '); (took[k] ??= []).push(t.took); }

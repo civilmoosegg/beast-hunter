@@ -111,13 +111,13 @@ button:disabled{cursor:default}
 
 /* choosing the squad: the stage on one side, the beasts on the other */
 #setup{position:fixed;inset:0;overflow:auto;padding:62px 16px 14px;display:grid;justify-items:center;align-items:start}
-#alien{position:absolute;right:18px;top:-46px;width:150px;height:122px}.sheet{position:relative;width:100%;max-width:1010px;background:var(--gold);border-radius:20px;padding:16px 20px 18px;box-shadow:0 8px 0 #2a150b33;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:"title title" "herds roster" "levels roster" "demo roster" "demo ready";grid-template-rows:auto auto auto 1fr auto;gap:12px 16px}
+#alien{position:absolute;right:18px;top:-46px;width:150px;height:122px}.sheet{position:relative;width:100%;max-width:1010px;background:var(--gold);border-radius:20px;padding:16px 20px 18px;box-shadow:0 8px 0 #2a150b33;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:"title title" "against roster" "demo roster" "demo ready";grid-template-rows:auto auto 1fr auto;gap:12px 16px}
 .sheet h1{grid-area:title;font-size:30px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.sheet h1 .pips i{width:18px;height:18px;background:var(--hot)}
-#herds{grid-area:herds;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#against{grid-area:against;display:grid;gap:12px}#herds{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #herds button{padding:3px 8px 8px;display:grid;justify-items:center;border-radius:14px;border:4px solid var(--cream);line-height:1.2}#herds span{display:flex;justify-content:center}#herds canvas{width:70px;height:54px;margin:0 -5px}#herds b{font-weight:800}
 #herds button:last-child canvas{filter:brightness(.28)}
 #herds button[aria-pressed=true],#levels button[aria-pressed=true]{background:#fff;border-color:var(--ink)}
-#levels{grid-area:levels;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#levels button{min-height:46px;padding:2px 6px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:14px;border:4px solid var(--cream)}#levels b{font-weight:800}#levels i{display:flex;color:#c81f12}#levels .icon{width:17px;height:17px;margin:0 -2px}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#levels button{min-height:46px;padding:2px 6px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:14px;border:4px solid var(--cream)}#levels b{font-weight:800}#levels i{display:flex;color:#c81f12}#levels .icon{width:17px;height:17px;margin:0 -2px}
 #demo{grid-area:demo;width:100%;height:100%;min-height:210px;border-radius:14px;box-shadow:inset 0 0 0 3px var(--ink)}
 /* a row for each species */
 #roster{grid-area:roster;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
@@ -137,7 +137,7 @@ button:disabled{cursor:default}
 #extra{gap:6px}#guess canvas{width:52px;height:38px}#guess button{padding-left:10px}#guess .open::after{right:23px}#guess:has(:nth-child(4)){gap:5px}#guess:has(:nth-child(4)) button{padding:0 3px 0 7px;gap:0}#guess:has(:nth-child(4)) canvas{width:46px}#guess:has(:nth-child(4)) .open::after{right:19px}
 #tools{gap:7px}#tools button{flex-direction:column;gap:3px;min-height:80px;padding:4px 2px;border-radius:26px;font-size:13px}#tools .icon{width:32px;height:32px}
 #hint{left:0;right:0;margin-inline:auto;top:120px;width:206px;height:92px}
-#alien{left:10px;right:auto;top:-57px;width:92px;height:75px}#setup{padding:60px 10px 10px}.sheet{padding:14px 12px;gap:10px;grid-template-columns:1fr;grid-template-areas:"title" "herds" "levels" "demo" "roster" "ready";grid-template-rows:none}.sheet h1{font-size:25px}:lang(es) .sheet h1{font-size:21px;gap:10px}      /* a longer title, still in one line */
+#alien{left:10px;right:auto;top:-57px;width:92px;height:75px}#setup{padding:60px 10px 10px}.sheet{padding:14px 12px;gap:10px;grid-template-columns:1fr;grid-template-areas:"title" "against" "demo" "roster" "ready";grid-template-rows:none}.sheet h1{font-size:25px}:lang(es) .sheet h1{font-size:21px;gap:10px}      /* a longer title, still in one line */
 #demo{height:160px;min-height:0}#herds canvas{width:58px;height:46px}#levels{gap:7px}#levels button{padding:2px;gap:4px}#levels .icon{width:15px;height:15px}#roster{gap:7px}#roster canvas{height:60px}#roster b{font-size:14px}#ready{position:sticky;bottom:0}}
 @media(max-width:380px){.side{column-gap:4px;padding-inline:7px}.side .pips{gap:2px}.side .pips i{width:8px;height:8px}}
 /* a short phone: everything still fits without scrolling */

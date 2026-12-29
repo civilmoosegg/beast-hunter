@@ -47,6 +47,8 @@ A brace you have already seen breaking counts for nothing. **A named beast also 
 
 **When you break the herd, it hits harder.** When it breaks you, you learn something. So losing a break helps you read them, and winning one makes reading them matter more. `game/src/rules/levels.js`
 
+**Only regular fights can be chosen for now.** The other two are built and tested, and come back once a regular one is right (`OFFERED`, in the same file).
+
 | Fight | The herd's hits | And also |
 |---|---|---|
 | **Regular** | 2 more than yours, and 1 more after each break | |
@@ -133,8 +135,8 @@ At the end of a round your side recovers 1 bravery and the herd 3.
 | Fight | Without tools | Target | With tools | Target |
 |---|---|---|---|---|
 | **Regular** | 62% | 65% | 84% | 80% |
-| **Medium** | 54% | 55% | 75% | 70% |
-| **Boss** | 38% | 45% | 65% | 60% |
+
+The medium and boss fights are hidden, and balanced again when they come back. The last time they were measured they were won 54% and 38% of the time, and 75% and 65% with tools.
 
 **With tools it is won a little too often, and the size of what they do isn't why.** Measured when a regular fight with tools was at 89%: less bravery for being right, shorter pulls and shorter lifts, all at once, only took 4 points off. What counts is how well a tool is chosen, and the simulated player sees exactly how each use it weighs would end: 71% weighing one, 82% weighing three, 89% weighing six. No person sees that, so this waits for people playing it.
 

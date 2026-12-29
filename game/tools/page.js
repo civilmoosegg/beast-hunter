@@ -7,7 +7,7 @@
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
 // It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
 import { createDemo } from '../src/demo.js';
-import { KINDS, LEVELS, TOOLS, aims, says, usable } from '../src/rules/index.js';
+import { KINDS, LEVELS, OFFERED, TOOLS, aims, says, usable } from '../src/rules/index.js';
 
 const { world, fight, clock, speak, language } = globalThis.game, $ = id => document.getElementById(id);
 const pickOne = l => l[Math.floor(Math.random() * l.length)];
@@ -148,8 +148,8 @@ export async function look(id = language()) {
     await rest('taze');
   });
   note('placing, second round');
-  await grown('boss'); note('placing, against a boss that has learned');
-  await grown('medium'); note('placing, against four');
+  if (OFFERED.includes('boss')) { await grown('boss'); note('placing, against a boss that has learned'); }
+  if (OFFERED.includes('medium')) { await grown('medium'); note('placing, against four'); }
   while (!fight.state.fight.over) { placeAnywhere(); await round(); }
   note('the end');
   fight.leave(); $('setup').hidden = false; $('quit').hidden = true; speak(was);

@@ -234,3 +234,6 @@ Newest at the bottom.
 
 **48. Only the chosen one keeps its colors.** While the round is stopped the beasts, the trees and the boulder take the same violet as the ground.
 - The one under the pointer, the one chosen and the one the ship is working on show their own colors, drawn on top of everything else.
+
+**49. Regular fights first.** Medium and boss fights are hidden from the start screen. They are built from a regular one, so that one has to be right before balancing the others.
+- Their rules and tests stay, and one line in `game/src/rules/levels.js` brings them back.

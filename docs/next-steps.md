@@ -45,7 +45,6 @@ A regular fight is won 62% of the time. What stays outside its limits, and waits
 - **A restless bison with two wary ones** runs out of rounds more than half of the time, so it doesn't come up at random. Both of them heal and strengthen the herd, and neither can be provoked. A brace that opens after stopping one attack made it end sooner, but then two dominant bison with a restless one were won only 39% of the time.
 - **Two wary bison and a dominant one** are won 80% of the time, so they could come up at random again. **Not decided:** it would be a fifth herd, and an easy one.
 - **The wary bison is at the top, at 69%,** almost at its limit.
-- **A boss is won 38% of the time without tools,** for a target of 45%, and 65% with them, for a target of 60%. Everybody has the tools, so the second one says more.
 - The finisher never gives itself away before beat 3, and the nimble prairie dog uses a burrow, one way or the other, in about two rounds out of three. Fine while they are only yours, a problem once they are wild.
 
 The win rates come from a simulated player that sees how each of six options would end. How a person does is not measured yet.
@@ -78,7 +77,7 @@ The squad and the beasts on both sides feel fresh and distinctive. In simulation
 ## After that
 
 1. Bring the survive fight to the map. A new goal goes in `game/src/rules/goals.js`.
-2. Give the boss its own look and its own goal. Today it is a herd that learns, chosen on the start screen.
+2. **Bring back the medium and boss fights,** once a regular one is right. They are hidden (`OFFERED` in `game/src/rules/levels.js`), and need balancing again: a boss was won only 38% of the time without tools, for a target of 45%. The boss also needs its own look and its own goal.
 3. Add catching and the journal.
 4. Bring back traps.
 

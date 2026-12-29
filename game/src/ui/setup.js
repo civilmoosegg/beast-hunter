@@ -1,5 +1,5 @@
 // Choosing the herd and the squad. One stage shows what a beast does: the one you point at, or each of them in turn.
-import { ROSTER, LEVELS, TUNE } from '../rules/index.js';
+import { ROSTER, OFFERED, TUNE } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { icon } from './icons.js';
 
@@ -8,7 +8,7 @@ const SQUAD = TUNE.bring;
 const HERDS = [{ id: 'each', of: ['restless', 'wary', 'dominant'] }, { id: 'unknown', of: null }];       // null: at random
 
 export function createSetup({ portraits, visitor, sound, demo, calm, onStart }) {
-  const levels = Object.keys(LEVELS);
+  const levels = OFFERED;
   let herd = 0, level = 0, squad = [], waiting = 0;
   const cards = () => [...$('roster').children];
   const sync = () => {
@@ -33,6 +33,7 @@ export function createSetup({ portraits, visitor, sound, demo, calm, onStart }) 
   $('herds').innerHTML = HERDS.map((h, i) => `<button data-i="${i}"><span>${'<canvas></canvas>'.repeat(TUNE.field)}</span><b></b></button>`).join('');
   [...$('herds').children].forEach((b, i) => b.querySelectorAll('canvas').forEach((c, n) => (HERDS[i].of ? portraits.show(c, HERDS[i].of[n]) : portraits.show(c, 'restless', { wild: true }))));
   $('levels').innerHTML = levels.map((_, i) => `<button data-i="${i}"><b></b><i>${icon('hit').repeat(i + 1)}</i></button>`).join('');       // the harder, the more claws
+  $('levels').hidden = levels.length < 2;
   $('roster').innerHTML = ROSTER.map(b => `<button data-id="${b.id}"><canvas></canvas><b></b>${icon('yes')}</button>`).join('');
   cards().forEach((b, i) => portraits.show(b.firstChild, ROSTER[i].kind));
   // the words, again for each language

@@ -3,7 +3,7 @@
 export { TUNE } from './tuning.js';
 export { KINDS, ROSTER, kindOf, boost } from './kinds.js';
 export { AREAS } from './areas.js';
-export { LEVELS, learned, might } from './levels.js';
+export { LEVELS, OFFERED, learned, might } from './levels.js';
 export { mapOf, groundOf } from './map.js';
 export { fairHerd } from './herds.js';
 export { newFight, resting, roundsLeft, canPlace, strolls, lanes, threatened } from './fight.js';

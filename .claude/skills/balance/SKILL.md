@@ -20,7 +20,7 @@ How often a casual player wins with randomly chosen beasts:
 | Boss | 45% | 60% |
 
 - **They are for fights won by breaking the herd a number of times.** A fight with another goal, like surviving, has no target yet. Ask for one instead of borrowing these.
-- The three levels are in `game/src/rules/levels.js`, and the boost is the player's tools. The report has a line for each, with limits five points to each side of the target.
+- The three levels are in `game/src/rules/levels.js`, and the boost is the player's tools. Only regular fights are offered for now (`OFFERED`), and those are the ones to get right first. The report has a line for each one that is offered, with limits five points to each side of the target.
 - **With tools the simulated player is too good:** it sees how each use it weighs would end, so it wins 71% weighing one and 89% weighing six. Weaker tools hardly change that. Trust people over that line.
 - A player who understands the beasts should win much more than this.
 

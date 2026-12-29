@@ -10,6 +10,8 @@ export const LEVELS = {
   medium: { wild: 2, rage: 1, joins: 2 },
   boss: { wild: 2, rage: 1, learns: ['stampede', 'brace'] },
 };
+// The ones the start screen offers. The harder ones wait until a regular fight is right, because they are made from it.
+export const OFFERED = ['regular'];
 // Both are in some beasts already, so they need no rules of their own:
 //   stampede   on the first beat, whoever has a clear line to somebody charges
 //   brace      stops attacks in place, until a line breaks it
