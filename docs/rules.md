@@ -177,7 +177,7 @@ Only what is certain from where a beast stands, for the beast in hand. It never 
 | Beast | Good places, marked | Border |
 |---|---|---|
 | Restless bison | | Everywhere it can hit with a charge, with a line along each way it can go |
-| Wary bison | | |
+| Wary bison | | How close one of its own has to be for it to bellow. With nobody inside, it walks there first |
 | Dominant bison | Beside a tree or the boulder | Next to it |
 | Finisher vulture | | |
 | Scavenger vulture | | How far it snatches |
@@ -186,7 +186,7 @@ Only what is certain from where a beast stands, for the beast in hand. It never 
 | Territorial prairie dog | Burrows | Next to any burrow that nothing is standing on |
 | Cheeky prairie dog | Where stepping aside sends a charge into something | How far any beast that attacks hears its taunt. One that charges by nature hears it from a hex farther |
 
-Tested against herds that stand still: restless, territorial, thrower and nimble attack exactly when a foe is inside the border.
+Tested against herds that stand still: restless, territorial, thrower and nimble attack exactly when a foe is inside the border. A wary one bellows on beat 2 exactly when a friend is.
 
 ## How much placement decides
 

@@ -27,7 +27,8 @@ test('the parts that depend on somebody else are in them too', () => {
   has('scavenger', e => e.type === 'charge' && e.end === 'hit');            // it joins somebody else's hit
   has('scavenger', e => e.type === 'nip' && e.dmg);                         // whoever it is
   has('dominant', e => e.type === 'strike' && e.dmg > TUNE.strike);         // what it built up is in its strike
-  has('nimble', e => e.type === 'nip' && e.path);                           // it dashes at the one close by
+  has('nimble', e => e.type === 'nip' && e.path?.length === TUNE.dash - 1);  // it runs at the first one, from as far as it can
+  assert.ok(demo('nimble').aim && demo('restless').aim, 'whoever runs at somebody shows its line first');
   has('nimble', e => e.type === 'nip' && e.out !== undefined);              // and comes up beside the other one
   has('territorial', e => e.type === 'nip' && e.out !== undefined);         // it comes out of another one
   has('cheeky', e => e.type === 'charge' && e.end === 'crash');             // the charge ends in a tree

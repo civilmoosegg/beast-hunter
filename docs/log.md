@@ -242,3 +242,7 @@ Newest at the bottom.
 - Everything has the same soft shadow now, at half opacity. The ship's marks have it too, in its own dark violet.
 - The selected beast stands on a bigger white ring, and its card is lifted off the others.
 - The herd's place in the order is a red disc, because the red border that told it apart is gone.
+
+**51. Two beasts that didn't say enough.**
+- **The nimble one's demo shows its run now.** It stood one step from its target, so the dash was over before it could be seen. It starts from as far as it can dash, with the same arrow a charge has.
+- **The wary one has a border while you place it:** how close a friend has to be for it to bellow. It always had that range, 3 hexes, and nothing said so.

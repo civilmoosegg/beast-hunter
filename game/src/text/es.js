@@ -26,7 +26,7 @@ export const ABOUT = {
 };
 export const PLACE = {
   restless: 'Inquieto: embiste en línea recta al más cercano dentro del borde.',
-  wary: 'Cauteloso: ponlo cerca de un compañero, o pasará los primeros tiempos caminando hacia él.',
+  wary: 'Cauteloso: brama mientras haya un compañero dentro del borde. Si no, pasará los primeros tiempos caminando hacia él.',
   dominant: 'Dominante: mejor en un sitio marcado, junto a un árbol o a la roca, donde se enfurece. Golpea dentro del borde.',
   finisher: 'Rematador: vuela en círculos sobre la manada, y puede lanzarse sobre cualquiera. No tiene un lugar mejor que otro.',
   scavenger: 'Carroñero: da un picotazo cada vez que algo sale herido dentro del borde.',

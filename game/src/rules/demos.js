@@ -18,7 +18,8 @@ const BOARDS = {
   // right beside somebody it does nothing. Then two friends hit, one after the other, and it joins both times
   scavenger: { at: [4, 0], pals: [['nimble', 6, 1, 1], ['restless', 0, 1, 2]], foes: [['restless', 4, 1]], pool: [8, TUNE.start[1]], end: 'peck', times: 2 },
   thrower: { at: [21, 1], foes: [['restless', 24, 1]], end: 'land' },
-  nimble: { at: [22, 1], foes: [['restless', 24, 1], ['restless', 27, 1]], end: 'nip', times: 2 },
+  // as far as it dashes, so the run can be seen
+  nimble: { at: [24 - TUNE.dash, 1], foes: [['restless', 24, 1], ['restless', 25, 1]], end: 'nip', times: 2 },
   territorial: { at: [26, 1], foes: [['dominant', 32, 1, 1]], enters: true, end: 'nip' },
   cheeky: { at: [22, 1], foes: [['restless', 24, 1, 1]], end: 'charge' },
 };
@@ -34,7 +35,8 @@ export function demo(kind) {
   const all = playRound(s, mine), last = all.indexOf(all.filter(e => e.type === b.end)[(b.times || 1) - 1]), events = all.slice(0, last + 1).filter(e => e.type !== 'wait');
   // every hex something happens on, so the whole of it can be kept in view
   const frame = [...new Set([...cast.filter(c => !b.enters || c.side === 0).map(c => c.hex), ...events.flatMap(e => [...(e.path || []), e.out, e.push, e.into, ...(e.slips || []).map(x => x.to)])])].filter(p => p >= 0);
-  // the straight way its first attack goes, to be shown before it happens
-  const first = events.find(e => e.key === mine[0].id && e.target && !KINDS[kind].flies), aim = first?.type === 'charge' ? { from: mine[0].pos, line: [...first.path, cast.find(c => c.key === first.target).hex] } : null;
+  // the straight way its first attack goes, if it runs at somebody, to be shown before it happens. bar: where along it somebody can be hit, as in reach.js
+  const first = events.find(e => e.key === mine[0].id && e.target && !KINDS[kind].flies), line = first?.path?.length && ['charge', 'nip'].includes(first.type) && [...first.path, cast.find(c => c.key === first.target).hex];
+  const aim = line ? { from: mine[0].pos, line, bar: first.type === 'charge' ? line.slice(TUNE.runup - 1) : line } : null;
   return { area: AREA, star: mine[0].id, cast, events, before, frame, aim, keeps: !!KINDS[kind].snatches };
 }

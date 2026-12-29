@@ -69,6 +69,18 @@ for (const [kind, by] of Object.entries(BY)) test(`the border of a ${kind} one i
   assert.ok(inside > 40 && outside > 40, `${inside} inside, ${outside} outside`);
 });
 
+test('a wary one can bellow right away if a friend is inside its border, and otherwise it has to walk first', () => {
+  const rand = rng(8), open = cells.filter(p => !map.solid(p)); let near = 0, far = 0;
+  for (let i = 0; i < 400; i++) {
+    const s = newFight(['wary', 'wary', 'wary'], ['w', 'd']), [pos, friend] = Array.from({ length: 2 }, () => open.filter(p => canPlace(s, p))[Math.floor(rand() * open.filter(p => canPlace(s, p)).length)]);
+    if (pos === friend) continue;
+    const mine = [{ id: 'w', pos }, { id: 'd', pos: friend, still: TUNE.beats }], inside = reach(s, 'w', mine, pos).range.includes(friend), did = playRound(structuredClone(s), mine).filter(e => e.key === 'w').map(e => e.type);
+    if (inside) near++; else far++;
+    assert.equal(did[0], inside ? 'watch' : 'walk'); if (inside) assert.equal(did[1], 'bellow');
+  }
+  assert.ok(near > 40 && far > 40, `${near} inside, ${far} outside`);
+});
+
 test('on its marked hexes, a dominant one works itself up at once, unless somebody to strike is right there', () => {
   const s = newFight(['wary', 'wary', 'wary'], ['d']);
   for (const pos of reach(s, 'd', []).spots) assert.equal(playRound(structuredClone(s), [{ id: 'd', pos }]).find(e => e.key === 'd').type, s.wild.some(w => map.dist(w.pos, pos) === 1) ? 'strike' : 'horn');

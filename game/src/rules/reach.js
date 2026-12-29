@@ -24,7 +24,7 @@ const straight = ({ map, pos, span, mineAt, wildAt }, reach) => {
 // range, every hex in those rings and bars, comes from them.
 export const REACH = {
   restless: o => { const lines = straight(o, TUNE.reach); return { lines, bars: lines.map(l => l.slice(TUNE.runup - 1)) }; },
-  wary: () => ({}),
+  wary: ({ ring }) => ({ rings: ring(TUNE.call) }),
   dominant: ({ map, ring }) => ({ spots: shelters(map), rings: ring(1) }),
   finisher: () => ({}),
   scavenger: ({ ring }) => ({ rings: ring(TUNE.scraps) }),

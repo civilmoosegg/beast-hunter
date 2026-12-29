@@ -34,6 +34,7 @@ export const TUNE = {
   // support
   goad: 3,          // how far a taunt reaches a beast that charges by nature, in hexes
   tease: 2,         // and any other that attacks: half, rounded up
+  call: 3,          // how close a wary one has to be to one of its own to bellow, in hexes. Farther than that, it walks there first
   roar: 3,          // most that bellows can add to every hit
   mend: 2,          // recovered by a healing bellow
   low: 0.5,         // with this share of its bravery or less, a bellow heals

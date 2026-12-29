@@ -26,7 +26,7 @@ export const ABOUT = {
 // what the marks on the ground mean for the beast in hand
 export const PLACE = {
   restless: 'Restless: charges in a line at the closest target inside the border.',
-  wary: 'Wary: place it close to a friend, or it spends its first beats walking there.',
+  wary: 'Wary: it bellows while a friend is inside the border. Otherwise it spends its first beats walking there.',
   dominant: 'Dominant: best on a marked spot, beside a tree or the boulder, where it works itself up. It strikes inside the border.',
   finisher: 'Finisher: circles above the herd, and can dive on any of them. It has no best place.',
   scavenger: 'Scavenger: adds a hit whenever something is hurt inside the border.',
