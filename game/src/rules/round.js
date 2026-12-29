@@ -34,6 +34,7 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
     dazed: false, turned: false, quiet: false, loaded: false,
     taunted: null,    // whoever taunted it, until it answers
     fooled: false, mocked: false,      // it has been taunted, or has taunted somebody, this round
+    answered: false,  // it has already hit back this round
   });
   const units = [...mine.map(m => unit(m.id, kindOf(m.id), 0, m.pos, undefined, m.still)), ...s.wild.map(w => unit(w.key, w.kind, 1, w.pos, w, w.still))];
   const queue = [...units].sort((a, b) => KINDS[a.kind].order - KINDS[b.kind].order || a.side - b.side);
@@ -93,9 +94,9 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
 
   // An attack reaches its target. Returns what the event should tell.
   // Running into one of its own counts just the same, and wins nothing.
-  function hit(u, t, base, { line = false, below = false, hits = 1, steals = false } = {}) {
+  function hit(u, t, base, { line = false, below = false, hits = 1, steals = false, flat = false } = {}) {
     if (t.brace && !line && !below) { u.dazed = true; return { dmg: 0, guard: 'held' }; }
-    const dmg = damage(u, t, base, line), guard = t.brace && line ? 'broken' : undefined;
+    const dmg = flat ? base : damage(u, t, base, line), guard = t.brace && line ? 'broken' : undefined;
     if (guard) { t.brace = false; t.quiet = true; s.roar[t.side] = 0; }
     if (t.side !== u.side) u.landed = true;
     const broke = lose(t.side, dmg), won = t.side === u.side ? 0 : steals ? dmg : hits;
@@ -123,12 +124,22 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
     }
   }
 
+  // Whoever was just hurt hits back, if that is in its nature and the one that did it is still beside it. It doesn't use up its beat,
+  // nothing makes it stronger, and it wins nothing.
+  function answer(t, u) {
+    if (done() || !KINDS[t.kind].answers || t.answered || t.out || t.dazed || R.beat < t.still || u.side === t.side || u.air || dist(t.pos, u.pos) !== 1) return;
+    t.answered = true;
+    const e = hit(t, u, TUNE.counter, { flat: true, hits: 0 });
+    log(t, 'counter', { target: u.key, ...e });
+    if (e.dmg) scraps(u);
+  }
+
   // In place: at a neighbor, and nothing slips it. `also` is anything else the event should tell.
   // With `out`, it has just come out of that burrow, and a brace doesn't see it coming.
   function strike(u, t, base, type, o, also) {
     const e = hit(u, t, base, { ...o, below: also?.out !== undefined });
     log(u, type, { target: t.key, ...e, ...also });
-    if (e.dmg) scraps(t);
+    if (e.dmg) { scraps(t); answer(t, u); }
   }
 
   const what = p => (p === map.boulder ? 'boulder' : 'tree');
@@ -162,7 +173,7 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
       u.pos = p; path.push(p);
     }
     log(u, 'charge', { from, path, slips, end, ...extra });
-    if (bled) scraps(bled);
+    if (bled) { scraps(bled); if (bled !== u) answer(bled, u); }
   }
 
   // Charges the nearest target in a clear line, or whoever it takes for one that braces, because a charge breaks that.
@@ -179,7 +190,7 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
     const from = u.pos, sl = slip(t, 0);
     u.air = false; u.pos = land;
     log(u, 'dive', { from, path: [land], target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
-    if (!sl) scraps(t);
+    if (!sl) { scraps(t); answer(t, u); }
   }
 
   // Something heavy, dropped from the air. It flies, so it can be slipped, and it breaks a brace.

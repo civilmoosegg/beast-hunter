@@ -14,7 +14,7 @@ export const NAMES = Object.fromEntries(Object.keys(KINDS).map(k => [k, `${SPECI
 const WORDS = ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];       // always counting something feminine
 const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
-  restless: 'No para de correr. Embiste todo lo que tenga en línea recta, y luego necesita correr antes de la siguiente.',
+  restless: 'No para de correr. Embiste todo lo que tenga en línea recta, y luego necesita correr antes de la siguiente. Una vez por ronda le devuelve un golpecito a quien lo hiera desde al lado.',
   wary: 'Nunca ataca. Brama para curarte cuando te queda poca valentía, y para reforzar cada ataque cuando no. Sabe ponerse en guardia.',
   dominant: 'Va por lo que tenga más cerca: un enemigo para golpearlo, o un árbol o la roca para enfurecerse, y así su próximo golpe es mucho más fuerte. Enfurecido dos veces, va por el enemigo más cercano. Si pasa una ronda entera sin herir a nadie, se llena de rabia: la próxima vez que juegue, también embiste en línea recta. Evita al que tú llames cauteloso.',
   finisher: `Vuela en círculos, fuera de alcance. Desde el tiempo ${TUNE.hunt} se lanza en picada en cuanto eso doblegue a la manada, y quita hasta ${TUNE.dive}. Si nunca pudo, se lanza en el último tiempo, y quita ${TUNE.graze}.`,
@@ -97,10 +97,10 @@ export const RESULT = { won: '¡Manada doblegada!', lost: 'Te doblegaron', left:
 
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
-  charge: '¡Embestida!', dive: '¡Picada!', drop: '¡Tiro!', strike: '¡Golpe!', peck: '¡Picotazo!', bellow: '¡Bramido!', taunt: '¡Burla!', enrage: '¡Rabia!',
+  charge: '¡Embestida!', dive: '¡Picada!', drop: '¡Tiro!', strike: '¡Golpe!', peck: '¡Picotazo!', counter: '¡Toma!', bellow: '¡Bramido!', taunt: '¡Burla!', enrage: '¡Rabia!',
   dodged: 'Esquivó', blocked: '¡Bloqueado!', open: 'Sin guardia', braces: '¡En guardia!', provoked: 'Provocado', dazed: 'Aturdido', clash: '¡A los suyos!',
 };
-export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', bellow: 'Bramido', horn: 'Furia', chatter: 'Furia', enrage: 'Rabia', recover: 'Respiro', scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar' };
+export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', counter: 'Revancha', bellow: 'Bramido', horn: 'Furia', chatter: 'Furia', enrage: 'Rabia', recover: 'Respiro', scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar' };
 export const CAME = { right: 'Acierto', wrong: 'Error', dodged: 'Esquivado', blocked: 'Bloqueado', crash: 'Choque', clash: 'A los suyos' };
 
 const name = key => (wild(key) ? `el bisonte ${letter(key)}` : `tu ${NAMES[kindOf(key)].toLowerCase()}`);
@@ -129,7 +129,7 @@ export function sentence(e) {
   if (e.type === 'dive') return e.dmg ? `${who} se lanza en picada sobre ${at}${hit}${end}` : `${who} se lanza en picada, pero ${slips}.`;
   if (e.type === 'drop') return e.dmg ? `${who} le lanza algo pesado ${whom}${hit}${end}` : `${who} lanza algo pesado, pero ${slips}.`;
   if (e.type === 'taunt') return `${who} provoca ${whom}.`;
-  const verb = { strike: 'golpea', nip: e.out === undefined ? 'muerde' : 'sale de una madriguera y muerde', peck: 'le da un picotazo' }[e.type];
+  const verb = { strike: 'golpea', nip: e.out === undefined ? 'muerde' : 'sale de una madriguera y muerde', peck: 'le da un picotazo', counter: 'le devuelve el golpe' }[e.type];
   if (verb) return e.guard === 'held' ? `${first(at)} se pone en guardia y frena ${to(e.key)}.` : `${who} ${verb} ${whom}${hit}${e.type === 'peck' ? ` Se queda con ${e.gain}.` : ''}${end}`;
   if (e.type === 'bellow') return e.heal === undefined ? `${who} brama. Los ataques de su bando quitan ${e.roar} más.` : `${who} brama y cura a su bando: +${e.heal}.`;
   const does = { horn: `cornea ${ON[e.on]} y se enfurece`, chatter: 'chilla y se enfurece', enrage: e.side ? 'brama sin mirar a nadie y patea el suelo' : 'no hirió a nadie y se llena de rabia. Va a embestir', dazed: 'queda aturdido', grounded: 'está en el suelo, al alcance' }[e.type];

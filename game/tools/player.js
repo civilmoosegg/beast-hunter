@@ -4,7 +4,7 @@
 import { rng } from '../tests/helpers.js';
 
 // What gives each kind away. A charge does too, unless somebody provoked it.
-const SIGNS = { run: 'restless', watch: 'wary', bellow: 'wary', back: 'wary', horn: 'dominant', strike: 'dominant', enrage: 'dominant', charge: 'restless' };
+const SIGNS = { run: 'restless', watch: 'wary', bellow: 'wary', back: 'wary', horn: 'dominant', strike: 'dominant', enrage: 'dominant', charge: 'restless', counter: 'restless' };
 // Nor does one on the first beat, once all of them charge then.
 function spotted(events, all) {
   const names = {}, taunted = new Set();

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { newFight, playRound, opening, learned, might, threatened, lanes, groundOf, kindOf, KINDS, charges, LEVELS, TUNE } from '../src/rules/index.js';
 import { rng, randomChoice, randomNames, randomTurn, HERDS, SQUADS } from './helpers.js';
 
-const PLACE = new Set(['strike', 'nip', 'peck']), kinds = Object.keys(KINDS);
+const PLACE = new Set(['strike', 'nip', 'peck', 'counter']), kinds = Object.keys(KINDS);
 // every round of many fights at each level
 const ROUNDS = Object.fromEntries(Object.keys(LEVELS).map((level, l) => {
   const rand = rng(31 + l), out = [];

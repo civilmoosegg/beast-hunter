@@ -8,7 +8,7 @@ const STEP = 340;      // between two of yours that would move at once while the
 
 function acts(world, e) {
   const a = e.key && world.get(e.key);
-  if (!a?.turn || e.type === 'peck') return;       // a snatch is out of turn
+  if (!a?.turn || e.type === 'peck' || e.type === 'counter') return;       // a snatch and a hit back are out of turn
   const f = a.foot(); world.fx.turn(f.x, f.y, a.turn, { z: a.z + a.rig.tall + 26, wild: a.side === 1 });
   a.turn = 0;
 }

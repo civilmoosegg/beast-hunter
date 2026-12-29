@@ -106,6 +106,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 | `strike`, `nip` | Attacks in place: dominant, prairie dogs | `target`, `dmg`, `gain`. A bite from another burrow adds `from` and `out`, and a dash before it adds `from` and `path`. `worked: 0` when it spends what was built up |
 | `enrage` | A dominant one that landed no attack in the whole round, at the end of it, before `recover` | None. Over a wild one that isn't certain, the word is "Bellow!" |
 | `peck` | Scavenger's snatch, always right after the hit that caused it | `target`, `dmg`, `gain` |
+| `counter` | The restless bison hits back at whoever just hurt it from beside it. Out of turn too | `target`, `dmg`, `guard` |
 | `chatter` | Territorial prairie dog working itself up | `worked` |
 | `taunt` | Cheeky prairie dog, after walking there in the same beat | `from`, `path`, `target` |
 | `tunnel` | Cheeky prairie dog travelling by burrow | `from`, `out` |

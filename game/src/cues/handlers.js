@@ -331,6 +331,20 @@ async function peck(w, e, hud, tally) {
   if (e.broke) await breaks(w, tally, t, e);
 }
 
+// Hurt by somebody right beside it, it turns and gives them one back. Quick, and it is where it was.
+async function counter(w, e, hud, tally) {
+  const a = w.get(e.key), t = w.get(e.target), home = { x: a.x, y: a.y }, near = toward(home, t, 0.36);
+  a.turnTo(t.x); w.say(a, text.SAY.counter); plant(w, t, e);
+  await w.clock.wait(110);
+  w.play('snort', a, { power: 0.7 }); w.perform(a, 'strike', { wait: false });
+  await w.clock.tween(95, k => Object.assign(a, toward(home, near, k * k)));
+  await (e.guard === 'held' ? stopped(w, hud, a, t) : impact(w, hud, tally, a, t, e, { part: 0.7 }));
+  await w.clock.tween(190, k => Object.assign(a, toward(near, home, k)));
+  w.put(a, a.hex);
+  if (e.broke) await breaks(w, tally, t, e);
+  await w.clock.wait(140);
+}
+
 // --- everything else ---
 async function horn(w, e, hud) {
   const a = w.get(e.key);
@@ -519,7 +533,7 @@ async function haul(w, e, hud) {
 export const CUES = {
   walk: stroll, run: stroll, back: stroll, fly,
   wait: async () => {}, watch,
-  charge, dive, drop, strike, nip, peck,
+  charge, dive, drop, strike, nip, peck, counter,
   rise, land, tunnel: dig,
   taunt, horn, chatter, enrage, bellow, dazed, grounded, recover,
   scan, taze, pull, haul,

@@ -17,8 +17,9 @@ import { TUNE } from './tuning.js';
 // hovers: moves over everything, but within reach            snatches: adds a hit whenever something near it is hurt
 // frail: takes more damage                                   supports: never attacks first, so nothing provokes it
 // heavy: gains more each time it works itself up             rages: after a round without landing an attack it charges in its next one
+// answers: once a round, hits back at whoever hurts it from beside it
 export const KINDS = {
-  restless: { species: 'bison', order: 0, charges: true, habit: restless },
+  restless: { species: 'bison', order: 0, charges: true, answers: true, habit: restless },
   dominant: { species: 'bison', order: 1, heavy: true, rages: true, habit: dominant },
   wary: { species: 'bison', order: 2, braces: true, supports: true, habit: wary },
   nimble: { species: 'dog', order: 3, evades: true, burrows: true, frail: true, habit: nimble },

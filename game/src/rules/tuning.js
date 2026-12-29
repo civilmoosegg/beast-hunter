@@ -28,6 +28,7 @@ export const TUNE = {
   bite: 2,          // two bites of 1, and each wins 1 bravery
   dig: 2,           // the first beat a nimble one may come up beside somebody. Before that, nobody has fought more or less than anybody
   dash: 3,          // how far a nimble one bites in a straight line, running up to it in the same beat: half a charge, rounded up
+  counter: 1,       // what a restless one takes back, once a round, from whoever hurts it from beside it. Never more, whatever else adds to a hit
   peck: 2,          // what it takes, its own side gets
   scraps: 4,        // how close a scavenger must be to snatch at whoever was just hurt
 

@@ -5,7 +5,7 @@ import { TUNE, KINDS, ROSTER, charges, AREAS, LEVELS, fairHerd, kindOf, mapOf, g
 import { rng, randomChoice, randomNames, randomTurn, follow, HERDS, SQUADS } from './helpers.js';
 
 const map = mapOf('plains'), at = (c, r) => r * map.cols + c;
-const LINE = new Set(['charge', 'dive', 'drop']), PLACE = new Set(['strike', 'nip', 'peck']);
+const LINE = new Set(['charge', 'dive', 'drop']), PLACE = new Set(['strike', 'nip', 'peck', 'counter']);
 
 // Every round of many fights: the events, what each beast is, and the state before.
 const ROUNDS = [];
@@ -33,10 +33,10 @@ test('the same choices always give the same round', () => {
   for (const r of ROUNDS.slice(0, 600)) assert.deepEqual(playRound(structuredClone(r.before), r.mine, r.turn), r.events);
 });
 
-test('every beast does exactly one thing in a beat, except snatching at whoever is hurt', () => {
+test('every beast does exactly one thing in a beat, except snatching at whoever is hurt, and hitting back', () => {
   for (const { events } of ROUNDS) {
     const seen = new Set();
-    for (const e of events) if (e.key && e.type !== 'peck') { const k = e.beat + e.key; assert.ok(!seen.has(k)); seen.add(k); }
+    for (const e of events) if (e.key && !['peck', 'counter'].includes(e.type)) { const k = e.beat + e.key; assert.ok(!seen.has(k)); seen.add(k); }
   }
 });
 
@@ -167,6 +167,24 @@ test('a scavenger adds a hit whenever something near it is hurt, and keeps what 
   often(pecks, 'a peck'); often(moves, 'a hovering scavenger'); often(away, 'a scavenger that was too far'); often(stopped, 'a peck stopped by a brace');
 });
 
+test('a restless bison hits back once a round at whoever hurts it from beside it, and nobody else does', () => {
+  let back = 0, far = 0, twice = 0;
+  for (const r of ROUNDS) {
+    const { events, kind } = r, used = new Set(), daze = new Set(); let owed = null;
+    follow(r, (e, { pos, air, side, out }) => {
+      if (owed && e.type !== 'peck') {
+        const { key, by } = owed, can = kind[key] === 'restless' && side(key) !== side(by) && !used.has(key) && !out.has(key) && !daze.has(key), near = !air.has(by) && map.dist(pos[key], pos[by]) === 1;
+        if (e.type === 'counter') { back++; assert.ok(can && near && e.key === key && e.target === by, 'it hit back at the wrong one, or twice'); used.add(key); }
+        else { assert.ok(!(can && near), 'it let it go'); far += can && !near; twice += near && used.has(key); }
+        owed = null;
+      } else assert.notEqual(e.type, 'counter', 'nobody had hurt it');
+      if (e.type === 'dazed') daze.delete(e.key); if (e.guard === 'held' || e.end === 'crash') daze.add(e.key);
+      if (e.dmg && !['peck', 'counter', 'drop'].includes(e.type) && !e.breaks.some((n, i) => n >= TUNE.breaks[i])) owed = { key: e.target, by: e.key };
+    });
+  }
+  often(back, 'a hit back'); often(far, 'one that was out of reach'); often(twice, 'a second one that got away with it');
+});
+
 test('a territorial prairie dog bites whoever stands next to a burrow, and works itself up otherwise', () => {
   let bites = 0, tunnels = 0, alone = 0, saved = 0;
   for (const r of ROUNDS) {
@@ -226,13 +244,13 @@ test('whoever is provoked charges next, even if it never does by nature, unless 
     follow(r, (e, { pos, air, map }) => {
       const natural = kind[e.key] && charges(r.before, e.key, kind[e.key]);
       if (e.type === 'charge' && !natural) { charged++; assert.ok(by.has(e.key), `a ${kind[e.key]} charged without a reason`); }
-      else if (by.has(e.key) && !['charge', 'dazed', 'enrage'].includes(e.type)) {
+      else if (by.has(e.key) && !['charge', 'dazed', 'enrage', 'counter'].includes(e.type)) {
         calm++;
         const l = map.line(pos[e.key], pos[by.get(e.key)]), first = l?.path[0];
         const blocked = l && (map.solid(first) || Object.keys(pos).some(k => pos[k] === first && !air.has(k)));
         assert.ok(!l || l.path.length < TUNE.runup || blocked, `a provoked ${kind[e.key]} chose to ${e.type}`);
       }
-      if (e.type !== 'dazed') by.delete(e.key);
+      if (!['dazed', 'counter'].includes(e.type)) by.delete(e.key);
       if (e.type === 'taunt') by.set(e.target, e.key);
     });
   }

@@ -13,7 +13,7 @@ export const NAMES = Object.fromEntries(Object.keys(KINDS).map(k => [k, `${SHORT
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
-  restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one.',
+  restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one. Once a round, it hits back a little at whoever hurts it from beside it.',
   wary: 'Never attacks. Bellows to heal you when you are low, and to strengthen every hit when you are not. Has a brace.',
   dominant: 'Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on, which makes its next strike much harder. Worked up twice, it goes for the closest enemy. If a whole round goes by and it hurts nobody, it is enraged: the next time it plays, it also charges in a straight line. It stays away from one you call wary.',
   finisher: `Circles out of reach. From beat ${TUNE.hunt} on it dives as soon as that breaks the herd, for up to ${TUNE.dive}. If it never could, it dives on the last beat, for ${TUNE.graze}.`,
@@ -104,10 +104,10 @@ export const RESULT = { won: 'Herd broken!', lost: 'You were broken', left: 'Out
 
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
-  charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', bellow: 'Bellow!', taunt: 'Taunt!', enrage: 'Enraged!',
+  charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', counter: 'Back at you!', bellow: 'Bellow!', taunt: 'Taunt!', enrage: 'Enraged!',
   dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', braces: 'Brace!', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!',
 };
-export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', recover: 'Recover', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift' };
+export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', counter: 'Hit back', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', recover: 'Recover', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift' };
 export const CAME = { right: 'Right', wrong: 'Wrong', dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
 
 const name = (key, first) => { const t = wild(key) ? `bison ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
@@ -133,7 +133,7 @@ export function sentence(e) {
   if (e.type === 'dive') return e.dmg ? `${who} dives on ${at}${hit}${end}` : `${who} dives, but ${slips}.`;
   if (e.type === 'drop') return e.dmg ? `${who} throws something heavy at ${at}${hit}${end}` : `${who} throws something heavy, but ${slips}.`;
   if (e.type === 'taunt') return `${who} taunts ${at}.`;
-  const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at' }[e.type];
+  const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at', counter: 'hits back at' }[e.type];
   if (verb) return e.guard === 'held' ? `${who} ${verb}, but ${at} braces and stops it.` : `${who} ${verb} ${at}${hit}${e.type === 'peck' ? ` It keeps ${e.gain}.` : ''}${end}`;
   if (e.type === 'bellow') return e.heal === undefined ? `${who} bellows. Its side hits ${e.roar} harder.` : `${who} bellows and heals its side: +${e.heal}.`;
   const does = { horn: `horns the ${e.on} and gets worked up`, chatter: 'calls out and gets worked up', enrage: e.side ? 'bellows at nobody and stamps the ground' : 'hurt nobody and is enraged. It will charge', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];

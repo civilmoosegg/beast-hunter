@@ -274,3 +274,6 @@ Newest at the bottom.
 - Turned down: that a caught kind shows itself in fights. The mystery would be over before the first one.
 
 **57. A coat for everybody.** The nimble prairie dog and the finisher vulture wore the plain coat of their species, so finding out what they were didn't show. The nimble one is dark brown now, and the finisher burgundy with a yellow head.
+
+**58. The restless bison hits back.** It only did two different things, run and charge, and identifying a beast takes three. Hurt by somebody right beside it, it now gives them one back.
+- With the herd's extra damage on top it took a regular fight from 66% to 48%. It takes 1, whoever does it and however the fight is going, and wins no bravery: 64%.

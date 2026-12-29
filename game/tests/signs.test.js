@@ -16,7 +16,7 @@ test('on the first beat your beasts wear the order they act in, and a wild one o
     mine.forEach(m => world.add({ key: m.id, kind: kindOf(m.id), side: 0, hex: m.pos })); s.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
     const before = { pool: [...s.pool], breaks: [...s.breaks] }, events = playRound(s, mine);
     lineUp(world, names);
-    const worn = Object.fromEntries([...world.actors.values()].map(a => [a.key, a.turn])), acted = events.filter(e => e.beat === 0 && worn[e.key] && e.type !== 'peck').map(e => worn[e.key]);
+    const worn = Object.fromEntries([...world.actors.values()].map(a => [a.key, a.turn])), acted = events.filter(e => e.beat === 0 && worn[e.key] && !['peck', 'counter'].includes(e.type)).map(e => worn[e.key]);
     assert.deepEqual(world.side(0).filter(a => a.turn).sort((a, b) => a.turn - b.turn).map(a => a.key), [...mine.map(m => m.id)].sort((a, b) => KINDS[kindOf(a)].order - KINDS[kindOf(b)].order));
     // all of them, by what the player takes them for. One without a name wears nothing, and a wrong name wears the wrong number
     const order = [...world.actors.values()].filter(said).sort((a, b) => said(a).order - said(b).order || a.side - b.side).map(a => a.key);

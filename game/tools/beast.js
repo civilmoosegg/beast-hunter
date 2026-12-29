@@ -6,7 +6,7 @@ import { player, combos, pc } from './player.js';
 import { share, answer, isMainThread } from './pool.js';
 
 const { TUNE, KINDS, ROSTER, AREAS, mapOf, kindOf, canPlace, newFight, playRound, reach } = rules, FIGHTS = 1600, PARTS = 8;
-const hurt = e => (e.dmg || 0) + (e.slam || 0), attacks = new Set(['charge', 'dive', 'drop', 'strike', 'nip', 'peck']);
+const hurt = e => (e.dmg || 0) + (e.slam || 0), attacks = new Set(['charge', 'dive', 'drop', 'strike', 'nip', 'peck', 'counter']);
 
 const JOBS = {
   // Fights against herds made of every kind, also those that aren't wild anywhere yet, so each beast meets all the others.

@@ -89,6 +89,7 @@ The exception is the scavenger's snatch, which happens right after someone else'
 | Nimble prairie dog's bites | 2 in total |
 | Territorial prairie dog's bites | 2 in total, plus 1 for each time it worked itself up, up to 3 |
 | Scavenger snatch | 2 |
+| Restless hit back | 1, and nothing adds to it |
 
 Changes to that:
 
@@ -96,7 +97,7 @@ Changes to that:
 - Bellows add up to 3 to every hit of their side. That is lost when the wary bison's brace breaks.
 - Prairie dogs take 2 more.
 
-Each hit that lands gives its side 1 bravery. A prairie dog's two bites give 2, and a scavenger's side gets everything it takes.
+Each hit that lands gives its side 1 bravery. A prairie dog's two bites give 2, and a scavenger's side gets everything it takes. Hitting back gives nothing.
 
 ## Charging
 
@@ -108,7 +109,7 @@ Each hit that lands gives its side 1 bravery. A prairie dog's two bites give 2, 
 
 ## Habits
 
-- **Restless bison.** Charges the nearest target in a clear line. After a charge it must run before the next one. It runs up to 4 hexes in a straight line and prefers to end lined up with a target.
+- **Restless bison.** Charges the nearest target in a clear line. After a charge it must run before the next one. It runs up to 4 hexes in a straight line and prefers to end lined up with a target. **Once a round, it hits back at whoever hurts it from beside it,** right then and without using up its beat. Not at something thrown or snatched, and not while it is dazed.
 - **Wary bison.** Never attacks. It stays within 3 hexes of the closest of its own, watches on beat 1, then bellows every beat. A bellow heals 2 when its side has half of its bravery or less, and strengthens its hits by 1 otherwise. It has a brace. Once that breaks, it runs back to the closest of its own and stays quiet for the rest of the round.
 - **Dominant bison.** **Goes for whatever is closer: an enemy, or a tree or the boulder. On a tie, the enemy.** Beside something solid it works itself up, one time each beat, and nowhere else. Whoever stands next to it gets struck, worked up or not. After working itself up twice there is nothing left to gain there, so it goes after the closest enemy, wherever they are, and strikes the first one within reach. The strike spends what it had built up. **If a whole round goes by and none of its attacks landed, it ends the round enraged: in the next round it plays, it also charges,** like the restless one. Whenever somebody is in a clear line it charges before anything else, but never twice in a row: in between it does what it always does. Landing any attack calms it, at the end of that round. One of yours stays enraged while it rests. A tazed one that hadn't landed anything is still enraged, so tazing it only puts the charges off.
 - **Finisher vulture.** Circles. From beat 3 on, it dives as soon as that would break the other side. If the last beat comes and it never could, it dives anyway, for much less. After a dive it is on the ground, within reach. Against a beast without a brace, yours breaks the herd at **8 bravery or less**, and one more for each bellow. A wild one breaks you at 9, and at one more after each break.
@@ -143,17 +144,17 @@ The simulated player names a beast once it has seen it do something only its kin
 
 | Herd | Wins | Ran out of rounds |
 |---|---|---|
-| **One of each** | **64%** | 8% |
-| Two restless, one wary | 72% | 18% |
-| Two dominant, one wary | 65% | 1% |
-| *Two wary, one dominant* | *77%* | Never at random, though it could come back |
+| **One of each** | **63%** | 6% |
+| Two restless, one wary | 70% | 15% |
+| Two dominant, one wary | 63% | 2% |
+| *Two wary, one dominant* | *80%* | Never at random, though it could come back |
 | *Two wary, one restless* | *59%* | Never at random: it runs out of rounds in 41% of fights |
-| *Two dominant, one restless* | *24%* | Never at random |
-| *Two restless, one dominant* | *21%* | Never at random |
+| *Two dominant, one restless* | *26%* | Never at random |
+| *Two restless, one dominant* | *16%* | Never at random |
 
 **A herd won less than 40% or more than 85% of the time, or that runs out of rounds in more than one fight in four, never comes up at random.** Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one could come back.
 
-An unknown herd averages 66%, so both choices on the start screen together give 65%. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
+An unknown herd averages 65%, so both choices on the start screen together give 64%. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
 
 Why the herd has more bravery, a fourth break and harder hits, and not only one of them:
 
@@ -168,7 +169,9 @@ Why the herd has more bravery, a fourth break and harder hits, and not only one 
 - **From 2 to 1 more damage, and from 21 to 23 bravery after a break,** when the dominant bison could get enraged. On its own that took a regular fight from 62% to 52%, because the herd has more of them than you do. Two dominant with a restless one fell to about 25%, so that herd stopped coming up, which made the rest easier: the bravery makes up for it.
 - **From 4 to 3 more damage** when the dominant bison could work itself up beside any tree. Wild ones start next to one, so they strike a beat earlier and more often, and a regular fight had fallen to 50%. Its strike also went from 5 to 3, and what it gains each time from 1 to 2. A weaker strike alone wasn't enough: 57%.
 
-By beast, wins with it in the squad go from 60% (territorial) and 61% (dominant) to 72% (wary, a little over its limit of 70%). **No trio of beasts gets nowhere** against any herd.
+- **Hitting back takes 1 and nothing adds to it.** With what the herd adds to every other hit, and 1 bravery won, it alone took a regular fight from 66% to 48%.
+
+By beast, wins with it in the squad go from 58% (territorial) and 59% (dominant) to 72% (wary, a little over its limit of 70%). **No trio of beasts gets nowhere** against any herd.
 
 ## What the map shows while placing
 

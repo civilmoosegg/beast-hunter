@@ -45,6 +45,7 @@ const MOMENTS = {
   'Dive': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 9, gain: 1, broke: true }, at: 'restless', only: ['finisher'] },
   'Dive on the last beat': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 3, gain: 1 }, at: 'restless', only: ['finisher'] },
   'Dive, dodged': { e: { type: 'dive', path: row(3), target: 'foe', slips: [{ key: 'foe', from: at(4, 1), to: at(5, 2), i: 0 }] }, only: ['finisher'] },
+  'Hit back': { e: { type: 'counter', target: 'foe', dmg: 1, gain: 0 }, only: ['restless'] },
   'Snatch': { e: { type: 'peck', target: 'foe', dmg: 2, gain: 2 }, at: 'restless', only: ['scavenger'] },
   'Nip': { me: at(3, 1), e: { type: 'nip', target: 'foe', dmg: 2, gain: 2 }, at: 'restless', only: ['nimble', 'territorial'] },
   'Dash and nip': { foe: at(4, 1), e: { type: 'nip', from: HOME, path: row(2, 3), target: 'foe', dmg: 2, gain: 2 }, at: 'restless', only: ['nimble'] },
