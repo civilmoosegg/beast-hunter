@@ -127,7 +127,7 @@ test('a beast is observed, identified with three behaviors, bet on, and caught f
   assert.ok(v.journal.has('restless') && createJournal(v.s).has('restless')); for (const k of [one, ...same]) assert.ok(!v.world.get(k) && !v.journal.who(k)); assert.ok(v.world.get(other) && !v.world.get(other).sure);
   assert.ok(await v.live(12000, () => v.here().length === WILDS.herd && !v.wild.state.coming.length), 'nobody comes in their place');
   // one of a kind that has been caught is recognized at once, and nothing else has to be done
-  const again = v.here('restless')[0]; if (again) { await v.go(again.key); await v.live(30000, () => v.world.get(again.key).sure, v.hold(again.key)); v.free(again.key); assert.ok(v.world.get(again.key).sure); await v.live(500); assert.equal(v.wild.mode, 'watch'); }
+  await v.live(4000); const again = v.here('restless')[0]; if (again) { await v.go(again.key); await v.live(30000, () => v.world.get(again.key).sure, v.hold(again.key)); v.free(again.key); assert.ok(v.world.get(again.key).sure); await v.live(500); assert.equal(v.wild.mode, 'watch'); }
 });
 
 test('the one that ran out is easy to find again: it has a shadow, and an arrow when it is out of the window', async () => {
@@ -159,10 +159,13 @@ test('the answers come at once, wherever everybody is, and then whatever they we
 test('a lost bet sends all four away, others come at once, and the one with cards can come back with them', async () => {
   const v = visit({ seed: 9 }), one = v.here('wary')[0].key; await v.identify(one);
   const three = v.here().filter(h => h.kind !== 'wary').slice(0, 3).map(h => h.key); for (const k of three) await v.token(k);
+  // an arrow on the border says where each one comes in, before it can be seen
+  const { signals } = v.wild; let arrows = 0; const seen = new Set(), told = () => { for (const c of signals.coming) if (!seen.has(c)) { seen.add(c); arrows++; const near = [...v.world.actors.values()].filter(a => a.alpha > 0.5 && Math.hypot(a.x - c.x, a.y - c.y) < 60 && !v.wild.field.has(a.key)); assert.deepEqual(near, []); } };
   const were = new Set(v.world.actors.keys()); v.wild.judge(); await v.live(60000, () => v.has('lost')); assert.ok(!v.journal.has('wary'));
-  assert.ok(await v.live(9000, () => [...v.world.actors.keys()].filter(k => !were.has(k) && v.wild.field.has(k)).length === 4), 'nobody comes in their place');
+  assert.ok(await v.live(300, () => [...v.world.actors.keys()].filter(k => !were.has(k) && v.wild.field.has(k)).length === 4, told), 'nobody comes in their place');
   await v.live(20000, () => [one, ...three].every(k => !v.world.get(k))); for (const k of [one, ...three]) assert.ok(!v.world.get(k), 'it stayed');
   assert.equal(v.journal.who(one).seen.length, ENOUGH);
+  told(); assert.ok(arrows >= 4, `${arrows} arrows for four that came`); await v.live(9000, () => !v.wild.state.coming.length); await v.live(4000); assert.deepEqual(signals.coming, [], 'an arrow stays there');
   assert.deepEqual(v.journal.away.map(h => h.key), [one]); for (const k of three) assert.ok(!v.journal.who(k), 'one with nothing registered is remembered');
   // it comes back in the place of another of its kind, on the next visit at the latest
   v.journal.leave([v.here('wary')[0].key]); v.wild.leave(); v.wild.enter(); await v.live(500); assert.ok(v.wild.field.has(one) && v.here().length === WILDS.herd); assert.ok(!v.world.get(one).sure && v.world.get(one).look === v.world.get(one).rig.looks.wild, 'it came back with its name on');
@@ -193,7 +196,7 @@ test('some wander off and others come in, but nobody like the one that is observ
   await v.go(one); await v.live(20000, () => v.wild.gaze.on, v.hold(one)); const same = like('territorial');
   // holding on to it, without registering anything
   const look = v.hold(one), stay = () => { const { mark } = v.wild.state; if (mark) mark.t = 1e9; else look(); };
-  await v.live(110000, null, stay); assert.deepEqual(like('territorial'), same, 'one like it went away, or came'); assert.equal(v.wild.gaze.key, one);
+  await v.live(170000, () => were.filter(k => !v.wild.field.has(k)).length >= 6, stay); assert.deepEqual(like('territorial'), same, 'one like it went away, or came'); assert.equal(v.wild.gaze.key, one);
   const gone = were.filter(k => !v.wild.field.has(k)); assert.ok(gone.length >= 6, `only ${gone.length} went away`); assert.ok(v.wild.field.has(mine.key), 'one with something registered went away');
   assert.ok(Math.abs(v.here().length + v.wild.state.coming.length - WILDS.herd) <= 1); for (const k of gone) assert.ok(!v.journal.who(k));
   v.free(one); await v.live(GAZE.last + 1000, () => !v.wild.gaze.key); assert.equal(v.wild.state.last, one); await v.live(100000, () => v.wild.field.beat % WILDS.every === WILDS.every - 1); assert.deepEqual(like('territorial'), same, 'one like the one that ran out went away');

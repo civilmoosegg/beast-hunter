@@ -1,7 +1,7 @@
 // Runs the wild area: lets its beasts live, and turns what the player does with them into what the player knows. Observing, identifying and betting,
 // as docs/wild-area.md says. What the beasts do is decided in rules/field.js, and this never changes it.
 import { createField, missing, wanderers, shows, KINDS, ENOUGH, WILDS } from './rules/index.js';
-import { createRoam } from './cues/roam.js';
+import { COMES, createRoam, outside } from './cues/roam.js';
 import { createGaze } from './core/gaze.js';
 import { Clock } from './core/clock.js';
 import { SPEEDS } from './core/settings.js';
@@ -51,9 +51,15 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   }
   // Those it could be alike, close to where the player is looking. While the player bets they are up to something, so there is something to compare
   const alike = () => { const c = middle(true), { species } = KINDS[kindOf(found)]; return [...world.actors.values()].filter(a => a.key !== found && !a.sure && field.has(a.key) && KINDS[a.kind].species === species).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)).slice(0, 4).map(a => a.key); };
-  function arrivals() {
-    const back = coming.splice(0, 2);
-    return field.arrive(back.map(k => journal.who(k))).map(o => { join(o).alpha = 0; return { type: 'enter', key: o.key, path: [o.pos] }; });
+  // An arrow says where somebody comes in, from before it does until it is there
+  function announce(pos) {
+    const to = world.spot(pos), from = outside(world, to), far = Math.hypot(to.x - from.x, to.y - from.y), life = COMES.lead + COMES.walk + 500;
+    const sign = { x: to.x + (from.x - to.x) * 40 / far, y: to.y + (from.y - to.y) * 40 / far, turn: Math.atan2(to.y - from.y, to.x - from.x), from: clock.now, life };
+    signals.coming.push(sign); clock.wait(life).then(() => { signals.coming = signals.coming.filter(x => x !== sign); });
+  }
+  function arrivals(most = 2) {
+    const back = coming.splice(0, most);
+    return field.arrive(back.map(k => journal.who(k))).map(o => { join(o).alpha = 0; announce(o.pos); return { type: 'enter', key: o.key, path: [o.pos] }; });
   }
 
   // --- time goes by ---
@@ -131,6 +137,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     if (won) await take(kind, [found, ...right]); else { beep('lost', 0.8); visitor.feel(-1); panel.lost(); tokens = []; expel(who); }
     tokens = []; found = null; signals.kind = null; visitor.go(); visitor.come(); mode = 'watch'; shown = null;
     if (won) refill();
+    roam.play(arrivals(9));      // others come at once, without waiting for the next beat
     rest(2400);
   }
   // The ship takes them, each in its own light, and that kind is the player's for good

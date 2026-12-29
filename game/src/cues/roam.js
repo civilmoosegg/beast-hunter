@@ -8,6 +8,7 @@ import { bodyOf } from '../body/index.js';
 import { text } from '../text/index.js';
 
 const PEEK = 0.5;      // how much of one in a burrow is still inside while it looks out
+export const COMES = { lead: 1000, walk: 1900 };      // how long an arrow says where one comes in before it does, and how long it takes
 const SPREAD = 420, OUTSIDE = 230;      // how far apart things begin in a beat, and how far outside the field they come from
 const nothing = () => {};
 
@@ -33,7 +34,7 @@ const WILD = {
   async perch(w, e) { const a = w.get(e.key); a.state = null; if (e.path.length) await along(w, a, e.path.map(w.spot), 700, 'walk'); w.put(a, e.path.at(-1) ?? e.from); a.air = false; await w.perform(a, 'settle'); a.state = 'calm'; },
   async flee(w, e) { const a = w.get(e.key), { gait, ms } = bolt(w, a, e.path.length); await along(w, a, e.path.map(w.spot), ms, gait); w.put(a, e.path.at(-1)); },
   // in from outside, and out for good
-  async enter(w, e) { const a = w.get(e.key), to = w.spot(e.path[0]); Object.assign(a, outside(w, to)); a.px = a.x; a.py = a.y; a.alpha = 1; const { gait, ms } = bolt(w, a, 3); await along(w, a, [to], ms, gait); w.put(a, e.path[0]); },
+  async enter(w, e) { const a = w.get(e.key), to = w.spot(e.path[0]); Object.assign(a, outside(w, to)); a.px = a.x; a.py = a.y; a.alpha = 0; await w.clock.wait(COMES.lead); a.alpha = 1; await along(w, a, [to], COMES.walk, 'walk'); w.put(a, e.path[0]); a.state = 'calm'; },
   // calm: it had been there long enough. Otherwise something scared it
   async exit(w, e) {
     const a = w.get(e.key), to = outside(w, a), far = Math.hypot(to.x - a.x, to.y - a.y) / 100, bird = KINDS[a.kind].species === 'vulture', { gait, ms } = bolt(w, a, 1 + far);
@@ -45,7 +46,7 @@ const WILD = {
 const sink = (w, a, to, ms) => { const from = a.sink; return w.clock.tween(ms, k => { a.sink = from + (to - from) * k; }); };
 const dig = (w, a) => { const f = a.foot(); w.fx.dirt(f.x, f.y, { n: 7, power: 0.5, z: 4 }); w.play('dig', a, { power: 0.4 }); };
 // the nearest place outside the field
-function outside({ layout }, { x, y }) {
+export function outside({ layout }, { x, y }) {
   const { width, height } = layout, ways = [{ x: -OUTSIDE, y }, { x: width + OUTSIDE, y }, { x, y: height + OUTSIDE }];      // not over the horizon
   return ways.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
 }

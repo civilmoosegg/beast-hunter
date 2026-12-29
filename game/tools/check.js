@@ -5,9 +5,12 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const dir = fileURLToPath(new URL('../tests/', import.meta.url)), start = Date.now();
-// The slow ones are split. Playback: body language on and off, and a quarter of the herds each. Rules: the slowest of its tests, and all the others
+// The slow ones are split. Playback: body language on and off, and a quarter of the herds each. Rules: the slowest of its tests, and all the others.
+// The wild area: everything performed, by who has been caught, and then its visits in three parts
 const SLOW = 'believe the names|says for certain|goes for whatever';
-const SPLIT = { 'playback.test.js': ['on', 'off'].flatMap(b => ['0/4', '1/4', '2/4', '3/4'].map(part => ({ only: `language ${b}`, part }))), 'rules.test.js': [{ only: SLOW }, { skip: SLOW }] };
+const LONG = 'always somewhere|three different things', VISITS = ['answers come at once|taze keeps', 'observed, identified|lost bet|leaving in'];
+const SPLIT = { 'playback.test.js': ['on', 'off'].flatMap(b => ['0/4', '1/4', '2/4', '3/4'].map(part => ({ only: `language ${b}`, part }))), 'rules.test.js': [{ only: SLOW }, { skip: SLOW }],
+  'field.test.js': [{ only: LONG }, { skip: LONG }], 'wild.test.js': [...['nothing', 'the bison', 'the prairie dogs'].map(c => ({ only: `rules say: ${c} caught` })), ...VISITS.map(only => ({ only })), { skip: ['rules say', ...VISITS].join('|') }] };
 const runs = readdirSync(dir).filter(f => f.endsWith('.test.js')).flatMap(f => (SPLIT[f] || [{}]).map(o => ({ f, ...o })));
 const run = ({ f, only, skip, part }) => new Promise(done => {
   const p = spawn(process.execPath, ['--test', ...(only ? [`--test-name-pattern=${only}`] : []), ...(skip ? [`--test-skip-pattern=${skip}`] : []), dir + f], { env: { ...process.env, ...(part && { PART: part }) } }); let out = '';

@@ -14,6 +14,7 @@ export function createSignals(world) {
     hold: null,       // { a, level, on }: how much of it the player has, and whether it is being observed
     next: null,       // { a, k }: whoever is being held by mistake, or not, and how close it is to taking the other one's place
     last: null,       // the one that ran out, so the player finds it again
+    coming: [],       // [{ x, y, turn, from }]: where somebody comes in, which way, and since when
     mark: null,       // { a, k, hit }: closes as k goes to 1. hit: the moment it was tapped
     tokens: [],       // [{ a, spin, was }]: was is 'right' or 'wrong' once it has answered
     kind: null,       // what the tokens say they are
@@ -44,11 +45,18 @@ export function createSignals(world) {
     const at = { x: clamp(p.x, box.left, box.right), y: clamp(p.y, box.top, box.bottom) }, out = Math.hypot(p.x - at.x, p.y - at.y);
     return { ...at, out: out > 12, turn: Math.atan2(p.y - at.y, p.x - at.x) };
   }
-  function arrow(ctx, at, { fill, line }) {
-    const p = world.camera.toWorld(at.x, at.y), k = 1 / world.camera.scale, nudge = 3 * Math.sin(performance.now() / 210);
+  // big: how much of it is there, 0 to 1
+  function arrow(ctx, at, { fill, line, big = 1 }) {
+    const p = world.camera.toWorld(at.x, at.y), k = big / world.camera.scale, nudge = 3 * Math.sin(performance.now() / 210);
     ctx.save(); ctx.translate(p.x, p.y); ctx.scale(k, k); ctx.rotate(at.turn); ctx.translate(nudge, 0); ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(-10, -19); ctx.lineTo(-3, 0); ctx.lineTo(-10, 19); ctx.closePath();
     shade(ctx, { ink: NIGHT }); ctx.lineWidth = 8; ctx.strokeStyle = line; ctx.stroke(); bare(ctx); ctx.fillStyle = fill; ctx.fill(); ctx.restore();
+  }
+  // Somebody is coming: an arrow on the border of the field, that points the way in. If that is out of the window, at its edge, and it points there
+  const COMING = { fill: GLOW, line: DEEP };
+  function way(ctx, c) {
+    const at = edge(c), t = world.clock.now - c.from, big = Math.min(1, t / 180, Math.max(0, c.life - t) / 260);
+    if (big > 0) arrow(ctx, at.out ? at : { ...at, turn: c.turn }, { ...COMING, big: big * (at.out ? 1 : 1.35) });
   }
   // thin, so it is never taken for the one the player has
   function next(ctx, { a, k }) {
@@ -94,9 +102,9 @@ export function createSignals(world) {
   }
 
   return Object.assign(s, {
-    clear() { Object.assign(s, { hold: null, next: null, last: null, mark: null, tokens: [], kind: null, aim: false, rising: [], ask: null, cross: false }); },
-    // the one whose arrow is at a point of the window, if there is one
-    arrowAt({ x, y }) { if (!s.last) return null; const at = edge(s.last); return at.out && Math.hypot(at.x - x, at.y - y) < 34 ? s.last : null; },
+    clear() { Object.assign(s, { hold: null, next: null, last: null, coming: [], mark: null, tokens: [], kind: null, aim: false, rising: [], ask: null, cross: false }); },
+    // where the arrow at a point of the window points to, if there is one
+    arrowAt({ x, y }) { return [s.last, ...s.coming].filter(Boolean).find(o => { const at = edge(o); return at.out && Math.hypot(at.x - x, at.y - y) < 34; }) ?? null; },
     ground(ctx) { if (s.last) trace(ctx, s.last); },
     // whether a point of the ground is on the mark
     near(p) { if (!s.mark || s.mark.hit) return false; const at = place(s.mark.a); return Math.hypot(p.x - at.x, p.y - at.y) < R * size() * 1.9; },
@@ -106,6 +114,7 @@ export function createSignals(world) {
       if (s.hold) hold(ctx, s.hold);
       if (s.next) next(ctx, s.next);
       if (s.aim) for (const a of world.actors.values()) if (world.camera.sees(a.x, a.y, 60)) { const f = a.foot(); ctx.save(); ctx.translate(f.x, f.y); reticle(ctx, performance.now()); ctx.restore(); }
+      s.coming.forEach(c => way(ctx, c));
       if (s.last) { const at = edge(s.last); if (at.out) arrow(ctx, at, { fill: VIOLET, line: '#fff' }); }
       s.tokens.forEach(t => token(ctx, t));
       if (s.mark) mark(ctx, s.mark);

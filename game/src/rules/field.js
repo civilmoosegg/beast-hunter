@@ -194,9 +194,9 @@ export function createField(herd, { area = 'wilds', rand }) {
     get charge() { return Math.min(1, 1 - (ready - beat) / WILDS.recharge); },
     out: key => out.get(key) > beat,
     leave(keys) { for (const key of keys) { t?.leave(key); for (const m of [out, nerve, spared, moods, down]) m.delete(key); } here = here.filter(h => !keys.includes(h.key)); },
-    // They come in from the edge, as far as they can from everybody. Returns where
+    // They come in from the edge, but not over the horizon, as far as they can from everybody. Returns where
     arrive(list) {
-      const edge = cells.filter(p => p % map.cols === 0 || p % map.cols === map.cols - 1 || p < map.cols || p >= map.cells - map.cols);
+      const edge = cells.filter(p => p % map.cols === 0 || p % map.cols === map.cols - 1 || p >= map.cells - map.cols);
       return list.map(h => { const room = edge.filter(open), far = Math.max(...room.map(alone)), o = { ...h, pos: any(room.filter(p => alone(p) >= Math.min(far, 3))) }; here.push(o); t?.enter(o); return o; });
     },
   };

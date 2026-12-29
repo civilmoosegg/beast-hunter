@@ -51,7 +51,7 @@ test('everybody is always somewhere, nobody shares a place on the ground, and no
       assert.equal(new Set(ground).size, ground.length, 'two in the same place');
       assert.ok(f.here.every(h => h.pos >= 0 && h.pos < map.cells) && ground.every(p => !map.solid(p)));
       assert.equal(f.here.length, n);
-      if (b % 20 === 9) { const [a, c] = f.here; f.leave([a.key, c.key]); assert.ok(!f.has(a.key)); f.arrive([{ ...a, key: 'n' + b }, { ...c, key: 'm' + b }]); assert.ok(f.has('n' + b)); who.splice(0, who.length, ...f.here); }
+      if (b % 20 === 9) { const [a, c] = f.here; f.leave([a.key, c.key]); assert.ok(!f.has(a.key)); for (const o of f.arrive([{ ...a, key: 'n' + b }, { ...c, key: 'm' + b }])) { const x = o.pos % map.cols; assert.ok(x === 0 || x === map.cols - 1 || o.pos >= map.cells - map.cols, 'it came over the horizon'); } assert.ok(f.has('n' + b)); who.splice(0, who.length, ...f.here); }
     }
   }
 });
