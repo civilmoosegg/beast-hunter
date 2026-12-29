@@ -9,11 +9,12 @@ All of them are fragile: when something does catch them, it hurts more.
 ## Behaviors
 
 ### A. Nimble
-- When charged, it drops into a burrow and comes out of another. That works once a round.
+- **It uses a burrow once a round, for one of two things.** When it is charged first, it drops into one and gets away. When it isn't, from beat 2 on, it comes up beside whoever has fought the least and bites from below. A brace doesn't help against that.
+- It needs a free burrow next to them. Without one, it goes on dashing.
 - It dashes up to 3 hexes in a straight line and bites twice when it gets there. Each bite is weak, but it wins its side a little bravery.
-- The dash only takes it there. The bite is in place, so it can't be dodged, and a brace stops it.
+- The dash only takes it there. That bite is in place, so it can't be dodged, and a brace stops it.
 - **Tell:** never still, always looking for the way out.
-- **Answer:** a brace, which stops its bites. Or anything that attacks in place, because it can't evade that.
+- **Answer:** keep whoever attacks the least away from burrows, or stand on one to plug it. Charge it early, and it spends its burrow on getting away. A brace stops the bites after a dash, and it can't evade anything that attacks in place.
 
 ### B. Territorial
 - When someone stands next to a burrow, any burrow, it comes out of it and bites.
@@ -32,6 +33,6 @@ All of them are fragile: when something does catch them, it hurts more.
 
 ## On your side
 
-- **Nimble:** wastes the biggest charge, keeps your bravery topped up, and is back biting right after it comes out of a burrow. It can't do anything to a wary bison by itself.
+- **Nimble:** gets to whoever hides behind the others, and is one of the few that can hurt a wary bison without breaking its brace. If the herd goes for it first, it wastes their biggest charge instead. It keeps your bravery topped up either way.
 - **Territorial:** turns the burrows into ground the herd shouldn't cross. A herd that starts next to one pays for it right away.
 - **Cheeky:** turns the strongest of the herd against trees, the boulder and its own. While a dominant bison charges it, it isn't working itself up. It also tells you something: whoever it never bothers may be a wary one.

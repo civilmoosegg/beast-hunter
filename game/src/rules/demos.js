@@ -9,15 +9,15 @@ import { playRound } from './round.js';
 
 const AREA = 'clearing', NEVER = TUNE.beats;
 // at: where the beast stands, as [column, row]. pals and foes: the others, [kind, column, row, the beat they start to act].
-// end: the event it stops after. pool: bravery, yours and theirs. enters: the foe comes from outside the picture.
+// end: the event it stops after, and times: which one of them, if it isn't the first. pool: bravery, yours and theirs. enters: the foe comes from outside the picture.
 const BOARDS = {
   restless: { at: [0, 1], foes: [['restless', 4, 1]], end: 'run' },
   dominant: { at: [12, 1], foes: [['restless', 15, 1]], end: 'strike' },
-  wary: { at: [1, 2], pals: [['restless', 0, 1, 2]], foes: [['restless', 4, 1]], end: 'charge' },
+  wary: { at: [3, 1], pals: [['restless', 1, 1]], foes: [['dominant', 4, 1, 0]], end: 'bellow' },
   finisher: { at: [1, 1], foes: [['restless', 3, 1]], pool: [20, TUNE.dive], end: 'dive' },
   scavenger: { at: [2, 0], pals: [['restless', 0, 1, 0]], foes: [['restless', 4, 1]], end: 'peck' },
   thrower: { at: [21, 1], foes: [['restless', 24, 1]], end: 'land' },
-  nimble: { at: [30, 1], foes: [['restless', 33, 1, 0]], enters: true, end: 'nip' },
+  nimble: { at: [22, 1], foes: [['restless', 24, 1], ['restless', 27, 1]], end: 'nip', times: 2 },
   territorial: { at: [26, 1], foes: [['dominant', 32, 1, 1]], enters: true, end: 'nip' },
   cheeky: { at: [22, 1], foes: [['restless', 24, 1, 1]], end: 'charge' },
 };
@@ -30,7 +30,7 @@ export function demo(kind) {
   if (b.pool) s.pool = [...b.pool];
   const before = { pool: [...s.pool], breaks: [...s.breaks] };
   const cast = [...mine.map(m => ({ key: m.id, kind: ROSTER.find(x => x.id === m.id).kind, side: 0, hex: m.pos })), ...s.wild.map(w => ({ key: w.key, kind: w.kind, side: 1, hex: w.pos }))];
-  const all = playRound(s, mine), last = all.findIndex(e => e.type === b.end), events = all.slice(0, last + 1).filter(e => e.type !== 'wait');
+  const all = playRound(s, mine), last = all.indexOf(all.filter(e => e.type === b.end)[(b.times || 1) - 1]), events = all.slice(0, last + 1).filter(e => e.type !== 'wait');
   // every hex something happens on, so the whole of it can be kept in view
   const frame = [...new Set([...cast.filter(c => !b.enters || c.side === 0).map(c => c.hex), ...events.flatMap(e => [...(e.path || []), e.out, e.push, e.into, ...(e.slips || []).map(x => x.to)])])].filter(p => p >= 0);
   // the straight way its first attack goes, to be shown before it happens

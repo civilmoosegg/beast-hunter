@@ -126,3 +126,30 @@ Newest at the bottom.
 - Won 65% of the time in a regular round, 55% in a harder one and 45% against a boss, and 15 points more with a boost. Only for fights won by breaking the herd.
 - A beast that stands out is balanced first, and the round after. Before, all balance between beasts was waiting.
 - The balance skill lists what can be changed in a beast and in a round. Each round lever was tried once: the number of breaks moves the most, 14 to 17 points for each one, and buffs almost nothing, because both sides get them.
+
+**31. Good and bad picks are part of it.** An attempt to balance the restless and the dominant bison ended in a better idea of what balanced means.
+- A beast has to reach the target on average. Against a single herd it can go from 20% to 80%, and never further. The report now shows the best and worst herd of each one.
+- The dominant bison stays as it is. Everything that made it quicker helped the herd as much as you, and hunting the closest or the most aggressive didn't make it a better pick.
+- Who a beast goes after is now one of the ways to balance it.
+- Paying bravery to swap beasts was simulated and turned down. Three in four swaps are forced by resting, so it would have been a fee. Resting stays, because it makes you change.
+
+**32. A thrower with a good match, and no unfair herds at random.** The report compared each beast with a fixed line, and the herd's own difficulty hid everything else. Next to the average squad, most beasts already had good and bad herds. The finisher and the thrower didn't.
+- The thrower aims at whoever is bracing within its reach. Going for the most aggressive, the farthest or the strongest was worse than going for the closest. It now wins 65%, up from 63%, and gains only where there is a wary bison.
+- With 4 hexes of reach instead of 3, a regular fight went to 74%, so it stays at 3.
+- Two restless bison with a dominant one (25%) and two wary ones with a dominant one (91%) never come up at random. The rule for that was written in three places, and now it is in one.
+- Both changes took a regular fight to 72%. Your side now recovers 1 bravery a round instead of 2, and it is 69%.
+
+**33. A nimble one that hunts, and one herd less at random.** Fights with a wary bison went wrong in two ways: two wary ones with a restless one ran out of rounds half of the time, and yours stopped everything two dominant ones did.
+- The nimble prairie dog had no idea of its own. Now its burrow is also a way in: once a round it comes up beside whoever has fought the least and bites from below, where a brace doesn't help. If it is charged first, it spends the burrow on getting away. Going for the most defensive one on foot had been worse, because its bites stopped at the brace.
+- The same goes for the territorial one when it comes out of another burrow, because it belongs to the action and not to the animal.
+- It is a choice of when, not a free extra: from below it bites as hard as always. When that bite also broke the brace, a regular fight went to 74% and more.
+- About fifteen other braces, bellows and amounts of bravery were tried. A brace that opens after stopping one attack looked best, until two dominant bison with a restless one fell to 39%. So the brace stays as it was, and two wary ones with a restless one leave the random fights.
+- From that came a rule: a herd that gives trouble is left out before several beasts are changed for it. Four herds are left.
+- Its demo shows it biting the close one, disappearing, and coming up beside the other.
+
+**34. A brace and a fear you can tell apart.** Both existed, but the brace looked almost like standing still, and a scared wary bison stood tall again every time it stopped to look back.
+- They are opposites now, so the outline is enough. Bracing is low, wide and leaning into the attack. Cowering is small, with its head hidden and its tail tucked.
+- When the brace holds, it heaves the attacker off. Before, nothing in its body said that it had won that.
+- It turns to face the attack. Sometimes it braced with its back to it.
+- Its demo shows the brace too: a dominant one strikes, gets heaved off, and then the bellow makes a friend stronger. The friend's charge is gone from it, because with both the demo took more than seven seconds.
+- The herd with two dominant bison and a wary one stays in the random fights for now, although a wary one of yours nearly always wins it.

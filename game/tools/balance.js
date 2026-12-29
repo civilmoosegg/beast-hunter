@@ -15,7 +15,8 @@ import { share, answer, isMainThread } from './pool.js';
 const LIMITS = {
   regular: [0.6, 0.7],      // wins of a casual player, over both choices on the start screen
   herd: [0.4, 0.85],        // wins against any single herd
-  beast: [0.55, 0.7],       // wins with a beast in the squad
+  beast: [0.55, 0.7],       // wins with a beast in the squad, on average
+  match: [0.2, 0.8],        // the same against any single herd: good and bad picks, but never the answer to everything or to nothing
   random: [0, 0.1],         // wins without thinking: choices have to matter
   late: [0, 0.1],           // fights that run out of rounds
   herdLate: [0, 0.25],      // the same against any single herd
@@ -74,7 +75,7 @@ const JOBS = {
 };
 
 async function measure(dir, fights) {
-  const rules = await load(dir, 'rules/index.js'), herds = herdsOf(rules), lists = herds.map(h => h.herd), one = lists.find(h => new Set(h).size === h.length);
+  const rules = await load(dir, 'rules/index.js'), herds = herdsOf(rules), lists = herds.filter(h => h.share).map(h => h.herd), one = lists.find(h => new Set(h).size === h.length);
   const jobs = [
     ...herds.flatMap(({ herd }, h) => [0, 1, 2, 3].map(part => ({ type: 'fights', h, herd, n: Math.ceil(fights / 4), seed: 100 * h + part, K: 6 }))),
     { type: 'fights', as: 'random', herd: one, n: fights, seed: 7001, K: 0 },
@@ -86,6 +87,10 @@ async function measure(dir, fights) {
   return { jobs, read(out) {
     const of = f => jobs.map((j, i) => [j, out[i]]).filter(([j]) => f(j)), byHerd = herds.map((h, i) => ({ ...h, ...of(j => j.h === i).reduce((a, [, r]) => add(a, r), {}) })), beasts = {};
     for (const [j, r] of of(j => j.h !== undefined)) for (const [id, v] of Object.entries(r.beasts)) { const b = beasts[id] ??= [0, 0, 0, 0], w = herds[j.h].share; v.forEach((x, i) => { b[i] += x * w; }); }
+    // each beast against each herd that can come up. next: how much better or worse than any squad does there, because some herds are easy for everybody
+    const fair = byHerd.filter(h => h.share), left = byHerd.filter(h => !h.share), initials = h => h.herd.map(k => k[0].toUpperCase()).join('');
+    const against = rules.ROSTER.map(({ id, kind }) => ({ kind, herds: fair.map(h => { const [won, all] = of(j => j.h === byHerd.indexOf(h)).reduce(([a, b], [, r]) => [a + (r.beasts[id]?.[0] || 0), b + (r.beasts[id]?.[1] || 0)], [0, 0]); return { rate: won / all, next: won / all - h.won / h.n, name: h.herd.join(' ') }; }) }));
+    const worst = b => b.herds.reduce((a, x) => (x.rate < a.rate ? x : a)), top = b => b.herds.reduce((a, x) => (x.rate > a.rate ? x : a)), sign = x => (Math.round(100 * x) > 0 ? '+' : '') + Math.round(100 * x);
     // the start screen offers one of each, or a random herd
     const single = byHerd.find(h => new Set(h.herd).size === h.herd.length), mean = f => (f(single) + byHerd.reduce((n, h) => n + h.share * f(h), 0)) / 2;
     const extra = as => of(j => j.as === as).reduce((a, [, r]) => add(a, r), {}), trios = of(j => j.type === 'trios').flatMap(([, r]) => r), times = of(j => j.type === 'seconds').flatMap(([, r]) => r).sort((a, b) => a - b);
@@ -100,15 +105,21 @@ async function measure(dir, fights) {
         ['Seconds in half of the rounds', times[times.length >> 1], LIMITS.seconds, x => x.toFixed(0) + ' s'], ['  in the longest', times.at(-1), LIMITS.longest, x => x.toFixed(0) + ' s'],
         ['Trios that get nowhere', trios.filter(t => t.took <= 1).length / trios.length, LIMITS.stuck, x => (x * 100).toFixed(1) + '%'],
         ['Won against'],
-        ...byHerd.map(h => ['  ' + h.herd.join(' '), h.won / h.n, LIMITS.herd, pc]),
+        ...fair.map(h => ['  ' + h.herd.join(' '), h.won / h.n, LIMITS.herd, pc]),
+        ...(left.length ? [['Left out of random fights']] : []),
+        ...left.map(h => ['  ' + h.herd.join(' '), h.won / h.n, LIMITS.herd, pc, { left: h.late / h.n > LIMITS.herdLate[1] ? `   runs out of rounds in ${pc(h.late / h.n)}` : '   <-- it could come back' }]),
         ['Runs out of rounds against'],
-        ...byHerd.map(h => ['  ' + h.herd.join(' '), h.late / h.n, LIMITS.herdLate, pc]),
+        ...fair.map(h => ['  ' + h.herd.join(' '), h.late / h.n, LIMITS.herdLate, pc]),
         ['Won with it in the squad'],
         ...rules.ROSTER.map(b => ['  ' + b.kind, beasts[b.id][0] / beasts[b.id][1], LIMITS.beast, pc]),
+        ['Its worst herd'],
+        ...against.map(b => ['  ' + b.kind, worst(b).rate, LIMITS.match, pc, { which: worst(b).name }]),
+        ['Its best herd'],
+        ...against.map(b => ['  ' + b.kind, top(b).rate, LIMITS.match, pc, { which: top(b).name }]),
         ['Placed when it could be'],
         ...rules.ROSTER.map(b => ['  ' + b.kind, beasts[b.id][2] / beasts[b.id][3], null, pc]),
       ],
-      notes: [`Trios that get nowhere, by herd: ${lists.map(h => `${h.join(' ')} ${pc(trios.filter(t => t.herd.join() === h.join() && t.took <= 1).length, trios.length / lists.length)}`).join(', ')}`, `Never get anywhere against any herd: ${everywhere.join(', ') || 'none'}`, `Take the most: ${ranked.slice(0, 3).map(([k, v]) => `${k} (${v.toFixed(0)})`).join(', ')}`, `Take the least: ${ranked.slice(-3).map(([k, v]) => `${k} (${v.toFixed(0)})`).join(', ')}`],
+      notes: [`Points better or worse than the average squad against each herd:\n${''.padEnd(14)}${fair.map(h => initials(h).padStart(6)).join('')}\n${against.map(b => ('  ' + b.kind).padEnd(14) + b.herds.map(x => sign(x.next).padStart(6)).join('')).join('\n')}`, `Trios that get nowhere, by herd: ${lists.map(h => `${h.join(' ')} ${pc(trios.filter(t => t.herd.join() === h.join() && t.took <= 1).length, trios.length / lists.length)}`).join(', ')}`, `Never get anywhere against any herd: ${everywhere.join(', ') || 'none'}`, `Take the most: ${ranked.slice(0, 3).map(([k, v]) => `${k} (${v.toFixed(0)})`).join(', ')}`, `Take the least: ${ranked.slice(-3).map(([k, v]) => `${k} (${v.toFixed(0)})`).join(', ')}`],
     };
   } };
 }
@@ -129,10 +140,10 @@ else {
     let head = ''; const keyed = lines => { let h = ''; return new Map(lines.map(l => { if (l.length === 1) h = l[0]; return [h + l[0], l]; })); }, before = b && keyed(b.lines);
     console.log(`${''.padEnd(34)}${'now'.padStart(7)}${b ? ref.slice(0, 9).padStart(11) : ''}   limits`);
     for (const l of a.lines) {
-      const [name, v, limit, show] = l;
+      const [name, v, limit, show, { which, left } = {}] = l;
       if (l.length === 1) { head = name; console.log(name); continue; }
-      const off = limit && (v < limit[0] || v > limit[1]), w = before?.get(head + name)?.[1];
-      console.log(`${name.padEnd(34)}${show(v).padStart(7)}${b ? (w === undefined ? '-' : show(w)).padStart(11) : ''}${limit ? `   ${show(limit[0])} to ${show(limit[1])}${off ? '   <-- LOOK' : ''}` : ''}`);
+      const off = limit && (v < limit[0] || v > limit[1]), w = (before?.get(head + name) ?? (left && before?.get('Won against' + name)))?.[1];
+      console.log(`${name.padEnd(34)}${show(v).padStart(7)}${b ? (w === undefined ? '-' : show(w)).padStart(11) : ''}${limit ? `   ${show(limit[0])} to ${show(limit[1])}${which ? `   ${which}` : ''}${left ? (off ? '' : left) : off ? '   <-- LOOK' : ''}` : ''}`);
     }
     a.notes.forEach(n => console.log(n));
     // two versions play the same fights, so a difference is less noisy than each number on its own

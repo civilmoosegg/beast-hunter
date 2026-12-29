@@ -40,7 +40,7 @@ const MOMENTS = {
   'Strike, blocked': { me: at(3, 1), e: { type: 'strike', target: 'foe', dmg: 0, guard: 'held' }, at: 'wary', only: ['dominant'] },
   'Bellow, stronger hits': { e: { type: 'bellow', roar: 2 }, only: ['wary'] },
   'Bellow, healing': { e: { type: 'bellow', heal: 2, pool: [9, 9] }, only: ['wary'] },
-  'Run back to its partner': { me: at(4, 1), foe: at(7, 1), e: { type: 'back', path: row(3, 2) }, only: ['wary'] },
+  'Run back to its partner': { state: 'shaken', me: at(4, 1), foe: at(7, 1), e: { type: 'back', path: row(3, 2) }, only: ['wary'] },
   'Dive': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 9, gain: 1, broke: true }, at: 'restless', only: ['finisher'] },
   'Dive on the last beat': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 3, gain: 1 }, at: 'restless', only: ['finisher'] },
   'Dive, dodged': { e: { type: 'dive', path: row(3), target: 'foe', slips: [{ key: 'foe', from: at(4, 1), to: at(5, 2), i: 0 }] }, only: ['finisher'] },
@@ -48,7 +48,7 @@ const MOMENTS = {
   'Nip': { me: at(3, 1), e: { type: 'nip', target: 'foe', dmg: 2, gain: 2 }, at: 'restless', only: ['nimble', 'territorial'] },
   'Dash and nip': { foe: at(4, 1), e: { type: 'nip', from: HOME, path: row(2, 3), target: 'foe', dmg: 2, gain: 2 }, at: 'restless', only: ['nimble'] },
   'Nip, blocked': { me: at(3, 1), e: { type: 'nip', target: 'foe', dmg: 0, guard: 'held' }, at: 'wary', only: ['nimble', 'territorial'] },
-  'Bite from another burrow': { me: at(1, 2), foe: at(6, 3), e: { type: 'nip', from: at(1, 2), out: at(7, 3), target: 'foe', dmg: 5, gain: 2 }, at: 'restless', only: ['territorial'] },
+  'Bite from another burrow': { me: at(1, 2), foe: at(6, 3), e: { type: 'nip', from: at(1, 2), out: at(7, 3), target: 'foe', dmg: 5, gain: 2 }, at: 'restless', only: ['nimble', 'territorial'] },
   'Work up at a burrow': { me: at(1, 2), e: { type: 'chatter', worked: 1 }, only: ['territorial'] },
   'Escape through a burrow': { by: 'foe', e: { type: 'charge', path: row(3, 2, 1, 0), slips: [{ key: 'me', from: HOME, to: at(7, 3), i: 2, burrow: true }], end: 'open' }, at: 'restless', only: ['nimble'] },
   'Taunt': { me: at(1, 1), foe: at(5, 2), e: { type: 'taunt', path: row(2), target: 'foe' }, at: 'restless', only: ['cheeky'] },
@@ -60,6 +60,8 @@ const MOMENTS = {
   'Throw, brace broken': { me: at(2, 1), foe: at(5, 1), up: 'branch', e: { type: 'drop', target: 'foe', dmg: 6, gain: 1, guard: 'broken' }, at: 'wary', only: ['thrower'] },
   'Throw, dodged': { me: at(2, 1), foe: at(5, 1), up: 'stone', e: { type: 'drop', target: 'foe', slips: [{ key: 'foe', from: at(5, 1), to: at(5, 2), i: 0 }] }, only: ['thrower'] },
   'Come down': { me: at(2, 1), foe: at(7, 4), up: 'none', e: { type: 'land', path: [at(5, 2)] }, only: ['thrower'] },
+  'Stop a strike': { by: 'foe', foe: at(2, 1), e: { type: 'strike', target: 'me', dmg: 0, guard: 'held' }, at: 'dominant', only: ['wary'] },
+  'Lose its brace': { by: 'foe', me: at(3, 1), foe: at(6, 1), e: { type: 'charge', path: row(5, 4), slips: [], end: 'hit', target: 'me', dmg: 6, gain: 1, guard: 'broken', push: at(2, 1) }, at: 'restless', only: ['wary'] },
   'Dazed': { e: { type: 'dazed' } }, 'Recover': { e: { type: 'recover', gain: 3 } },
 };
 
@@ -69,7 +71,7 @@ function scene(m = {}) {
   const me = world.add({ key: 'me', kind, side, hex: m.me ?? HOME });
   world.add({ key: 'pal', kind: 'restless', side: m.swap ? 1 - side : side, hex: m.pal ?? at(1, 5) });
   world.add({ key: 'foe', kind: m.at || 'wary', side: 1 - side, hex: first });
-  me.face = 1; world.get('foe').face = -1;
+  me.face = 1; world.get('foe').face = -1; me.state = m.state ?? null;
   if (m.up) { me.air = true; me.z = 88; me.load = m.up === 'none' ? null : m.up; }
   return me;
 }

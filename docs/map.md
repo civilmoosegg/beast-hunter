@@ -44,6 +44,6 @@ So baiting is not a special rule. You put a beast that evades in front of the bo
 | Finisher vulture | Circles, lower the weaker you are. Dives from beat 3 on if that breaks you, and on the last beat in any case |
 | Scavenger vulture | Hovers low, about 4 hexes from every foe. Darts in when one is hurt, and back |
 | Thrower vulture | On the ground beside a tree or the boulder. Up on one beat, throws on the next, and down beside one again |
-| Nimble prairie dog | Dashes in a short straight line and bites. Drops into a burrow when charged |
+| Nimble prairie dog | Dashes in a short straight line and bites. Once a round, comes up from a burrow beside whoever has fought the least, or drops into one when charged |
 | Territorial prairie dog | Stays on a burrow. Comes out of whichever one somebody gets close to |
 | Cheeky prairie dog | Lines up with a beast that attacks, with something hard behind itself, and provokes it into charging. Gets to a good place on foot or by burrow |

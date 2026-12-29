@@ -43,7 +43,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | What a beast can carry and throw | `view/loads.js` |
 | What happens on an event | Its cue in `cues/handlers.js` |
 | The bravery dial | Its look in `view/dials.js`. When and how much it moves in `cues/tally.js` |
-| A map | `rules/areas.js` |
+| A map, and which herds never come up at random there | `rules/areas.js` |
 | What a beast's demo shows | Its board in `rules/demos.js`: who stands where, when the others start to act, and the event it stops after |
 | What the map shows about a beast while you place it | `rules/reach.js`. How that is drawn, `view/outlook.js`. What tapping a hex does, `intent` in `fight.js` |
 

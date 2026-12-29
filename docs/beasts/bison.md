@@ -16,8 +16,8 @@ Every bison shares the same body. What changes is the behavior driving it.
 
 ### B. Wary
 - It never attacks. It stays near the closest of its own and bellows, which heals its side when it is low and strengthens every hit otherwise.
-- When something attacks it in place, it braces, and keeps bellowing.
-- When an attack in a line breaks its brace, it runs back to the closest of its own and goes quiet.
+- When something attacks it, it turns to it and braces, low and wide. An attack in place gets heaved off, and it keeps bellowing.
+- When an attack in a line breaks its brace, it cowers: it runs back to the closest of its own and stays curled up and quiet until the round ends.
 - **Tell:** head up, ears moving, stays close to the others.
 - **Answer:** charge it early. Every bellow makes the others more dangerous.
 

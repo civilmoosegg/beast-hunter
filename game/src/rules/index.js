@@ -4,6 +4,7 @@ export { TUNE } from './tuning.js';
 export { KINDS, ROSTER, kindOf } from './kinds.js';
 export { AREAS } from './areas.js';
 export { mapOf } from './map.js';
+export { fairHerd } from './herds.js';
 export { newFight, resting, roundsLeft, canPlace, threatened } from './fight.js';
 export { playRound } from './round.js';
 export { reach } from './reach.js';

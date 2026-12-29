@@ -19,6 +19,14 @@ const importsOf = f => [...readFileSync(join(SRC, f), 'utf8').matchAll(/from '(\
 const NEEDED = ['windup', 'miss', 'strike', 'hurt', 'slip', 'stagger', 'brace', 'recover', 'arrive', 'provoked'];
 const EXTRA = { bison: ['smash', 'horn', 'bellow', 'watch'], vulture: ['grounded', 'rise', 'toss', 'settle'], dog: ['pop', 'chatter', 'taunt'] };
 
+test('once its brace is broken, a wary bison stays small in everything it does', () => {
+  const { shown } = bodyOf('wary'), { rest } = RIGS.bison;
+  for (const [name, move] of [...['glance', 'hurt', 'recover'].map(n => [n, shown.clips[n].pose]), ['back', (p, k) => { Object.assign(p, rest); shown.gaits.charge.pose(p, k * 6); }]]) for (let k = 0; k <= 1; k += 0.05) {
+    const p = { ...rest }; shown.states.shaken(p, k * 9); move(p, k, { state: 'shaken' });
+    assert.ok(p.y < 0 && p.head > 0, `it stands tall in ${name}`);
+  }
+});
+
 test('every kind of beast has a rig, a body and every movement it needs', () => {
   for (const [kind, K] of Object.entries(KINDS)) {
     const rig = RIGS[K.species];

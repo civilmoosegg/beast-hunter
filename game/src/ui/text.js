@@ -13,8 +13,8 @@ export const ABOUT = {
   dominant: 'Works itself up, then hunts whoever has fought the least and strikes. Slow and heavy.',
   finisher: `Circles out of reach. From beat ${TUNE.hunt} on it dives as soon as that breaks the herd, for up to ${TUNE.dive}. If it never could, it dives on the last beat, for ${TUNE.graze}.`,
   scavenger: 'Hovers low, within reach. When something near it gets hurt, it adds a hit, and you win what it takes.',
-  thrower: 'Takes off beside a tree or the boulder, throws a beat later, and lands beside one again. Placed beside one, it throws twice.',
-  nimble: 'Dodges the first charge by dropping into another burrow. Dashes in a short straight line and bites. Fragile.',
+  thrower: 'Takes off beside a tree or the boulder, throws a beat later at whoever is bracing or else the closest, and lands beside one again. Placed beside one, it throws twice.',
+  nimble: 'Once a round, it comes up from a burrow beside whoever has fought the least and bites, which no brace stops. Or it drops into one to dodge a charge. Otherwise it dashes in a short straight line and bites. Fragile.',
   territorial: 'Bites whoever stands next to any burrow. While nobody does, its next bite grows. Fragile.',
   cheeky: 'Never attacks. Taunts others into charging it, even those that never charge, and steps aside so they run into a tree, the boulder or their own herd. Beasts that never attack ignore it.',
 };

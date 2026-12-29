@@ -16,5 +16,7 @@ export const AREAS = {
     burrows: [[1, 2], [4, 0], [7, 3], [4, 6]],
     wildStart: [[7, 2], [7, 4], [8, 3]],
     wild: ['restless', 'wary', 'dominant'],
+    // Too hard, too easy or too slow to come up at random. game/tools/balance.js measures them too, and says when one could come back.
+    unfair: [['restless', 'restless', 'dominant'], ['wary', 'wary', 'dominant'], ['restless', 'wary', 'wary']],
   },
 };

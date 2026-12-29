@@ -1,7 +1,7 @@
 // Plays thousands of random rounds, with every kind of beast on both sides, and checks that no event breaks a rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNE, KINDS, AREAS, kindOf, mapOf, newFight, playRound, threatened, resting, roundsLeft } from '../src/rules/index.js';
+import { TUNE, KINDS, AREAS, fairHerd, kindOf, mapOf, newFight, playRound, threatened, resting, roundsLeft } from '../src/rules/index.js';
 import { rng, randomChoice, follow, HERDS, SQUADS } from './helpers.js';
 
 const map = mapOf('plains'), at = (c, r) => r * map.cols + c;
@@ -47,13 +47,14 @@ test('evasion slips attacks in a line, and never attacks in place', () => {
   }
 });
 
-test('a brace stops attacks in place, until an attack in a line breaks it', () => {
-  let held = 0, broken = 0;
+test('a brace stops attacks in place until one in a line breaks it, and is no help against a bite from below', () => {
+  let held = 0, broken = 0, under = 0, after = 0;
   for (const { events, kind } of ROUNDS) {
     const open = new Set();
     events.forEach((e, i) => {
       if (!(LINE.has(e.type) || PLACE.has(e.type)) || !e.target || !KINDS[kind[e.target]].braces || (e.slips?.length && !e.dmg)) return;
-      if (open.has(e.target)) { assert.equal(e.guard, undefined); assert.ok(e.dmg > 0); return; }
+      if (open.has(e.target)) { after += PLACE.has(e.type); assert.equal(e.guard, undefined); assert.ok(e.dmg > 0); return; }
+      if (e.out !== undefined) { under++; assert.equal(e.guard, undefined); assert.ok(e.dmg > 0); return; }      // and the brace is still there for the next one
       if (PLACE.has(e.type)) {
         held++;
         assert.deepEqual([e.guard, e.dmg], ['held', 0]);
@@ -62,7 +63,7 @@ test('a brace stops attacks in place, until an attack in a line breaks it', () =
       } else { broken++; assert.equal(e.guard, 'broken'); open.add(e.target); }
     });
   }
-  often(held, 'a stopped attack'); often(broken, 'a broken brace');
+  often(held, 'a stopped attack'); often(broken, 'a broken brace'); often(under, 'a bite from below'); often(after, 'an attack in place once the brace is open');
 });
 
 test('a charge needs a run-up', () => {
@@ -99,6 +100,7 @@ test('a finisher dives to break the other side, and otherwise only on the last b
 test('a nimble prairie dog bites in the same beat as it dashes, in a straight line and not too far', () => {
   let dashes = 0, near = 0, held = 0;
   for (const r of ROUNDS) follow(r, (e, { pos, air, side }) => {
+    if (e.out !== undefined) return;
     if (r.kind[e.key] !== 'nimble') return;
     assert.ok(['walk', 'nip', 'charge', 'dazed', 'wait'].includes(e.type), `a nimble prairie dog did ${e.type}`);
     if (e.type === 'walk') { const foes = Object.keys(r.kind).filter(k => side(k) !== side(e.key) && !air.has(k)); assert.ok(foes.every(f => map.dist(pos[e.key], pos[f]) > 1), 'it ran past somebody it could bite'); }
@@ -112,30 +114,50 @@ test('a nimble prairie dog bites in the same beat as it dashes, in a straight li
   often(dashes, 'a dash'); often(near, 'a bite without one'); often(held, 'a dash into a brace');
 });
 
-test('a scavenger adds a hit whenever something near it is hurt, and keeps what it takes', () => {
-  let pecks = 0, moves = 0, away = 0;
+test('once a round, a nimble prairie dog comes up beside whoever has fought the least, instead of dodging', () => {
+  let up = 0, past = 0, dodged = 0;
   for (const r of ROUNDS) {
-    const { events, kind } = r, birds = Object.keys(kind).filter(k => kind[k] === 'scavenger');
+    const used = new Set(), fought = {};
+    follow(r, (e, { pos, air, side }) => {
+      const mine = r.kind[e.key] === 'nimble', foes = Object.keys(r.kind).filter(k => side(k) !== side(e.key) && !air.has(k)), beside = (b, f) => map.dist(b, pos[f]) === 1;
+      const free = b => !Object.keys(pos).some(k => !air.has(k) && pos[k] === b), least = Math.min(...foes.map(f => fought[f] || 0)), calm = foes.filter(f => (fought[f] || 0) === least);
+      if (mine && e.out !== undefined) {
+        up++; assert.ok(e.type === 'nip' && e.beat + 1 >= TUNE.dig && !used.has(e.key), 'too early, or twice'); used.add(e.key);
+        assert.ok(map.burrows.includes(e.out) && free(e.out) && beside(e.out, e.target), 'that is not a way up beside it'); assert.ok(calm.includes(e.target), 'somebody else had fought less');
+        past += foes.some(f => map.dist(pos[e.key], pos[f]) < map.dist(pos[e.key], pos[e.target]));
+      } else if (mine && ['nip', 'walk'].includes(e.type) && e.beat + 1 >= TUNE.dig && !used.has(e.key)) assert.ok(!calm.some(f => map.burrows.some(b => free(b) && beside(b, f))), 'it missed its chance');
+      for (const x of e.slips || []) if (r.kind[x.key] === 'nimble') { dodged++; assert.ok(!used.has(x.key), 'it dodged and bit from below'); used.add(x.key); }
+      if (LINE.has(e.type) || PLACE.has(e.type)) fought[e.key] = (fought[e.key] || 0) + 1;
+    });
+  }
+  often(up, 'a bite from below'); often(past, 'going past somebody closer'); often(dodged, 'a dodge');
+});
+
+test('a scavenger adds a hit whenever something near it is hurt, and keeps what it takes', () => {
+  let pecks = 0, moves = 0, away = 0, stopped = 0;
+  for (const r of ROUNDS) {
+    const { events, kind } = r, birds = Object.keys(kind).filter(k => kind[k] === 'scavenger'), dazed = new Set();
     let bled = null, due = null;
     follow(r, (e, { pos, side, i }) => {
       if (due === null && bled) {                       // whoever was just hurt has been moved by now
-        due = birds.filter(b => side(b) !== side(bled) && map.dist(pos[b], pos[bled]) <= TUNE.scraps);
+        due = birds.filter(b => side(b) !== side(bled) && !dazed.has(b) && map.dist(pos[b], pos[bled]) <= TUNE.scraps);
         if (!due.length) away += birds.some(b => side(b) !== side(bled));
       }
       if (e.type === 'peck') {
         pecks++;
         assert.equal(e.target, bled, 'it pecked someone who was not just hurt');
         assert.equal(due.shift(), e.key, 'out of turn');
-        assert.equal(e.gain, e.dmg);
+        assert.equal(e.gain ?? 0, e.dmg);
+        if (e.guard) { stopped++; dazed.add(e.key); }      // whoever was bitten from below still has its brace
         return;
       }
       assert.ok(!due?.length, 'it missed its chance');
-      if (kind[e.key] === 'scavenger') { assert.ok(['fly', 'wait'].includes(e.type), `a scavenger did ${e.type}`); if (e.type === 'fly') moves++; }
+      if (kind[e.key] === 'scavenger') { assert.ok(['fly', 'wait'].includes(e.type) || (e.type === 'dazed' && dazed.delete(e.key)), `a scavenger did ${e.type}`); if (e.type === 'fly') moves++; }
       bled = e.self ? e.key : e.dmg ? e.target : null; due = null;
       if (e.breaks.some((n, k) => n >= TUNE.breaks[k])) bled = null;
     });
   }
-  often(pecks, 'a peck'); often(moves, 'a hovering scavenger'); often(away, 'a scavenger that was too far');
+  often(pecks, 'a peck'); often(moves, 'a hovering scavenger'); often(away, 'a scavenger that was too far'); often(stopped, 'a peck stopped by a brace');
 });
 
 test('a territorial prairie dog bites whoever stands next to a burrow, and works itself up otherwise', () => {
@@ -241,6 +263,23 @@ test('a thrower takes off beside a tree or the boulder, drops, and comes down be
   for (const { after } of ROUNDS) if (!after.over) { const on = after.wild.filter(w => !KINDS[w.kind].flies).map(w => w.pos); assert.equal(new Set(on).size, on.length); assert.ok(on.every(p => !map.solid(p))); }
 });
 
+test('a thrower prefers whoever is bracing within its reach, and otherwise the closest', () => {
+  let braced = 0, passed = 0;
+  for (const r of ROUNDS) {
+    const open = new Set();      // whose brace is already broken
+    follow(r, (e, { pos, air, side }) => {
+      if (e.type === 'drop' && r.kind[e.key] === 'thrower') {
+        const far = k => map.dist(pos[e.key], pos[k]), near = Object.keys(pos).filter(k => side(k) !== side(e.key) && !air.has(k) && far(k) <= TUNE.lob), braces = near.filter(k => KINDS[r.kind[k]].braces && !open.has(k));
+        const list = braces.length ? braces : near;
+        assert.ok(list.includes(e.target), 'it passed over a brace'); assert.equal(far(e.target), Math.min(...list.map(far)));
+        braced += braces.length > 0; passed += far(e.target) > Math.min(...near.map(far));
+      }
+      if (e.guard === 'broken') open.add(e.target);
+    });
+  }
+  often(braced, 'a throw at a brace'); often(passed, 'a throw past somebody closer');
+});
+
 test('a beast can stay two rounds in a row, and then rests for one', () => {
   const s = newFight(['restless', 'wary', 'dominant'], SQUADS[0]), team = SQUADS[0].slice(0, TUNE.field), play = () => { playRound(s, team.map((id, i) => ({ id, pos: at(0, i * 2) }))); s.over = null; };
   assert.deepEqual(SQUADS[0].map(id => roundsLeft(s, id)), SQUADS[0].map(() => TUNE.stay));
@@ -291,4 +330,15 @@ test('bravery stays within its limits, and events tell the truth about it', () =
 
 test('someone in every area can attack', () => {
   for (const a of Object.values(AREAS)) assert.ok(a.wild.some(k => !KINDS[k].supports));
+});
+
+test('a random fight never sends an unfair herd, in any order, and still sends every kind', () => {
+  for (const [name, { wild, unfair = [] }] of Object.entries(AREAS)) {
+    if (wild.length < 2) continue;
+    const all = wild.flatMap(a => wild.flatMap(b => wild.map(c => [a, b, c]))), fair = all.filter(h => fairHerd(h, name)), key = h => [...h].sort().join();
+    for (const h of unfair) assert.ok(h.length === TUNE.field && h.every(k => wild.includes(k)), `${name} leaves out ${h}, which it could never send`);
+    for (const h of fair) assert.ok(new Set(h).size > 1 && h.some(k => !KINDS[k].supports) && !unfair.some(x => key(x) === key(h)), `${name} can send ${h}`);
+    assert.deepEqual(new Set(fair.flat()), new Set(wild));
+    assert.ok(new Set(fair.map(key)).size >= 3, `${name} always sends the same herds`);
+  }
 });

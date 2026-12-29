@@ -5,6 +5,7 @@
 //                         against evasion    against a brace
 //   attack in a line      misses             breaks it and hits harder       charge, dive, anything dropped from the air
 //   attack in place       always hits        stopped, and the attacker loses a beat       strike, bite, peck
+//   out of a burrow       always hits        goes under it, and leaves it as it was       a bite that starts in another burrow
 import { TUNE } from './tuning.js';
 import { KINDS, kindOf } from './kinds.js';
 import { mapOf } from './map.js';
@@ -69,11 +70,11 @@ export function playRound(s, mine) {
 
   // An attack reaches its target. Returns what the event should tell.
   // Running into one of its own counts just the same, and wins nothing.
-  function hit(u, t, base, { line = false, hits = 1, steals = false } = {}) {
+  function hit(u, t, base, { line = false, below = false, hits = 1, steals = false } = {}) {
     if (t.w) t.w.angry = true;
-    if (t.brace && !line) { u.dazed = true; return { dmg: 0, guard: 'held' }; }
-    const dmg = damage(u, t, base, line), guard = t.brace ? 'broken' : undefined;
-    if (t.brace) { t.brace = false; t.quiet = true; s.roar[t.side] = 0; }
+    if (t.brace && !line && !below) { u.dazed = true; return { dmg: 0, guard: 'held' }; }
+    const dmg = damage(u, t, base, line), guard = t.brace && line ? 'broken' : undefined;
+    if (guard) { t.brace = false; t.quiet = true; s.roar[t.side] = 0; }
     t.hurt = ++wounds;
     const broke = lose(t.side, dmg), won = t.side === u.side ? 0 : steals ? dmg : hits;
     gain(u.side, won);
@@ -103,9 +104,10 @@ export function playRound(s, mine) {
   }
 
   // In place: at a neighbor, and nothing slips it. `also` is anything else the event should tell.
+  // With `out`, it has just come out of that burrow, and a brace doesn't see it coming.
   function strike(u, t, base, type, o, also) {
     u.strikes++;
-    const e = hit(u, t, base, o);
+    const e = hit(u, t, base, { ...o, below: also?.out !== undefined });
     log(u, type, { target: t.key, ...e, ...also });
     if (e.dmg) scraps(t);
   }

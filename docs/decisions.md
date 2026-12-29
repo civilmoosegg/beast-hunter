@@ -22,8 +22,8 @@ What is settled, on one page. Details live in the linked documents. Anything can
 | Dominant bison | Works itself up, then strikes in place at whoever fights the least |
 | [Finisher vulture](beasts/vulture.md) | Dives when that breaks the other side, and softly on the last beat if it never did |
 | Scavenger vulture | Hovers low and adds a hit whenever something near it is hurt |
-| Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later |
-| [Nimble prairie dog](beasts/prairie-dog.md) | Evades, dashes in short straight lines, and lands many small hits |
+| Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later at whoever is bracing, or else the closest |
+| [Nimble prairie dog](beasts/prairie-dog.md) | Dashes in short straight lines, and comes up from a burrow to bite whoever fights the least. A charge makes it use that to escape instead |
 | Territorial prairie dog | Guards the burrows and bites whoever stands next to one |
 | Cheeky prairie dog | Provokes any beast that attacks into charging, so it runs into things or into its own. Beasts that never attack ignore it |
 
@@ -32,7 +32,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **Bravery is the only resource.** No HP, MP, items or cooldowns. At zero, that side breaks. ([Combat](combat.md))
 - **Beasts move on a [hex map](map.md)** and act for five beats a round.
 - **No plans.** Beasts follow their own habits, on your side too. Orders made them all act alike.
-- **Weaknesses belong to actions, not to species.** An attack in a line misses evasion and breaks a brace. An attack in place always hits, and a brace stops it. This has to work for animals from anywhere in the world.
+- **Weaknesses belong to actions, not to species.** An attack in a line misses evasion and breaks a brace. An attack in place always hits, and a brace stops it. A bite that comes out of another burrow gets past both. This has to work for animals from anywhere in the world.
 - **A charge needs a run-up.** Without it, attacks in a line beat everything.
 - **Boosts come back later** as something you can use once per event, unlocked by the win condition, to face stronger and slightly unfair beasts.
 - **A regular fight without boosts should be won about 65% of the time,** a harder one 55% and a boss 45%, with randomly chosen beasts. That is for fights won by breaking the herd. The herd has more bravery, a fourth break and harder hits for that.
@@ -41,9 +41,14 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **The map shows only what is certain about your own beasts:** the places that suit them, how far they reach and the lines they can charge along. Never a prediction. An arrow for the first move was tried, and it distracted more than it helped because the herd could change it.
 - **What lasts into the next round is shown:** bellows by each side's bar, and working up on your own beasts. A wild beast shows it only with its body, because a mark would name the dominant one.
 - **A beast that stands out is balanced before the round it is in.** A round that makes up for one beast is wrong for all the others. Finer balance between beasts waits until there are more behaviors and actions.
+- **A beast is balanced when it reaches the target on average.** It can be a bad pick against one herd and a great one against another, from 20% to 80% of fights won, and never beyond that. No beast solves every problem, and none is useless.
+- **A herd that is too easy, too hard or too slow never comes up at random.** Below 40% or above 85% of fights won, or out of rounds in more than one in four, it is left out until something changes. It can still be chosen on purpose, for a harder round for example.
+- **A herd that gives trouble is left out before several beasts are changed to fix it.** Changing beasts for one herd moves all the others too.
+- **Actions are free.** They just happen, so a cost would feel like a fee. Only a crash hurts whoever charges.
 - **No beast does nothing for a whole round by design.** Two rounds on the map are too few for that, so waiting for the right moment always ends in something, even if it is small.
 - **Three against three.** Beasts that support, guard or combine need others around them.
 - **Squad:** own many, bring six, field three. Two rounds in a row means one round of rest, and each card shows how many rounds a beast has left. Choosing the squad is part of the fun.
+- **Resting forces the change, and swapping is free.** Paying bravery to swap was tried in simulation and turned down: being made to change is more fun than being charged for it.
 
 ## Win conditions
 
@@ -79,7 +84,6 @@ Used in the game, and not yet confirmed by play:
 
 - The final engine and platform. The browser version is for feedback, not a commitment.
 - Whether guessing a wild bison's personality should also show how far that kind reaches.
-- What using a beast costs, if anything.
 - Whether you get one whistle per round to call a beast back.
 - How catching, the journal and traps work in detail.
 - The name.

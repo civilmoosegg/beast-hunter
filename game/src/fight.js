@@ -1,6 +1,6 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, playRound, canPlace, resting, threatened, reach, kindOf, mapOf, AREAS, KINDS, TUNE } from './rules/index.js';
+import { newFight, playRound, canPlace, resting, threatened, reach, kindOf, mapOf, fairHerd, AREAS, KINDS, TUNE } from './rules/index.js';
 import { playback } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { short, letter, GOAL, PLACE, WHY } from './ui/text.js';
@@ -19,10 +19,9 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     st.fight.wild.forEach((w, i) => { world.get(w.key).label = st.fight.over && !busy ? short(w.kind) : st.guess[i] ? st.guess[i] + '?' : letter(w.key); });
   }
   const shuffle = list => { const l = [...list]; return list.map(() => l.splice(Math.floor(Math.random() * l.length), 1)[0]); };
-  // never all alike, and someone has to be able to attack
   function anyHerd() {
     const kinds = AREAS[area].wild; let h;
-    do h = Array.from({ length: map.wildStart.length }, () => kinds[Math.floor(Math.random() * kinds.length)]); while (new Set(h).size === 1 || h.every(k => KINDS[k].supports));
+    do h = Array.from({ length: map.wildStart.length }, () => kinds[Math.floor(Math.random() * kinds.length)]); while (!fairHerd(h, area));
     return h;
   }
 

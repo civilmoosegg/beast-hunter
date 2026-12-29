@@ -28,8 +28,8 @@ async function fly(w, e) {
 }
 
 // --- hits ---
-// Whoever has a brace plants its feet when it sees the attack coming.
-function plant(w, t, e) { if (e.guard) { t.state = 'brace'; w.perform(t, 'brace', { wait: false }); } }
+// Whoever has a brace turns to the attack when it sees it coming, and plants its feet.
+function plant(w, t, e) { if (e.guard) { t.turnTo(w.get(e.key).x); t.state = 'brace'; w.perform(t, 'brace', { wait: false }); } }
 
 // The brace holds: nothing is lost, and the attacker reels.
 async function stopped(w, hud, a, t) {
@@ -39,9 +39,10 @@ async function stopped(w, hud, a, t) {
   w.camera.shake(0.18); w.clock.freeze(80);
   w.say(t, 'Blocked!'); hud.tell();
   w.perform(a, 'hurt', { wait: false }); a.state = 'dazed';
+  w.perform(t, 'held', { wait: false });      // and it stays planted until its next move
   await w.clock.wait(200);
-  t.state = null;
 }
+const relax = a => { if (a.state === 'brace') a.state = null; };
 function shaken(w, t, e) {
   t.state = 'shaken';
   w.play('crack', t, { power: 0.5 }); w.perform(t, 'shaken', { wait: false });
@@ -327,6 +328,7 @@ async function chatter(w, e) { const a = w.get(e.key); a.state = null; w.power(a
 
 async function bellow(w, e, hud, tally) {
   const a = w.get(e.key), friends = w.allies(a), color = e.heal ? '#ffe27a' : '#ffb35c';
+  relax(a);
   w.say(a, 'Bellow!'); hud.tell();
   await w.perform(a, 'bellow');
   if (!friends.length) return;
@@ -377,7 +379,7 @@ async function land(w, e) {
 
 async function dazed(w, e) { const a = w.get(e.key); a.state = 'dazed'; w.say(a, 'Dazed'); await w.clock.wait(560); a.state = null; }
 async function grounded(w, e) { await w.perform(w.get(e.key), 'grounded'); }
-async function watch(w, e) { await w.perform(w.get(e.key), 'watch'); }
+async function watch(w, e) { const a = w.get(e.key); relax(a); await w.perform(a, 'watch'); }
 
 async function recover(w, e, hud, tally) {
   hud.tell();
@@ -385,7 +387,7 @@ async function recover(w, e, hud, tally) {
   const all = w.side(e.side);
   // one pool for the whole side, so it gathers between them
   const at = { x: mean(all, 'x'), y: mean(all, 'y') + 16 };
-  for (const a of all) w.fx.motes(a.foot(), at, { n: 4, color: '#ffe27a' });
+  for (const a of all) { relax(a); w.fx.motes(a.foot(), at, { n: 4, color: '#ffe27a' }); }
   tally.gain(e.side, at, e.pool[e.side], { delay: 380, size: 1 });
   await Promise.all(all.map(a => w.perform(a, 'recover')));
   await w.clock.wait(160);

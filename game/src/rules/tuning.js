@@ -6,7 +6,7 @@ export const TUNE = {
 
   // bravery: your side, the herd
   max: [25, 35], start: [20, 28], reset: [15, 21], breaks: [3, 4],
-  breath: [2, 3],   // recovered at the end of a round: your side, the herd
+  breath: [1, 3],   // recovered at the end of a round: your side, the herd
   wild: 4,          // extra damage from wild beasts
   frail: 2,         // extra damage to frail beasts
 
@@ -26,6 +26,7 @@ export const TUNE = {
   // attacks in place
   strike: 5,
   bite: 2,          // two bites of 1, and each wins 1 bravery
+  dig: 2,           // the first beat a nimble one may come up beside somebody. Before that, nobody has fought more or less than anybody
   dash: 3,          // how far a nimble one bites in a straight line, running up to it in the same beat: half a charge, rounded up
   peck: 2,          // what it takes, its own side gets
   scraps: 4,        // how close a scavenger must be to snatch at whoever was just hurt

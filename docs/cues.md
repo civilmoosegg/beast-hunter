@@ -26,9 +26,9 @@ If layer 1 is already enough, the others are there for feel and don't need to ca
 |---|---|---|---|
 | **Signature** | Never still | Always watching | Owns the place |
 | **Idle** | Shifts its weight, paws, turns around | Head high, ears flick, turns to face the nearest threat | Head low, slow and heavy, stands square |
-| **Moving** | Fast gallop, dust all along the line | Short quick steps, stops to look back. Bolts once its brace breaks | Slow walk, never hurries |
+| **Moving** | Fast gallop, dust all along the line | Short quick steps, stops to look back. Once its brace breaks it bolts, low and with its tail tucked | Slow walk, never hurries |
 | **Before acting** | Barely any warning, one hoof scrape | Lifts its head before each bellow | Works itself up for a whole beat: scrapes, snorts, and the ground shakes. Then rears up |
-| **When its attack or defense fails** | Turns at once and runs again | A startled jump, then small and trembling | Reels from a brace |
+| **When its attack or defense fails** | Turns at once and runs again | A startled jump, then curled up: head hidden, eyes shut, trembling, with a quick look now and then | Reels from a brace |
 | **Sound: idle** | Constant hooves | Short alert huffs | Low, slow breathing |
 | **Sound: signature** | Galloping that gets louder | A long, rising bellow | Horn grinding on stone, then a deep grunt |
 | **Rhythm** | Fast and even | Silence broken by bursts | Slow and heavy |
@@ -49,8 +49,8 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 | Moment | Look | Sound |
 |---|---|---|
 | Hit | Short freeze, knockback, dust | Dull thud, heavier with more damage |
-| Brace holds | It plants its feet. Pale ring, and the attacker reels | Knock of horn on horn |
-| Brace breaks | Startled jump back, then it trembles for the rest of the round | Crack |
+| Brace holds | It turns to the attack, rears, and stomps down low and wide with its horns first. It slides back a little and heaves the attacker off. Pale ring, and the attacker reels. It stays planted until its next move | Knock of horn on horn |
+| Brace breaks | Startled jump back, and it comes down curled up. It stays like that for the rest of the round, also when it is hit again | Crack |
 | Crash | Shake, chips or leaves fly, dazed wobble | Crack for a tree, stone boom for the boulder |
 | Clash | The same as a hit, on one of its own, with "Own side!" over it | The same as a hit |
 | Hits harder from now on | A burst over the beast, with how much. A wild one that works itself up shows the burst without a number | The call or the grinding that caused it |
@@ -85,7 +85,7 @@ Bravery belongs to the whole side, so each side has one dial. It jumps to whoeve
 | `dazed`, `wait` | Nothing to do | |
 | `recover` | End of round, beat 5 counting from 0 | `side`, `gain` |
 
-`guard` says what a brace did: `held` or `broken`. `might` says how much bellows add to each side's hits after the event.
+`guard` says what a brace did: `held` or `broken`. A bite with `out` goes under it, so it never has one. `might` says how much bellows add to each side's hits after the event.
 
 `broke: true` means a side broke. On a crash or a clash it is the side that charged, otherwise the side that was hit.
 

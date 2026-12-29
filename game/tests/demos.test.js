@@ -14,7 +14,7 @@ test('every beast has a demo in which it does what it is brought for, and nothin
   for (const kind of Object.keys(KINDS)) {
     const d = demo(kind), done = d.events.filter(e => e.key === d.star).map(e => e.type);
     assert.deepEqual([...new Set(done)].filter(t => t !== 'walk'), THING[kind], `${kind} does ${done}`);
-    assert.ok(!d.events.some(e => e.dazed || e.type === 'dazed' || e.guard === 'held'), `${kind}: something goes wrong`);
+    assert.ok(!d.events.some(e => e.type === 'dazed' || (e.guard === 'held' && e.target !== d.star)), `${kind}: something goes wrong`);
     assert.ok(d.frame.every(p => p >= 0 && p < map.cells), `${kind}: off the map`);
     assert.deepEqual(demo(kind), d, `${kind}: not the same twice`);
   }
@@ -22,9 +22,11 @@ test('every beast has a demo in which it does what it is brought for, and nothin
 
 test('the parts that depend on somebody else are in them too', () => {
   const has = (kind, f) => assert.ok(demo(kind).events.some(f), kind);
-  has('wary', e => e.type === 'charge' && e.end === 'hit');                 // the one it strengthened goes and hits
+  has('wary', e => e.type === 'strike' && e.guard === 'held');              // it stops an attack
+  has('wary', e => e.type === 'bellow' && e.roar);                          // and makes its friend stronger
   has('scavenger', e => e.type === 'charge' && e.end === 'hit');            // it joins somebody else's hit
-  has('nimble', e => e.slips?.some(s => s.burrow));                         // it escapes through a burrow
+  has('nimble', e => e.type === 'nip' && e.path);                           // it dashes at the one close by
+  has('nimble', e => e.type === 'nip' && e.out !== undefined);              // and comes up beside the other one
   has('territorial', e => e.type === 'nip' && e.out !== undefined);         // it comes out of another one
   has('cheeky', e => e.type === 'charge' && e.end === 'crash');             // the charge ends in a tree
   has('finisher', e => e.type === 'dive' && e.broke);

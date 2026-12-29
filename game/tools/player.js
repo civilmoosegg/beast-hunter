@@ -16,16 +16,16 @@ export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, resting, playRound
   return { rand, draw, free, option, life, value, best, choose };
 }
 
-// Every herd an area can send, with how often it comes up. The same rule as anyHerd() in fight.js:
-// never all alike, and someone has to be able to attack.
-export function herdsOf({ KINDS, AREAS }, area = 'plains') {
+// Every herd that could be made in an area, and its share of the random fights: 0 for one that is left out.
+// Versions from before there was a rule for that have none left out.
+export function herdsOf({ KINDS, AREAS, fairHerd = () => true }, area = 'plains') {
   const wild = AREAS[area].wild, count = new Map(); let all = 0;
   for (const a of wild) for (const b of wild) for (const c of wild) {
     const h = [a, b, c].sort((x, y) => wild.indexOf(x) - wild.indexOf(y));
     if (new Set(h).size === 1 || h.every(k => KINDS[k].supports)) continue;
-    count.set(h.join(), (count.get(h.join()) || 0) + 1); all++;
+    count.set(h.join(), (count.get(h.join()) || 0) + 1); all += fairHerd(h, area);
   }
-  return [...count].map(([h, n]) => ({ herd: h.split(','), share: n / all }));
+  return [...count].map(([h, n]) => [h.split(','), n]).map(([herd, n]) => ({ herd, share: fairHerd(herd, area) ? n / all : 0 }));
 }
 export const combos = (list, n) => (n === 0 ? [[]] : list.flatMap((x, i) => combos(list.slice(i + 1), n - 1).map(c => [x, ...c])));
 export const pc = (a, b = 1) => (b ? Math.round(100 * a / b) + '%' : '-');

@@ -23,12 +23,13 @@
 ### C. Thrower
 - It stays on the ground, beside a tree or the boulder.
 - It takes off with a stone or a branch, throws it on the next beat, and comes down beside a tree or the boulder.
+- It throws at whoever is still bracing within 3 hexes, even past somebody closer. Otherwise, at the closest.
 - When nobody is within 3 hexes, it carries what it has closer first.
 - **Tell:** picks through what lies around, then hangs in the air with something in its claws for a whole beat.
-- **Answer:** hit it while it is on the ground. You know where it will be: beside something. Or put a beast that evades nearest to it.
+- **Answer:** hit it while it is on the ground. You know where it will be: beside something. Or put a beast that evades nearest to it, away from anyone who braces.
 
 ## On your side
 
 - **Finisher:** a bet that this is the round the herd breaks, with a small hit if it isn't. Bring it with beasts that wear the herd down, or with a wary bison.
 - **Scavenger:** needs a partner that hits often. It adds nothing next to a wary bison, which never attacks.
-- **Thrower:** the first one that hits from far away, and it opens braces. Beside a tree or the boulder it throws twice, but the herd gets there too.
+- **Thrower:** the first one that hits from far away, and it opens braces. It is at its best against herds with a wary bison, and what it aims at tells you which one that is. Beside a tree or the boulder it throws twice, but the herd gets there too.

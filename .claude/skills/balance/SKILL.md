@@ -23,6 +23,14 @@ How often a casual player wins with randomly chosen beasts:
 - Harder rounds, bosses and boosts aren't built yet, so the report only measures regular rounds. Whoever builds one also adds its line and its limits to `game/tools/balance.js`: five points to each side of the target, like the regular one.
 - A player who understands the beasts should win much more than this.
 
+### When a beast is balanced
+
+- **On average it reaches the target of the round.** Against single herds it can be far from it: a bad pick for one (20%) and a great one for another (80%) is what makes choosing a squad matter. A cheeky prairie dog is wasted on two wary bison, because they can't be provoked, and that is fine.
+- **Never under 20% or over 80% against any herd.** No beast solves every problem, and none is the worst beast ever.
+- The report shows this under "Its worst herd" and "Its best herd". If every beast is outside against the same herd, that herd stands out and not the beasts.
+- **To see what a beast is good for, read the last table,** with the points it is better or worse than the average squad against each herd. A herd that is easy for everybody says nothing about a beast. One with only small numbers there has no good match: give it one.
+- A squad has five other beasts to make up for a bad pick, so the beast itself is better or worse than its number says.
+
 ## How to measure
 
 ```
@@ -36,13 +44,13 @@ node game/tools/beast.js thrower dominant      # what single beasts do and what 
 - A line marked `LOOK` is outside its limits. It is a question, not a verdict: read the lines around it before calling it a problem.
 - The last line says how far off a number can be. Don't react to a difference smaller than that. Use `--fights 2000` when a decision depends on a few points.
 
-## What to change: first the beast, then the round
+## What to change: first the beast, then the herds, then the round
 
 ### 1. A beast that stands out
 
 Look for one before touching the round. A round that makes up for one beast is wrong for all the others.
 
-- **On your side:** its line under "Won with it in the squad" is outside the limits.
+- **On your side:** its average, under "Won with it in the squad", is outside the limits, or a single herd takes it under 20% or over 80% and doesn't do that to the others. One bad herd inside those limits is no reason to change it.
 - **In the wild:** the herds with it are won far more or far less often than the herds without it.
 
 | Lever | Where |
@@ -50,13 +58,22 @@ Look for one before touching the round. A round that makes up for one beast is w
 | **Damage** | Its attack in `tuning.js`: `charge`, `strike`, `bite`, `dive`, `graze`, `stone`, `peck`. For the wary bison, what it gives instead: `roar`, `mend` |
 | **Movement, range, charge distance** | `reach`, `dash`, `lob`, `scraps`, `goad`, `tease`. How far it walks in a beat is still written in its habit: move that number to `tuning.js` before changing it |
 | **Idle time between actions** | The beats it spends without attacking: `hunt` for the finisher, `rouse` for the dominant bison, and what its habit makes it do in between, like the run between two charges |
+| **Who it goes after** | The line of its habit that picks the target: the closest, the farthest, the most aggressive, the most defensive, the weakest or the strongest |
 
+- **Who it goes after can give it herds it is good against.** Look at the single herds, because the average may hardly move: that is what happened when the dominant bison was tried with the closest and the most aggressive. The thrower going for whoever braces gave it a good match with wary bison. Most of the others go for the closest. Aggressive and defensive are who has attacked the most or the least this round (`strikes`). Bravery belongs to the whole side, so weak means `frail`, and strong means worked up (`s.worked`). Never pick by species.
+- **It is also part of who a beast is** and of how a wild one is recognized, so its page in `docs/beasts/` and its demo have to follow.
 - **Idle time counts in beats.** How long an animation lasts changes how long a round takes to watch, never who wins.
 - **A beast that hardly gets to act needs range or less idle time,** not more damage. `beast.js` says in how many rounds it takes nothing.
 - **See who else uses the number.** `bite` belongs to two prairie dogs, and any beast that is provoked uses `charge` and `reach`.
 - **A kind that is also wild gets the change on both sides,** and it can cancel itself out. A dominant strike of 7 instead of 5 left the win rate of the dominant bison, and of the whole game, where they were.
 
-### 2. The round
+### 2. The herds that come up
+
+**A herd outside its limits never comes up at random:** won less than 40% or more than 85% of the time, or out of rounds in more than 25%. It goes in `unfair`, in `game/src/rules/areas.js`. The report keeps measuring it under "Left out of random fights", and says when it could come back. Check it after every change, in both directions.
+
+**When one herd gives trouble, leave it out instead of changing several beasts to fix it.** Changing beasts for one herd moves all the others too: a brace that opens after one stop helped two wary bison finish, and made two dominant ones with a restless one too hard. But say how many herds are left. With fewer there is less to find out, and every kind has to be able to come up.
+
+### 3. The round
 
 Only when no beast stands out, or when what is left is the same for all of them.
 
@@ -71,7 +88,11 @@ Only when no beast stands out, or when what is left is the same for all of them.
 
 Measured in December 2026, and off by about 3 points. They are for choosing what to try, so measure again.
 
-The herd's bravery and `wild`, its extra damage, also work, but try the ones above first. More bravery makes fights run out of rounds.
+These also work, but try the ones above first:
+
+- `breath`, what each side recovers after a round. 1 less for you took 3 points, about the same for every beast. The gentlest one.
+- `wild`, the herd's extra damage. 1 more took 9 points, and most from beasts that get hit a lot, like the dominant bison.
+- The herd's bravery. More of it makes fights run out of rounds.
 
 ## How to change it
 
