@@ -112,6 +112,11 @@ export const SOUNDS = {
     tone({ dur: 0.95, attack: 0.25, hold: 0.5, hz: [1500, 520, 700], gain: 0.13 * v, vibrato: { rate: 11, depth: 34 } });
     tone({ dur: 0.95, attack: 0.3, hold: 0.5, wave: 'triangle', hz: [750, 262, 350], gain: 0.13 * v, vibrato: { rate: 11, depth: 14 }, am: { rate: 46, depth: 0.7 } });
   } },
+  // time winds down for everybody else
+  slowing: { gap: 300, play({ tone }, v) {
+    tone({ dur: 1.5, attack: 0.03, hz: [392, 147, 62, 41], gain: 0.2 * v, vibrato: { rate: 5, depth: 6 } });
+    tone({ dur: 1.5, attack: 0.03, wave: 'triangle', hz: [784, 294, 124, 82], gain: 0.09 * v, am: { rate: 13, depth: 0.8 } });
+  } },
   blip: { gap: 40, play({ tone }, v) { tone({ dur: 0.09, attack: 0.004, hz: [1320, 1980], gain: 0.13 * v }); tone({ at: 0.07, dur: 0.12, attack: 0.004, hz: [1980, 1760], gain: 0.1 * v, vibrato: { rate: 30, depth: 60 } }); } },
   // up and down twice, like its light
   scan: { gap: 300, play({ tone }, v) {

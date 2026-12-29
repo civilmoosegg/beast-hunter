@@ -36,8 +36,8 @@ export function createMixer(settings) {
 
   return {
     wake,
-    // x: -1 left, 1 right. power: 0 to 1
-    play(name, { x = 0, power = 1 } = {}) {
+    // x: -1 left, 1 right. power: 0 to 1. slow: how many times longer and lower it sounds
+    play(name, { x = 0, power = 1, slow = 1 } = {}) {
       const s = SOUNDS[name];
       if (!s) return console.warn('No sound called', name);
       if (!ac || ac.state !== 'running' || !level() || performance.now() < asleep && !s.over) return;
@@ -47,8 +47,8 @@ export function createMixer(settings) {
       const pan = ac.createStereoPanner(); pan.pan.value = x * 0.65; pan.connect(effects);
       if (s.files) {
         const b = files[s.files[Math.floor(Math.random() * s.files.length)]]; if (!b) return;
-        const n = ac.createBufferSource(), g = ac.createGain(); g.gain.value = power; n.buffer = b; n.connect(g).connect(pan); n.start();
-      } else s.play(synth(pan, ac.currentTime + 0.005), power);
+        const n = ac.createBufferSource(), g = ac.createGain(); g.gain.value = power; n.buffer = b; n.playbackRate.value = 1 / slow; n.connect(g).connect(pan); n.start();
+      } else s.play(synth(pan, ac.currentTime + 0.005, slow), power);
     },
     // the plains go quiet for a moment
     hush(ms) {

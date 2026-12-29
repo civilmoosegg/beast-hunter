@@ -6,6 +6,7 @@ import { plate, turn } from './badges.js';
 import { DEEP, GLOW } from './visitor.js';
 
 const DUST = ['#e9c477', '#d9a94f', '#f3d899'], DIRT = ['#8a5a26', '#6b431b', '#b07a37'], STONE = ['#a8968a', '#7d6a5c', '#5c4a3f'], LEAF = ['#7aa63d', '#4f7d2b', '#94bf52'];
+const DRIFTS = new Set(['puff', 'shard', 'leaf']);
 const any = list => list[Math.floor(Math.random() * list.length)];
 
 export function createFx() {
@@ -39,9 +40,10 @@ export function createFx() {
     turn(x, y, n, { z = 100, wild = false } = {}) { add('sign', { x, y, z, life: 460, draw: ctx => turn(ctx, n, wild), half: 24, from: 1, to: 1.7, rise: 6 }); },
     word(x, y, text, { style = 'call', z = 100 } = {}) { add('word', { x, y, z, text, style, life: style === 'call' ? 820 : 1050 }); },
 
-    update(dt) {
-      const s = dt / 1000;
+    // pace: how fast time goes for what floats around, like dust. The rest are signs, and those are never slow
+    update(all, pace = 1) {
       for (const p of list) {
+        const dt = DRIFTS.has(p.kind) ? all * pace : all, s = dt / 1000;
         p.t += dt; if (p.t < 0) continue;
         if (p.kind === 'mote') {
           const k = ease.both(clamp(p.t / p.life));

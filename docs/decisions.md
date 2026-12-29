@@ -13,6 +13,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **You are an alien,** and that is why you know nothing about these animals. You are seen in your ship, above the plains, whenever it is your turn.
 - **The round stops once, before beat 3,** and you do one thing in person. It never gives a beast an order. Before this the game played itself after placing, like an autochess.
 - **Naming a wild beast is free, and your beasts believe you, right or wrong.** Without a name they go for the closest. So a guess matters before it is confirmed.
+- **While you choose what to do in person, time almost stops, but not quite.** The beasts keep moving very slowly, so it feels like you are fast and not like the game is paused.
 - **Investigating is saying what a beast is and finding out, in one step.** It is a bet with nothing to lose: being right wins bravery, and being wrong still teaches you. It doesn't need a name from before, and a mistake has to be impossible to miss.
 - **The other tools work once a fight each:** taze a wild beast, pull one of yours, lift a tree or the boulder. Each one helps right now and also changes the rest of the fight, so when to spend it matters as much as on whom.
 - **Everything of yours looks and sounds alien:** violet and a cold blue light, round shapes, pure tones that wobble. Nothing that belongs to the animals looks or sounds like that.

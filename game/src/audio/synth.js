@@ -24,15 +24,21 @@ export function createSynth(ac) {
   }
 
   // hz and filter.hz can be a number or a list to glide through
-  return (out, t0) => ({
-    tone({ at = 0, dur = 0.2, hz = 200, wave = 'sine', vibrato, ...o }) {
-      const s = ac.createOscillator(), t = t0 + at; s.type = wave; glide(s.frequency, t, dur, hz);
-      if (vibrato) { const l = ac.createOscillator(), d = ac.createGain(); l.frequency.value = vibrato.rate; d.gain.value = vibrato.depth; l.connect(d).connect(s.frequency); l.start(t); l.stop(t + dur); }
-      finish(s, out, t, dur, o);
-    },
-    noise({ at = 0, dur = 0.2, ...o }) {
-      const s = ac.createBufferSource(), t = t0 + at; s.buffer = hiss; s.loop = true;
-      finish(s, out, t, dur, o);
-    },
-  });
+  // slow: everything takes this many times longer, and sounds as much lower, like a tape
+  return (out, t0, slow = 1) => {
+    const low = hz => [hz].flat().map(v => v / slow), drag = o => (slow === 1 ? o : { ...o, attack: (o.attack ?? 0.005) * slow, ...(o.filter && { filter: [o.filter].flat().map(f => ({ ...f, hz: low(f.hz) })) }) });
+    return {
+      tone({ at = 0, dur = 0.2, hz = 200, wave = 'sine', vibrato, ...o }) {
+        at *= slow; dur *= slow; hz = low(hz); o = drag(o);
+        const s = ac.createOscillator(), t = t0 + at; s.type = wave; glide(s.frequency, t, dur, hz);
+        if (vibrato) { const l = ac.createOscillator(), d = ac.createGain(); l.frequency.value = vibrato.rate; d.gain.value = vibrato.depth; l.connect(d).connect(s.frequency); l.start(t); l.stop(t + dur); }
+        finish(s, out, t, dur, o);
+      },
+      noise({ at = 0, dur = 0.2, ...o }) {
+        at *= slow; dur *= slow; o = drag(o);
+        const s = ac.createBufferSource(), t = t0 + at; s.buffer = hiss; s.loop = true;
+        finish(s, out, t, dur, o);
+      },
+    };
+  };
 }

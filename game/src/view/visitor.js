@@ -61,7 +61,7 @@ export function createVisitor({ camera }) {
     return { x: clamp(at.x, half + 4, w - half - 4), y: Math.max(at.y, low), k };
   }
   return {
-    get here() { return v.here > 0.02; }, get dusk() { return v.dusk; }, get waits() { return v.stops; },
+    get here() { return v.here > 0.02; }, get dusk() { return v.dusk; }, get waits() { return v.stops; }, get job() { return v.job; },
     come(stop = false) { v.wants = true; v.mood = 0; v.stops = stop; if (v.here < 0.02) v.fresh = true; },
     go() { v.wants = false; v.stops = false; v.eye = v.job = null; },
     // flies over to something and stays above it, also when it moves

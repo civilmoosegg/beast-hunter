@@ -227,3 +227,7 @@ Newest at the bottom.
 - Press Investigate, tap a beast, and tap what you think it is: small pictures in each coat, with a sign of what each one does. It no longer needs a name from before.
 - A mistake can't be missed: a pink cross on your picture, the right one lit, and the bravery you didn't win crossed out.
 - Names can still be changed as before, because your own beasts act on them.
+
+**47. Time almost stops.** When the round stopped, the beasts went on breathing and pawing as if nothing had happened.
+- In about a second time slows down to 7%, and the beasts are caught in the middle of whatever they do. When the ship leaves, it all goes on.
+- The ship never slows down, and neither does the beast it is working on.

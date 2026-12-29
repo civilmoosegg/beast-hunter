@@ -1,6 +1,6 @@
 // Everything on the stage, and the few verbs the cues use to direct it: perform, travel, say, shake.
 // It has no idea what the rules are, and it runs without a screen, which is how the tests play whole fights.
-import { mix, ease, clamp } from '../core/math.js';
+import { mix, ease, clamp, rand } from '../core/math.js';
 import { mapOf, boost, TUNE } from '../rules/index.js';
 import { bodyOf } from '../body/index.js';
 import { createLayout } from './layout.js';
@@ -11,14 +11,20 @@ import { createVisitor } from './visitor.js';
 import { createProps } from './scenery.js';
 import { Actor } from './actor.js';
 
+// While the ship is there and the round waits for the player, time almost stops for the beasts and the dust: this much of it goes by.
+const SLOW = 0.07, SOUNDS_SLOW = 2.6;
+
 // small: a stage in a corner of the screen. Only their dial is shown on it, and nothing gets much bigger to be readable
 export function createWorld({ clock, sound, settings, area = 'plains', small = false }) {
   const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout);
   camera.bounds = layout.bounds;
   const dials = createDials({ camera, max: TUNE.max, breaks: TUNE.breaks, ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
   const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera });
+  let pace = 1, waited = false;
+  const paceOf = a => (a === visitor.job ? 1 : pace);       // whoever the ship is working on is awake
 
   const w = {
+    get pace() { return pace; },
     clock, sound, settings, map, layout, camera, fx, dials, props, actors, ghosts, visitor,
     add(o) { const a = new Actor({ ...o, ...layout.spot(o.hex) }); actors.set(o.key, a); return a; },
     get: key => actors.get(key),
@@ -36,7 +42,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
       }
       a.alpha = o.alpha; a.label = o.label || ''; w.put(a, o.hex);
     },
-    clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); },
+    clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = false; },
     side: side => [...actors.values()].filter(a => a.side === side),
     allies: a => w.side(a.side).filter(x => x !== a).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)),     // closest first
     spot: hex => layout.spot(hex),
@@ -70,7 +76,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
     },
     // A sound, an effect or a turn at one moment of a movement.
     mark(a, m) {
-      if (m.sound) w.play(m.sound, a, { power: m.power });
+      if (m.sound) w.play(m.sound, a, paceOf(a) < 0.5 ? { power: (m.power ?? 1) * 0.6, slow: SOUNDS_SLOW } : { power: m.power });
       if (m.shake) camera.shake(m.shake);
       if (m.turn) a.face = m.turn === 'flip' ? -a.face : (m.turn === 'ally' ? w.allies(a)[0]?.x : a.threat) > a.x ? 1 : -1;
       if (m.fx) {
@@ -89,12 +95,16 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
     say(at, text, style, z) { if (settings.get('words')) { const f = at.foot ? at.foot() : at; fx.word(f.x, f.y, text, { style, z: z ?? (at.rig ? at.rig.tall + 26 + at.z : 80) }); } },
 
     update(dt, real) {
+      const { waits } = visitor;
+      if (waits !== waited) { waited = waits; w.play(waits ? 'slowing' : 'leave'); }
+      pace = waits ? mix(pace, SLOW, 1 - Math.exp(-real / 420)) : mix(pace, 1, 1 - Math.exp(-real / 150));
       for (const a of actors.values()) {
         const near = w.side(1 - a.side).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
         a.threat = near ? near.x : a.x + a.face;
-        a.update(dt, settings, w.mark);
+        if (waits && a.rest > 160) a.rest = rand(0, 160);      // always in the middle of something, so it shows that time still goes by
+        a.update(dt * paceOf(a), settings, w.mark);
       }
-      props.update(dt, [...actors.values(), ...ghosts.values()]); fx.update(dt); dials.update(dt); camera.update(real); visitor.update(real);
+      props.update(dt, [...actors.values(), ...ghosts.values()]); fx.update(dt, pace); dials.update(dt); camera.update(real); visitor.update(real);
     },
   };
   return w;
