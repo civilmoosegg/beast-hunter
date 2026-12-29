@@ -16,7 +16,7 @@ const world = createWorld({ clock, sound, settings }), stage = createStage(canva
 const fight = createFight({ world, stage, sound, settings });
 
 const home = () => { fight.leave(); setup.show(true); $('quit').hidden = true; };
-const hud = createHud({ settings, portraits, on: { pick: fight.pick, plan: fight.plan, guess: fight.guess, again: fight.again, quit: home } });
+const hud = createHud({ settings, portraits, on: { pick: fight.pick, begin: fight.begin, guess: fight.guess, again: fight.again, quit: home } });
 fight.hud = hud;
 const setup = createSetup({ portraits, sound, onStart: o => { setup.show(false); $('quit').hidden = false; fight.start(o); } });
 createOptions(settings, sound);
@@ -33,8 +33,7 @@ canvas.onkeydown = e => { if (fight.steer(e.key)) e.preventDefault(); };
 addEventListener('keydown', e => {
   if (e.target.matches?.('input') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'm' || e.key === 'M') settings.set('muted', !settings.get('muted'));
-  const plan = ['press', 'hold', 'clear', 'bait'][+e.key - 1];
-  if (plan && fight.state) fight.plan(plan);
+  if ((e.key === 'r' || e.key === 'R') && fight.state) fight.begin();
 });
 addEventListener('resize', fight.refit);
 settings.listen(k => { if (k === 'words') fight.words(); });

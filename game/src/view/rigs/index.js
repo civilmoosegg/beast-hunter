@@ -5,4 +5,4 @@ import { dog } from './dog.js';
 
 export const RIGS = { bison, vulture, dog };
 // Shown for a blink when something gets hit.
-export const FLASH = { plain: '#fff', coat: '#fff', mane: '#fff', leg: '#fff', dark: '#fff', light: '#fff', skin: '#fff', ruff: '#fff', beak: '#fff', belly: '#fff' };
+export const FLASH = { plain: '#fff', coat: '#fff', mane: '#fff', leg: '#fff', dark: '#fff', light: '#fff', skin: '#fff', ruff: '#fff', beak: '#fff', belly: '#fff', cheek: '#fff', tips: '#fff' };

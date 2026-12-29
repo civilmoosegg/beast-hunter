@@ -2,6 +2,7 @@
 import { TAU, mix, clamp, rand, pick } from '../core/math.js';
 import { SLANT } from './layout.js';
 import { RIGS, FLASH } from './rigs/index.js';
+import { LOADS } from './loads.js';
 import { bodyOf } from '../body/index.js';
 import { KINDS } from '../rules/index.js';
 
@@ -16,10 +17,11 @@ export class Actor {
     this.face = this.flip = side === 1 ? -1 : 1;
     this.px = x; this.py = y;
     this.z = 0; this.ox = 0; this.oy = 0; this.sink = 0; this.flash = 0; this.alpha = 1;
-    this.air = !!KINDS[kind].flies;
+    this.air = !!(KINDS[kind].flies || KINDS[kind].hovers);
     this.t = rand(0, 20); this.phase = Math.random(); this.beat = 0;
     this.gait = null; this.clip = null; this.state = null;
     this.rest = rand(300, 1400);     // until the next fidget
+    this.load = null;                // what it carries: a name from loads.js
     this.threat = null; this.missing = 0; this.tight = 0; this.worked = 0;
   }
   get dir() { return this.face; }
@@ -67,8 +69,8 @@ export class Actor {
   fidget(dt, shown, voice, mark) {
     const v = voice.pulse;
     if (v) {
-      this.beat += dt;
-      if (this.beat >= v.ms) { this.beat = 0; v.marks.forEach(m => mark(this, shown === voice ? m : { sound: m.sound, power: m.power })); }
+      this.beat += dt * (1 + this.worked / 2);      // the more worked up, the harder it breathes
+      if (this.beat >= v.ms) { this.beat = 0; v.marks.forEach(m => mark(this, shown === voice ? { ...m, n: m.fx && m.n + this.worked * 2 } : { sound: m.sound, power: m.power })); }
     }
     this.rest -= dt;
     if (this.rest > 0 || !voice.fidgets.length) return;
@@ -86,6 +88,7 @@ export class Actor {
     ctx.translate(f.x, f.y - this.z);
     if (this.sink > 0) { ctx.beginPath(); ctx.rect(-90, -160, 180, 160); ctx.clip(); ctx.translate(0, this.sink * (this.rig.tall + 14)); }
     ctx.scale((Math.abs(this.flip) < 0.08 ? 0.08 * this.face : this.flip) * k, k);
+    if (this.load) { ctx.save(); ctx.translate(this.rig.hold.x + this.pose.x, this.rig.hold.y - this.pose.y); LOADS[this.load](ctx); ctx.restore(); }
     this.rig.draw(ctx, this.pose, this.flash > 0.35 ? FLASH : this.look);
     ctx.restore();
   }

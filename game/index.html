@@ -27,26 +27,27 @@
 
 <div id="hud" hidden>
   <div id="top">
-    <div class="side" id="p0"><b class="who">You</b><span class="num" id="n0"></span><div class="bar"><i id="g0" class="ghost"></i><i id="b0"></i></div><span class="pips" id="k0" role="img"></span></div>
+    <div class="side" id="p0"><b class="who">You</b><span class="num" id="n0"></span><div class="bar"><i id="g0" class="ghost"></i><i id="b0"></i></div><span class="pips" id="k0" role="img"></span><span class="might" id="m0" hidden></span></div>
     <div id="round"><small>Round</small><b id="rn"></b><span id="bt"></span></div>
-    <div class="side wild" id="p1"><b class="who">Herd</b><span class="num" id="n1"></span><div class="bar"><i id="g1" class="ghost"></i><i id="b1"></i></div><span class="pips" id="k1" role="img"></span></div>
+    <div class="side wild" id="p1"><b class="who">Herd</b><span class="num" id="n1"></span><div class="bar"><i id="g1" class="ghost"></i><i id="b1"></i></div><span class="pips" id="k1" role="img"></span><span class="might" id="m1" hidden></span></div>
   </div>
   <p id="msg" aria-live="polite" hidden></p>
   <div id="controls" hidden>
     <div id="extra"><div id="guess" class="row"></div><details id="recap"><summary>Last round</summary><ol id="recaplist"></ol></details></div>
     <div id="squad"></div>
-    <div id="plans"></div>
+    <button id="go" class="go">Start round</button>
   </div>
   <div id="end" role="dialog" aria-label="Result" hidden></div>
 </div>
 
 <main id="setup" hidden>
   <div class="sheet">
-    <h1>Break the herd three times</h1>
-    <p>You have eight rounds. If your side is broken three times first, you lose.</p>
+    <h1 id="goal-title"></h1>
+    <p id="goal-about"></p>
     <div id="herds"></div>
-    <h2>Pick four beasts</h2>
-    <p>Each round you place two on the map and choose a plan. They act for themselves. After two rounds in a row, a beast rests for one.</p>
+    <h2 id="goal-pick"></h2>
+    <p id="goal-how"></p>
+    <p><b>Charges, dives and throws</b> miss a beast that dodges, and break a brace. <b>Strikes and bites</b> can’t be dodged, but a brace stops them.</p>
     <div id="roster"></div>
     <button id="start" class="go"></button>
   </div>

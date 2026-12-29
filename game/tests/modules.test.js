@@ -4,19 +4,20 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
-import { KINDS, AREAS } from '../src/rules/index.js';
+import { KINDS, AREAS, mapOf } from '../src/rules/index.js';
 import { RIGS, FLASH } from '../src/view/rigs/index.js';
 import { bodyOf } from '../src/body/index.js';
 import { SOUNDS } from '../src/audio/sounds.js';
 import { createFx } from '../src/view/fx.js';
+import { createLayout, CORNERS, ACROSS } from '../src/view/layout.js';
 
 const SRC = fileURLToPath(new URL('../src/', import.meta.url));
 const files = readdirSync(SRC, { recursive: true }).filter(f => f.endsWith('.js')).map(f => f.replaceAll('\\', '/'));
 const importsOf = f => [...readFileSync(join(SRC, f), 'utf8').matchAll(/from '(\.[^']+)'/g)].map(m => relative(SRC, join(SRC, f, '..', m[1])).replaceAll('\\', '/'));
 
 // Movements the cues ask for by name. Optional ones are skipped when a body doesn't have them.
-const NEEDED = ['windup', 'miss', 'strike', 'hurt', 'slip', 'stagger', 'taunt', 'brace', 'recover', 'arrive'];
-const EXTRA = { bison: ['kick', 'horn', 'bellow', 'watch'], vulture: ['grounded'], dog: ['pop'] };
+const NEEDED = ['windup', 'miss', 'strike', 'hurt', 'slip', 'stagger', 'brace', 'recover', 'arrive'];
+const EXTRA = { bison: ['smash', 'horn', 'bellow', 'watch', 'provoked'], vulture: ['grounded', 'rise', 'toss', 'settle'], dog: ['pop', 'chatter', 'taunt'] };
 
 test('every kind of beast has a rig, a body and every movement it needs', () => {
   for (const [kind, K] of Object.entries(KINDS)) {
@@ -34,7 +35,7 @@ test('every kind of beast has a rig, a body and every movement it needs', () => 
 test('poses only move joints the rig has, and marks only name sounds and effects that exist', () => {
   const fx = createFx();
   for (const [kind, K] of Object.entries(KINDS)) for (const on of [true, false]) {
-    const { shown } = bodyOf(kind, on), rest = RIGS[K.species].rest, a = { air: true, tight: 0, missing: 0 };
+    const { shown } = bodyOf(kind, on), rest = RIGS[K.species].rest, a = { air: true, tight: 0, missing: 0, worked: 2 };
     const check = (name, pose) => { for (const k of [0, 0.3, 0.7, 1]) { const p = { ...rest }; pose?.(p, k, a); for (const j in p) assert.ok(j in rest && Number.isFinite(p[j]), `${kind} ${name} sets ${j}`); } };
     const marks = (name, list = []) => { for (const m of list) { assert.ok(!m.sound || SOUNDS[m.sound], `${kind} ${name}: no sound ${m.sound}`); assert.ok(!m.fx || fx[m.fx], `${kind} ${name}: no effect ${m.fx}`); } };
     check('idle', shown.idle);
@@ -67,5 +68,13 @@ test('everyone else enters the rules through the front door, and only the fight 
 });
 
 test('areas fit on their map', () => {
-  for (const [name, a] of Object.entries(AREAS)) for (const [c, r] of [a.boulder, ...a.trees, ...a.burrows, ...a.wildStart, ...a.myStart]) assert.ok(c >= 0 && c < a.cols && r >= 0 && r < a.rows, `${name}: ${c},${r}`);
+  for (const [name, a] of Object.entries(AREAS)) for (const [c, r] of [a.boulder, ...a.trees, ...a.burrows, ...a.wildStart]) assert.ok(c >= 0 && c < a.cols && r >= 0 && r < a.rows, `${name}: ${c},${r}`);
+});
+
+test('the border of a range is drawn on the side it belongs to', () => {
+  const map = mapOf('plains'), { spot } = createLayout(map), p = 4 * map.cols + 4;
+  ACROSS.forEach((d, i) => {
+    const a = spot(p), b = spot(map.next[p][d]), m = [0, 1].map(j => (CORNERS[i][j] + CORNERS[(i + 1) % 6][j]) / 2);
+    assert.ok(Math.hypot((b.x - a.x) / 2 - m[0], (b.y - a.y) / 2 - m[1]) < 0.01, `edge ${i}`);
+  });
 });

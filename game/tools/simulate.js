@@ -1,56 +1,45 @@
-// Plays every distinct squad against a herd, using the game's own rules.
-//   node game/tools/simulate.js [games] [two wild kinds, comma separated]
-// K sets how many options a simulated player weighs each round. V=1 prints how often each wild beast does each thing.
+// Plays many fights with random squads, using the game's own rules, and says how often a casual player wins.
+//   node game/tools/simulate.js [fights] [herd]
+// The herd is three wild kinds separated by commas, or `any` for a random one each time.
+// K sets how many options the player weighs each round, seeing how each would end. V=1 prints how often each beast does each thing.
 // TUNE='{"crash":5}' tries other numbers without editing them.
-import { TUNE, ROSTER, PLANS, kindOf, mapOf, newFight, playRound, resting, canPlace } from '../src/rules/index.js';
+import { TUNE, KINDS, ROSTER, AREAS, kindOf, mapOf, newFight, playRound, resting, canPlace } from '../src/rules/index.js';
 
-const N = +process.argv[2] || 200, HERD = (process.argv[3] || 'restless,wary').split(','), K = +process.env.K || 6;
+const N = +process.argv[2] || 600, HERD = process.argv[3] || 'restless,wary,dominant', K = +process.env.K || 6;
 Object.assign(TUNE, JSON.parse(process.env.TUNE || '{}'));
-const pick = list => list[Math.floor(Math.random() * list.length)];
+const draw = (list, n) => { list = [...list]; return Array.from({ length: n }, () => list.splice(Math.floor(Math.random() * list.length), 1)[0]); };
+const kinds = AREAS.plains.wild;
+const herd = () => { if (HERD !== 'any') return draw(HERD.split(','), 3); let h; do h = Array.from({ length: 3 }, () => draw(kinds, 1)[0]); while (new Set(h).size === 1 || h.every(k => KINDS[k].supports)); return h; };
 
-const squads = [], had = new Set(), ids = ROSTER.map(b => b.id);
-for (let m = 0; m < 1 << ids.length; m++) {
-  const squad = ids.filter((_, i) => m >> i & 1), kinds = squad.map(kindOf).join(' ');
-  if (squad.length === 4 && !had.has(kinds)) { had.add(kinds); squads.push(squad); }
+function option(s) {
+  const hexes = draw([...Array(mapOf(s.area).cells).keys()].filter(p => canPlace(s, p)), TUNE.field);
+  return draw(s.squad.filter(id => !resting(s, id)), TUNE.field).map((id, i) => ({ id, pos: hexes[i] }));
 }
-
-function option(s, only) {
-  const fit = s.squad.filter(id => !resting(s, id)), a = pick(fit), b = pick(fit.filter(x => x !== a));
-  const cells = [...Array(mapOf(s.area).cells).keys()].filter(p => canPlace(s, p)), p = pick(cells), q = pick(cells.filter(x => x !== p));
-  return [[{ id: a, pos: p }, { id: b, pos: q }], only || pick(PLANS)];
-}
-const value = s => (s.over === 'won' ? 500 : s.over ? -500 : 0) + 22 * (s.breaks[1] - s.breaks[0]) + s.pool[0] - s.pool[1];
-function choose(s, k, only) {
+const life = (s, i) => s.pool[i] + TUNE.reset[i] * (TUNE.breaks[i] - s.breaks[i]);
+const value = s => (s.over === 'won' ? 500 : s.over ? -500 : 0) + life(s, 0) - life(s, 1) + 10 * (s.breaks[1] - s.breaks[0]);
+function choose(s, k) {
   let best, bv = -1e9;
-  for (let i = 0; i < k; i++) {
-    const o = option(s, only), copy = structuredClone(s);
-    playRound(copy, ...o);
-    if (value(copy) > bv) { bv = value(copy); best = o; }
-  }
+  for (let i = 0; i < k; i++) { const o = option(s), c = structuredClone(s); playRound(c, o); if (value(c) > bv) { bv = value(c); best = o; } }
   return best;
 }
 
-const did = {}, plans = {}; let watched = 0;
-function play(squad, k, track, only) {
-  const s = newFight(HERD, squad); let rounds = 0;
+const did = {}, beasts = {}, herds = {}, add = (o, k, won) => { (o[k] ??= [0, 0, 0])[0] += won; o[k][1]++; };
+let won = 0, luck = 0, late = 0, rounds = 0;
+for (let i = 0; i < N; i++) {
+  const wild = herd(), squad = draw(ROSTER.map(b => b.id), TUNE.bring), s = newFight(wild, squad), r = newFight(wild, squad);
   while (!s.over) {
-    const o = k > 1 ? choose(s, k, only) : option(s, only), events = playRound(s, ...o);
+    const mine = choose(s, K), events = playRound(s, mine);
     rounds++;
-    if (!track) continue;
-    watched++; plans[o[1]] = (plans[o[1]] || 0) + 1;
-    for (const e of events) if (e.side === 1 && e.key) { const t = `${e.key}:${HERD[+e.key[1]]} ${e.type}${e.end ? '/' + e.end : ''}`; did[t] = (did[t] || 0) + 1; }
+    for (const m of mine) (beasts[m.id] ??= [0, 0, 0])[2]++;
+    for (const e of events) if (e.key) { const t = `${e.side ? 'wild' : 'yours'} ${e.side ? wild[+e.key[1]] : kindOf(e.key)}: ${e.type}${e.end ? '/' + e.end : ''}`; did[t] = (did[t] || 0) + 1; }
   }
-  return [s.over === 'won', rounds];
+  while (!r.over) playRound(r, option(r));
+  const w = +(s.over === 'won'); won += w; late += s.over === 'left'; luck += r.over === 'won';
+  for (const id of squad) add(beasts, id, w);
+  add(herds, [...wild].sort().join(' '), w);
 }
-
-const pc = x => (100 * x).toFixed(0).padStart(4) + '%';
-console.log('vs', HERD.join(' + '));
-squads.map(squad => {
-  let won = 0, luck = 0, rounds = 0;
-  for (let i = 0; i < N; i++) { const g = play(squad, K, true); won += g[0]; rounds += g[1]; luck += play(squad, 1)[0]; }
-  return [won / N, luck / N, rounds / N, squad.map(kindOf).join(' ')];
-}).sort((a, b) => b[0] - a[0]).forEach(r => console.log(pc(r[0]), 'casual', pc(r[1]), 'random', r[2].toFixed(1), 'rounds ', r[3]));
-const all = Object.values(plans).reduce((a, b) => a + b);
-console.log('plans', PLANS.map(p => p + pc((plans[p] || 0) / all)).join(' '));
-for (const p of PLANS) { let won = 0; for (let i = 0; i < N * 2; i++) won += play(pick(squads), K, false, p)[0]; console.log('  only', p, pc(won / N / 2)); }
-if (process.env.V) console.log(Object.entries(did).sort().map(([k, v]) => k + ' ' + (v / watched).toFixed(2)).join('\n'));
+const pc = (a, b) => (100 * a / b).toFixed(0) + '%';
+console.log(`vs ${HERD}: ${pc(won, N)} won by a casual player, ${pc(luck, N)} by random choices. ${(rounds / N).toFixed(1)} rounds, ${pc(late, N)} ran out of them`);
+console.log('wins with each beast in the squad, and how often it was on the map:\n  ' + Object.entries(beasts).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1]).map(([id, [w, n, f]]) => `${kindOf(id)} ${pc(w, n)} (${pc(f, rounds)})`).join('  '));
+if (HERD === 'any') console.log('wins against each herd:\n  ' + Object.entries(herds).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1]).map(([h, [w, n]]) => `${h} ${pc(w, n)}`).join('\n  '));
+if (process.env.V) console.log(Object.entries(did).sort().map(([k, v]) => k + ' ' + (v / rounds).toFixed(2)).join('\n'));

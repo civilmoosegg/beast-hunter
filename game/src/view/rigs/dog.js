@@ -4,7 +4,11 @@ export const dog = {
   scale: 0.86, tall: 66, mouth: { x: 26, z: 46 },
   // stand: 1 is upright, 0 is on all fours
   rest: { x: 0, y: 0, pitch: 0, sq: 1, stand: 1, head: 0, paws: 0, tail: 0, lid: 0, f0: 0, f1: 0, l0: 0, l1: 0 },
-  looks: { wild: { coat: '#d9954a', belly: '#fbe3bd', dark: '#b87330' } },
+  looks: {
+    wild: { coat: '#d9954a', belly: '#fbe3bd', dark: '#b87330' },
+    territorial: { coat: '#a8643a', belly: '#f0cfa0', dark: '#6b3a1f' },
+    cheeky: { coat: '#b3a08c', belly: '#fff3dc', dark: '#6a5747', cheek: '#4a2f20' },      // cheek: a dark patch under the eye, if it has one
+  },
 
   draw(ctx, p, look) {
     const k = look.plain;
@@ -30,6 +34,7 @@ export const dog = {
     ctx.fillStyle = look.coat; ctx.beginPath(); ctx.ellipse(0, 0, 17, 15, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = k || look.belly; ctx.beginPath(); ctx.ellipse(12, 5, 11, 7.5, 0, 0, TAU); ctx.fill();
     if (!k) {
+      if (look.cheek) { ctx.fillStyle = look.cheek; ctx.beginPath(); ctx.ellipse(1, 3, 8, 5, 0.5, 0, TAU); ctx.fill(); }
       ctx.fillStyle = '#fff'; ctx.fillRect(12, 9, 6, 6);
       ctx.fillStyle = '#1a0c06'; ctx.beginPath(); ctx.arc(21, 2, 3.6, 0, TAU); ctx.fill();
       ctx.beginPath(); ctx.ellipse(4, -4, 3.8, 4.2 * (1 - p.lid) + 0.6, 0, 0, TAU); ctx.fill();

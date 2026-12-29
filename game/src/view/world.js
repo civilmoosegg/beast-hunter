@@ -14,16 +14,29 @@ export function createWorld({ clock, sound, settings, area = 'plains' }) {
   const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout);
   camera.bounds = layout.bounds;
   const dials = createDials({ bounds: layout.bounds, camera, max: TUNE.max, breaks: TUNE.breaks });
-  const actors = new Map();
+  const actors = new Map(), ghosts = new Map();
 
   const w = {
-    clock, sound, settings, map, layout, camera, fx, dials, props, actors,
+    clock, sound, settings, map, layout, camera, fx, dials, props, actors, ghosts,
     add(o) { const a = new Actor({ ...o, ...layout.spot(o.hex) }); actors.set(o.key, a); return a; },
     get: key => actors.get(key),
     remove(key) { actors.delete(key); },
-    clear() { actors.clear(); fx.clear(); dials.clear(); camera.relax(); clock.reset(); },
+    // A see-through beast that stands still: where one was, or could be. Nothing else on the stage notices it. `o` empty takes it away.
+    ghost(key, o) {
+      if (!o) return void ghosts.delete(key);
+      let a = ghosts.get(key);
+      if (a?.kind !== o.kind) {
+        a = new Actor({ key, kind: o.kind, side: 0 });
+        a.rest = Infinity; a.threat = 1e4;
+        for (let i = 0; i < 90; i++) a.update(20, settings, () => {});     // settles into its own stance
+        a.ox = a.oy = 0; a.still = true;
+        ghosts.set(key, a);
+      }
+      a.alpha = o.alpha; a.label = o.label || ''; w.put(a, o.hex);
+    },
+    clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); camera.relax(); clock.reset(); },
     side: side => [...actors.values()].filter(a => a.side === side),
-    ally: a => [...actors.values()].find(x => x.side === a.side && x !== a),
+    allies: a => w.side(a.side).filter(x => x !== a).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)),     // closest first
     spot: hex => layout.spot(hex),
     put(a, hex) { a.hex = hex; Object.assign(a, layout.spot(hex)); a.px = a.x; a.py = a.y; },
 
@@ -57,7 +70,7 @@ export function createWorld({ clock, sound, settings, area = 'plains' }) {
     mark(a, m) {
       if (m.sound) w.play(m.sound, a, { power: m.power });
       if (m.shake) camera.shake(m.shake);
-      if (m.turn) a.face = m.turn === 'flip' ? -a.face : (m.turn === 'ally' ? w.ally(a)?.x : a.threat) > a.x ? 1 : -1;
+      if (m.turn) a.face = m.turn === 'flip' ? -a.face : (m.turn === 'ally' ? w.allies(a)[0]?.x : a.threat) > a.x ? 1 : -1;
       if (m.fx) {
         const f = a.foot(), o = { n: m.n, power: m.puff ?? m.power, dir: a.face }, h = a.mouth();
         if (m.fx === 'steam') fx.steam(h.x, h.y, { ...o, z: h.z });
@@ -75,7 +88,7 @@ export function createWorld({ clock, sound, settings, area = 'plains' }) {
         a.threat = near ? near.x : a.x + a.face;
         a.update(dt, settings, w.mark);
       }
-      props.update(dt, [...actors.values()]); fx.update(dt); dials.update(dt); camera.update(real);
+      props.update(dt, [...actors.values(), ...ghosts.values()]); fx.update(dt); dials.update(dt); camera.update(real);
     },
   };
   return w;

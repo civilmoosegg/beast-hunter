@@ -1,18 +1,38 @@
 // Every number that shapes a fight. Explained in docs/rules.md.
 export const TUNE = {
-  max: 20, start: 16, reset: 12, breaks: 3, beats: 5, limit: 8,
-  wild: 1,      // extra damage from wild beasts
-  seen: 2,      // extra damage when you repeat a plan
-  crash: 4,     // running into something solid
-  slam: 2,      // being pushed into something solid
-  clear: 3,     // recovered by Stay clear
-  hold: 2,      // recovered by Hold
-  breath: 3,    // recovered by the herd each round
-  brace: 3,     // damage taken off by bracing
-  frail: 2,     // extra damage to frail beasts
-  bait: 2,      // extra damage on the late beats of Bait
-  roar: 3,      // most a bellow can add
-  worked: 3,    // most the boulder can add
-  restless: 4, wary: 4, dominant: 5, dive: 0.6,
-  reach: 5,     // longest charge, in hexes
+  beats: 5, limit: 8,
+  field: 3, bring: 6,             // beasts on the map, and in the team
+  stay: 2,                        // rounds in a row before a beast must rest for one
+
+  // bravery: your side, the herd
+  max: [25, 35], start: [20, 28], reset: [15, 21], breaks: [3, 4],
+  breath: [2, 3],   // recovered at the end of a round: your side, the herd
+  wild: 3,          // extra damage from wild beasts
+  frail: 2,         // extra damage to frail beasts
+
+  // attacks in a line
+  reach: 5,         // longest charge, in hexes
+  runup: 2,         // shortest one: a neighbor is too close to charge
+  shatter: 2,       // extra damage when it breaks a brace
+  crash: 4,         // running into something solid
+  slam: 2,          // being pushed into something solid
+  charge: 4,
+  dive: [2, 15],    // base, and what it adds against a side with no bravery left. In between, in proportion
+  stone: 4,         // dropped from the air
+  lob: 3,           // how far from it a thrower can drop something, in hexes
+  hunt: 3,          // the first beat a finisher may dive
+
+  // attacks in place
+  strike: 5,
+  bite: 2,          // two bites of 1, and each wins 1 bravery
+  peck: 2,          // what it takes, its own side gets
+  scraps: 4,        // how close a scavenger must be to snatch at whoever was just hurt
+
+  // support
+  goad: 3,          // how far a taunt reaches, in hexes
+  roar: 3,          // most that bellows can add to every hit
+  mend: 2,          // recovered by a healing bellow
+  low: 0.5,         // with this share of its bravery or less, a bellow heals
+  worked: 3,        // most a beast can work itself up
+  rouse: 2,         // worked up this much, it goes hunting on its own
 };

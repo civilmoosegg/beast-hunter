@@ -55,9 +55,16 @@ export const SOUNDS = {
     tone({ dur: 0.42, attack: 0.03, hold: 0.4, wave: 'sawtooth', hz: [1250, 1720, 980], gain: 0.42 * v, filter: { type: 'bandpass', hz: [1800, 2600, 1500], q: 1.6 }, vibrato: { rate: 38, depth: 70 } });
     noise({ dur: 0.36, attack: 0.03, gain: 0.4 * v, filter: { type: 'bandpass', hz: 2700, q: 1.4 } });
   } },
+  hiss: { gap: 200, play({ noise }, v) { noise({ dur: 0.42, attack: 0.05, hold: 0.45, gain: 0.7 * v, filter: { type: 'bandpass', hz: [3400, 4600, 2600], q: 1.4 }, am: { rate: 46, depth: 0.5 } }); } },
   flap: { gap: 60, play({ noise }, v) { noise({ dur: 0.17, attack: 0.045, hold: 0.4, gain: 1.0 * v, filter: { hz: [240, 720, 200], q: 0.7 } }); } },
   swoop: { gap: 100, play({ noise }, v) { noise({ dur: 0.36, attack: 0.24, gain: 0.85 * v, filter: { type: 'bandpass', hz: [500, 2600], q: 1.1 } }); } },
   chirp: { gap: 60, play({ tone }, v) { for (const at of [0, 0.085]) tone({ at, dur: 0.06, hz: [2300, 3300 + Math.random() * 300, 2500], gain: 0.26 * v }); } },
+  // lower and harsher than a chirp: a warning, not a fright
+  yip: { gap: 120, play({ tone, noise }, v) { tone({ dur: 0.16, attack: 0.008, wave: 'sawtooth', hz: [620, 1250, 780], gain: 0.2 * v }); tone({ at: 0.01, dur: 0.15, hz: [1240, 2500, 1500], gain: 0.16 * v }); noise({ dur: 0.05, attack: 0.002, gain: 0.25 * v, filter: { type: 'bandpass', hz: 1900, q: 1.2 } }); } },
+  // a mocking nya-nya: two notes down, two up, through the nose
+  jeer: { gap: 200, play({ tone }, v) { [[0, 1180, 1320], [0.09, 940, 880], [0.18, 1180, 1340], [0.27, 940, 860]].forEach(([at, a, b]) => { tone({ at, dur: 0.085, attack: 0.008, hold: 0.5, wave: 'square', hz: [a, b], gain: 0.085 * v, filter: { type: 'bandpass', hz: 1900, q: 1.6 } }); tone({ at, dur: 0.08, attack: 0.008, hz: [a * 2, b * 2], gain: 0.1 * v }); }); } },
+  // something heavy on its way down
+  fall: { gap: 100, play({ tone, noise }, v) { tone({ dur: 0.42, attack: 0.04, hold: 0.6, hz: [1500, 520], gain: 0.13 * v }); noise({ dur: 0.42, attack: 0.2, gain: 0.35 * v, filter: { type: 'bandpass', hz: [1900, 600], q: 1.4 } }); } },
   yelp: { gap: 80, play({ tone }, v) { tone({ dur: 0.15, wave: 'triangle', hz: [1500, 2500, 1100], gain: 0.25 * v }); } },
   nip: { gap: 40, play({ noise, tone }, v) { noise({ dur: 0.035, attack: 0.002, gain: 0.4 * v, filter: { type: 'highpass', hz: 2400 } }); tone({ dur: 0.05, wave: 'square', hz: [880, 420], gain: 0.09 * v }); } },
   dig: { gap: 60, play({ noise }, v) { noise({ dur: 0.28, attack: 0.02, hold: 0.45, gain: 1.2 * v, filter: { type: 'bandpass', hz: [1000, 500], q: 0.8 }, am: { rate: 21, depth: 0.9, wave: 'square' } }); } },
@@ -67,6 +74,11 @@ export const SOUNDS = {
   thud: { gap: 40, play({ tone, noise }, v) {
     tone({ dur: 0.16 + 0.24 * v, hz: [165 - 50 * v, 34], gain: 0.55 + 0.45 * v });
     noise({ dur: 0.07 + 0.07 * v, attack: 0.002, gain: 0.5 * v + 0.12, filter: { hz: [1500, 260] } });
+  } },
+  // an attack stopped dead by a brace: horn on horn
+  block: { gap: 60, play({ tone, noise }, v) {
+    tone({ dur: 0.13, attack: 0.002, wave: 'triangle', hz: [420, 260], gain: 0.6 * v }); tone({ dur: 0.22, attack: 0.002, hz: [150, 90], gain: 0.7 * v });
+    noise({ dur: 0.05, attack: 0.001, gain: 0.6 * v, filter: { type: 'bandpass', hz: 1500, q: 1.4 } });
   } },
   crack: { gap: 60, play({ tone, noise }, v) {
     for (const at of [0, 0.035, 0.09]) noise({ at, dur: 0.05, attack: 0.001, gain: 0.55 * v, filter: { type: 'bandpass', hz: [2500, 1100], q: 1.2 } });

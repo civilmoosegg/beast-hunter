@@ -1,18 +1,13 @@
 import { TUNE } from '../tuning.js';
 
-// Keeps its distance, stays near its partner and bellows. Once spooked, it charges.
-export function wary(u, go, R) {
-  const { s, map } = R;
-  if (go || u.spooked) return R.hunt(u, R.nearest(u, R.foes(u)), TUNE.wary);
-  const a = R.ally(u);
-  if (R.gap(u, u.pos) <= 2) {
-    const before = u.pos;
-    R.walk(u, 2, p => -R.gap(u, p) * 3 + (a ? map.dist(p, a.pos) : 0), 'back', true);
-    if (u.pos === before) u.spooked = true;      // cornered
-    return;
-  }
-  if (a && map.dist(u.pos, a.pos) > 3) return R.walk(u, 2, p => map.dist(p, a.pos) + (R.gap(u, p) <= 2 ? 5 : 0), 'walk', true);
+// Stays near its partner and bellows: that heals when its side is low, and strengthens every hit otherwise.
+// Once a charge or a dive breaks its brace, it runs back to its partner and stays quiet for the rest of the round.
+export function wary(u, R) {
+  const { s, map } = R, a = R.ally(u), far = a ? map.dist(u.pos, a.pos) : 0, back = p => map.dist(p, a.pos);
+  if (u.quiet) return far > 1 ? R.walk(u, 2, back, 'back', true) : R.log(u, 'wait');
+  if (far > 3) return R.walk(u, 2, back, 'walk', true);
   if (R.beat === 0) return R.log(u, 'watch');
+  if (s.pool[u.side] <= TUNE.max[u.side] * TUNE.low) return R.log(u, 'bellow', { heal: R.gain(u.side, TUNE.mend) });
   s.roar[u.side] = Math.min(TUNE.roar, s.roar[u.side] + 1);
-  R.log(u, 'bellow');
+  R.log(u, 'bellow', { roar: s.roar[u.side] });
 }

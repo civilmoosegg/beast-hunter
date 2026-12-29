@@ -6,17 +6,19 @@ import { mapOf } from './map.js';
 export function newFight(wild, squad, { area = 'plains', goal = 'break' } = {}) {
   const map = mapOf(area);
   return {
-    area, goal, round: 1, over: null, lastPlan: null, squad,
-    pool: [TUNE.start, TUNE.start],   // bravery: yours, theirs
+    area, goal, round: 1, over: null, squad,
+    pool: [...TUNE.start], // bravery: yours, theirs
     breaks: [0, 0],
-    roar: [0, 0],                     // what bellows have added
+    roar: [0, 0],                     // what bellows have added to every hit
     worked: {},                       // what the boulder has added, per beast
     streak: Object.fromEntries(squad.map(id => [id, 0])),
     wild: wild.map((kind, i) => ({ key: 'e' + i, kind, pos: map.wildStart[i], angry: false })),
   };
 }
 
-export const resting = (s, id) => s.streak[id] >= 2;
+// How many more rounds in a row a beast can stay on the map. At 0 it rests for one.
+export const roundsLeft = (s, id) => Math.max(0, TUNE.stay - s.streak[id]);
+export const resting = (s, id) => roundsLeft(s, id) === 0;
 
 export function canPlace(s, p) {
   const map = mapOf(s.area);
@@ -24,11 +26,12 @@ export function canPlace(s, p) {
 }
 
 // Hexes any wild beast could charge along right now. The same for every personality, so it gives nothing away.
+// A neighbor is too close to charge.
 export function threatened(s) {
   const map = mapOf(s.area), out = new Set();
   for (const w of s.wild) for (let d = 0; d < 6; d++) {
     let p = map.next[w.pos][d];
-    for (let n = 0; p >= 0 && n < TUNE.reach && !map.solid(p) && !s.wild.some(x => x.pos === p); n++) { out.add(p); p = map.next[p][d]; }
+    for (let n = 0; p >= 0 && n < TUNE.reach && !map.solid(p) && !s.wild.some(x => x.pos === p); n++) { if (n + 1 >= TUNE.runup) out.add(p); p = map.next[p][d]; }
   }
   return out;
 }

@@ -1,4 +1,4 @@
-// Slippery. Pops up, looks around, and is gone.
+// Slippery. Pops up, looks around, and is gone. This is the nimble one, and any prairie dog with body language switched off.
 import { hump, span } from '../core/math.js';
 
 const scurry = (p, a) => { p.stand = 0.04; p.f0 = Math.cos(a) * 12; p.f1 = -Math.cos(a) * 12; p.l0 = Math.max(0, Math.sin(a)) * 8; p.l1 = Math.max(0, -Math.sin(a)) * 8; p.y = Math.abs(Math.sin(a)) * 4; p.pitch = Math.sin(a) * 0.07; p.tail = 0.5 + Math.sin(a * 2) * 0.3; };
@@ -15,7 +15,7 @@ export const dog = {
   gaits: { walk: { stride: 50, beats: [0, 0.5], step: { sound: 'step', power: 0.28 }, pose: scurry }, charge: { stride: 56, beats: [0, 0.5], step: { sound: 'step', power: 0.35, fx: 'dust', n: 1 }, pose: scurry } },
   pace: { walk: n => 90 + n * 130, charge: n => n * 90 }, by: 'line',
   states: {
-    dazed(p, t) { p.stand = 0.6; p.pitch = Math.sin(t * 6) * 0.12; p.lid = 1; }, brace(p, t) { p.stand = 0.25; p.y = -3; p.head = 0.25; p.sq = 0.92; }, ready(p, t) { p.stand = 0.35 + Math.sin(t * 7) * 0.05; p.x = -4; p.tail = Math.sin(t * 16) * 0.4; },
+    dazed(p, t) { p.stand = 0.6; p.pitch = Math.sin(t * 6) * 0.12; p.lid = 1; }, brace(p, t) { p.stand = 0.25; p.y = -3; p.head = 0.25; p.sq = 0.92; },
   },
   clips: {
     windup: { ms: 150, pose: (p, k) => { p.stand = 0.2; p.x = -8 * k; p.sq = 0.9; } }, miss: { ms: 120 },
@@ -23,9 +23,10 @@ export const dog = {
     hurt: { ms: 460, rate: 40, pose: (p, k) => { const v = 1 - k; p.pitch = -0.9 * v; p.y = 16 * hump(k); p.lid = v; p.stand = 0.6; p.sq = 1 - 0.15 * v; }, marks: [{ at: 0.02, sound: 'yelp', power: 0.7 }] },
     slip: { ms: 200, rate: 45, pose: p => { p.stand = 0.05; p.pitch = 0.5; }, marks: [{ at: 0, sound: 'chirp', power: 0.5 }] },
     pop: { ms: 300, rate: 40, pose: (p, k) => { p.stand = 1; p.sq = 1 + 0.2 * hump(k * 1.4); p.head = -0.2; }, marks: [{ at: 0.4, sound: 'chirp', power: 0.45 }] },
+    chatter: { ms: 520, rate: 40, pose: (p, k) => { p.y = 9 * hump(k); p.head = -0.3 * hump(k); }, marks: [{ at: 0.2, sound: 'chirp', power: 0.5 }] },
+    taunt: { ms: 700, rate: 40, pose: (p, k) => { p.y = 12 * hump(k * 2 % 1); p.paws = 1.2 * hump(k); }, marks: [{ at: 0.1, sound: 'jeer', power: 0.8, fx: 'waves', n: 2 }] },
     stagger: { ms: 1100, pose: (p, k) => { p.stand = 0.7; p.pitch = Math.sin(k * 15) * 0.22 * (1 - k); p.lid = 1; p.head = 0.4; } },
     dazed: { ms: 420 },
-    taunt: { ms: 700, rate: 40, pose: (p, k) => { p.sq = 1 + 0.12 * Math.abs(Math.sin(k * 9)); p.y = 11 * Math.abs(Math.sin(k * 9)); p.paws = 1; }, marks: [{ at: 0.05, sound: 'chirp', power: 0.8, fx: 'waves', n: 2 }, { at: 0.4, sound: 'chirp', power: 0.8 }, { at: 0.75, sound: 'chirp', power: 0.9, fx: 'ring', size: 40 }] },
     brace: { ms: 220, marks: [{ at: 0, sound: 'step', power: 0.4 }] },
     recover: { ms: 420, pose: (p, k) => { p.y = 8 * hump(k); p.sq = 1 + 0.08 * hump(k); }, marks: [{ at: 0.2, sound: 'chirp', power: 0.35 }] },
     arrive: { ms: 260, rate: 40, pose: (p, k) => { p.sq = 1 - 0.16 * hump(k); }, marks: [{ at: 0, sound: 'place', power: 0.5, fx: 'dust', n: 3 }] },

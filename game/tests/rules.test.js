@@ -1,0 +1,244 @@
+// Plays thousands of random rounds, with every kind of beast on both sides, and checks that no event breaks a rule.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { TUNE, KINDS, AREAS, kindOf, mapOf, newFight, playRound, threatened, resting, roundsLeft } from '../src/rules/index.js';
+import { rng, randomChoice, follow, HERDS, SQUADS } from './helpers.js';
+
+const map = mapOf('plains'), at = (c, r) => r * map.cols + c;
+const LINE = new Set(['charge', 'dive', 'drop']), PLACE = new Set(['strike', 'nip', 'peck']);
+
+// Every round of many fights: the events, what each beast is, and the state before.
+const ROUNDS = [];
+{
+  const rand = rng(11);
+  for (let i = 0; i < 1500; i++) {
+    const s = newFight(HERDS[i % HERDS.length], SQUADS[(i * 7) % SQUADS.length]);
+    while (!s.over) {
+      const mine = randomChoice(s, rand), before = structuredClone(s), events = playRound(s, mine);
+      const kind = Object.fromEntries([...s.wild.map(w => [w.key, w.kind]), ...mine.map(m => [m.id, kindOf(m.id)])]);
+      ROUNDS.push({ before, mine, events, after: structuredClone(s), kind });
+    }
+  }
+}
+const each = f => { let n = 0; for (const r of ROUNDS) r.events.forEach((e, i) => { if (f(e, r, i)) n++; }); return n; };
+const often = (n, what) => assert.ok(n > 40, `${what} was only seen ${n} times, so this test proves little`);
+
+test('the same choices always give the same round', () => {
+  for (const r of ROUNDS.slice(0, 600)) assert.deepEqual(playRound(structuredClone(r.before), r.mine), r.events);
+});
+
+test('every beast does exactly one thing in a beat, except snatching at whoever is hurt', () => {
+  for (const { events } of ROUNDS) {
+    const seen = new Set();
+    for (const e of events) if (e.key && e.type !== 'peck') { const k = e.beat + e.key; assert.ok(!seen.has(k)); seen.add(k); }
+  }
+});
+
+test('evasion slips attacks in a line, and never attacks in place', () => {
+  often(each((e, r) => {
+    for (const x of e.slips || []) { assert.ok(LINE.has(e.type), `${e.type} was slipped`); assert.ok(KINDS[r.kind[x.key]].evades); }
+    return e.slips?.length;
+  }), 'a slip');
+  each((e, r) => { if (PLACE.has(e.type)) assert.ok(e.dmg > 0 || e.guard === 'held', `${e.type} did nothing`); });
+  // once a round, and once more after every taunt
+  for (const { events } of ROUNDS) {
+    const spent = new Set();
+    for (const e of events) { if (e.type === 'taunt') spent.delete(e.key); for (const x of e.slips || []) { assert.ok(!spent.has(x.key), 'it slipped twice'); spent.add(x.key); } }
+  }
+});
+
+test('a brace stops attacks in place, until an attack in a line breaks it', () => {
+  let held = 0, broken = 0;
+  for (const { events, kind } of ROUNDS) {
+    const open = new Set();
+    events.forEach((e, i) => {
+      if (!(LINE.has(e.type) || PLACE.has(e.type)) || !e.target || !KINDS[kind[e.target]].braces || (e.slips?.length && !e.dmg)) return;
+      if (open.has(e.target)) { assert.equal(e.guard, undefined); assert.ok(e.dmg > 0); return; }
+      if (PLACE.has(e.type)) {
+        held++;
+        assert.deepEqual([e.guard, e.dmg], ['held', 0]);
+        const next = events.slice(i + 1).find(x => x.key === e.key && x.type !== 'peck');
+        if (next) assert.equal(next.type, 'dazed', 'the attacker should lose its next beat');
+      } else { broken++; assert.equal(e.guard, 'broken'); open.add(e.target); }
+    });
+  }
+  often(held, 'a stopped attack'); often(broken, 'a broken brace');
+});
+
+test('a charge needs a run-up', () => {
+  often(each((e, r) => {
+    if (e.type !== 'charge') return false;
+    if (e.end === 'hit') assert.ok(e.path.length >= 1, 'it charged a neighbor');
+    return e.end === 'hit';
+  }), 'a charge that lands');
+  for (const { before } of ROUNDS.slice(0, 300)) for (const p of threatened(before)) assert.ok(before.wild.some(w => map.dist(w.pos, p) >= TUNE.runup));
+});
+
+test('a finisher dives only to break the other side, and not before its beat', () => {
+  let missed = 0;
+  often(each((e, r) => {
+    if (e.type !== 'dive') return false;
+    assert.ok(e.beat + 1 >= TUNE.hunt, 'too early');
+    if (e.slips) missed++; else assert.equal(e.broke, true, 'the dive broke nothing');
+    return true;
+  }), 'a dive');
+  often(missed, 'a dodged dive');
+  // the number a player can learn: your dive breaks an open herd at 11 bravery or less
+  const breaks = pool => { const s = newFight(['restless', 'restless'], ['v', 's', 'r', 'd']); s.pool[1] = pool; return playRound(s, [{ id: 'v', pos: at(0, 0) }, { id: 's', pos: at(0, 6) }]).some(e => e.type === 'dive'); };
+  assert.deepEqual([10, 11, 12, 13].map(breaks), [true, true, false, false]);
+});
+
+test('a scavenger adds a hit whenever something near it is hurt, and keeps what it takes', () => {
+  let pecks = 0, moves = 0, away = 0;
+  for (const r of ROUNDS) {
+    const { events, kind } = r, birds = Object.keys(kind).filter(k => kind[k] === 'scavenger');
+    let bled = null, due = null;
+    follow(r, (e, { pos, side, i }) => {
+      if (due === null && bled) {                       // whoever was just hurt has been moved by now
+        due = birds.filter(b => side(b) !== side(bled) && map.dist(pos[b], pos[bled]) <= TUNE.scraps);
+        if (!due.length) away += birds.some(b => side(b) !== side(bled));
+      }
+      if (e.type === 'peck') {
+        pecks++;
+        assert.equal(e.target, bled, 'it pecked someone who was not just hurt');
+        assert.equal(due.shift(), e.key, 'out of turn');
+        assert.equal(e.gain, e.dmg);
+        return;
+      }
+      assert.ok(!due?.length, 'it missed its chance');
+      if (kind[e.key] === 'scavenger') { assert.ok(['fly', 'wait'].includes(e.type), `a scavenger did ${e.type}`); if (e.type === 'fly') moves++; }
+      bled = e.self ? e.key : e.dmg ? e.target : null; due = null;
+      if (e.breaks.some((n, k) => n >= TUNE.breaks[k])) bled = null;
+    });
+  }
+  often(pecks, 'a peck'); often(moves, 'a hovering scavenger'); often(away, 'a scavenger that was too far');
+});
+
+test('a territorial prairie dog bites whoever stands next to a burrow, and works itself up otherwise', () => {
+  let bites = 0, tunnels = 0, alone = 0, saved = 0;
+  for (const r of ROUNDS) {
+    const { kind, before } = r, worked = { ...before.worked };
+    follow(r, (e, { pos, air, side }) => {
+      if (kind[e.key] !== 'territorial') return;
+      const next = p => Object.keys(kind).some(f => side(f) !== side(e.key) && !air.has(f) && map.dist(p, pos[f]) === 1);
+      assert.ok(['nip', 'chatter', 'walk', 'dazed', 'wait'].includes(e.type), `a territorial prairie dog did ${e.type}`);
+      if (e.type === 'chatter') {
+        alone++; worked[e.key] = Math.min(TUNE.worked, (worked[e.key] || 0) + 1);
+        assert.ok(map.burrows.includes(pos[e.key]) && !next(pos[e.key]));
+        for (const b of map.burrows) if (!Object.keys(kind).some(k => !air.has(k) && pos[k] === b)) assert.ok(!next(b), 'it let someone stand next to a burrow');
+      }
+      if (e.type === 'nip') {
+        bites++;
+        if (e.out !== undefined) { tunnels++; assert.equal(e.from, pos[e.key]); assert.ok(map.burrows.includes(e.from) && map.burrows.includes(e.out)); }
+        assert.equal(map.dist(e.out ?? pos[e.key], pos[e.target]), 1);
+        if (e.dmg && worked[e.key]) { saved++; assert.ok(e.dmg >= TUNE.bite + worked[e.key]); }
+        worked[e.key] = 0;
+      }
+    });
+  }
+  often(bites, 'a bite'); often(tunnels, 'a bite from another burrow'); often(alone, 'a quiet beat'); often(saved, 'a stronger bite');
+});
+
+test('a cheeky prairie dog makes beasts that charge run into things', () => {
+  let answered = 0, wrecked = 0, drawn = 0, tunnels = 0;
+  for (const r of ROUNDS) {
+    const { events, kind } = r;
+    follow(r, (e, { pos, air, i }) => {
+      if (kind[e.key] !== 'cheeky') return;
+      assert.ok(['taunt', 'tunnel', 'walk', 'wait'].includes(e.type), `a cheeky prairie dog did ${e.type}`);
+      if (e.type === 'tunnel') { tunnels++; assert.ok(map.burrows.includes(e.out)); assert.equal(e.from, pos[e.key]); }
+      if (e.type !== 'taunt') return;
+      assert.ok(e.path.length <= 2 && e.beat < TUNE.beats - 1 && !air.has(e.target));
+      assert.ok(map.dist(e.path.at(-1) ?? pos[e.key], pos[e.target]) <= TUNE.goad, 'too far to be heard');
+      const answer = events.slice(i + 1).find(x => x.key === e.target && x.type !== 'dazed' && x.type !== 'peck');
+      if (!KINDS[kind[e.target]].charges) { drawn++; return; }
+      if (!answer) return;
+      answered++; if (answer.end === 'crash' || answer.end === 'clash') wrecked++;
+    });
+  }
+  often(answered, 'a taunt that was answered'); often(drawn, 'a taunt at someone who does not charge'); often(tunnels, 'a tunnel');
+  assert.ok(wrecked / answered > 0.7, `only ${wrecked} of ${answered} taunts ended in a wreck`);
+});
+
+test('running into one of its own hurts its own side, and nobody wins bravery for it', () => {
+  let n = 0;
+  for (const r of ROUNDS) follow(r, (e, { side }) => {
+    if (e.type !== 'charge' || e.end !== 'clash') return;
+    n++; assert.equal(side(e.target), side(e.key)); assert.ok(e.dmg > 0 && e.gain === 0 && e.slips.length, 'only a beast that missed runs into its own');
+  });
+  often(n, 'a clash');
+});
+
+test('a thrower takes off beside a tree or the boulder, drops, and comes down beside one', () => {
+  let drops = 0, twice = 0;
+  const beside = p => map.next[p].some(q => q >= 0 && map.solid(q));
+  for (const r of ROUNDS) {
+    const { kind, events } = r, count = {}, loaded = new Set(), first = {};
+    follow(r, (e, { pos, air }) => {
+      if (kind[e.key] !== 'thrower') return;
+      assert.ok(['walk', 'fly', 'rise', 'drop', 'land', 'dazed', 'wait'].includes(e.type), `a thrower did ${e.type}`);
+      if (e.type === 'rise') { assert.ok(beside(pos[e.key]) && !air.has(e.key)); loaded.add(e.key); first[e.key] ??= e.beat; }
+      if (e.type === 'drop') { assert.ok(loaded.delete(e.key), 'it had nothing to drop'); assert.ok(map.dist(pos[e.key], pos[e.target]) <= TUNE.lob); drops++; count[e.key] = (count[e.key] || 0) + 1; }
+      if (e.type === 'land') assert.ok(beside(e.path[0]));
+    });
+    for (const [k, n] of Object.entries(count)) {
+      // twice only when it could take off on the very first beat
+      assert.ok(n <= (first[k] === 0 ? 2 : 1), `${n} drops`); twice += n === 2;
+    }
+  }
+  often(drops, 'a drop'); often(twice, 'a round with two drops');
+  // everyone who doesn't fly starts the next round on the ground, in a place of its own
+  for (const { after } of ROUNDS) if (!after.over) { const on = after.wild.filter(w => !KINDS[w.kind].flies).map(w => w.pos); assert.equal(new Set(on).size, on.length); assert.ok(on.every(p => !map.solid(p))); }
+});
+
+test('a beast can stay two rounds in a row, and then rests for one', () => {
+  const s = newFight(['restless', 'wary', 'dominant'], SQUADS[0]), team = SQUADS[0].slice(0, TUNE.field), play = () => { playRound(s, team.map((id, i) => ({ id, pos: at(0, i * 2) }))); s.over = null; };
+  assert.deepEqual(SQUADS[0].map(id => roundsLeft(s, id)), SQUADS[0].map(() => TUNE.stay));
+  play(); assert.equal(roundsLeft(s, team[0]), 1); assert.equal(roundsLeft(s, SQUADS[0].at(-1)), 2);
+  play(); assert.ok(team.every(id => resting(s, id)));
+  assert.ok(SQUADS[0].filter(id => !resting(s, id)).length >= TUNE.field, 'there is always a full team that is rested');
+});
+
+test('a wary bison only supports: it bellows until its brace breaks', () => {
+  let heals = 0, buffs = 0, bitten = 0;
+  for (const { events, kind, before } of ROUNDS) {
+    const quiet = new Set(); let pool = before.pool;
+    for (const e of events) {
+      if (kind[e.key] === 'wary') {
+        assert.ok(['walk', 'back', 'watch', 'bellow', 'wait'].includes(e.type), `a wary bison did ${e.type}`);
+        if (quiet.has(e.key)) assert.ok(['back', 'wait'].includes(e.type), 'it should stay quiet');
+        if (e.type === 'bellow') { if (e.heal === undefined) { buffs++; assert.ok(pool[e.side] > TUNE.max[e.side] * TUNE.low); } else { heals++; assert.ok(pool[e.side] <= TUNE.max[e.side] * TUNE.low); } }
+      }
+      if (e.guard === 'broken') quiet.add(e.target);
+      pool = e.pool;
+    }
+  }
+  often(heals, 'a healing bellow'); often(buffs, 'a strengthening bellow');
+  // a prairie dog biting it doesn't silence it
+  for (const { events } of ROUNDS) events.forEach((e, i) => {
+    if (e.type !== 'nip' || e.guard !== 'held') return;
+    const next = events.slice(i + 1).find(x => x.key === e.target), hit = events.slice(i + 1, events.indexOf(next)).some(x => x.target === e.target && x.guard === 'broken');
+    if (next && !hit && next.type === 'bellow') bitten++;
+  });
+  often(bitten, 'a bellow right after a stopped bite');
+});
+
+test('a dominant bison works itself up before every strike', () => {
+  often(each((e, r) => {
+    if (r.kind[e.key] !== 'dominant') return false;
+    assert.ok(['walk', 'horn', 'strike', 'dazed', 'wait'].includes(e.type), `a dominant bison did ${e.type}`);
+    if (e.type !== 'strike') return false;
+    const i = r.events.indexOf(e), last = r.events.slice(0, i).filter(x => x.key === e.key && (x.type === 'horn' || x.type === 'strike')).at(-1);
+    assert.ok(last ? last.type === 'horn' : r.before.worked[e.key] > 0, 'it struck without working itself up');
+    return true;
+  }), 'a strike');
+});
+
+test('bravery stays within its limits, and events tell the truth about it', () => {
+  each((e, r) => { e.pool.forEach((n, i) => assert.ok(n > 0 && n <= TUNE.max[i])); });
+  for (const { events, after } of ROUNDS) assert.deepEqual([events.at(-1).pool, events.at(-1).breaks], [after.pool, after.breaks]);
+});
+
+test('someone in every area can attack', () => {
+  for (const a of Object.values(AREAS)) assert.ok(a.wild.some(k => !KINDS[k].supports));
+});

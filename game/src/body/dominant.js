@@ -8,7 +8,7 @@ const low = p => { p.head = 0.4; p.hy = 7; p.hx = 3; p.y = -4; p.f0 = -5; p.f1 =
 export const dominant = {
   ...bison,
   turn: 6,
-  idle(p, t, a) { low(p); const b = Math.sin(t * 1.55); p.br = b * 0.032; p.head += b * 0.05; p.tail = Math.sin(t * 0.9) * 0.18; p.lid = 0.28; p.eye = 0.6; p.y += b * 1.2; },
+  idle(p, t, a) { low(p); const b = Math.sin(t * (1.55 + a.worked)); p.br = b * (0.032 + a.worked * 0.014); p.head += b * 0.05 + a.worked * 0.05; p.tail = Math.sin(t * 0.9) * 0.18; p.lid = 0.28; p.eye = 0.6; p.y += b * 1.2; },
   pulse: { ms: 4050, marks: [{ sound: 'breath', power: 0.5, fx: 'steam', n: 2, puff: 0.2 }] },
   every: [3400, 6200],
   fidgets: [
@@ -17,20 +17,24 @@ export const dominant = {
   ],
   gaits: {
     walk: { stride: 74, beats: [0, 0.5], step: { sound: 'stomp', power: 0.45, fx: 'dust', n: 1, shake: 0.05 }, pose: (p, a) => { low(p); walk(p, a); } },
-    charge: { stride: 142, beats: [0, 0.2, 0.55], step: { sound: 'stomp', power: 0.85, fx: 'dust', n: 4, shake: 0.13 }, pose: (p, a) => { gallop(p, a, { reach: 36, lift: 17, bound: 9, pitch: 0.09 }); p.head += 0.72; p.hy = 6; p.tail = -0.3; } },
+    charge: bison.gaits.charge,
   },
-  pace: { walk: n => 160 + n * 400, charge: n => 130 + n * 88 },
+  pace: { walk: n => 160 + n * 400, charge: bison.pace.charge },
   by: 'in',
   clips: {
     ...bison.clips,
-    // a long build-up you can see coming: scrape, scrape, snort, and the ground shakes
+    // works itself up away from the boulder: scrape, scrape, snort, and the ground shakes
     windup: {
       ms: 1080, rate: 30,
       pose: (p, k) => { low(p); const a = hump(k / 0.32), b = hump((k - 0.32) / 0.32), c = span(k, 0.62, 1); const s = Math.sin(clamp(k / 0.64) * 4 * Math.PI) * (1 - c); p.f1 = 6 - 24 * s; p.l1 = Math.max(0, s) * 4 + Math.max(0, -s) * 13; p.head = 0.32 + 0.3 * s + 0.5 * c; p.pitch = 0.05 * (a + b) + 0.06 * c; p.y = -4 - 13 * c; p.x = 5 * s - 20 * c; p.sq = 1 - 0.07 * c; p.f0 = -5 - 10 * c; p.br = 0.05 * c; p.jaw = 0.25 * c; },
       marks: [{ at: 0.04, sound: 'grind', power: 0.45, fx: 'dust', n: 3, dx: 22 }, { at: 0.34, sound: 'grind', power: 0.6, fx: 'dust', n: 4, dx: 22, shake: 0.12 }, { at: 0.62, sound: 'snort', power: 1, fx: 'steam', n: 8 }, { at: 0.72, shake: 0.22 }, { at: 0.86, shake: 0.28 }],
     },
-    // stops and stares
-    miss: { ms: 760, rate: 9, pose: (p, k) => { low(p); p.head = 0.7 - 0.75 * span(k, 0.2, 0.7); p.eye = 1; p.x = -6 * (1 - k); }, marks: [{ at: 0, sound: 'scrape', power: 0.8, fx: 'dust', n: 8, puff: 0.9 }, { at: 0.3, turn: 'threat' }, { at: 0.65, sound: 'snort', power: 0.5, fx: 'steam', n: 3 }] },
+    // rears up and comes down with everything it has
+    smash: {
+      ms: 980, rate: 30, hit: 0.52,
+      pose: (p, k) => { low(p); const up = span(k, 0.04, 0.36) * (1 - span(k, 0.42, 0.52)), down = span(k, 0.44, 0.53) * (1 - span(k, 0.72, 1)); p.pitch = -0.46 * up + 0.12 * down; p.y = -4 + 15 * up - 12 * down; p.x = -12 * up + 16 * down; p.l1 = 30 * up; p.l3 = 24 * up; p.f1 = 7 + 12 * up; p.f3 = 5 + 8 * up; p.head = 0.4 - 0.75 * up + 0.55 * down; p.sq = 1 - 0.1 * down; p.jaw = 0.5 * up; p.lid = 0; },
+      marks: [{ at: 0.06, sound: 'grunt', power: 0.8, fx: 'steam', n: 5 }, { at: 0.51, sound: 'stomp', power: 1, fx: 'dust', n: 8, dx: 30, shake: 0.3 }],
+    },
     horn: {
       ms: 1150, rate: 24,
       pose: (p, k) => { low(p); const a = hump(k / 0.36), b = hump((k - 0.36) / 0.34), c = span(k, 0.74, 0.88); p.x = 13 * (a + b); p.head = 0.85 * (a + b) - 0.25 * c; p.pitch = 0.05 * (a + b); p.f0 -= 5 * (a + b); p.jaw = 0.5 * c * (1 - span(k, 0.92, 1)); },

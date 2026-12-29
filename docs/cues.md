@@ -15,7 +15,7 @@ If layer 1 is already enough, the others are there for feel and don't need to ca
 ## Principles
 
 - **Every cue comes from the personality.** It is never a color, an icon or a name.
-- **Announce before acting.** A cue is useful if it comes early enough to change your next plan.
+- **Announce before acting.** A cue is useful if it comes early enough to change your next placement.
 - **One strong signature each.** Three clear ideas beat ten subtle ones.
 - **Sound is never the only source.** The game must be readable while muted.
 - **Your beasts and wild ones share the same cues.** Living with your restless bison teaches you to recognize a wild one.
@@ -26,9 +26,9 @@ If layer 1 is already enough, the others are there for feel and don't need to ca
 |---|---|---|---|
 | **Signature** | Never still | Always watching | Owns the place |
 | **Idle** | Shifts its weight, paws, turns around | Head high, ears flick, turns to face the nearest threat | Head low, slow and heavy, stands square |
-| **Moving** | Fast gallop, dust all along the line | Short quick steps, stops to look back | Slow walk, never hurries |
-| **Before acting** | Barely any warning, one hoof scrape | Startles: a small jump back, then lowers its head | Long build-up: scrapes a horn, snorts, and the ground shakes |
-| **After a miss** | Turns at once and runs again | Retreats to its partner | Stops and stares |
+| **Moving** | Fast gallop, dust all along the line | Short quick steps, stops to look back. Bolts once its brace breaks | Slow walk, never hurries |
+| **Before acting** | Barely any warning, one hoof scrape | Lifts its head before each bellow | Works itself up for a whole beat: scrapes, snorts, and the ground shakes. Then rears up |
+| **When its attack or defense fails** | Turns at once and runs again | A startled jump, then small and trembling | Reels from a brace |
 | **Sound: idle** | Constant hooves | Short alert huffs | Low, slow breathing |
 | **Sound: signature** | Galloping that gets louder | A long, rising bellow | Horn grinding on stone, then a deep grunt |
 | **Rhythm** | Fast and even | Silence broken by bursts | Slow and heavy |
@@ -37,21 +37,31 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 
 ## The others
 
-- **Vulture.** A shadow on the ground under it, smaller circles as the dive gets closer, one cry just before. The weaker the target, the lower it circles.
-- **Prairie dog.** Pops up and looks around, dirt flies when it enters a burrow, quick chirps. The burrow it will come out of rustles first.
+- **Finisher vulture.** A shadow on the ground under it, one cry just before the dive. The weaker the other side, the lower it circles.
+- **Scavenger vulture.** Hovers just off the ground with short, hurried beats, and stares at whoever is closest. Hisses as it darts in.
+- **Thrower vulture.** Picks through whatever lies around, then looks up. It takes off with a stone or a branch in its claws and beats slow and deep while it carries it, so there is a whole beat to see it coming. What it throws whistles on the way down.
+- **Cheeky prairie dog.** Hops from foot to foot. To taunt, it turns its back, shakes its tail, spins around and jumps, with a mocking nya-nya.
+- **Territorial prairie dog.** Stands tall and still on its burrow, stamps and stares. Works itself up with a jump-yip, like real ones do: head back, paws up, off the ground. Its yip is lower than a chirp.
+- **Nimble prairie dog.** Pops up and looks around, dirt flies when it enters a burrow, quick chirps. The burrow it will come out of rustles first.
 
 ## Shared moments
 
 | Moment | Look | Sound |
 |---|---|---|
 | Hit | Short freeze, knockback, dust | Dull thud, heavier with more damage |
+| Brace holds | It plants its feet. Pale ring, and the attacker reels | Knock of horn on horn |
+| Brace breaks | Startled jump back, then it trembles for the rest of the round | Crack |
 | Crash | Shake, chips or leaves fly, dazed wobble | Crack for a tree, stone boom for the boulder |
+| Clash | The same as a hit, on one of its own, with "Own side!" over it | The same as a hit |
+| Taunted | Head up, then low and glaring, steam, and it paws until it gets to answer | Snort and a stomp |
 | Slip aside | Quick lean and a dust trail | Whoosh |
+| Worked up | Breathes harder and faster, with more steam, until it attacks. It lasts between rounds. Yours also say how much, wild ones don't | Heavier breathing |
+| Bellows add up | A tab under that side's bar: "Every hit +2". It goes away when the brace breaks | The bellow itself |
 | Bravery lost | A dial over the beast drains. The part just lost stays white for a moment, with the amount beside it | The hit itself |
 | Bravery won | Particles from loser to winner, then a smaller dial fills over the winner | Soft rising tone |
 | Break | The dial shatters and fills up again, with that side's breaks under it. Everything slows, that side staggers | Low drop, then silence |
 
-Bravery belongs to the whole side, so each side has one dial. It jumps to whoever wins or loses some, and at the end of the round it appears between the two beasts. It stays on with **Words** switched off, because it says nothing about personality.
+Bravery belongs to the whole side, so each side has one dial. It jumps to whoever wins or loses some, and at the end of the round it appears between that side's beasts. It stays on with **Words** switched off, because it says nothing about personality.
 
 ## Hooking into the code
 
@@ -59,18 +69,24 @@ Bravery belongs to the whole side, so each side has one dial. It jumps to whoeve
 
 | Event | When | Useful fields |
 |---|---|---|
-| `charge` | Any straight-line attack | `path`, `end` (`hit`, `crash`, `edge`, `open`, `blocked`), `kick`, `slips`, `target`, `dmg`, `push`, `slam`, `against` (what it was slammed into), `into` |
+| `charge` | Any straight-line attack | `path`, `end` (`hit`, `clash`, `crash`, `edge`, `open`, `blocked`), `slips`, `target`, `dmg`, `push`, `slam`, `against` (what it was slammed into), `into` |
 | `run` | Restless running | `from`, `path` |
-| `walk`, `back` | Walking, backing away | `from`, `path` |
-| `watch`, `bellow` | Wary, calm | |
-| `horn` | Dominant at the boulder | `into` |
-| `fly`, `dive`, `grounded` | Vulture | `path`, `target`, `slips`, `dmg` |
-| `nip` | Prairie dog | `target`, `slips`, `dmg` |
-| `taunt`, `ready`, `brace` | Your beasts following a plan | |
+| `walk`, `back` | Walking. Bolting back to its own | `from`, `path` |
+| `watch`, `bellow` | Wary | `heal`, or `roar`: how much stronger its side hits now |
+| `horn` | Dominant working itself up | `worked`: how much it has built up. `into`, only at the boulder |
+| `strike`, `nip` | Attacks in place: dominant, prairie dogs | `target`, `dmg`, `gain`. A bite from another burrow adds `from` and `out`. `worked: 0` when it spends what was built up |
+| `peck` | Scavenger's snatch, always right after the hit that caused it | `target`, `dmg`, `gain` |
+| `chatter` | Territorial prairie dog working itself up | `worked` |
+| `taunt` | Cheeky prairie dog, after walking there in the same beat | `from`, `path`, `target` |
+| `tunnel` | Cheeky prairie dog travelling by burrow | `from`, `out` |
+| `rise`, `drop`, `land` | Thrower vulture taking off, throwing, coming down | `from` (the tree or boulder), `target`, `dmg`, `slips`, `path` |
+| `fly`, `dive`, `grounded` | Vultures in the air, and the finisher | `path`, `target`, `slips`, `dmg` |
 | `dazed`, `wait` | Nothing to do | |
 | `recover` | End of round, beat 5 counting from 0 | `side`, `gain` |
 
-`broke: true` means a side broke. On a crash it is the side that crashed, otherwise the side that was hit.
+`guard` says what a brace did: `held` or `broken`. `might` says how much bellows add to each side's hits after the event.
+
+`broke: true` means a side broke. On a crash or a clash it is the side that charged, otherwise the side that was hit.
 
 The kind of beast isn't in the event. Get it from the squad or the herd using `key`.
 

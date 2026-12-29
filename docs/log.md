@@ -57,3 +57,38 @@ Newest at the bottom.
 - The layout was fixed for phones held sideways, where the bars and buttons left little room for the map.
 - Measuring placement showed it matters almost as much as the plan, and that your own wary and dominant bison never use their signature move.
 - The project is now tracked with git.
+
+**21. Beasts stop taking orders.** With plans, every beast on your side acted like a soldier and lost its identity: your own wary bison never even bellowed. So plans are gone, and yours act exactly like wild ones.
+- The first replacement, boosts that some bison beat, only worked for bison. Weaknesses now belong to the actions instead, so they work for any animal: a charge misses evasion and breaks a brace, a strike in place can't be evaded and a brace stops it.
+- Eighteen invented animals were tested in a throwaway copy. Attacks in a line won everything until charges needed a run-up.
+- The wary bison became pure support, the dominant one strikes in place, and the vulture got two personalities: finisher and scavenger.
+- In that same trial, your own bison could be told apart from one round of actions 95% of the time, up from 64%.
+- The test that compared the game with prototype 3 was retired. New ones play thousands of random rounds and check that no event breaks a rule.
+- Not balanced on purpose. That waits for more behaviors.
+
+**22. A useful scavenger and a second prairie dog.** Playing the action rules showed that the new moments read well, but the scavenger was too slow to matter against anything that runs.
+- It no longer lands and pecks. It hovers within reach and adds a hit whenever something near it is hurt, outside its own beat, so speed stopped mattering.
+- The second prairie dog became territorial: it guards every burrow and works itself up while nobody comes close.
+- The territorial one first bit only around the burrow it was on, which made it as slow as the old scavenger. Coming out of any burrow nearly doubled its bites against the hardest herd.
+- Placement turned out to decide about twice as much as which beasts go in, even though the screen says almost nothing about it. That is the next thing to solve.
+
+**23. Three against three, and two beasts that need company.** Support, territory and combos need more than two beasts on the map, and with four in the team, resting could force a pair that did nothing.
+- Three a side, six in the team. Line-ups that get nowhere went from 33% to under 5%. Resting stays, and each card shows how many rounds a beast has left.
+- With a quarter more bravery on both sides, a casual player won almost every fight. The herd got 35 bravery, a fourth break and 2 more damage, for about 65%. Bravery alone made fights run out of rounds.
+- The finisher's dive became a share of the missing bravery. With a fixed amount per point, a bigger pool made it far stronger.
+- The cheeky prairie dog turns charges against the herd. For that, a charge that misses can now hit one of its own.
+- The thrower vulture is the first attack from a distance. It is an attack in a line, so it opens braces, which until then only the restless bison and the finisher could do.
+- The plan for boosts is to be decisive, and that is why the fight without them is harder now.
+
+**24. The preparing step speaks.** Choosing where to stand was already the biggest decision, and nothing on screen said so.
+- Your beasts are placed again every round, with see-through ones where they were before.
+- The map shows the first move, the good places and the reach of the beast in hand. The reach is a border and not a fill, so it can be read on top of the orange of a possible charge.
+- It shows one beat, as if the herd stood still. With random places that comes true 73% of the time, and what breaks it is always something that moved first.
+- The preview never looks at what a wild beast is. The cheeky prairie dog's first move is left out because it depends on who charges.
+- Bellows and working up already lasted between rounds, but only the rules knew. Now they show. On a wild beast, working up shows only in its body.
+- No round plays out differently: 11,827 rounds compared with the version before gave the same results.
+
+**25. Only what is certain.** The arrows for the first move came out again: they were right 73% of the time, and that made them a distraction. Good places, reach, charge lines and buffs stay.
+- Reach is now measured from the hex where the beast stands, not from where it was expected to walk.
+- For the nimble prairie dog that would have been useless, because nobody can be placed next to a wild beast. Its border is what it can bite by beat 2.
+- The territorial one's border counted burrows with something standing on them, where it can't come out. Fixed.

@@ -2,19 +2,20 @@
 // A cue says what happens and when. How a beast looks doing it lives in body/, how it sounds in audio/sounds.js.
 import { clamp, hump, mix } from '../core/math.js';
 import { bodyOf } from '../body/index.js';
-import { TUNE, KINDS } from '../rules/index.js';
+import { TUNE } from '../rules/index.js';
 
-export const QUIET = new Set(['walk', 'run', 'back', 'fly', 'wait', 'ready', 'watch', 'brace']);
+export const QUIET = new Set(['walk', 'run', 'back', 'fly', 'wait', 'watch', 'chatter', 'tunnel', 'rise', 'land']);
 
 const pace = (w, a, gait, n) => bodyOf(a.kind, w.settings.get('body')).shown.pace[gait](n);
 const toward = (a, b, k) => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) });
 const mean = (list, k) => list.reduce((n, a) => n + a[k], 0) / list.length;
+const missing = e => 1 - e.pool[1 - e.side] / TUNE.max[1 - e.side];
 const heavy = dmg => clamp(dmg / 11, 0.25, 1);
 
 async function stroll(w, e) {
-  const a = w.get(e.key);
-  a.state = null;
-  await w.travel(a, e.path.map(w.spot), pace(w, a, 'walk', e.path.length), { by: e.path.length > 2 ? 'in' : 'both' });
+  const a = w.get(e.key), gait = e.type === 'back' ? 'charge' : 'walk';      // it bolts
+  if (a.state !== 'shaken') a.state = null;
+  await w.travel(a, e.path.map(w.spot), pace(w, a, gait, e.path.length), { gait, by: e.path.length > 2 ? 'in' : 'both' });
   w.put(a, e.path.at(-1));
   await w.perform(a, 'glance');
 }
@@ -22,11 +23,31 @@ async function stroll(w, e) {
 async function fly(w, e) {
   const a = w.get(e.key);
   a.air = true;
-  a.missing = 1 - e.pool[1 - e.side] / TUNE.max;     // the weaker its target, the lower it circles
+  a.missing = missing(e);     // the weaker its target, the lower it circles
   await stroll(w, e);
 }
 
 // --- hits ---
+// Whoever has a brace plants its feet when it sees the attack coming.
+function plant(w, t, e) { if (e.guard) { t.state = 'brace'; w.perform(t, 'brace', { wait: false }); } }
+
+// The brace holds: nothing is lost, and the attacker reels.
+async function stopped(w, hud, a, t) {
+  const f = t.foot();
+  w.play('block', t, { power: 0.9 });
+  w.fx.ring(f.x, f.y, { size: 58, color: '#fff3d6', width: 8 }); w.fx.dust(f.x, f.y, { n: 5, power: 0.5, dir: a.face });
+  w.camera.shake(0.18); w.clock.freeze(80);
+  w.say(t, 'Blocked!'); hud.tell();
+  w.perform(a, 'hurt', { wait: false }); a.state = 'dazed';
+  await w.clock.wait(200);
+  t.state = null;
+}
+function shaken(w, t, e) {
+  t.state = 'shaken';
+  w.play('crack', t, { power: 0.5 }); w.perform(t, 'shaken', { wait: false });
+  if (!e.broke) w.say(t, 'Brace gone', 'hurt', -56);
+}
+
 // n: how much of the damage this blow carries. Two bites share it, and a wall takes its part later.
 async function impact(w, hud, tally, a, t, e, { dir = a.face, part = 1, last = true, n = e.dmg } = {}) {
   const power = heavy(e.dmg) * part, f = t.foot();
@@ -41,6 +62,7 @@ async function impact(w, hud, tally, a, t, e, { dir = a.face, part = 1, last = t
   tally.lose(t.side, t, last || left > 0 ? left : 1, n, { dir });
   if (!last) return;
   hud.tell();
+  if (e.guard === 'broken') shaken(w, t, e);
   if (e.gain) { w.fx.motes(t.foot(), a, { n: 2 + e.gain * 3 }); w.play('brave', a, { power: 0.5 }); tally.gain(a.side, a, e.pool[a.side], { delay: 430, dir: -dir }); }
 }
 
@@ -81,22 +103,25 @@ async function breaks(w, tally, who, e) {
 }
 
 // --- getting out of the way ---
+// down one burrow and out of another
+async function tunnel(w, t, to) {
+  t.held = true;
+  w.perform(t, 'slip', { wait: false });
+  w.fx.dirt(t.foot().x, t.foot().y, { n: 9, power: 0.6, z: 4 }); w.play('dig', t, { power: 0.7 });
+  await w.clock.tween(130, k => { t.sink = k; });
+  w.put(t, to);
+  const hole = w.props.at(to); hole.stir = 420; w.play('rustle', hole, { power: 0.7 });   // it stirs before anything comes out
+  await w.clock.wait(260);
+  w.fx.dirt(hole.x, hole.y + 14, { n: 10, power: 0.8, z: 4 }); w.play('dig', hole, { power: 0.6 });
+  w.perform(t, 'pop', { wait: false });
+  await w.clock.tween(150, k => { t.sink = 1 - k; });
+  t.held = false;
+}
 async function dodge(w, x) {
   const t = w.get(x.key), from = { x: t.x, y: t.y }, to = w.spot(x.to);
   w.play('whoosh', t, { power: 0.7 });
-  if (x.burrow) {
-    t.held = true;
-    w.perform(t, 'slip', { wait: false });
-    w.fx.dirt(t.foot().x, t.foot().y, { n: 9, power: 0.6, z: 4 }); w.play('dig', t, { power: 0.7 });
-    await w.clock.tween(130, k => { t.sink = k; });
-    w.put(t, x.to);
-    const hole = w.props.at(x.to); hole.stir = 420; w.play('rustle', hole, { power: 0.7 });   // it stirs before anything comes out
-    await w.clock.wait(260);
-    w.fx.dirt(hole.x, hole.y + 14, { n: 10, power: 0.8, z: 4 }); w.play('dig', hole, { power: 0.6 });
-    w.perform(t, 'pop', { wait: false });
-    await w.clock.tween(150, k => { t.sink = 1 - k; });
-    t.held = false;
-  } else {
+  if (x.burrow) await tunnel(w, t, x.to);
+  else {
     w.perform(t, 'slip', { wait: false });
     w.fx.dust(t.foot().x, t.foot().y, { n: 5, power: 0.6 });
     await w.clock.tween(190, k => { const v = 1 - (1 - k) ** 3; t.x = mix(from.x, to.x, v); t.y = mix(from.y, to.y, v); });
@@ -113,7 +138,8 @@ async function charge(w, e, hud, tally) {
   if (aim !== undefined) a.turnTo(w.spot(aim).x);
   const dir = a.face;
   w.camera.look(a.x, a.y);
-  w.say(a, e.kick ? 'Kick!' : 'Charge!');
+  w.say(a, 'Charge!');
+  if (t) plant(w, t, e);
   await w.perform(a, 'windup');
 
   // straight through every beast that slipped aside
@@ -128,14 +154,14 @@ async function charge(w, e, hud, tally) {
   const rest = hexes.slice(done).map(w.spot), end = hexes.length ? w.spot(hexes.at(-1)) : w.spot(a.hex);
   const how = done || !rest.length ? 'line' : by;
 
-  if (e.end === 'hit') {
+  if (e.end === 'hit' || e.end === 'clash') {        // a clash is the same, against one of its own
     const near = toward(end, t, 0.42);
     await leg([...rest, near], rest.length + 0.42, how);
-    if (e.kick) { a.face = -dir; a.flip = -dir; w.perform(a, 'kick', { wait: false }); await w.clock.wait(110); } else w.perform(a, 'strike', { wait: false });
+    w.perform(a, 'strike', { wait: false });
     await impact(w, hud, tally, a, t, e, { dir });
+    if (e.end === 'clash') w.say(t, 'Own side!', 'hurt', -56);
     const back = w.clock.tween(230, k => Object.assign(a, toward(near, end, k)));
     await Promise.all([back, shoved(w, tally, t, e, dir)]);
-    if (e.kick) a.face = dir;
     w.put(a, hexes.at(-1) ?? a.hex);
     if (e.broke) await breaks(w, tally, t, e);
     await w.clock.wait(320);
@@ -162,11 +188,12 @@ async function charge(w, e, hud, tally) {
 
 async function dive(w, e, hud, tally) {
   const a = w.get(e.key), t = w.get(e.target), slip = e.slips?.[0], land = w.spot(e.path[0]);
-  a.missing = 1 - e.pool[1 - e.side] / TUNE.max;
+  a.missing = missing(e);
   a.turnTo(t.x); a.held = true;
   w.camera.look(t.x, t.y);
   w.say(a, 'Dive!');
   a.start({ ms: 1, marks: [] });
+  plant(w, t, e);
   await w.perform(a, 'windup');
   const top = a.z, start = { x: a.x + a.ox, y: a.y + a.oy };
   a.ox = a.oy = 0; Object.assign(a, start); a.px = a.x; a.py = a.y;
@@ -187,17 +214,63 @@ async function dive(w, e, hud, tally) {
   w.camera.relax();
 }
 
-async function nip(w, e, hud, tally) {
-  const a = w.get(e.key), t = w.get(e.target), slip = e.slips?.[0], home = { x: a.x, y: a.y };
-  a.turnTo(t.x);
+// Slings what it carries from the air. It takes a moment to come down, so there is time to see it and to step aside.
+async function drop(w, e, hud, tally) {
+  const a = w.get(e.key), t = w.get(e.target), slip = e.slips?.[0], what = a.load || 'stone', clip = bodyOf(a.kind, w.settings.get('body')).shown.clips.toss, to = { ...t.foot(), z: slip ? 4 : 34 };
+  a.turnTo(t.x); a.held = true;
+  w.camera.look((a.x + t.x) / 2, (a.y + t.y) / 2, 1.05);
+  w.say(a, 'Throw!'); plant(w, t, e);
+  const thrown = w.perform(a, 'toss');
+  await w.clock.wait(clip.ms * clip.hit);
+  a.load = null;
+  const ms = 300 + Math.hypot(t.x - a.x, t.y - a.y) * 0.5;
+  w.fx.fling(what, { ...a.foot(), z: a.z }, to, ms); w.play('fall', a, { power: 0.8 });
+  let going;
+  if (slip) { await w.clock.wait(ms * 0.5); going = dodge(w, slip); await w.clock.wait(ms * 0.5); } else await w.clock.wait(ms);
+  burst(w, what, to, slip ? 0.5 : 0.8);
+  if (slip) { w.fx.dust(to.x, to.y, { n: 6, power: 0.5 }); w.camera.shake(0.15); await going; } else await impact(w, hud, tally, a, t, e, { dir: t.x > a.x ? 1 : -1 });
+  await thrown;
+  a.held = false;
+  if (e.broke) await breaks(w, tally, t, e);
+  await w.clock.wait(260);
+  w.camera.relax();
+}
+// a stone or a branch coming apart
+function burst(w, what, at, power) {
+  if (what === 'branch') { w.play('crack', at, { power }); w.fx.leaves(at.x, at.y, { n: 10, power: 0.7, z: at.z + 8 }); } else { w.play('boom', at, { power: power * 0.6 }); w.fx.chips(at.x, at.y, { n: 9, power: 0.8, z: at.z }); }
+}
+
+// In place, and heavy: it closes in, and hits at the moment its movement says so.
+async function strike(w, e, hud, tally) {
+  const a = w.get(e.key), t = w.get(e.target), clip = bodyOf(a.kind, w.settings.get('body')).shown.clips.smash, home = { x: a.x, y: a.y }, near = toward(home, t, 0.4);
+  a.state = null; a.turnTo(t.x);
   w.camera.look(t.x, t.y, 1.05);
+  w.say(a, 'Strike!'); plant(w, t, e);
+  w.perform(a, 'smash', { wait: false });
+  await w.clock.tween(clip.ms * clip.hit, k => Object.assign(a, toward(home, near, k * k)));
+  await (e.guard === 'held' ? stopped(w, hud, a, t) : impact(w, hud, tally, a, t, e));
+  await w.clock.tween(300, k => Object.assign(a, toward(near, home, k)));
+  w.put(a, a.hex);
+  if (e.broke) await breaks(w, tally, t, e);
+  await w.clock.wait(280);
+  w.camera.relax();
+}
+
+// In place, and quick: two bites. With `out`, it comes out of another burrow first.
+async function nip(w, e, hud, tally) {
+  const a = w.get(e.key), t = w.get(e.target), held = e.guard === 'held', bites = held ? 1 : 2;
+  a.state = null;
+  w.camera.look(t.x, t.y, 1.05);
+  if (e.out !== undefined) await tunnel(w, a, e.out);
+  const home = { x: a.x, y: a.y }, near = toward(home, t, 0.52), first = Math.floor(e.dmg / 2);
+  a.turnTo(t.x); plant(w, t, e);
   await w.perform(a, 'windup');
-  for (const bite of slip ? [1] : [1, 2]) {
-    const near = toward(home, t, 0.52);
+  for (let bite = 1; bite <= bites; bite++) {
     w.perform(a, 'strike', { wait: false });
     await w.clock.tween(85, k => { Object.assign(a, toward(home, near, k)); a.z = hump(k) * 10; });
-    if (slip) { await dodge(w, slip); }
-    else { w.play('nip', a, { power: 0.8 }); const half = Math.floor(e.dmg / 2); await impact(w, hud, tally, a, t, e, { part: 0.5, last: bite === 2, n: bite === 2 ? e.dmg - half : half }); }
+    w.play('nip', a, { power: 0.8 });
+    if (held) await stopped(w, hud, a, t);
+    else await impact(w, hud, tally, a, t, e, { part: 0.5, last: bite === bites, n: bite === bites ? e.dmg - first : first });
     await w.clock.tween(120, k => { Object.assign(a, toward(near, home, k)); a.z = hump(k) * 8; });
     a.z = 0;
   }
@@ -206,11 +279,32 @@ async function nip(w, e, hud, tally) {
   w.camera.relax();
 }
 
-// --- everything else ---
-const inState = state => async (w, e) => { const a = w.get(e.key); if (a.state !== state) { a.state = state; await w.perform(a, state); } else await w.clock.wait(60); };
+// Right after someone else's hit: darts in low, takes a piece, and is back where it was.
+async function peck(w, e, hud, tally) {
+  const a = w.get(e.key), t = w.get(e.target), top = a.z, start = { x: a.x + a.ox, y: a.y + a.oy }, far = Math.hypot(t.x - start.x, t.y - start.y);
+  a.state = null; a.held = true;
+  a.ox = a.oy = 0; Object.assign(a, start); a.px = a.x; a.py = a.y;
+  a.turnTo(t.x);
+  w.play('hiss', a, { power: 0.6 }); w.say(a, 'Snatch!');
+  const near = toward(start, t, clamp(1 - 46 / far, 0.1));
+  await w.travel(a, [near], 130 + far * 0.45, { gait: 'charge', by: 'in', rise: k => mix(top, 9, k * k) });
+  a.turnTo(t.x);
+  w.perform(a, 'strike', { wait: false }); w.play('nip', a, { power: 0.8 });
+  await (e.guard === 'held' ? stopped(w, hud, a, t) : impact(w, hud, tally, a, t, e, { part: 0.6 }));
+  await w.clock.wait(70);
+  const home = w.spot(a.hex);
+  w.play('flap', a, { power: 0.6 });
+  await w.clock.tween(150 + far * 0.5, k => { Object.assign(a, toward(near, home, 1 - (1 - k) ** 2)); a.z = mix(9, top, k) + hump(k) * 14; });
+  w.put(a, a.hex); a.held = false;
+  if (e.broke) await breaks(w, tally, t, e);
+}
 
+// --- everything else ---
 async function horn(w, e, hud) {
-  const a = w.get(e.key), rock = w.props.at(e.into), clip = bodyOf(a.kind, w.settings.get('body')).shown.clips.horn, home = { x: a.x, y: a.y };
+  const a = w.get(e.key);
+  a.state = null;
+  if (e.into === undefined) { a.face = a.threat > a.x ? 1 : -1; w.say(a, 'Worked up'); hud.tell(); return w.perform(a, 'windup'); }     // paws the ground instead
+  const rock = w.props.at(e.into), clip = bodyOf(a.kind, w.settings.get('body')).shown.clips.horn, home = { x: a.x, y: a.y };
   a.turnTo(rock.x);
   w.say(a, 'Worked up'); hud.tell();
   // leans its horns into the stone, and chips fly at every scrape
@@ -224,22 +318,61 @@ async function horn(w, e, hud) {
   w.put(a, a.hex);
 }
 
-async function bellow(w, e, hud) {
-  const a = w.get(e.key), friend = w.ally(a);
+async function chatter(w, e) { const a = w.get(e.key); a.state = null; w.say(a, 'Worked up', undefined, a.rig.tall + 54); await w.perform(a, 'chatter'); }
+
+async function bellow(w, e, hud, tally) {
+  const a = w.get(e.key), friends = w.allies(a), color = e.heal ? '#ffe27a' : '#ffb35c';
   w.say(a, 'Bellow!'); hud.tell();
   await w.perform(a, 'bellow');
-  if (!friend) return;
-  w.fx.motes(a.foot(), friend, { n: 6, color: '#ffb35c' });        // the partner takes heart
+  if (!friends.length) return;
+  for (const f of friends) w.fx.motes(a.foot(), f, { n: 5, color });        // the others take heart
   await w.clock.wait(380);
-  const f = friend.foot(); w.fx.ring(f.x, f.y, { color: '#ffb35c', size: 56 });
-  await w.perform(friend, 'recover');
+  for (const x of friends) { const f = x.foot(); w.fx.ring(f.x, f.y, { color, size: 56 }); if (!e.heal) w.say(x, `Hits +${e.roar}`, 'gain'); }
+  if (e.heal) tally.gain(e.side, friends[0], e.pool[e.side]);
+  await Promise.all(friends.map(f => w.perform(f, 'recover')));
 }
 
-async function taunt(w, e, hud) { const a = w.get(e.key); hud.tell(); a.face = a.threat > a.x ? 1 : -1; w.say(a, 'Taunt!'); await w.perform(a, 'taunt'); a.state = 'ready'; }
+// Runs up to where it wants to be, and mocks. Whoever it mocks keeps glaring until it gets to answer.
+async function taunt(w, e, hud) {
+  const a = w.get(e.key), t = w.get(e.target);
+  a.state = null;
+  if (e.path.length) { await w.travel(a, e.path.map(w.spot), pace(w, a, 'walk', e.path.length), { by: 'line' }); w.put(a, e.path.at(-1)); }
+  a.turnTo(t.x);
+  w.camera.look((a.x + t.x) / 2, (a.y + t.y) / 2, 1.05);
+  w.say(a, 'Taunt!', undefined, a.rig.tall + 46); hud.tell();
+  await w.perform(a, 'taunt');
+  t.turnTo(a.x);
+  if (t.state !== 'dazed') t.state = 'provoked';
+  w.say(t, 'Provoked');
+  w.perform(t, 'provoked', { wait: false });
+  await w.clock.wait(420);
+  w.camera.relax();
+}
+
+// --- off the ground, and under it ---
+async function dig(w, e) { const a = w.get(e.key); a.state = null; await tunnel(w, a, e.out); }
+async function rise(w, e) {
+  const a = w.get(e.key), from = w.props.at(e.from), tree = from.kind === 'tree';
+  a.state = null; a.turnTo(from.x);
+  w.perform(a, 'rise', { wait: false });
+  await w.clock.wait(230);
+  a.load = tree ? 'branch' : 'stone'; a.air = true;            // its body language takes it up from here
+  from.jolt = 0.7; from.dir = a.face;
+  if (tree) { w.play('crack', from, { power: 0.35 }); w.fx.leaves(from.x, from.y + 10, { n: 7, power: 0.5, z: 70 }); } else { w.play('scrape', from, { power: 0.7 }); w.fx.chips(from.x, from.y + 10, { n: 5, power: 0.5, z: 30 }); }
+  await w.clock.wait(520);
+}
+async function land(w, e) {
+  const a = w.get(e.key), to = w.spot(e.path[0]), from = { x: a.x + a.ox, y: a.y + a.oy }, top = a.z;
+  a.state = null; a.held = true; a.ox = a.oy = 0; a.turnTo(to.x);
+  w.perform(a, 'settle', { wait: false });
+  await w.clock.tween(480, k => { const v = 1 - (1 - k) ** 2; Object.assign(a, toward(from, to, v)); a.z = mix(top, 0, k * k); });
+  w.put(a, e.path[0]);
+  a.z = 0; a.air = a.held = false; a.load = null;
+}
+
 async function dazed(w, e) { const a = w.get(e.key); a.state = 'dazed'; w.say(a, 'Dazed'); await w.clock.wait(560); a.state = null; }
 async function grounded(w, e) { await w.perform(w.get(e.key), 'grounded'); }
 async function watch(w, e) { await w.perform(w.get(e.key), 'watch'); }
-async function ready(w, e) { const a = w.get(e.key); a.state = 'ready'; await w.clock.wait(60); }
 
 async function recover(w, e, hud, tally) {
   hud.tell();
@@ -255,6 +388,8 @@ async function recover(w, e, hud, tally) {
 
 export const CUES = {
   walk: stroll, run: stroll, back: stroll, fly,
-  wait: async () => {}, ready, watch, brace: inState('brace'),
-  charge, dive, nip, horn, bellow, taunt, dazed, grounded, recover,
+  wait: async () => {}, watch,
+  charge, dive, drop, strike, nip, peck,
+  rise, land, tunnel: dig,
+  taunt, horn, chatter, bellow, dazed, grounded, recover,
 };

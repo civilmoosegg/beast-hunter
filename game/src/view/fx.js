@@ -1,6 +1,7 @@
 // Particles, rings, sound waves and floating words. They decorate, and never decide anything.
 import { TAU, rand, clamp, mix, ease } from '../core/math.js';
 import { SLANT } from './layout.js';
+import { LOADS } from './loads.js';
 
 const DUST = ['#e9c477', '#d9a94f', '#f3d899'], DIRT = ['#8a5a26', '#6b431b', '#b07a37'], STONE = ['#a8968a', '#7d6a5c', '#5c4a3f'], LEAF = ['#7aa63d', '#4f7d2b', '#94bf52'];
 const any = list => list[Math.floor(Math.random() * list.length)];
@@ -28,6 +29,8 @@ export function createFx() {
     motes(from, to, { n = 5, color = '#fff3b0', z = 46 } = {}) {
       for (let i = 0; i < n; i++) add('mote', { x: from.x, y: from.y, z, x0: from.x + rand(-22, 22), y0: from.y + rand(-6, 6), z0: z + rand(-14, 26), to, arc: rand(30, 80), t: -i * 45, life: rand(480, 660), size: rand(4, 6.5), color });
     },
+    // something thrown, on its way. `from` and `to` are { x, y, z }, and it takes `ms`
+    fling(what, from, to, ms) { add('load', { what, x: from.x, y: from.y, z: from.z, from, to, arc: 26, life: ms, rot: 0, vr: (to.x > from.x ? 1 : -1) * 9 }); },
     word(x, y, text, { style = 'call', z = 100 } = {}) { add('word', { x, y, z, text, style, life: style === 'call' ? 820 : 1050 }); },
 
     update(dt) {
@@ -37,6 +40,11 @@ export function createFx() {
         if (p.kind === 'mote') {
           const k = ease.both(clamp(p.t / p.life));
           p.x = mix(p.x0, p.to.x, k); p.y = mix(p.y0, p.to.y, k); p.z = mix(p.z0, 44, k) + Math.sin(k * Math.PI) * p.arc;
+          continue;
+        }
+        if (p.kind === 'load') {
+          const k = clamp(p.t / p.life);
+          p.x = mix(p.from.x, p.to.x, k); p.y = mix(p.from.y, p.to.y, k); p.z = mix(p.from.z, p.to.z, k * k) + Math.sin(k * Math.PI) * p.arc; p.rot += p.vr * s;
           continue;
         }
         const slow = Math.exp(-p.drag * s);
@@ -60,6 +68,7 @@ export function createFx() {
         else if (p.kind === 'shard') { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.translate(p.x, y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(-p.size, p.size * 0.6); ctx.lineTo(0, -p.size); ctx.lineTo(p.size, p.size * 0.4); ctx.fill(); }
         else if (p.kind === 'leaf') { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.translate(p.x, y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.45, 0, 0, TAU); ctx.fill(); }
         else if (p.kind === 'mote') { ctx.globalAlpha = Math.min(1, (1 - k) * 4); ctx.fillStyle = p.color; ctx.strokeStyle = '#2a150b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, y, p.size, 0, TAU); ctx.fill(); ctx.stroke(); }
+        else if (p.kind === 'load') { ctx.translate(p.x, y); ctx.rotate(p.rot); LOADS[p.what](ctx); }
         else if (p.kind === 'ring') { const r = p.size * (0.3 + 0.9 * ease.out(k)); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = p.width; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * SLANT * 0.8, 0, 0, TAU); ctx.stroke(); }
         else if (p.kind === 'wave') { const r = 12 + p.size * ease.out(k); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = 6 * (1 - k * 0.5); ctx.lineCap = 'round'; ctx.beginPath(); const mid = p.dir > 0 ? -0.35 : Math.PI + 0.35; ctx.arc(p.x, y, r, mid - 0.6, mid + 0.6); ctx.stroke(); }
         else if (p.kind === 'word') this.drawWord(ctx, p, k, big);

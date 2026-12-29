@@ -1,13 +1,16 @@
 // Draws the world on a canvas, back to front.
 import { TAU } from '../core/math.js';
 import { readable } from './layout.js';
+import { createOutlook } from './outlook.js';
 import { paintGround, drawProp, flat, trace, SKY, SOIL } from './scenery.js';
 
 export function createStage(canvas, world, { ground = true } = {}) {
-  const ctx = canvas.getContext('2d'), scene = ground && paintGround(world.map, world.layout);
+  const ctx = canvas.getContext('2d'), scene = ground && paintGround(world.map, world.layout), outlook = createOutlook(world);
   let dpr = 1, w = 1, h = 1;
   // What the screen wants shown on the board. Set by whoever runs the fight.
-  const board = { danger: null, open: null, hover: -1, cursor: -1, selected: null };
+  // danger: hexes in the path of a possible charge    outlook: what the beast in hand reaches, and where it does best
+  // open: choosing the hex under the pointer would do something
+  const board = { danger: null, open: false, hover: -1, cursor: -1, selected: null, outlook: null };
 
   const fit = () => {
     dpr = Math.min(2, globalThis.devicePixelRatio || 1); w = canvas.clientWidth; h = canvas.clientHeight;
@@ -19,7 +22,8 @@ export function createStage(canvas, world, { ground = true } = {}) {
   function drawBoard() {
     const beat = 0.5 + 0.5 * Math.sin(performance.now() / 420);
     board.danger?.forEach(p => tint(p, `rgba(232,92,38,${0.4 + 0.1 * beat})`));
-    if (board.hover >= 0 && board.open?.has(board.hover)) tint(board.hover, '#fff3c9d0');
+    if (board.hover >= 0 && board.open) tint(board.hover, '#fff3c9d0');
+    if (board.outlook) outlook.draw(ctx, board.outlook, readable(world.camera.scale, 9, 5));
     if (board.cursor >= 0) { trace(ctx, world.layout.spot(board.cursor), 0.9); ctx.strokeStyle = '#2a150b'; ctx.lineWidth = 5; ctx.stroke(); }
   }
   function ring(a) {
@@ -29,12 +33,20 @@ export function createStage(canvas, world, { ground = true } = {}) {
     ctx.fillStyle = mine ? '#ffffff66' : '#a31f0838'; ctx.fill();
     ctx.lineWidth = on ? 7 : 5; ctx.strokeStyle = mine ? (on ? '#2a150b' : '#fff') : '#a31f08'; ctx.stroke();
   }
+  // a beast that isn't really there: a dashed ring, and nothing moves
+  function ghost(a) {
+    const f = a.foot();
+    ctx.save(); ctx.globalAlpha = Math.min(1, a.alpha * 1.8); ctx.setLineDash([9, 7]);
+    ctx.beginPath(); ctx.ellipse(f.x, f.y, 45, 19, 0, 0, TAU); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.restore();
+  }
   function label(a) {
-    if (!a.label || a.sink > 0.5 || !world.settings.get('words')) return;
+    const text = a.label && a.side === 0 && a.worked ? `${a.label} +${a.worked}` : a.label;     // only yours: on a wild one it would say who it is
+    if (!text || a.sink > 0.5 || !world.settings.get('words')) return;
     const f = a.foot();
     const size = 17 * readable(world.camera.scale, 17, 12), x = f.x - a.ox, y = f.y - a.oy + 21;
     ctx.font = `800 ${size}px Archivo, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    ctx.lineWidth = size * 0.3; ctx.strokeStyle = '#2a150b'; ctx.strokeText(a.label, x, y); ctx.fillStyle = '#fff'; ctx.fillText(a.label, x, y);
+    ctx.lineWidth = size * 0.3; ctx.strokeStyle = '#2a150b'; ctx.globalAlpha = Math.min(1, a.alpha * 1.8); ctx.strokeText(text, x, y); ctx.fillStyle = '#fff'; ctx.fillText(text, x, y); ctx.globalAlpha = 1;
   }
 
   return {
@@ -47,13 +59,14 @@ export function createStage(canvas, world, { ground = true } = {}) {
       world.camera.apply(ctx, dpr);
       scene?.draw(ctx);
       drawBoard();
-      const actors = [...world.actors.values()];
+      const actors = [...world.actors.values()], ghosts = [...world.ghosts.values()];
       world.props.all.filter(flat).forEach(p => drawProp(ctx, p));
+      ghosts.forEach(ghost);
       actors.forEach(a => { ring(a); a.drawShadow(ctx); });
       world.fx.draw(ctx, true);
-      const things = [...world.props.all.filter(p => !flat(p)).map(p => ({ y: p.y + 14, draw: () => drawProp(ctx, p) })), ...actors.map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: () => a.draw(ctx) }))];
+      const things = [...world.props.all.filter(p => !flat(p)).map(p => ({ y: p.y + 14, draw: () => drawProp(ctx, p) })), ...[...ghosts, ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: () => a.draw(ctx) }))];
       things.sort((a, b) => a.y - b.y).forEach(t => t.draw());
-      actors.forEach(label);
+      [...ghosts, ...actors].forEach(label);
       world.fx.draw(ctx, false, readable(world.camera.scale, 20, 13));
       world.dials.draw(ctx);
     },

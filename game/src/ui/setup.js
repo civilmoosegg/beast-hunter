@@ -1,9 +1,9 @@
 // Choosing the herd and the squad.
-import { ROSTER } from '../rules/index.js';
-import { NAMES, ABOUT, HERDS } from './text.js';
+import { ROSTER, TUNE } from '../rules/index.js';
+import { NAMES, ABOUT, HERDS, GOAL } from './text.js';
 
 const $ = id => document.getElementById(id);
-export const SQUAD = 4;
+const SQUAD = TUNE.bring;
 
 export function createSetup({ portraits, sound, onStart }) {
   let herd = 0, squad = [];
@@ -13,8 +13,9 @@ export function createSetup({ portraits, sound, onStart }) {
     const left = SQUAD - squad.length;
     $('start').disabled = left > 0; $('start').textContent = left ? `Pick ${left} more` : 'Start the fight';
   };
+  for (const k of ['title', 'about', 'pick', 'how']) $('goal-' + k).textContent = GOAL[k];
   $('herds').innerHTML = HERDS.map((h, i) => `<button data-i="${i}"><b>${h.name}</b><small>${h.about}</small></button>`).join('');
-  $('roster').innerHTML = ROSTER.map(b => `<button data-id="${b.id}"><canvas></canvas><b>${NAMES[b.kind]}</b><span>${ABOUT[b.kind]}</span></button>`).join('');
+  $('roster').innerHTML = ROSTER.map(b => `<button data-id="${b.id}"><canvas></canvas><span><b>${NAMES[b.kind]}</b>${ABOUT[b.kind]}</span></button>`).join('');
   [...$('roster').children].forEach((b, i) => portraits.show(b.firstChild, ROSTER[i].kind));
   $('herds').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { herd = +b.dataset.i; sound.play('tap'); sync(); } };
   $('roster').onclick = e => {

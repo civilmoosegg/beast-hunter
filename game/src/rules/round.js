@@ -1,27 +1,30 @@
 // Plays one round. No randomness: the same choices always give the same round.
 // It changes the fight `s` and returns the list of events the playback shows. The events are described in docs/cues.md.
+//
+// Every beast follows its own habit. What happens when they meet depends only on the actions, never on the kinds:
+//                         against evasion    against a brace
+//   attack in a line      misses             breaks it and hits harder       charge, dive, anything dropped from the air
+//   attack in place       always hits        stopped, and the attacker loses a beat       strike, bite, peck
 import { TUNE } from './tuning.js';
 import { KINDS, kindOf } from './kinds.js';
 import { mapOf } from './map.js';
 import { GOALS } from './goals.js';
+import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
 
-export const PLANS = ['press', 'hold', 'clear', 'bait'];
+// mine: [{ id, pos }, ...], as many as TUNE.field says
+export function playRound(s, mine) {
+  const map = mapOf(s.area), { next, dist, solid } = map, events = [];
+  let wounds = 0;
 
-// mine: [{ id, pos }, { id, pos }]
-export function playRound(s, mine, plan) {
-  const map = mapOf(s.area), { next, dist, solid } = map;
-  const events = [], seen = s.lastPlan === plan;   // repeat a plan and they see it coming
-
-  const unit = (key, kind, side, pos, w) => {
-    const K = KINDS[kind];
-    return {
-      key, kind, side, pos, w,
-      dodge: !!K.dodges,
-      step: side === 0 && !seen && (plan === 'bait' || plan === 'clear') ? 1 : 0,
-      brace: side === 0 && !seen && plan === 'hold' && !K.stubborn,
-      air: !!K.flies, dazed: false, turned: false, spooked: false, hurt: false, strikes: 0,
-    };
-  };
+  const unit = (key, kind, side, pos, w) => ({
+    key, kind, side, pos, w,
+    evade: !!KINDS[kind].evades, brace: !!KINDS[kind].braces, air: !!KINDS[kind].flies,
+    charges: !!KINDS[kind].charges, attacks: !KINDS[kind].supports,
+    dazed: false, turned: false, quiet: false, loaded: false,
+    taunted: null,    // whoever taunted it, until it answers
+    hurt: 0,          // when it was last hurt this round, 0 if it wasn't
+    strikes: 0,       // how often it has attacked this round
+  });
   const units = [...mine.map(m => unit(m.id, kindOf(m.id), 0, m.pos)), ...s.wild.map(w => unit(w.key, w.kind, 1, w.pos, w))];
   const queue = [...units].sort((a, b) => KINDS[a.kind].order - KINDS[b.kind].order || a.side - b.side);
 
@@ -29,153 +32,198 @@ export function playRound(s, mine, plan) {
   const unitAt = p => units.find(u => !u.air && u.pos === p);
   const free = p => p >= 0 && !solid(p) && !unitAt(p);
   const foes = u => units.filter(x => x.side !== u.side && !x.air);
-  const ally = u => units.find(x => x.side === u.side && x !== u);
   const nearest = (u, list) => [...list].sort((a, b) => dist(u.pos, a.pos) - dist(u.pos, b.pos))[0];
+  const ally = u => nearest(u, units.filter(x => x.side === u.side && x !== u));
   const gap = (u, p) => Math.min(...units.filter(x => x.side !== u.side).map(x => dist(p, x.pos)));
+  // a straight way to charge `t` from a hex, with enough room for a run-up
   const clearLine = (u, from, t) => {
     const l = map.line(from, t.pos);
-    return l && l.path.length <= TUNE.reach && l.path.every(p => p === t.pos || p === u.pos || free(p)) ? l : null;
+    return l && l.path.length >= TUNE.runup && l.path.length <= TUNE.reach && l.path.every(p => p === t.pos || p === u.pos || free(p)) ? l : null;
   };
+  const wreck = (f, p, u) => wreckAt(map, unitAt, f, p, u);
+  // how far a hex is from the nearest free place beside a tree or the boulder, 0 when it is one
+  const shelter = shelters(map);
+  const cover = p => Math.min(...shelter.filter(q => q === p || free(q)).map(q => dist(p, q)));
+  const landing = (u, t) => next[t.pos].filter(free).sort((a, b) => dist(a, u.pos) - dist(b, u.pos))[0] ?? -1;
 
-  const log = (u, type, o = {}) => { events.push({ beat: R.beat, key: u ? u.key : null, side: u ? u.side : o.side, type, pool: [...s.pool], breaks: [...s.breaks], ...o }); };
-  const done = () => s.breaks[0] >= TUNE.breaks || s.breaks[1] >= TUNE.breaks;
+  const log = (u, type, o = {}) => { events.push({ beat: R.beat, key: u ? u.key : null, side: u ? u.side : o.side, type, pool: [...s.pool], breaks: [...s.breaks], might: [...s.roar], ...o }); };
+  const done = () => s.breaks.some((n, i) => n >= TUNE.breaks[i]);
 
   // --- bravery ---
   function lose(side, n) {
     s.pool[side] -= n;
     if (s.pool[side] > 0) return false;
-    s.breaks[side]++; s.pool[side] = TUNE.reset;
+    s.breaks[side]++; s.pool[side] = TUNE.reset[side];
     return true;
   }
-  function wound(u, t, dmg, hits = 1, pierce = false) {
-    if (u.side === 1) dmg += TUNE.wild + (seen ? TUNE.seen : 0);
-    if (u.side === 0 && plan === 'bait' && R.beat >= 3) dmg += TUNE.bait;
-    if (u.kind !== 'wary') dmg += s.roar[u.side];
-    if (KINDS[t.kind].frail) dmg += TUNE.frail;
-    if (t.brace && !pierce) dmg = Math.max(1, dmg - TUNE.brace);
-    if (t.kind === 'wary') s.roar[t.side] = 0;
-    dmg += hits - 1; t.hurt = t.spooked = true; if (t.w) t.w.angry = true; u.strikes++;
-    const broke = lose(t.side, dmg);
-    s.pool[u.side] = Math.min(TUNE.max, s.pool[u.side] + hits);
-    return { dmg, gain: hits, broke };
+  function gain(side, n) {
+    const before = s.pool[side];
+    s.pool[side] = Math.min(TUNE.max[side], before + n);
+    return s.pool[side] - before;
   }
 
-  // --- moves ---
+  // --- attacks meet defenses ---
+  const damage = (u, t, base, line) =>
+    base + s.roar[u.side] + (u.side === 1 ? TUNE.wild : 0) + (KINDS[t.kind].frail ? TUNE.frail : 0) + (line && t.brace ? TUNE.shatter : 0);
+
+  // An attack reaches its target. Returns what the event should tell.
+  // Running into one of its own counts just the same, and wins nothing.
+  function hit(u, t, base, { line = false, hits = 1, steals = false } = {}) {
+    if (t.w) t.w.angry = true;
+    if (t.brace && !line) { u.dazed = true; return { dmg: 0, guard: 'held' }; }
+    const dmg = damage(u, t, base, line), guard = t.brace ? 'broken' : undefined;
+    if (t.brace) { t.brace = false; t.quiet = true; s.roar[t.side] = 0; }
+    t.hurt = ++wounds;
+    const broke = lose(t.side, dmg), won = t.side === u.side ? 0 : steals ? dmg : hits;
+    gain(u.side, won);
+    return { dmg, gain: won, broke, ...(guard && { guard }) };
+  }
+
   // A beast that slips a hit. Burrowers drop into a burrow, the rest step aside. Returns where it went, or null.
-  function slip(t, dir, through) {
-    const own = t.dodge && !through, burrow = !!KINDS[t.kind].burrows;
-    if (!own && !t.step) return null;
+  function slip(t, dir) {
+    if (!t.evade) return null;
+    const burrow = !!KINDS[t.kind].burrows, from = t.pos;
     const to = burrow
-      ? map.burrows.filter(b => b !== t.pos && free(b)).sort((a, b) => dist(b, t.pos) - dist(a, t.pos))[0] ?? -1
-      : [1, 5, 2, 4].map(k => next[t.pos][(dir + k) % 6]).find(free) ?? -1;
+      ? map.burrows.filter(b => b !== from && free(b)).sort((a, b) => dist(b, from) - dist(a, from))[0] ?? -1
+      : SIDEWAYS.map(k => next[from][(dir + k) % 6]).find(free) ?? -1;
     if (to < 0) return null;
-    if (own) t.dodge = false; else t.step = 0;
-    const from = t.pos; t.pos = to; t.spooked = true; if (t.w) t.w.angry = true;
+    t.evade = false; t.pos = to;
+    if (t.w) t.w.angry = true;
     return { key: t.key, from, to, burrow };
   }
 
-  // Runs in a straight line until something stops it. Trees and the boulder hurt.
-  function charge(u, d, dmg, o = {}) {
+  // Someone was hurt. Scavengers on the other side that are close enough dart in for a piece of it, and go back to where they were.
+  function scraps(t) {
+    for (const u of queue) {
+      if (done() || u.side === t.side || !KINDS[u.kind].snatches || u.dazed || dist(u.pos, t.pos) > TUNE.scraps) continue;
+      u.strikes++;
+      log(u, 'peck', { target: t.key, ...hit(u, t, TUNE.peck, { steals: true }) });
+    }
+  }
+
+  // In place: at a neighbor, and nothing slips it. `also` is anything else the event should tell.
+  function strike(u, t, base, type, o, also) {
+    u.strikes++;
+    const e = hit(u, t, base, o);
+    log(u, type, { target: t.key, ...e, ...also });
+    if (e.dmg) scraps(t);
+  }
+
+  // In a line: runs straight until something stops it. Trees and the boulder hurt.
+  function charge(u, d, base) {
     const from = u.pos, path = [], slips = [];
-    let left = TUNE.reach, end = 'open', extra = {};
-    u.turned = true;
+    let left = TUNE.reach, end = 'open', extra = {}, bled = null;
+    u.turned = true; u.strikes++;
     while (left-- > 0) {
       const p = next[u.pos][d];
       if (p < 0) { end = 'edge'; break; }
       if (solid(p)) {
         const broke = lose(u.side, TUNE.crash);
-        u.dazed = true; end = 'crash'; extra = { into: p, self: TUNE.crash, broke };
+        u.dazed = true; u.hurt = ++wounds; bled = u; end = 'crash'; extra = { into: p, self: TUNE.crash, broke };
         break;
       }
       const t = unitAt(p);
-      if (t && t.side === u.side) { end = 'blocked'; break; }
+      const own = t && t.side === u.side;
+      if (own && !slips.length) { end = 'blocked'; break; }
       if (t) {
-        const sl = slip(t, d, o.through);
-        if (sl) { slips.push({ ...sl, i: path.length }); left = Math.max(left, 2); u.strikes++; }
+        const sl = !own && slip(t, d);
+        if (sl) { slips.push({ ...sl, i: path.length }); left = Math.max(left, 2); }
         else {
-          end = 'hit'; extra = { target: t.key, ...wound(u, t, dmg, 1, o.through || o.pierce) };
-          if (!t.brace) {
-            const b = next[t.pos][d];
-            if (free(b)) { extra.push = b; t.pos = b; }
-            else if (b >= 0 && solid(b) && !done()) { extra.slam = TUNE.slam; extra.against = b; if (lose(t.side, TUNE.slam)) extra.broke = true; }
-          }
+          end = own ? 'clash' : 'hit'; bled = t; extra = { target: t.key, ...hit(u, t, base, { line: true }) };
+          const b = next[t.pos][d];
+          if (free(b)) { extra.push = b; t.pos = b; }
+          else if (b >= 0 && solid(b) && !done()) { extra.slam = TUNE.slam; extra.against = b; if (lose(t.side, TUNE.slam)) extra.broke = true; }
           break;
         }
       }
       u.pos = p; path.push(p);
     }
-    if (u.w && end === 'hit') u.w.angry = false;
-    log(u, 'charge', { from, path, slips, end, kick: !!o.pierce, ...extra });
+    log(u, 'charge', { from, path, slips, end, ...extra });
+    if (bled) scraps(bled);
   }
 
-  // Goes to the best hex within n steps, by lowest score.
+  // In a line too, but from the air. It ends on the ground.
+  function dive(u, t, base, land) {
+    const from = u.pos, sl = slip(t, 0);
+    u.air = false; u.pos = land; u.strikes++;
+    log(u, 'dive', { from, path: [land], target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
+    if (!sl) scraps(t);
+  }
+
+  // Something heavy, dropped from the air. It flies, so it can be slipped, and it breaks a brace.
+  function drop(u, t, base) {
+    const sl = slip(t, 0);
+    u.loaded = false; u.strikes++;
+    log(u, 'drop', { target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
+    if (!sl) scraps(t);
+  }
+
+  // Walks and calls out in the same beat. Whoever is taunted answers on its next beat, and the taunter is ready to step aside again.
+  function taunt(u, t, path) {
+    const from = u.pos;
+    if (path.length) u.pos = path.at(-1);
+    u.evade = true; t.taunted = u;
+    log(u, 'taunt', { from, path, target: t.key });
+  }
+
+  // --- moves ---
+  // Down into the ground and out of a burrow.
+  function tunnel(u, out) { const from = u.pos; u.pos = out; log(u, 'tunnel', { from, out }); }
+  // Down from the air, beside the nearest tree or boulder.
+  function settle(u) {
+    const land = shelter.filter(free).sort((a, b) => dist(a, u.pos) - dist(b, u.pos) || gap(u, b) - gap(u, a))[0], from = u.pos;
+    u.air = u.loaded = false; u.pos = land;
+    log(u, 'land', { from, path: [land] });
+  }
+  // Every hex a beast on the ground could reach from another in n steps, with the way there. Staying counts, with no steps.
+  function within(u, from, n) {
+    const found = new Map([[from, []]]);
+    let edge = [from];
+    for (let i = 0; i < n; i++) { const more = []; for (const p of edge) for (const q of next[p]) if (!found.has(q) && (free(q) || q === u.pos)) { found.set(q, [...found.get(p), q]); more.push(q); } edge = more; }
+    return found;
+  }
+  // Goes to the best hex within n steps, by lowest score. A beast that hovers passes over anything, but needs a free place to stop.
   function walk(u, n, score, type = 'walk', stay = false) {
     const prev = new Map([[u.pos, -1]]);
-    let edge = [u.pos];
+    let edge = [u.pos]; const over = u.air || KINDS[u.kind].hovers;
     for (let i = 0; i < n; i++) {
       const more = [];
-      for (const p of edge) for (const q of next[p]) if (!prev.has(q) && (u.air ? q >= 0 : free(q))) { prev.set(q, p); more.push(q); }
+      for (const p of edge) for (const q of next[p]) if (!prev.has(q) && (over ? q >= 0 : free(q))) { prev.set(q, p); more.push(q); }
       edge = more;
     }
     let best = stay ? u.pos : -1, bs = stay ? score(u.pos) : 1e9;
-    for (const p of prev.keys()) if (p !== u.pos) { const v = score(p); if (v < bs - 1e-9) { bs = v; best = p; } }
+    for (const p of prev.keys()) if (p !== u.pos && (u.air || free(p))) { const v = score(p); if (v < bs - 1e-9) { bs = v; best = p; } }
     if (best < 0 || best === u.pos) return log(u, 'wait');
     const path = [], from = u.pos;
     for (let p = best; p !== u.pos; p = prev.get(p)) path.unshift(p);
     u.pos = best;
     log(u, type, { from, path });
   }
-
-  function hunt(u, t, dmg, o) {
-    const l = clearLine(u, u.pos, t);
-    if (l) return charge(u, l.d, dmg, o);
-    walk(u, 2, p => (clearLine(u, p, t) ? 0 : 20) + dist(p, t.pos));
+  function circle(u) {
+    const t = nearest(u, foes(u));
+    if (!t) return log(u, 'wait');
+    walk(u, 2, p => Math.abs(dist(p, t.pos) - 1), 'fly');
   }
 
   // Everything a habit may use. Habits only talk to the round through this.
-  const R = { s, map, plan, beat: 0, units, unitAt, free, foes, ally, nearest, gap, clearLine, log, wound, slip, charge, walk, hunt };
+  const R = { s, map, beat: 0, free, solid, within, wreck, cover, taunt, tunnel, drop, settle, foes, ally, nearest, gap, clearLine, landing, log, gain, damage, strike, charge, dive, walk, circle };
 
-  // --- the plan, then the beast's own habit ---
   function act(u) {
-    const K = KINDS[u.kind], order = u.side === 0 ? plan : 'wild';
     if (u.dazed) { u.dazed = false; return log(u, 'dazed'); }
-    if (K.flies && !u.air) return log(u, 'grounded');
-    if (!foes(u).length && !K.flies) return log(u, 'wait');
-    if (order === 'clear')
-      return walk(u, K.back, q => -gap(u, q) * 3 + (foes(u).some(f => clearLine(f, f.pos, { pos: q })) ? 2 : 0), K.flies ? 'fly' : 'back', true);
-    if (order === 'hold' && !K.stubborn) {
-      const t = foes(u).find(f => dist(f.pos, u.pos) === 1);
-      if (!t) return log(u, 'brace');
-      if (u.kind === 'dog') return K.habit(u, false, R);
-      return charge(u, next[u.pos].indexOf(t.pos), TUNE[u.kind], { through: !!K.pierces });
-    }
-    if (order === 'bait' && !K.stubborn) {
-      if (R.beat === 0) {
-        units.forEach(x => { if (x.side === 1) { x.spooked = true; x.w.angry = true; } });
-        return log(u, 'taunt');
-      }
-      if (R.beat < 3) return log(u, 'ready');
-    }
-    K.habit(u, order === 'press' || order === 'bait', R);
+    if (!foes(u).length && !u.air) return log(u, 'wait');
+    KINDS[u.kind].habit(u, R);
   }
-
-  for (R.beat = 0; R.beat < TUNE.beats && !done(); R.beat++) for (const u of queue) { if (done()) break; act(u); }
+  for (; R.beat < TUNE.beats && !done(); R.beat++) for (const u of queue) { if (done()) break; act(u); }
 
   if (!done()) {
     R.beat = TUNE.beats;
-    const recover = (side, n) => {
-      const before = s.pool[side];
-      s.pool[side] = Math.min(TUNE.max, before + n);
-      if (s.pool[side] > before) log(null, 'recover', { side, gain: s.pool[side] - before });
-    };
-    recover(0, plan === 'clear' ? TUNE.clear : plan === 'hold' ? TUNE.hold : 0);
-    recover(1, TUNE.breath);
+    for (const u of queue) if (u.air && !KINDS[u.kind].flies) settle(u);      // nobody but a flier starts the next round in the air
+    for (const side of [0, 1]) { const n = gain(side, TUNE.breath[side]); if (n) log(null, 'recover', { side, gain: n }); }
   }
 
   s.wild.forEach(w => { w.pos = units.find(u => u.key === w.key).pos; });
   s.mine = units.filter(u => u.side === 0).map(u => ({ id: u.key, pos: u.pos }));
   s.squad.forEach(id => { s.streak[id] = mine.some(m => m.id === id) ? s.streak[id] + 1 : 0; });
-  s.lastPlan = plan;
   s.over = GOALS[s.goal](s);
   if (!s.over) s.round++;
   return events;

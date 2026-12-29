@@ -13,7 +13,7 @@ You meet a beast you don't understand. You study how it behaves, work out what t
 | [**Decisions so far**](docs/decisions.md) | Everything settled, on one page. Start here |
 | [Vision](docs/vision.md) | The feeling we are chasing and the pillars that protect it |
 | [Core loop](docs/core-loop.md) | What the player does, from one round up to a whole area |
-| [Combat](docs/combat.md) | Bravery, breaking, plans, and how a round plays out |
+| [Combat](docs/combat.md) | Bravery, breaking, actions, and how a round plays out |
 | [The map](docs/map.md) | Hexes, terrain, and how each beast moves |
 | [Rules](docs/rules.md) | Exact rules and numbers of the game today |
 | [Visual and sound cues](docs/cues.md) | How each beast should look, move and sound |
@@ -29,7 +29,7 @@ You meet a beast you don't understand. You study how it behaves, work out what t
 ## What else is here
 
 - `game/`: **the game.** Double-click `play.cmd` to play. [Its notes](game/README.md) explain the modules and the workshop for animations and sounds.
-- `prototypes/03-hex-map/`: the prototype the game started from, with the same rules.
+- `prototypes/03-hex-map/`: the prototype the game started from. The rules have changed a lot since.
 - `prototypes/02-squad/`: the same beasts face to face, with a break fight and a survive fight.
 - `prototypes/01-three-moments/`: the first playable duel. It uses the older attack and defence rules, not the current direction.
 - `tools/balance/`: simulators for that prototype. See [its notes](tools/balance/README.md).

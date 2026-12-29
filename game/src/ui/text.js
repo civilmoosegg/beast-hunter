@@ -1,26 +1,60 @@
 // Every word the player reads, in one place, so it can be rewritten or translated without touching anything else.
 import { kindOf, mapOf, TUNE } from '../rules/index.js';
 
-export const NAMES = { restless: 'Restless bison', wary: 'Wary bison', dominant: 'Dominant bison', vulture: 'Vulture', dog: 'Prairie dog' };
-export const short = kind => NAMES[kind].replace(' bison', '');
+export const NAMES = { restless: 'Restless bison', wary: 'Wary bison', dominant: 'Dominant bison', finisher: 'Finisher vulture', scavenger: 'Scavenger vulture', nimble: 'Nimble prairie dog', territorial: 'Territorial prairie dog', cheeky: 'Cheeky prairie dog', thrower: 'Thrower vulture' };
+export const short = kind => NAMES[kind].replace(/ (bison|vulture|prairie dog)$/, '');
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+export const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
-  restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one. Kicks through a guard.',
-  wary: 'Dodges the first hit. Keeps its distance and bellows to strengthen its partner, until something spooks it.',
-  dominant: 'Works itself up on the boulder. Once challenged, it charges whoever has fought the least.',
-  vulture: 'Circles out of reach, then dives on beat 4. The more bravery the enemy is missing, the harder it hits.',
-  dog: 'Dodges the first hit by dropping into another burrow, then bites with many small nips. Fragile.',
+  restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one.',
+  wary: 'Never attacks. Bellows to heal you when you are low, and to strengthen every hit when you are not. Has a brace.',
+  dominant: 'Works itself up, then hunts whoever has fought the least and strikes. Slow and heavy.',
+  finisher: `Circles out of reach. From beat ${TUNE.hunt} on it dives, but only if that breaks the herd, so it gets stronger as they weaken.`,
+  scavenger: 'Hovers low, within reach. When something near it gets hurt, it adds a hit, and you win what it takes.',
+  thrower: 'Takes off beside a tree or the boulder, throws a beat later, and lands beside one again. Placed beside one, it throws twice.',
+  nimble: 'Dodges the first charge by dropping into another burrow. Runs in and bites. Fragile.',
+  territorial: 'Bites whoever stands next to any burrow. While nobody does, its next bite grows. Fragile.',
+  cheeky: 'Never attacks. Taunts a beast that charges, from where stepping aside sends it into a tree, the boulder or its own herd.',
 };
-export const PLAN = {
-  press: ['Press', 'Everyone goes on the attack.'],
-  hold: ['Hold', `Brace and strike back at neighbors. Recover ${TUNE.hold}.`],
-  clear: ['Stay clear', `Back away and sidestep one hit each. Recover ${TUNE.clear}.`],
-  bait: ['Bait', 'Taunt, sidestep the charge, then hit hard on beats 4 and 5.'],
+// the same in a few words, for the small cards
+export const HINT = { restless: 'Charges in lines', wary: 'Bellows, braces', dominant: 'Works up, strikes', finisher: 'Dives to break', scavenger: 'Adds to every hit', nimble: 'Dodges, bites', territorial: 'Guards burrows', cheeky: 'Taunts chargers', thrower: 'Throws from above' };
+// what the marks on the ground mean for the beast in hand
+export const PLACE = {
+  restless: 'Restless: charges in a line at the closest target inside the border.',
+  wary: 'Wary: place it close to a friend, or it spends its first beats walking there.',
+  dominant: 'Dominant: best on a marked hex, beside the boulder. It strikes inside the border.',
+  finisher: 'Finisher: circles above the herd, and can dive on any of them. It has no best place.',
+  scavenger: 'Scavenger: adds a hit whenever something is hurt inside the border.',
+  nimble: 'Nimble: runs in, and by beat 2 it can bite anyone inside the border.',
+  territorial: 'Territorial: best on a marked hex, a burrow. It bites anyone inside the border.',
+  cheeky: 'Cheeky: taunts inside the border. A charge at a marked hex runs into something, or into its own herd.',
+  thrower: 'Thrower: best on a marked hex, where it throws twice. It throws inside the border.',
+};
+// why a hex can't be chosen
+export const WHY = {
+  pick: 'Choose one of your beasts first.', near: 'Too close to the herd.', solid: 'Nothing can stand there.',
+  full: `Only ${word(TUNE.field)} can play. Tap the one it should replace.`, resting: 'That beast is resting this round.',
+};
+export const NEXT = { territorial: n => `Next bite +${n}`, dominant: n => `Next strike +${n}` };
+export const MIGHT = n => `Every hit +${n}`;
+// how many more rounds in a row a beast can play
+export const LEFT = n => (n === 0 ? 'Resting' : `${n} ${n === 1 ? 'round' : 'rounds'} left`);
+
+export const times = n => ['never', 'once', 'twice'][n] ?? `${word(n)} times`;
+// the numbers come from the rules, so the words never say anything else
+export const GOAL = {
+  title: `Break the herd ${times(TUNE.breaks[1])}`,
+  about: `You have ${word(TUNE.limit)} rounds. If your side is broken ${times(TUNE.breaks[0])} first, you lose.`,
+  pick: `Pick ${word(TUNE.bring)} beasts`,
+  how: `Each round you place ${word(TUNE.field)} on the map, and they act for themselves. After ${word(TUNE.stay)} rounds in a row, a beast rests for one.`,
+  place: `Choose a beast and then a hex, ${word(TUNE.field)} times. A charge could come over the orange ones.`,
+  again: `Place ${word(TUNE.field)} beasts again. Tap a see-through one to put it back where it was.`,
 };
 export const HERDS = [
-  { name: 'Two bison', about: 'One restless, one wary', of: ['restless', 'wary'] },
-  { name: 'Unknown herd', about: 'Two bison at random, any personality', of: null },
+  { name: 'Three bison', about: 'One restless, one wary, one dominant', of: ['restless', 'wary', 'dominant'] },
+  { name: 'Unknown herd', about: 'Three bison at random, never all alike', of: null },
 ];
-export const letter = key => 'AB'[+key[1]];
+export const letter = key => 'ABC'[+key[1]];
 
 const wild = key => key[0] === 'e';
 const name = (key, first) => { const t = wild(key) ? `bison ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
@@ -30,15 +64,21 @@ const broken = side => (side ? ' The herd breaks!' : ' You are broken!');
 export function sentence(e, area = 'plains') {
   if (e.type === 'recover') return `${e.side ? 'The herd catches its breath' : 'You recover'}: +${e.gain}.`;
   const who = name(e.key, true), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' vanishes into a burrow' : ' slips aside')).join(', ');
-  const at = e.target && name(e.target), hit = e.dmg ? `: −${e.dmg}.` : '', foe = 1 - e.side, end = e.broke ? broken(e.type === 'charge' && e.end === 'crash' ? e.side : foe) : '';
+  const at = e.target && name(e.target), foe = 1 - e.side, end = e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '';
+  const hit = `${e.guard === 'broken' ? ' and breaks its brace' : ''}: −${e.dmg}.`;
   if (e.type === 'charge') {
-    let t = `${who} ${e.kick ? 'kicks out' : 'charges'}${slips && `, ${slips}`}`;
-    if (e.end === 'hit') return `${t}${slips ? ', and it hits' : e.kick ? ' at' : ' into'} ${at}${hit}${e.slam ? ` Slammed for ${e.slam} more.` : ''}${end}`;
+    const t = `${who} charges${slips && `, ${slips}`}`;
+    if (e.end === 'hit') return `${t}${slips ? ', and it hits' : ' into'} ${at}${hit}${e.slam ? ` Slammed for ${e.slam} more.` : ''}${end}`;
     if (e.end === 'crash') return `${t}${slips ? ', and it crashes' : ' and crashes'} into the ${e.into === mapOf(area).boulder ? 'boulder' : 'tree'}: −${e.self}.${end}`;
+    if (e.end === 'clash') return `${t} and it hits ${at}, on its own side${hit}${e.slam ? ` Slammed for ${e.slam} more.` : ''}${end}`;
     return t + (slips ? ' and it runs past.' : '.');
   }
   if (e.type === 'dive') return e.dmg ? `${who} dives on ${at}${hit}${end}` : `${who} dives, but ${slips}.`;
-  if (e.type === 'nip') return e.dmg ? `${who} nips ${at}${hit}${end}` : `${who} nips, but ${slips}.`;
-  const does = { bellow: 'bellows. Its partner will hit harder', horn: 'horns the boulder and gets worked up', taunt: 'taunts the herd', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];
+  if (e.type === 'drop') return e.dmg ? `${who} throws something heavy at ${at}${hit}${end}` : `${who} throws something heavy, but ${slips}.`;
+  if (e.type === 'taunt') return `${who} taunts ${at}.`;
+  const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at' }[e.type];
+  if (verb) return e.guard === 'held' ? `${who} ${verb}, but ${at} braces and stops it.` : `${who} ${verb} ${at}${hit}${e.type === 'peck' ? ` It keeps ${e.gain}.` : ''}${end}`;
+  if (e.type === 'bellow') return e.heal === undefined ? `${who} bellows. Its side hits ${e.roar} harder.` : `${who} bellows and heals its side: +${e.heal}.`;
+  const does = { horn: e.into === undefined ? 'paws the ground and gets worked up' : 'horns the boulder and gets worked up', chatter: 'calls out and gets worked up', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];
   return does ? `${who} ${does}.` : '';
 }

@@ -3,44 +3,35 @@
 **Temperament:** unstoppable. It doesn't hate you, you're just in the way.
 **Found in:** [the plains](../areas/plains.md)
 
-Every bison shares the same body and the same few actions: charge, clash, kick, guard, bellow, horn. What changes is the behavior driving them.
+Every bison shares the same body. What changes is the behavior driving it.
 
 ## Behaviors
 
 ### A. Restless
-- Runs around constantly, charging and clashing with whatever it meets.
-- If you try to stand in its way, it kicks.
+- When it has a clear line to someone, it charges.
+- After a charge, it runs until it is lined up again.
+- When something taunts it, it charges that next, whatever is behind it.
 - **Tell:** never stands still.
-- **Answer:** evade it or fight it. Blocking is the worst choice.
+- **Answer:** something that evades, or no straight line to you. A brace is the worst choice.
 
 ### B. Wary
-- Always alert. It evades or defends against the first offensive action made against it.
-- Charges only once it has been spooked.
-- Runs around its herd and bellows, which raises their damage.
+- It never attacks. It stays near the closest of its own and bellows, which heals its side when it is low and strengthens every hit otherwise.
+- When something attacks it in place, it braces, and keeps bellowing.
+- When an attack in a line breaks its brace, it runs back to the closest of its own and goes quiet.
 - **Tell:** head up, ears moving, stays close to the others.
-- **Answer:** waste its guard with something small, then hit it. Or don't spook it at all.
+- **Answer:** charge it early. Every bellow makes the others more dangerous.
 
 ### C. Dominant
-- Charges at obstacles such as walls and trees, and horns them to assert dominance.
-- If attacked, it focuses the beast that defends too much and doesn't fight.
-- **Tell:** horning a tree before the fight even starts.
-- **Answer:** stand up to it, or lure it into something solid.
-
-## How plans meet personalities
-
-As it works in prototype 2:
-
-| Your plan | Restless | Wary | Dominant |
-|---|---|---|---|
-| **Press** | An even trade of blows | The first hit is wasted, then it charges | Hitting it makes it charge your most passive beast |
-| **Hold** | You get kicked, through your guard | Left alone, it bellows and its partner hits harder | Ignores you |
-| **Stay clear** | It charges at nothing and tires | It bellows | It keeps getting worked up on the boulder |
-| **Bait** | Risky, it charges before you are set | Spends its dodge, then runs into the boulder | Runs into the boulder |
-
-The win condition changes the right answer: leaving bison alone helps you survive and never breaks them.
+- When left alone, it works itself up on the boulder.
+- When attacked or crowded, it works itself up right there.
+- When worked up, it walks to whoever has fought the least and strikes in place.
+- **Tell:** horning the boulder, or pawing the ground.
+- **Answer:** a brace. Or stay out of its reach, because it is slow.
 
 ## On your side
 
-- **Restless:** steady damage early and late in the round, whether you like it or not.
-- **Wary:** absorbs the first hit, and strengthens its partner when left alone.
-- **Dominant:** punishes whoever hides, through guards and dodges.
+They do exactly the same.
+
+- **Restless:** steady damage, whether you like it or not. It opens braces.
+- **Wary:** makes the others decisive. It also raises the point from which a finisher breaks the herd.
+- **Dominant:** the heaviest single hit, for beasts that evade.

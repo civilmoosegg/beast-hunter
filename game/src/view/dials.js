@@ -7,8 +7,9 @@ import { readable } from './layout.js';
 const R = 28, COUNT = 320, HOLD = 1050, FADE = 220, SHATTER = 430, REFILL = 480;
 const INK = '#2a150b', COLOR = ['#f3b62f', '#ff6a45'], HOT = '#dd3516';
 
+// max and breaks: one number per side
 export function createDials({ bounds, camera, max, breaks }) {
-  const make = side => ({ side, at: null, age: 1e9, from: max, to: max, shown: max, ghost: max, text: '', size: 1, dir: 1, burst: null, out: 0, next: null });
+  const make = side => ({ side, at: null, age: 1e9, from: max[side], to: max[side], shown: max[side], ghost: max[side], text: '', size: 1, dir: 1, burst: null, out: 0, next: null });
   let dials = [make(0), make(1)];
 
   function begin(d, o) {
@@ -70,12 +71,12 @@ export function createDials({ bounds, camera, max, breaks }) {
   };
 
   function face(ctx, d, t) {
-    const broken = d.burst !== null && t < SHATTER, arc = (from, to, color, w = 9) => { if (to - from < 0.002) return; ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, R - 5, TAU * (from - 0.25), TAU * (to - 0.25)); ctx.stroke(); };
+    const full = max[d.side], pips = breaks[d.side], broken = d.burst !== null && t < SHATTER, arc = (from, to, color, w = 9) => { if (to - from < 0.002) return; ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, R - 5, TAU * (from - 0.25), TAU * (to - 0.25)); ctx.stroke(); };
     ctx.lineCap = 'butt';
     ctx.fillStyle = broken ? HOT : INK; ctx.beginPath(); ctx.arc(0, 0, R + 3, 0, TAU); ctx.fill();
     arc(0, 1, '#ffffff2b');
-    if (d.ghost > d.shown) arc(d.shown / max, d.ghost / max, '#fff');
-    arc(0, d.shown / max, COLOR[d.side]);
+    if (d.ghost > d.shown) arc(d.shown / full, d.ghost / full, '#fff');
+    arc(0, d.shown / full, COLOR[d.side]);
     if (broken) {
       const k = ease.out(t / SHATTER);
       ctx.save(); ctx.globalAlpha *= 1 - k; ctx.strokeStyle = COLOR[d.side]; ctx.lineWidth = 9;
@@ -85,9 +86,9 @@ export function createDials({ bounds, camera, max, breaks }) {
     ctx.fillStyle = !broken && d.shown <= 5.5 ? '#ff9d80' : '#fff'; ctx.font = '400 25px "Alfa Slab One", Rockwell, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(Math.round(d.shown), 0, 1.5);
     // how many times this side has been broken
-    if (d.burst !== null) for (let i = 0; i < breaks; i++) {
-      ctx.beginPath(); ctx.arc((i - (breaks - 1) / 2) * 17, R + 14, 7.5, 0, TAU); ctx.fillStyle = INK; ctx.fill();
-      ctx.beginPath(); ctx.arc((i - (breaks - 1) / 2) * 17, R + 14, 4.5, 0, TAU); ctx.fillStyle = i < d.out ? '#ffffff4d' : COLOR[d.side]; ctx.fill();
+    if (d.burst !== null) for (let i = 0; i < pips; i++) {
+      ctx.beginPath(); ctx.arc((i - (pips - 1) / 2) * 17, R + 14, 7.5, 0, TAU); ctx.fillStyle = INK; ctx.fill();
+      ctx.beginPath(); ctx.arc((i - (pips - 1) / 2) * 17, R + 14, 4.5, 0, TAU); ctx.fillStyle = i < d.out ? '#ffffff4d' : COLOR[d.side]; ctx.fill();
     }
   }
   function delta(ctx, d, dir, x, r) {

@@ -33,6 +33,6 @@ function build(a) {
   return {
     cols, rows, cells, boulder, trees, burrows, next, dist, line,
     solid: p => p === boulder || trees.includes(p),
-    wildStart: a.wildStart.map(at), myStart: a.myStart.map(at),
+    wildStart: a.wildStart.map(at),
   };
 }

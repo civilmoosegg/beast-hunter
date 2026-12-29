@@ -13,7 +13,7 @@ Ten fights make the shares exact:
 
 | Share | Fights | Type |
 |---|---|---|
-| 60% | 6 | Regular: break it three times |
+| 60% | 6 | Regular: break the herd |
 | 30% | 3 | Survive eight rounds. Needed to progress |
 | 10% | 1 | Area boss |
 
@@ -37,8 +37,8 @@ Regular fights come first, so players learn how the beasts act before learning w
 ## Species
 
 - **[Bison](../beasts/bison.md)**, the main beast, with three personalities: restless, wary and dominant.
-- **[Vulture](../beasts/vulture.md)**, which hits harder the weaker you are. It punishes surviving by a thread.
-- **[Prairie dog](../beasts/prairie-dog.md)**, which dodges and lands many small hits. It punishes slow, heavy beasts.
+- **[Vulture](../beasts/vulture.md)**, with three personalities: finisher, scavenger and thrower. It punishes surviving by a thread.
+- **[Prairie dog](../beasts/prairie-dog.md)**, with three personalities: nimble, territorial and cheeky. It lands many small hits. It punishes beasts that only charge.
 
 ## Boss: the herd leader
 
@@ -49,5 +49,5 @@ The leader is dominant, and the bison that join can be restless or wary, so thei
 ## Done when
 
 - A player can name the three kinds of bison after meeting them.
-- The survive fights are won with a different plan from the regular ones.
+- The survive fights are won with a different squad and placement from the regular ones.
 - By the boss, one look is enough to tell which bison is which.

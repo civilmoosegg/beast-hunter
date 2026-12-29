@@ -15,7 +15,7 @@
 
 | Scale | What happens |
 |---|---|
-| Round | Read the beast, pick a plan, and watch the behaviors collide |
+| Round | Read the beast, place yours, and watch the behaviors collide |
 | Fight | Discover behaviors, manage bravery, meet the win condition |
 | Beast | From mystery, to known, to caught |
 | Area | Learn the local behaviors, learn the local win condition, face the boss |

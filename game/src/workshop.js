@@ -15,47 +15,67 @@ const $ = id => document.getElementById(id), at = (c, r) => r * 9 + c;
 const memory = { getItem: () => localStorage.getItem('beast-hunter-workshop'), setItem: (k, v) => localStorage.setItem('beast-hunter-workshop', v) };
 const settings = createSettings(memory), clock = new Clock(), sound = createMixer(settings), world = createWorld({ clock, sound, settings }), stage = createStage($('stage'), world);
 settings.set('muted', false);
-const hud = { beat() {}, tell() {}, bravery() {}, broke() {} };
+const hud = { beat() {}, tell() {}, bravery() {}, broke() {}, might() {} };
 let kind = 'restless';
 
 const HOME = at(1, 1), row = (...c) => c.map(x => at(x, 1));
 const hit = (o = {}) => ({ type: 'charge', from: HOME, path: row(2, 3), slips: [], end: 'hit', target: 'foe', dmg: 5, gain: 1, push: at(5, 1), ...o });
 // Events as the rules would send them. `me` and `foe` say where they stand.
+// `only` says who does it, and `at` who it is done to.
 const MOMENTS = {
   'Move': { e: { type: 'walk', path: row(2, 3, 4) }, foe: at(6, 3) },
-  'Charge, light hit': { e: hit({ dmg: 3 }), only: 'bison' },
-  'Charge, heavy hit': { e: hit({ dmg: 10 }), only: 'bison' },
-  'Charge, dodged': { e: { type: 'charge', path: row(2, 3, 4, 5), slips: [{ key: 'foe', from: at(4, 1), to: at(4, 2), i: 2 }], end: 'open' }, only: 'bison' },
-  'Charge, crash into tree': { e: { type: 'charge', path: row(2, 3, 4, 5), slips: [], end: 'crash', into: at(6, 1), self: 4 }, foe: at(7, 4), only: 'bison' },
-  'Charge, crash into boulder': { me: at(0, 3), e: { type: 'charge', path: [at(1, 3), at(2, 3), at(3, 3)], slips: [], end: 'crash', into: at(4, 3), self: 4 }, foe: at(7, 4), only: 'bison' },
-  'Slam into tree': { e: hit({ path: row(2, 3, 4), push: undefined, slam: 2, against: at(6, 1), dmg: 6 }), foe: at(5, 1), only: 'bison' },
-  'Kick': { e: hit({ kick: true, push: undefined, dmg: 6 }), only: 'bison' },
-  'Break the other side': { e: hit({ dmg: 9, broke: true }), only: 'bison' },
-  'Horn the boulder': { me: at(3, 3), e: { type: 'horn', into: at(4, 3) }, only: 'bison' },
-  'Bellow': { e: { type: 'bellow' }, only: 'bison' },
-  'Dive': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 7, gain: 1 }, only: 'vulture' },
-  'Dive, dodged': { e: { type: 'dive', path: row(3), target: 'foe', slips: [{ key: 'foe', from: at(4, 1), to: at(5, 2), i: 0 }] }, only: 'vulture' },
-  'Nip': { me: at(3, 1), e: { type: 'nip', target: 'foe', dmg: 2, gain: 2 }, only: 'dog' },
-  'Escape through a burrow': { by: 'foe', e: { type: 'charge', path: row(3, 2, 1, 0), slips: [{ key: 'me', from: HOME, to: at(7, 3), i: 2, burrow: true }], end: 'open' }, only: 'dog' },
-  'Taunt': { e: { type: 'taunt' } }, 'Dazed': { e: { type: 'dazed' } }, 'Recover': { e: { type: 'recover', gain: 3 } },
+  'Charge, light hit': { e: hit({ dmg: 3 }), only: ['restless'] },
+  'Charge, heavy hit': { e: hit({ dmg: 10 }), only: ['restless'] },
+  'Charge, brace broken': { e: hit({ dmg: 6, guard: 'broken' }), at: 'wary', only: ['restless'] },
+  'Charge, dodged': { e: { type: 'charge', path: row(2, 3, 4, 5), slips: [{ key: 'foe', from: at(4, 1), to: at(4, 2), i: 2 }], end: 'open' }, only: ['restless'] },
+  'Charge, crash into tree': { e: { type: 'charge', path: row(2, 3, 4, 5), slips: [], end: 'crash', into: at(6, 1), self: 4 }, foe: at(7, 4), only: ['restless'] },
+  'Charge, crash into boulder': { me: at(0, 3), e: { type: 'charge', path: [at(1, 3), at(2, 3), at(3, 3)], slips: [], end: 'crash', into: at(4, 3), self: 4 }, foe: at(7, 4), only: ['restless'] },
+  'Slam into tree': { e: hit({ path: row(2, 3, 4), push: undefined, slam: 2, against: at(6, 1), dmg: 6 }), foe: at(5, 1), only: ['restless'] },
+  'Break the other side': { e: hit({ dmg: 9, broke: true }), only: ['restless'] },
+  'Work up on the boulder': { me: at(3, 3), e: { type: 'horn', into: at(4, 3) }, only: ['dominant'] },
+  'Work up anywhere': { e: { type: 'horn' }, only: ['dominant'] },
+  'Strike': { me: at(3, 1), e: { type: 'strike', target: 'foe', dmg: 8, gain: 1 }, at: 'restless', only: ['dominant'] },
+  'Strike, blocked': { me: at(3, 1), e: { type: 'strike', target: 'foe', dmg: 0, guard: 'held' }, at: 'wary', only: ['dominant'] },
+  'Bellow, stronger hits': { e: { type: 'bellow', roar: 2 }, only: ['wary'] },
+  'Bellow, healing': { e: { type: 'bellow', heal: 2, pool: [9, 9] }, only: ['wary'] },
+  'Run back to its partner': { me: at(4, 1), foe: at(7, 1), e: { type: 'back', path: row(3, 2) }, only: ['wary'] },
+  'Dive': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 9, gain: 1, broke: true }, at: 'restless', only: ['finisher'] },
+  'Dive, dodged': { e: { type: 'dive', path: row(3), target: 'foe', slips: [{ key: 'foe', from: at(4, 1), to: at(5, 2), i: 0 }] }, only: ['finisher'] },
+  'Snatch': { e: { type: 'peck', target: 'foe', dmg: 2, gain: 2 }, at: 'restless', only: ['scavenger'] },
+  'Nip': { me: at(3, 1), e: { type: 'nip', target: 'foe', dmg: 2, gain: 2 }, at: 'restless', only: ['nimble', 'territorial'] },
+  'Nip, blocked': { me: at(3, 1), e: { type: 'nip', target: 'foe', dmg: 0, guard: 'held' }, at: 'wary', only: ['nimble', 'territorial'] },
+  'Bite from another burrow': { me: at(1, 2), foe: at(6, 3), e: { type: 'nip', from: at(1, 2), out: at(7, 3), target: 'foe', dmg: 5, gain: 2 }, at: 'restless', only: ['territorial'] },
+  'Work up at a burrow': { me: at(1, 2), e: { type: 'chatter' }, only: ['territorial'] },
+  'Escape through a burrow': { by: 'foe', e: { type: 'charge', path: row(3, 2, 1, 0), slips: [{ key: 'me', from: HOME, to: at(7, 3), i: 2, burrow: true }], end: 'open' }, at: 'restless', only: ['nimble'] },
+  'Taunt': { me: at(1, 1), foe: at(5, 2), e: { type: 'taunt', path: row(2), target: 'foe' }, at: 'restless', only: ['cheeky'] },
+  'Down a burrow': { e: { type: 'tunnel', from: HOME, out: at(7, 3) }, foe: at(6, 5), only: ['cheeky'] },
+  'Its charge hits its own side': { by: 'foe', pal: at(1, 1), me: at(3, 1), foe: at(6, 1), swap: true, e: { type: 'charge', path: row(5, 4, 3, 2), slips: [{ key: 'me', from: at(3, 1), to: at(3, 2), i: 2 }], end: 'clash', target: 'pal', dmg: 4, gain: 0, push: at(0, 1) }, at: 'restless', only: ['cheeky'] },
+  'Take off with a stone': { me: at(3, 3), foe: at(6, 3), e: { type: 'rise', from: at(4, 3) }, only: ['thrower'] },
+  'Take off with a branch': { me: at(5, 1), foe: at(3, 3), e: { type: 'rise', from: at(6, 1) }, only: ['thrower'] },
+  'Throw': { me: at(2, 1), foe: at(5, 1), up: 'stone', e: { type: 'drop', target: 'foe', dmg: 4, gain: 1 }, at: 'restless', only: ['thrower'] },
+  'Throw, brace broken': { me: at(2, 1), foe: at(5, 1), up: 'branch', e: { type: 'drop', target: 'foe', dmg: 6, gain: 1, guard: 'broken' }, at: 'wary', only: ['thrower'] },
+  'Throw, dodged': { me: at(2, 1), foe: at(5, 1), up: 'stone', e: { type: 'drop', target: 'foe', slips: [{ key: 'foe', from: at(5, 1), to: at(5, 2), i: 0 }] }, only: ['thrower'] },
+  'Come down': { me: at(2, 1), foe: at(7, 4), up: 'none', e: { type: 'land', path: [at(5, 2)] }, only: ['thrower'] },
+  'Dazed': { e: { type: 'dazed' } }, 'Recover': { e: { type: 'recover', gain: 3 } },
 };
 
 function scene(m = {}) {
   world.clear(); clock.speed = +$('rate').value;
   const side = $('wild').checked ? 1 : 0, first = m.foe ?? at(4, 1);
   const me = world.add({ key: 'me', kind, side, hex: m.me ?? HOME });
-  world.add({ key: 'pal', kind: 'restless', side, hex: at(1, 5) });
-  world.add({ key: 'foe', kind: 'wary', side: 1 - side, hex: first });
+  world.add({ key: 'pal', kind: 'restless', side: m.swap ? 1 - side : side, hex: m.pal ?? at(1, 5) });
+  world.add({ key: 'foe', kind: m.at || 'wary', side: 1 - side, hex: first });
   me.face = 1; world.get('foe').face = -1;
+  if (m.up) { me.air = true; me.z = 88; me.load = m.up === 'none' ? null : m.up; }
   return me;
 }
 function play(name) {
   const m = MOMENTS[name], me = scene(m), key = m.by || 'me';
   const e = { beat: 0, key, side: world.get(key).side, pool: [12, 12], breaks: [0, 0], ...m.e };
   // the bravery each side must have had for the event to leave them here
-  const before = { pool: [...e.pool], breaks: [0, 0] }, foe = 1 - e.side;
+  const before = { pool: [...e.pool], breaks: [0, 0] }, foe = e.end === 'clash' ? e.side : 1 - e.side;
   if (e.broke) { before.pool[foe] = e.dmg; e.breaks[foe] = 1; } else if (e.dmg) before.pool[foe] += e.dmg + (e.slam || 0);
-  if (e.gain) before.pool[e.side] -= e.gain;
+  if (e.gain || e.heal) before.pool[e.side] -= e.gain || e.heal;
   if (e.self) before.pool[e.side] += e.self;
   playback(world, hud, [e], before).then(() => clock.wait(900)).then(() => scene());
   return me;
@@ -84,9 +104,9 @@ const buttons = (id, names, click) => { $(id).innerHTML = names.map(n => `<butto
 function choose(k) {
   kind = k;
   [...$('kinds').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.n === k));
-  const { shown } = bodyOf(kind, settings.get('body')), species = KINDS[kind].species;
+  const { shown } = bodyOf(kind, settings.get('body'));
   const clips = { ...shown.clips, ...Object.fromEntries(shown.fidgets.map((f, i) => ['fidget ' + (i + 1), f])) };
-  buttons('moments', Object.keys(MOMENTS).filter(n => !MOMENTS[n].only || MOMENTS[n].only === species), play);
+  buttons('moments', Object.keys(MOMENTS).filter(n => !MOMENTS[n].only || MOMENTS[n].only.includes(kind)), play);
   buttons('clips', Object.keys(clips), n => { const me = scene(); me.start({ ...clips[n] }); strip(clips[n]); });
   buttons('states', ['idle', ...Object.keys(shown.states)], n => { scene().state = n === 'idle' ? null : n; });
   scene(); strip(shown.clips.windup);

@@ -7,7 +7,7 @@ The browser version of Beast hunter. Plain JavaScript modules, no build step, no
 | Play | Double-click `play.cmd`, or `node game/serve.js --open` |
 | Workshop | http://localhost:8123/workshop.html. Every movement and sound on its own, in slow motion and frame by frame |
 | Test | `node --test "game/tests/*.test.js"` |
-| Simulate | `node game/tools/simulate.js 200 restless,wary` |
+| Simulate | `node game/tools/simulate.js 500 restless,wary,dominant`, or `any` for random herds |
 
 ## Modules
 
@@ -33,19 +33,23 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 |---|---|
 | A number | `rules/tuning.js` |
 | How a beast behaves | `rules/habits/` |
+| What an action does when it meets a defense | `hit` and `slip` in `rules/round.js` |
 | How a personality looks | Its file in `body/`. A clip is a length, a pose from 0 to 1, and marks for sounds and effects |
 | A sound | Its entry in `audio/sounds.js`. For a recording, replace `play` with `files: ['sounds/thud-1.ogg']` |
-| How a species is drawn | Its line in `view/rigs/index.js`. A new rig needs `scale`, `tall`, `mouth`, `rest`, `looks` and `draw(ctx, pose, look)` |
+| How a species is drawn | Its line in `view/rigs/index.js`. A new rig needs `scale`, `tall`, `mouth`, `rest`, `looks` and `draw(ctx, pose, look)`, and `hold` if it can carry things |
+| What a beast can carry and throw | `view/loads.js` |
 | What happens on an event | Its cue in `cues/handlers.js` |
 | The bravery dial | Its look in `view/dials.js`. When and how much it moves in `cues/tally.js` |
 | A map | `rules/areas.js` |
+| What the map shows about a beast while you place it | `rules/reach.js`. How that is drawn, `view/outlook.js`. What tapping a hex does, `intent` in `fight.js` |
 
-**Adding a beast:** a line in `rules/kinds.js`, its habit, its body, its name in `ui/text.js`, and a rig if the species is new. The tests say what is missing.
+**Adding a beast:** a line in `rules/kinds.js`, its habit, what it reaches in `rules/reach.js`, its body, its texts in `ui/text.js`, and a rig if the species is new. The tests say what is missing.
 
 ## What the tests protect
 
-- The rules play exactly like prototype 3. Retire this test when the design moves on, and note it in the log.
+- No round breaks a rule: thousands of random rounds, with every kind of beast on both sides, are checked event by event.
 - Whole fights are performed without a screen: every beast ends where the rules left it, and the bars and the dial show the rules' numbers, with body language on and off.
+- What the map shows while placing is true, and it is the same whatever the wild beasts are.
 - Every kind has all the movements and sounds it needs.
 - The rules don't import anything from outside, and only `fight.js` plays rounds.
 - Wild bison share one coat, and are identical with body language off.

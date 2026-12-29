@@ -10,53 +10,54 @@ One pool replaces HP, MP, item counts and cooldowns.
 - Spending it brings you closer to breaking.
 - **At zero you are broken.**
 
-One number tells the whole story, and your whole squad shares it. In prototype 2, every hit that lands also wins its side one bravery.
+One number tells the whole story, and your whole squad shares it. Every hit that lands also wins its side one bravery.
 
 ## Breaking
 
-- Break the enemy three times and you win a regular fight.
+- Break the herd four times and you win a regular fight.
 - Being broken three times is how you lose. This is a starting assumption for every kind of fight.
 - After a break, a fighter recovers some bravery so that one mistake doesn't snowball into a lost fight.
 
 ## The round
 
-You don't pick actions. **You pick a plan, and the round plays out from it.**
+You don't pick actions, and you don't give orders. **You choose who goes in and where they stand, and the round plays out from it.**
 
 1. **Read.** You see what the enemy is doing and what your journal recognizes.
-2. **Plan.** Choose which two beasts to field, who faces whom, and what you want from this round.
-3. **Watch.** The round plays in beats, five on the map. Every beast acts by its own habits, and they collide.
-4. **Learn.** The journal notes what you saw, and you plan again.
+2. **Place.** Choose which three beasts to field, and where.
+3. **Watch.** The round plays in five beats. Every beast acts by its own habits, and they collide.
+4. **Learn.** The journal notes what you saw, and you place again.
 
-The moments of the first prototype live on as those beats, so order still matters: a wary bison wastes your first hit, not your second.
+Plans (press, hold, stay clear, bait) were tried until entry 21 of the [log](log.md). They made every beast act like a soldier, so they are gone.
 
-This is also the paradigm idea coming back at the right size: you set the strategy and the beasts carry it out.
+## Actions and their weaknesses
 
-## Plans
+Everything a beast can do is one of these: **move, attack in a line, attack in place, evade, brace, buff, heal.** Each defense answers one kind of attack:
 
-A first set to test:
+- **Evasion** beats an attack in a line and does nothing against one in place.
+- **A brace** beats an attack in place and is broken by one in a line.
 
-- **Press:** go after it.
-- **Hold:** stand your ground.
-- **Stay clear:** avoid contact and recover bravery.
-- **Bait:** provoke a reaction you are ready for.
+A **taunt** is support too. It does no damage: it decides who gets attacked next, and from where. Together with evasion it turns the strength of a charging beast against its own side.
 
-The right plan depends on the beast's personality *and* on the win condition.
+The weaknesses live in the actions, so any animal in the world can be built from them without special cases.
 
-**Repeating a plan makes it worse.** The wild beasts see it coming. Without this, one plan won almost everything in simulation.
+## Boosts
+
+Not built. Something you can use **once per event**, unlocked by a trigger that depends on the win condition, such as your first break. It helps against stronger and slightly unfair beasts. In simulation, one that lends your beasts a brace, a dodge, stronger hits or healing helped without deciding the fight, so they have to be bigger than that. Regular fights are tuned to about 65% wins without boosts to leave room for them.
 
 ## Fielding
 
-- Bring four beasts, field two at a time.
-- On [the map](map.md), you place them each round, so where they stand is part of the plan: a prairie dog in front of a charging bison wastes the charge.
-- After two rounds in a row, a beast rests for one. That is what makes all four matter.
+- Bring six beasts, field three at a time.
+- On [the map](map.md), you place them each round, so where they stand is half of the decision: a prairie dog in front of a charging bison wastes the charge.
+- After two rounds in a row, a beast rests for one. That is what makes all six matter. The cards show how many rounds each one has left.
 
 ## The risk: a game that plays itself
 
-If you pick a plan and only watch, it stops being yours. Things that can protect against that:
+If you place three beasts and only watch, it stops being yours. Without plans this matters more than before. Things that can protect against that:
 
 - Rounds are short, so the next decision is never far away.
 - The outcome is predictable to someone who knows the beasts. Surprises come from not knowing yet.
-- One interruption per round, to change the plan after a beat. To be tested.
+- Seeing more before you commit, such as a preview of what a guessed personality would do.
+- One boost per event.
 
 ## Traps
 

@@ -3,7 +3,7 @@
 import { CUES, QUIET } from './handlers.js';
 import { createTally } from './tally.js';
 
-// hud: { beat(n), bravery(pool, breaks), tell(event), broke(side) }. Plain functions, so they can be handed around.
+// hud: { beat(n), bravery(pool, breaks), might([yours, theirs]), tell(event), broke(side) }. Plain functions, so they can be handed around.
 // before: the bravery and breaks each side had when the round began
 export async function playback(world, hud, events, before) {
   const tally = createTally(world, hud, before);
@@ -30,7 +30,11 @@ export async function playback(world, hud, events, before) {
 }
 
 // An event nobody wrote a cue for is skipped, not fatal, so rules can grow before their cue exists.
-const cue = (world, hud, e, tally) => (CUES[e.type] || (() => world.clock.wait(200)))(world, e, hud, tally);
+async function cue(world, hud, e, tally) {
+  await (CUES[e.type] || (() => world.clock.wait(200)))(world, e, hud, tally);
+  if (e.worked !== undefined) world.get(e.key).worked = e.worked;      // how worked up it is now shows in its body
+  if (e.might) hud.might(e.might);
+}
 
 export function settle(world) {
   world.camera.relax();

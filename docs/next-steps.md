@@ -1,22 +1,30 @@
 # Next steps
 
-## Now: how a round is decided
+## Now: play with the new preparing step
 
-**The question: does the player know enough to place beasts with an idea in mind?**
+Placing now shows where your own beasts do well and how far they reach. You place all three again every round, over see-through marks of the last placement. Bellows and worked-up beasts show what they carry into the next round. ([What the map shows](rules.md#what-the-map-shows-while-placing))
 
-Measured by playing thousands of random situations, where the herd's behavior is known to the simulator but not to a player:
+The marked places, the reach, the charge lines and the buffs are approved. Still to find out by playing:
 
-- **Placement matters almost as much as the plan.** Changing only the place moves a round's result by about 6 bravery, and changing only the plan by about 6.5.
-- **Good placement does reduce the herd's actions.** Pressing from the best tenth of places, the herd attacks 2.4 times a round. From the worst tenth, 4.8. Your own hits go from 2.8 to 4.5.
-- **Starting lined up is worth a beat.** A restless bison that starts with a clear line charges on beat 1 and gets 2.5 charges instead of 1.7.
-- **Orange hexes only speak about beat 1.** Two beasts on them cost about 4 to 5 more bravery under Press, Hold or Bait. After that the herd has moved.
-- **The boulder is a switch.** Standing next to it makes a calm dominant bison attack 2 times a round instead of 0.6.
+- Is placing three beasts every round engaging, or a chore? With nothing to change, it is three taps.
+- How often does a person win? The simulated player doesn't use any of this, so its 65% says nothing about how much it helps.
 
-To decide:
+Possible next part, not decided: **the guess.** Once the player guesses that bison A is wary, the map shows how far a wary bison reaches. It works for wrong guesses too, so it never gives the answer away.
 
-1. **Preview the guess.** When the player guesses that bison A is wary, the board shows what a wary bison would do from there. It works for wrong guesses too, so it never gives the answer away, and a preview that fails is a clue.
-2. **Preview your own first beat,** as if the herd stood still.
-3. **Your own wary and dominant bison never use their signature.** Every plan makes them attack, brace or back away, so yours never bellow or horn, though the squad screen says the wary one bellows. Either a plan should allow it, or the text should change.
+Then, one at a time:
+
+1. **Wild prairie dogs and vultures.** The rules, movements and tests already cover them, so it is a line in `game/src/rules/areas.js`. The texts and the guesses still say "bison" for every wild beast.
+2. **More behaviors and actions,** then balance all of them together.
+3. **Boosts,** once per event. The rules now leave room for them: a regular fight without one is won about 65% of the time.
+
+Known problems, left for the balance step:
+
+- **Two restless bison and a dominant one are won only 23% of the time.** That could be the first "slightly unfair" fight that asks for a boost.
+- A restless bison with two wary ones ends in time running out more than half the time. Both of them heal and strengthen the herd.
+- The dominant bison is the weakest choice for a squad, at 55%.
+- The cheeky prairie dog spends more than half of each round travelling by burrow, looking for a place to taunt from. When its taunt is answered it works 95% of the time.
+- Wary, finisher and scavenger together never get anywhere.
+- The win rates come from a simulated player that sees how each of six options would end. How a person does is not measured yet.
 
 ## Also now: make the bison recognizable
 
@@ -41,24 +49,21 @@ The squad and the beasts on both sides feel fresh and distinctive. In simulation
 
 ## What the simulations say about the map
 
-- Each personality shows up clearly in how it moves: a restless bison runs about three times a round, a wary one mostly walks and backs away.
-- Squads with two prairie dogs are the weakest at breaking a herd, so they may need help or a better reason to exist.
-- Staying clear every round never wins a break fight, which is right for this goal. It needs testing in a survive fight.
+- Each personality shows up clearly in how it moves: a restless bison runs about three times a round, a wary one mostly follows it and bellows.
 
 ## After that
 
 1. Bring the survive fight to the map. A new goal goes in `game/src/rules/goals.js`.
-2. Add wild vultures and prairie dogs.
-3. Add the boss, once regular rounds feel right.
-4. Add catching and the journal.
-5. Bring back traps, then costs and balance.
+2. Add the boss, once regular rounds feel right.
+3. Add catching and the journal.
+4. Bring back traps, then costs.
 
 ## Open questions
 
-- Is picking a plan engaging enough, or does it need one whistle per round to call a beast back?
-- Is eight rounds the right limit for breaking three times? It was added so that slow, safe squads aren't the answer to everything.
+- Is placing three beasts engaging enough, or does it need one whistle per round to call a beast back?
+- Is eight rounds the right limit for breaking the herd four times? It was added so that slow, safe squads aren't the answer to everything.
 - What should using a beast cost, if anything?
-- What does the hunter do personally, besides choosing the squad and the plan?
-- How many beasts should you own, bring and field?
+- What does the hunter do personally, besides choosing the squad and placing it?
+- How many beasts should you own?
 - What happens when you lose a survive fight?
 - Does winning always allow the catch, or is there a last step?

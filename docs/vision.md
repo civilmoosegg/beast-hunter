@@ -17,7 +17,7 @@ Power comes from knowledge more than from bigger numbers.
 ## Pillars
 
 1. **Beasts have behaviors that change how a fight plays.** A behavior is a personality with its own habits, not a single move. Each species has two or three.
-2. **Beasts are never fully controlled.** They are beasts after all. You choose who comes and the plan, and it acts for itself, so it keeps its identity after the catch.
+2. **Beasts are never fully controlled.** They are beasts after all. You choose who comes and where it stands, and it acts for itself, so it keeps its identity after the catch.
 3. **The unknown must not exhaust.** Once you know a beast, its uncertainty clears fast and the fight gets short.
 4. **Each fight asks a question.** Its win condition is part of getting to know the enemy.
 

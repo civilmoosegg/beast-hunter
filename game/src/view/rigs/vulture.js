@@ -1,9 +1,13 @@
 import { TAU, mix } from '../../core/math.js';
 
 export const vulture = {
-  scale: 0.92, tall: 70, mouth: { x: 48, z: 52 },
+  scale: 0.92, tall: 70, mouth: { x: 48, z: 52 }, hold: { x: 2, y: 2 },
   rest: { x: 0, y: 0, pitch: 0, sq: 1, flap: 0.5, spread: 0, head: 0, neck: 0, legs: 1, lid: 0, jaw: 0 },
-  looks: { wild: { dark: '#2f2530', light: '#4a3a48', skin: '#dd3516', ruff: '#fff', beak: '#f3b62f' } },
+  looks: {
+    wild: { dark: '#2f2530', light: '#4a3a48', skin: '#dd3516', ruff: '#fff', beak: '#f3b62f' },
+    scavenger: { dark: '#5b3c29', light: '#80593d', skin: '#ea8a2f', ruff: '#f4e0bb', beak: '#3d2a20' },
+    thrower: { dark: '#efe4cd', light: '#cdbd9c', skin: '#f08a1d', ruff: '#fffaf0', beak: '#3a2a22', tips: '#2f2530' },      // tips: the ends of its wings, if they are another color
+  },
 
   draw(ctx, p, look) {
     const k = look.plain;
@@ -13,7 +17,7 @@ export const vulture = {
       for (const x of [-6, 6]) { ctx.beginPath(); ctx.moveTo(x - 2, -26); ctx.lineTo(x, -26 + 24 * p.legs); ctx.lineTo(x + 8, -26 + 25 * p.legs); ctx.stroke(); }
     }
     ctx.translate(0, -36); ctx.rotate(p.pitch);
-    if (p.spread > 0.4) this.wing(ctx, 8, p.flap * 0.92 + 0.06, p.spread, k || look.light);
+    if (p.spread > 0.4) this.wing(ctx, 8, p.flap * 0.92 + 0.06, p.spread, k || look.light, null, k || look.tips);
     ctx.fillStyle = look.dark;
     ctx.beginPath(); ctx.moveTo(-16, -6); ctx.lineTo(-58, 0); ctx.lineTo(-54, 6); ctx.lineTo(-60, 9); ctx.lineTo(-52, 13); ctx.lineTo(-14, 10); ctx.fill();
     ctx.beginPath(); ctx.ellipse(0, 0, 29, 15, 0.1, 0, TAU); ctx.fill();
@@ -28,12 +32,12 @@ export const vulture = {
     if (p.jaw > 0.05) { ctx.beginPath(); ctx.moveTo(9, 2 + 2 * p.jaw); ctx.lineTo(19, 5 + 8 * p.jaw); ctx.lineTo(7, 7 + 3 * p.jaw); ctx.fill(); }
     if (!k) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(5, -3, 3.3, 0, TAU); ctx.fill(); ctx.fillStyle = '#1a0c06'; ctx.beginPath(); ctx.arc(6, -3, 1.7, 0, TAU); ctx.fill(); }
     ctx.restore();
-    if (p.spread > 0.4) this.wing(ctx, 0, p.flap, p.spread, look.dark, k ? null : look.light);
-    else { ctx.fillStyle = k || look.light; ctx.beginPath(); ctx.moveTo(18, -9); ctx.quadraticCurveTo(-8, -22, -50, 4); ctx.quadraticCurveTo(-14, 16, 14, 7); ctx.fill(); }
+    if (p.spread > 0.4) this.wing(ctx, 0, p.flap, p.spread, look.dark, k ? null : look.light, k || look.tips);
+    else { ctx.fillStyle = k || look.light; ctx.beginPath(); ctx.moveTo(18, -9); ctx.quadraticCurveTo(-8, -22, -50, 4); ctx.quadraticCurveTo(-14, 16, 14, 7); ctx.fill(); if (!k && look.tips) { ctx.fillStyle = look.tips; ctx.beginPath(); ctx.moveTo(-19, -8); ctx.quadraticCurveTo(-34, -4, -54, 5); ctx.quadraticCurveTo(-34, 11, -20, 9); ctx.fill(); } }
   },
 
   // flap goes from -1 (down) to 1 (up)
-  wing(ctx, dx, flap, spread, color, edge) {
+  wing(ctx, dx, flap, spread, color, edge, tips) {
     const up = v => -v * flap * spread, back = mix(24, 0, spread);
     ctx.save(); ctx.translate(dx, -4);
     ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(15, 0);
@@ -41,6 +45,7 @@ export const vulture = {
     for (const [x, y] of [[-10, 74], [-20, 82], [-24, 64], [-36, 70], [-36, 50], [-48, 52], [-42, 32]]) ctx.lineTo(x - back, up(y) + 3);
     ctx.quadraticCurveTo(-36, up(12) + 4, -20, 6); ctx.closePath(); ctx.fill();
     if (edge) { ctx.fillStyle = edge; ctx.beginPath(); ctx.moveTo(14, 0); ctx.quadraticCurveTo(20 - back, up(44), -2 - back, up(80)); ctx.quadraticCurveTo(4 - back, up(38), -8, 3); ctx.fill(); }
+    if (tips) { ctx.fillStyle = tips; ctx.beginPath(); ctx.moveTo(8 - back, up(60)); ctx.lineTo(-2 - back, up(88)); for (const [x, y] of [[-10, 74], [-20, 82], [-24, 64], [-36, 70], [-36, 50], [-48, 52], [-42, 32]]) ctx.lineTo(x - back, up(y) + 3); ctx.quadraticCurveTo(-26 - back, up(44), 8 - back, up(60)); ctx.fill(); }
     ctx.restore();
   },
 };

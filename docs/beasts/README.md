@@ -6,7 +6,7 @@
 
 A behavior needs:
 
-- **Two or three habits**, written as "when this happens, it does that"
+- **Two or three habits**, written as "when this happens, it does that", made of the [shared actions](../combat.md#actions-and-their-weaknesses)
 - **A tell**, how you recognize it early
 - **An answer**, how you deal with it
 
@@ -21,7 +21,7 @@ A behavior is ready when a player can describe it in one sentence after one figh
 
 The second question should be answered within a round or two. Habits must be consistent: if a beast breaks its own rules at random, there is nothing to learn. Bosses may be the exception.
 
-A species can have several personalities, like the bison, or a single one, like the vulture.
+A species can have several personalities, like the bison, or a single one. Today every species has three.
 
 ## The squad
 
@@ -31,7 +31,7 @@ You see the goal, the terrain and the species before choosing. You don't see per
 
 ## Control
 
-You are the hunter. You choose **who comes, who they face, and the plan**. The beast acts for itself.
+You are the hunter. You choose **who comes and where they stand**. The beast acts for itself, exactly as it did in the wild.
 
 The predictability you exploited as its enemy becomes the reliability you count on as its owner. Full control would erase what made it itself, and no control would make it useless.
 
@@ -55,5 +55,4 @@ The predictability you exploited as its enemy becomes the reliability you count 
     - Tell:
     - Answer:
 
-    ## How plans meet behaviors
     ## On your side

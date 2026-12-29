@@ -12,29 +12,41 @@ What is settled, on one page. Details live in the linked documents. Anything can
 
 - **A behavior is a personality:** a set of consistent habits, not a single move. ([Beasts](beasts/README.md))
 - **Each individual animal has one personality for life,** wild or caught.
-- **Beasts are never fully controlled.** You choose who comes, where they stand and the plan. They act for themselves.
+- **Beasts are never fully controlled.** You choose who comes and where they stand. They act for themselves, and the same way as when they were wild.
 - **The unknown must not exhaust.** Which bison this is should be clear within a round or two.
 
 | Beast | In one line |
 |---|---|
-| [Restless bison](beasts/bison.md) | Runs and charges constantly, and kicks whoever stands in its way |
-| Wary bison | Dodges the first hit, keeps its distance, bellows for its partner, charges only once spooked |
-| Dominant bison | Horns the boulder to assert itself, then charges whoever fights the least |
-| [Vulture](beasts/vulture.md) | One dive, stronger the more bravery you are missing |
-| [Prairie dog](beasts/prairie-dog.md) | Evades, and lands many small hits |
+| [Restless bison](beasts/bison.md) | Runs and charges constantly |
+| Wary bison | Pure support: bellows to heal or strengthen its side, and braces |
+| Dominant bison | Works itself up, then strikes in place at whoever fights the least |
+| [Finisher vulture](beasts/vulture.md) | Dives only if that breaks the other side |
+| Scavenger vulture | Hovers low and adds a hit whenever something near it is hurt |
+| Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later |
+| [Nimble prairie dog](beasts/prairie-dog.md) | Evades, and lands many small hits |
+| Territorial prairie dog | Guards the burrows and bites whoever stands next to one |
+| Cheeky prairie dog | Taunts beasts that charge, so they run into things and into each other |
 
 ## Combat
 
 - **Bravery is the only resource.** No HP, MP, items or cooldowns. At zero, that side breaks. ([Combat](combat.md))
 - **Beasts move on a [hex map](map.md)** and act for five beats a round.
-- **You pick plans, not actions:** press, hold, stay clear or bait.
-- **Repeating a plan backfires.**
-- **Squad:** own many, bring four, field two. Two rounds in a row means one round of rest. Choosing the squad is part of the fun.
+- **No plans.** Beasts follow their own habits, on your side too. Orders made them all act alike.
+- **Weaknesses belong to actions, not to species.** An attack in a line misses evasion and breaks a brace. An attack in place always hits, and a brace stops it. This has to work for animals from anywhere in the world.
+- **A charge needs a run-up.** Without it, attacks in a line beat everything.
+- **Boosts come back later** as something you can use once per event, unlocked by the win condition, to face stronger and slightly unfair beasts.
+- **A regular fight without boosts should be won about 65% of the time,** so that a boost is decisive and not an afterthought. The herd has more bravery, a fourth break and harder hits for that.
+- **You place your beasts again every round,** over see-through marks of the last placement. Where they stand is a choice each time, not something left over.
+- **The map shows only what is certain about your own beasts:** the places that suit them, how far they reach and the lines they can charge along. Never a prediction. An arrow for the first move was tried, and it distracted more than it helped because the herd could change it.
+- **What lasts into the next round is shown:** bellows by each side's bar, and working up on your own beasts. A wild beast shows it only with its body, because a mark would name the dominant one.
+- **Balance between beasts waits** until there are more behaviors and actions.
+- **Three against three.** Beasts that support, guard or combine need others around them.
+- **Squad:** own many, bring six, field three. Two rounds in a row means one round of rest, and each card shows how many rounds a beast has left. Choosing the squad is part of the fun.
 
 ## Win conditions
 
 - **They come from the beast's temperament, and each area has its own.** ([Win conditions](win-conditions.md))
-- **Per area:** 60% break three times, 30% the area's own condition, 10% boss.
+- **Per area:** 60% break the herd, 30% the area's own condition, 10% boss.
 - **The plains come first:** bison, and survive eight rounds. ([The plains](areas/plains.md))
 
 ## Building it
@@ -44,7 +56,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **Rules decide, everything else performs.** The rules send events and nothing flows back.
 - **Flat, cut-out art.** It started as a placeholder and it stays. A more expensive style can be decided later.
 - **Phones count too.** It is a strategy game, so tapping should be enough. Screens have to work upright and sideways.
-- **The pace is right:** a round of about 15 seconds, like a fast auto-battler where you choose the troops and the strategy, and nothing is random.
+- **The pace is right:** like a fast auto-battler where you choose the troops and the strategy, and nothing is random. A round takes about 25 seconds, and up to 10 seconds a beat would still be fine.
 - **Bravery is shown where it is won or lost,** on a dial over the beast, so nobody has to look away from the fight. The bars on top stay.
 
 ## Working assumptions
@@ -52,6 +64,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 Used in the game, and not yet confirmed by play:
 
 - Being broken three times is how you lose.
+- Four breaks for the herd, and three for you.
 - Break fights have a limit of eight rounds.
 - Every hit that lands wins its side a little bravery.
 - You catch the individual you met, with the personality it showed.
@@ -60,7 +73,7 @@ Used in the game, and not yet confirmed by play:
 ## Not decided
 
 - The final engine and platform. The browser version is for feedback, not a commitment.
-- How much the player gets to know before a round about who will move and who will attack.
+- Whether guessing a wild bison's personality should also show how far that kind reaches.
 - What using a beast costs, if anything.
 - Whether you get one whistle per round to call a beast back.
 - How catching, the journal and traps work in detail.

@@ -3,23 +3,34 @@
 import { restless } from './habits/restless.js';
 import { wary } from './habits/wary.js';
 import { dominant } from './habits/dominant.js';
-import { vulture } from './habits/vulture.js';
-import { dog } from './habits/dog.js';
+import { finisher } from './habits/finisher.js';
+import { scavenger } from './habits/scavenger.js';
+import { nimble } from './habits/nimble.js';
+import { territorial } from './habits/territorial.js';
+import { cheeky } from './habits/cheeky.js';
+import { thrower } from './habits/thrower.js';
 
-// order: who acts first in a beat   dodges: slips the first hit each round   stubborn: ignores Hold and the wait in Bait
-// flies: out of reach               frail: takes more damage                 burrows: escapes through burrows
-// back: hexes it can retreat        pierces: its charge ignores guards and natural dodges
+// order: who acts first in a beat                            charges: attacks in a line along the ground, so it can be taunted into things
+// evades: slips the first attack in a line each round        braces: stops attacks in place, until a line breaks it
+// flies: starts the round out of reach                       burrows: escapes through burrows
+// hovers: moves over everything, but within reach            snatches: adds a hit whenever something near it is hurt
+// frail: takes more damage                                   supports: never attacks first
 export const KINDS = {
-  restless: { species: 'bison', order: 0, back: 3, stubborn: true, habit: restless },
-  dominant: { species: 'bison', order: 1, back: 2, pierces: true, habit: dominant },
-  wary: { species: 'bison', order: 2, back: 2, dodges: true, habit: wary },
-  dog: { species: 'dog', order: 3, back: 2, dodges: true, frail: true, burrows: true, habit: dog },
-  vulture: { species: 'vulture', order: 4, back: 2, flies: true, stubborn: true, habit: vulture },
+  restless: { species: 'bison', order: 0, charges: true, habit: restless },
+  dominant: { species: 'bison', order: 1, habit: dominant },
+  wary: { species: 'bison', order: 2, braces: true, supports: true, habit: wary },
+  nimble: { species: 'dog', order: 3, evades: true, burrows: true, frail: true, habit: nimble },
+  territorial: { species: 'dog', order: 4, frail: true, habit: territorial },
+  cheeky: { species: 'dog', order: 5, evades: true, frail: true, supports: true, habit: cheeky },
+  finisher: { species: 'vulture', order: 6, flies: true, habit: finisher },
+  scavenger: { species: 'vulture', order: 7, hovers: true, snatches: true, supports: true, habit: scavenger },
+  thrower: { species: 'vulture', order: 8, habit: thrower },
 };
 
 // The beasts you own.
 export const ROSTER = [
   { id: 'r', kind: 'restless' }, { id: 'w', kind: 'wary' }, { id: 'd', kind: 'dominant' },
-  { id: 'v', kind: 'vulture' }, { id: 'p1', kind: 'dog' }, { id: 'p2', kind: 'dog' },
+  { id: 'v', kind: 'finisher' }, { id: 's', kind: 'scavenger' }, { id: 't', kind: 'thrower' },
+  { id: 'p1', kind: 'nimble' }, { id: 'p2', kind: 'territorial' }, { id: 'p3', kind: 'cheeky' },
 ];
 export const kindOf = id => ROSTER.find(b => b.id === id).kind;
