@@ -179,7 +179,7 @@ By beast, wins with it in the squad go from 58% (territorial) and 59% (dominant)
 
 The same habits and the same rounds of five beats, in an open field: 20 by 20, 27 beasts in four groups, and nobody can win. `game/src/rules/field.js` decides it, and [The wild area](wild-area.md) says what the player does there.
 
-- Each round, 10% of them act, and also the one being observed and the three closest to it from other groups. One of those three attacks from up close and has eyes for nobody else, unless the observed one is a bird. While the player bets, so do the four of that species closest to the middle of the window.
+- Each round, 10% of them act, and also the one being observed and the three closest to it from other groups. One of those three attacks from up close and has eyes for nobody else, unless the observed one is a bird. From the moment one is identified until the bet is over, so does everybody of its species.
 - The rest are idle, and choose what to do with the same chances whatever they are: eat for 3 to 7 beats, stepping 22% of the time, sleep for 6 to 13, stand for 2 to 4, or wander for 3 to 6. Prairie dogs can also go to a burrow within 4 hexes and stay 4 to 8. Vultures land first, and take a beat to go up again.
 - Nobody chooses one that sleeps or is in a burrow. Whoever is hurt wakes up and stands for 3 beats.
 - Every 30 beats, 30% of them leave, one every two beats, and for each one another comes in from the left, the right or the bottom. Those that never leave are in [The wild area](wild-area.md#the-place).

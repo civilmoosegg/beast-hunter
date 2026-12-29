@@ -67,9 +67,10 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     const key = going.find(k => { const h = journal.who(k); return h && field.has(k) && !stays(h) && !field.out(k); });
     if (key) { going = going.filter(k => k !== key); expel([key], true); }
   }
-  // Those it could be alike, close to where the player is looking. While the player bets they are up to something, so there is something to compare
+  // Those that look like it, and nothing is certain about yet: a token can go on them
   const looks = () => { const { species } = KINDS[kindOf(found)]; return [...world.actors.values()].filter(a => a.key !== found && !a.sure && field.has(a.key) && KINDS[a.kind].species === species); };
-  const alike = () => { const c = middle(true); return looks().sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)).slice(0, 4).map(a => a.key); };
+  // From the moment one is identified until the bet is over, nobody of its species is idle, whatever it is. One that sleeps can't be compared with anything
+  const alike = () => { const { species } = KINDS[kindOf(found)]; return field.here.filter(h => KINDS[h.kind].species === species).map(h => h.key); };
   // An arrow says where somebody comes in, from before it does until it is there
   function announce(pos) {
     const to = world.spot(pos), from = outside(world, to), far = Math.hypot(to.x - from.x, to.y - from.y), life = COMES.lead + COMES.walk + 500;
@@ -82,13 +83,13 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   }
 
   // --- time goes by ---
-  // whoever is closest to the middle of the window, or where that is
-  const middle = where => { const { view } = camera, c = camera.toWorld(view.w / 2, view.top + (view.h - view.top - view.bottom) / 2); return where ? c : [...world.actors.values()].sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]?.key; };
+  // whoever is closest to the middle of the window
+  const middle = () => { const { view } = camera, c = camera.toWorld(view.w / 2, view.top + (view.h - view.top - view.bottom) / 2); return [...world.actors.values()].sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]?.key; };
   async function live(mine) {
     let before = null;
     while (mine === turn) {
       if (mode === 'judge') { await clock.wait(40); continue; }
-      drift(); const come = arrivals(), events = [...extra.splice(0), ...come, ...field.step(subject(), ...(mode === 'bet' ? alike() : []))];
+      drift(); const come = arrivals(), events = [...extra.splice(0), ...come, ...field.step(subject(), ...(found ? alike() : []))];
       const now = roam.play(events, began);
       await Promise.all([before, clock.wait(BEAT), Promise.race([now, clock.wait(LONG)])]); before = now;
       for (const a of world.actors.values()) if (field.has(a.key) && roam.free(a.key)) { a.raging = field.raging(a.key); a.tazed = field.out(a.key); a.state = field.stance(a.key); }

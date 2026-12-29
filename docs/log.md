@@ -315,3 +315,8 @@ Newest at the bottom.
 
 - Now a place has one beast, in the air or not. A charge still goes under birds, because if they stopped it, or it stopped short of them, they would be a shield nobody can touch. If it ends below one, the bird flaps aside.
 - Regular fights stay the same, 63% against 64%.
+
+**66. Nobody sleeps through a bet.** The last step of the wild area dragged: only the four closest of the species were up to something, and one that sleeps can't be told from another. Now all of the species wake up when one of them is identified, whatever they are.
+
+- Until every one of them has shown something of its own it takes from 2 to 4 beats. It took from 31 to more than 40, over a minute.
+- The other two species stay as idle as before, so it isn't the battle it was at the beginning.

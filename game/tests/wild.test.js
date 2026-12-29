@@ -182,6 +182,17 @@ test('the tokens go from the name of the step to the panel, and then a ring says
   v.wild.leave(); assert.equal(v.wild.signals.spots, null); assert.equal(v.told.filter(x => x[0] === 'deal').length, 1);
 });
 
+test('while the player bets nobody of that species is idle, whatever it is, so all of them soon show something', async () => {
+  for (const [kind, seed] of [['restless', 3], ['scavenger', 6], ['cheeky', 8]]) {
+    const v = visit({ seed }), one = v.here(kind)[0].key, { species } = KINDS[kind], { field } = v.wild, like = h => KINDS[h.kind].species === species, idle = l => l.filter(h => field.idle(h.key)).length;
+    await v.go(one); await v.live(400000, () => v.wild.state.step === 2, v.hold(one)); assert.ok(idle(v.here().filter(like)) > 2, 'they were awake before');
+    await v.identify(one); await v.live(9000);      // the name of the step, and two beats
+    assert.equal(idle(v.here().filter(like)), 0, 'somebody still sleeps'); for (const h of v.here().filter(like)) assert.ok(!['asleep', 'graze', 'calm'].includes(field.stance(h.key)) && !field.under(h.key));
+    const rest = v.here().filter(h => !like(h)); assert.ok(idle(rest) > rest.length / 2, 'the other species woke up too');
+    v.wild.leave();
+  }
+});
+
 test('the answers come at once, wherever everybody is, and then whatever they were doing goes on', async () => {
   for (const [seed, wait] of [[21, 300], [22, 900], [23, 1500]]) {
     const v = visit({ seed }), one = v.here('dominant')[0].key; await v.identify(one);

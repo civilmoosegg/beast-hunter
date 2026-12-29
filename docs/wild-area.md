@@ -22,7 +22,7 @@ Time never stops, except for the drumroll at the end.
 
 **Most of them are idle.** One in ten is up to something at any moment, with the same habits as in a fight. The rest eat, sleep, stand and look around, or wander. Prairie dogs also go down a burrow and look out of it, and vultures come down to the ground. All of that looks the same for a whole species, so it says nothing about any of them. Nobody attacks one that sleeps or that is in a burrow.
 
-**The one you are observing is always awake, and so are the three enemies closest to it.** One of them attacks from up close and only goes for the one you observe, or there would be nothing to answer, to stop or to dodge. While you bet, the ones of that species close to where you look are up to something too, so there is something to compare.
+**The one you are observing is always awake, and so are the three enemies closest to it.** One of them attacks from up close and only goes for the one you observe, or there would be nothing to answer, to stop or to dodge. While you bet, all of that species are awake too, whatever they are, so there is something to compare right away.
 
 **They come and go.** Every 30 beats, a little over a minute, 30% of them stroll off one by one, and others of any species and personality come in. These never leave:
 
