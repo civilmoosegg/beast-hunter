@@ -373,3 +373,8 @@ Newest at the bottom.
 - It replaces the rule that hard, easy and slow herds never come up at random. All seven come up now, and an unknown herd goes from 63% to 49% won.
 - The averages the beasts are balanced with still count only the fair herds, so they can be compared with the older ones.
 - What it frees: changes of any size in a random battle, and no more beasts changed to rescue one herd.
+
+**73. Each step of a fight says its name.** Everybody who tried it agreed: the game doesn't say enough about what comes next. The designer thought of the big "Main phase 1" of a card game, and it was tried as a mockup before touching the game.
+
+- It starts with the goal: a small scene in which the herd's bravery runs out, a big hit takes a dot, and the herd runs away.
+- "Placement", a bell and "Fight!", and "Your turn" cross the screen, each in its own colors.

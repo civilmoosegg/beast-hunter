@@ -107,6 +107,8 @@ export const USE = {
   pull: 'Arrastrar: elige una de tus bestias y luego a dónde, atrás o adelante. Desde entonces avanza un paso más. Una vez por combate.',
   haul: 'Levantar: elige un árbol o la roca, y luego a dónde. Ahí se queda. Una vez por combate.',
 };
+// el nombre de cada paso de un combate cuando empieza, y qué hacer, solo la primera vez
+export const STEP = { place: 'Colocación', tap: 'Toca para colocar', fight: '¡A luchar!', turn: 'Tu turno', pick: 'Elige una' };
 export const VISIT = 'La ronda se detiene. Cambia los nombres si quieres, y usa una herramienta o sigue.';
 export const SPEED = { slow: 'Lenta', normal: 'Normal', fast: 'Rápida' };
 export const MUTE = { on: 'Con sonido', off: 'Sin sonido' };

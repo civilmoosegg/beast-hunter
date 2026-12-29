@@ -13,6 +13,7 @@ import { createDemo } from './demo.js';
 import { use, language, preferred } from './text/index.js';
 import { dress } from './ui/page.js';
 import { createHud } from './ui/hud.js';
+import { createSteps } from './ui/steps.js';
 import { createMenu } from './ui/menu.js';
 import { createSetup } from './ui/setup.js';
 import { createPortraits } from './ui/portrait.js';
@@ -23,7 +24,7 @@ const $ = id => document.getElementById(id), canvas = $('stage');
 const settings = createSettings(), clock = new Clock(), sound = createMixer(settings);
 const world = createWorld({ clock, sound, settings }), stage = createStage(canvas, world), portraits = createPortraits(settings);
 const demos = { setup: createDemo($('demo')), hint: createDemo($('hint')) };       // what a beast does, while choosing the squad and with it in hand
-const fight = createFight({ world, stage, sound, settings });
+const steps = createSteps({ sound, portraits, calm: settings.calm }), fight = createFight({ world, stage, sound, settings, steps });
 
 // The wild area is another map, with its own clock and its own canvas. It isn't made until somebody goes there
 const journal = createJournal(), owns = kind => settings.get('all') || journal.has(kind);
@@ -62,6 +63,7 @@ canvas.onclick = e => { stage.tap(e); fight.choose(stage.pick(e).hex); };
 canvas.onkeydown = e => { if (fight.steer(e.key)) e.preventDefault(); };
 addEventListener('keydown', e => {
   if (e.target.matches?.('input') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (steps.covers && ['Enter', ' ', 'Escape'].includes(e.key)) { steps.skip(); e.preventDefault(); return; }
   if (e.key === 'm' || e.key === 'M') settings.set('muted', !settings.get('muted'));
   if ((e.key === 'r' || e.key === 'R') && fight.state) fight.begin();
 });
@@ -81,4 +83,4 @@ requestAnimationFrame(function frame(now) {
 });
 
 // for poking around in the browser console
-globalThis.game = { frames: 0, world, stage, fight, settings, sound, clock, demos, speak, language, journal, panel, portraits, open, roam, home, get wild() { return wild; } };
+globalThis.game = { frames: 0, world, stage, fight, steps, settings, sound, clock, demos, speak, language, journal, panel, portraits, open, roam, home, get wild() { return wild; } };

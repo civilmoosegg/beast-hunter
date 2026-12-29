@@ -9,9 +9,11 @@
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
 // It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
 import { createDemo } from '../src/demo.js';
+import { text } from '../src/text/index.js';
 import { KINDS, LEVELS, OFFERED, TOOLS, TRAITS, TUNE, aims, says, usable } from '../src/rules/index.js';
 
-const { world, fight, clock, speak, language } = globalThis.game, $ = id => document.getElementById(id);
+const { world, fight, steps, clock, speak, language } = globalThis.game, $ = id => document.getElementById(id);
+steps.off = true;      // the names of the steps take real time, and here nobody reads them
 const pickOne = l => l[Math.floor(Math.random() * l.length)];
 const count = s => (s.match(/[\p{L}\p{N}+−]+/gu) || []).length;
 
@@ -160,7 +162,7 @@ export function fits() {
   const out = [], box = e => e.getBoundingClientRect(), name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = innerWidth, H = innerHeight;
   const over = $('options'), o = box(over);
   if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
-  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,#watch,#step div,#menu h1,#doors button,#roster button')].filter(seen);
+  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,#watch,#step div,#band div,#aim,#menu h1,#doors button,#roster button')].filter(seen);
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
     if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || a.id === 'end' || b.id === 'end') return;      // tabs that hang from a bar, and the result on top of everything
@@ -171,7 +173,7 @@ export function fits() {
     if (e.innerText?.trim() && parseFloat(getComputedStyle(e).fontSize) < 11) out.push(`"${e.innerText.slice(0, 24)}" is smaller than 11 px`);
   }
   if (Math.min(W, H) < 600) for (const e of [...document.querySelectorAll('button,summary')].filter(seen)) if (Math.min(box(e).height, box(e).width) < 40) out.push(`${name(e)} is a small target: ${Math.round(box(e).width)} by ${Math.round(box(e).height)}`);
-  if (!$('hud').hidden && $('end').hidden) {
+  if (!$('hud').hidden && $('end').hidden && $('goal').hidden && $('band').hidden) {
     const at = [...Array(world.map.cells).keys()].map(p => { const s = world.spot(p); return world.camera.toScreen(s.x, s.y); }), under = at.filter(p => p.x < 0 || p.x > W || p.y < 0 || p.y > H || panels.some(e => { const b = box(e); return p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom; })).length;
     if (under) out.push(`${under} hexes are covered or off the screen`);
     const wide = Math.abs(world.camera.toScreen(world.spot(1).x, 0).x - world.camera.toScreen(world.spot(0).x, 0).x);
@@ -191,7 +193,11 @@ export async function look(id = language()) {
   const { roam, home, open, panel } = globalThis.game; speak(id); home(); await run(100); note('the main menu');
   open('squad'); await run(100); note('choosing the squad');
   $('gear').click(); note('settings'); $('gear').click();
-  await start(['restless', 'wary', 'dominant']); note('placing, nothing in hand');
+  // what announces each step, held still when it has just arrived
+  const still = k => { for (const e of [$('goal'), $('band')]) for (const a of e.getAnimations({ subtree: true })) { a.pause(); a.currentTime = 1000; } note(k); steps.skip(); }, name = STEP => ({ place: [STEP.place, STEP.tap], fight: [STEP.fight], turn: [STEP.turn, STEP.pick] });
+  await start(['restless', 'wary', 'dominant']); steps.off = false; steps.goal(); still('the goal');
+  for (const [k, [title, sub]] of Object.entries(name(text.STEP))) { steps.band(k, { title, sub, ms: 3000 }); still('the name of a step: ' + k); }
+  steps.off = true; note('placing, nothing in hand');
   fight.pick('d'); fight.choose(hex(3, 3)); await run(300); note('placing, a beast in hand');
   fight.pick('p2'); fight.choose(hex(1, 2)); fight.pick('r'); fight.choose(hex(2, 4));
   out['one round'] = await heard(async () => {

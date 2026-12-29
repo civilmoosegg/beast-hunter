@@ -7,7 +7,7 @@ import { text, letter } from './text/index.js';
 
 const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'counter', 'bellow', 'horn', 'chatter', 'enrage', 'scan', 'taze', 'pull', 'haul']);   // worth a line in the recap
 
-export function createFight({ world, stage, sound, settings, area = 'plains' }) {
+export function createFight({ world, stage, sound, settings, steps, area = 'plains' }) {
   const map = mapOf(area), { board } = stage;
   let hud, st = null, busy = false, turn = 0, grazing = 0;
 
@@ -68,6 +68,13 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     refresh(); graze();
     if (joined.length) hud.message(text.JOINS);
     const all = learned(st.fight); if (all.length > st.tricks) { st.tricks = all.length; rehearse(all.at(-1)); }
+    announce();
+  }
+  // The goal when the fight begins, and the name of the step in every round. What to do goes under it only the first time.
+  async function announce() {
+    const me = turn, first = st.fight.round === 1;
+    if (first) { await steps.goal(); if (me !== turn) return; }
+    steps.band('place', { title: text.STEP.place, sub: first ? text.STEP.tap : '', ms: first ? 1900 : 1200, sound: 'whoosh' });
   }
   // Another one comes in from outside the map.
   function joins(w) {
@@ -159,13 +166,14 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     if (visiting()) return decide(null);
     if (!planning() || !ready()) return;
     const me = ++turn, mine = st.mine.map(m => ({ ...m })), had = s => ({ pool: [...s.pool], breaks: [...s.breaks] }), go = () => { world.clock.speed = SPEEDS[settings.get('speed')]; hud.hidePlan(); hud.message(''); refresh(); };
-    sound.play('plan'); busy = true;
+    busy = true;
     st.before = st.mine.map(m => ({ ...m }));
     world.visitor.go(); go();
     await Promise.all(st.walks.values());      // whoever was on its way gets there first
     if (me !== turn) return;
     lineUp(world, st.fight.names);
-    await world.clock.wait(1000);      // enough to read the numbers
+    await steps.band('fight', { title: text.STEP.fight, ms: 1050, sound: 'bell' });
+    if (me !== turn) return;
     // up to where it stops, which is the same whatever the player does then
     const { events: first, s } = opening(st.fight, mine), stops = !!s.now;
     await playback(world, hud, first, had(st.fight), { more: stops });
@@ -184,6 +192,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   const wildAt = hex => now().now.findIndex(u => u.side === 1 && u.pos === hex) - st.mine.length;
   function visit(s) {
     world.clock.speed = 1; world.visitor.come(true); sound.play('arrive');
+    steps.band('turn', { title: text.STEP.turn, sub: st.met ? '' : text.STEP.pick, ms: st.met ? 1200 : 1800, sound: 'turn' }); st.met = true;
     return new Promise(done => { st.visit = { s, act: null, done }; label(); refresh(); });
   }
   function decide(act) {
@@ -208,7 +217,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     set hud(h) { hud = h; },
     get state() { return st; },
     start({ herd, squad, level = 'regular' }) {
-      turn++; busy = false; world.clear();
+      turn++; busy = false; steps.skip(); world.clear();
       const wild = herd ? shuffle(herd) : anyHerd(), spare = LEVELS[level].joins ? any(AREAS[area].wild) : null;
       // mine: where the player has placed beasts this round. before: where they were placed last round
       st = { chosen: { herd, squad, level }, squad, fight: newFight(wild, squad, { area, level, spare, shifts: any(deals(spare ? [...wild, spare] : wild)) }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] }; hud.bet.close();
@@ -217,7 +226,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
       plan();
     },
     again() { fight.start(st.chosen); },
-    leave() { turn++; busy = false; st = null; world.clear(); board.danger = board.outlook = board.selected = board.aims = board.lift = null; board.held = null; hud.bet.close(); hud.show(false); },
+    leave() { turn++; busy = false; steps.skip(); st = null; world.clear(); board.danger = board.outlook = board.selected = board.aims = board.lift = null; board.held = null; hud.bet.close(); hud.show(false); },
     begin,
     // a card was tapped: takes that beast in hand, or puts it back if it already was
     pick(id) {

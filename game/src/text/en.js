@@ -113,6 +113,8 @@ export const USE = {
   pull: 'Pull: choose one of your beasts, and then where to, back or forward. From then on it goes one step more. Once a fight.',
   haul: 'Lift: choose a tree or the boulder, and then where to. It stays there. Once a fight.',
 };
+// the name of each step of a fight as it begins, and what to do, only the first time
+export const STEP = { place: 'Placement', tap: 'Tap to place', fight: 'Fight!', turn: 'Your turn', pick: 'Pick one' };
 export const VISIT = 'The round stops. Change the names if you want, and use one tool or go on.';
 export const SPEED = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
 export const MUTE = { on: 'Sound on', off: 'Sound off' };

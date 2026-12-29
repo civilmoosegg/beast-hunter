@@ -26,8 +26,8 @@ export function createPortraits(settings) {
     surround(ctx, a, trait, t, false); a.drawShadow(ctx); a.draw(ctx); surround(ctx, a, trait, t, true);
   };
   return {
-    // Draws one of the things a kind does, over and over. It has been seen doing it, so it moves like itself, but in the coat all wild ones share
-    act(canvas, kind, trait) { list.set(canvas, { a: new Actor({ key: kind, kind, side: 1 }), trait, t: 0, body: bodyOf(kind, true) }); },
+    // Draws one of the things a kind does, over and over. It has been seen doing it, so it moves like itself, but in the coat all wild ones share. mine: in its own
+    act(canvas, kind, trait, { mine = false } = {}) { list.set(canvas, { a: new Actor({ key: kind, kind, side: mine ? 0 : 1 }), trait, t: 0, body: bodyOf(kind, true) }); },
     // Draws `kind` into a canvas until the canvas leaves the page. wild: one of the herd, in the coat they all share
     show(canvas, kind, { zoom = 1, asleep = false, wild = false } = {}) {
       const a = new Actor({ key: kind, kind, side: wild ? 1 : 0 });

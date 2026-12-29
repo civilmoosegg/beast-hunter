@@ -114,6 +114,24 @@ button:disabled{cursor:default}
 #end ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}#end li{position:relative;background:#fff;border-radius:12px;padding:4px 4px 8px;display:grid;justify-items:center;font-weight:800;line-height:1.2;border:4px solid #fff}#end li canvas{width:100%;max-width:104px;height:76px}#end li>b{position:absolute;left:8px;top:3px;font:400 19px/1.3 var(--head);color:#a92409}
 #end li .icon{position:absolute;right:5px;top:5px}#end .right{border-color:#127a72}#end .right .icon{color:#127a72}#end .sure{border-color:var(--violet)}#end .sure .icon{color:var(--glow);background:var(--deep);border-radius:50%;padding:3px;width:26px;height:26px}#end .wrong{border-color:#2a150b40}#end .wrong .icon{color:#a92409}
 
+/* a step of the fight begins. The same band as in the wild area, in the colors of whose step it is: earth while you place, red for the bell, and the ship's when it is you in person */
+#band{--in:.42s;--out:.3s;--back:var(--ink);--line:var(--gold);--soft:var(--gold);--under:#2a150b80;position:absolute;z-index:5;left:-16vw;right:-16vw;top:46%;translate:0 -50%;pointer-events:auto;padding:15px 12px 19px;color:#fff;background:linear-gradient(100deg,#fff0 42%,color-mix(in srgb,var(--line) 45%,#0000) 49%,#ffffff8c 50%,color-mix(in srgb,var(--line) 45%,#0000) 51%,#fff0 58%) 130% 0/260% 100% no-repeat var(--back);box-shadow:inset 0 5px 0 var(--line),inset 0 -5px 0 var(--line),0 12px 30px var(--under);transform:skewX(-12deg);animation:fly var(--in) cubic-bezier(.3,.55,.45,1),away var(--out) calc(var(--ms) - var(--out)) cubic-bezier(.6,0,.9,.5) forwards,gleam .7s .36s ease-out backwards}
+#band div{display:grid;justify-items:center;gap:8px;width:max-content;max-width:100vw;margin:auto;white-space:nowrap;transform:skewX(12deg);animation:lag .6s cubic-bezier(.2,.6,.3,1)}#band b{font:400 min(11.5vw,76px,17vh)/1 var(--head);text-transform:uppercase}#band span{font:400 min(5.2vw,25px)/1 var(--head);color:var(--soft)}
+#band.fight{--back:var(--hot);--line:#fff}#band.fight b{animation:toll .5s .1s}#band.turn{--back:var(--deep);--line:var(--glow);--soft:var(--glow);--under:#22124f99}
+@keyframes toll{20%{rotate:-3deg;scale:1.12}40%{rotate:2.5deg}60%{rotate:-2deg}80%{rotate:1deg}}
+
+/* the goal, before the first round */
+#goal{position:absolute;inset:0;z-index:6;pointer-events:auto;display:grid;place-items:center;background:#2a150bd1;animation:shade .2s;transition:background .4s}#goal.goes{background:#2a150b00}@keyframes shade{from{opacity:0}}
+#aim{width:min(620px,calc(100vw - 28px));display:grid;justify-items:center}
+#aim h2{font-size:min(10.5vw,64px);line-height:1;color:var(--cream);text-align:center;text-shadow:0 5px 0 #000,0 10px 20px #0008;animation:slam .4s cubic-bezier(.2,1.5,.4,1) backwards;transition:opacity .2s}@keyframes slam{from{transform:scale(2.2);opacity:0}}
+#arena{position:relative;width:100%;height:min(30vw,150px);margin-top:18px;transition:opacity .15s}.goes #aim h2,.goes #arena{opacity:0}
+#arena canvas{position:absolute;bottom:-12px;width:min(33vw,170px);height:min(25vw,128px)}#arena .herd canvas:nth-child(1){right:22%}#arena .herd canvas:nth-child(2){right:9%;bottom:4px}#arena .herd canvas:nth-child(3){right:-4%}
+#arena .runner{left:-60vw}#arena .runs{left:36%;transition:left .33s cubic-bezier(.5,0,.9,.7)}
+.flees{animation:flee .95s cubic-bezier(.4,-.4,.8,.6) forwards}@keyframes flee{25%{transform:translate(6px,-26px) rotate(9deg)}45%{transform:translate(14px,0)}100%{transform:translate(75vw,-10px) rotate(4deg);opacity:.9}}
+#aim .side{width:100%;border-radius:18px;padding:13px 20px 17px;box-shadow:0 0 0 5px var(--cream)}#aim .who{font-size:19px}#aim .num{font-size:42px;transform-origin:0 50%}#aim .bar{height:22px;border-radius:11px;margin-top:9px}#aim .bar i{border-radius:11px}
+#aim .pips{gap:9px}#aim .pips i{width:27px;height:27px}#aim .pips .now{background:none;box-shadow:inset 0 0 0 4px #ffffff59;animation:popped .5s ease-out}@keyframes popped{0%{transform:none;box-shadow:inset 0 0 0 20px #fff}35%{transform:scale(2);box-shadow:inset 0 0 0 20px #fff}}
+.broke #aim .side{animation:struck .3s}@keyframes struck{0%{background:#fff}}
+
 /* choosing the squad: the stage on one side, the beasts on the other */
 /* the first screen: two ways to go, each with its picture. The wild area is the ship's */
 #menu{position:fixed;inset:0;overflow:auto;padding:16px;display:grid;justify-items:center;align-content:safe center}
@@ -194,6 +212,7 @@ button:disabled{cursor:default}
 @media(max-width:760px){#nine{top:62px;gap:3px;padding:4px 7px}#nine i{width:30px;height:30px}#nine i:nth-child(3n+4){margin-left:6px}#nine .icon{width:18px;height:18px}
 #watch:is(.won,.known) #who{flex-wrap:wrap;gap:4px 10px}#who em{font-size:26px}#watch{padding:10px;gap:8px 9px;bottom:8px;border-radius:22px}#ask{font-size:17px;flex-wrap:wrap;justify-content:center;gap:6px 9px;width:max-content;max-width:calc(100vw - 24px)}#ask span{flex-basis:100%;text-align:center}#cards{gap:6px}#cards li{height:80px}#cards b{font-size:12.5px}#zap{width:62px;height:62px}#zap .icon{width:32px;height:32px}
 #watch.named,#watch.bet,#watch.judge{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"who cards cards" "chips chips zap" "reveal reveal reveal"}#who{min-width:84px}#who canvas{width:80px;height:56px}#who b{font-size:15px}#reveal{width:100%;min-height:46px}#watch:is(.bet,.judge) #zap{width:50px;height:50px}#watch:is(.bet,.judge,.named) #cards li{height:76px}}
+@media(max-width:760px){#aim .num{font-size:32px}#aim .pips i{width:21px;height:21px}}
 @media(max-width:380px){.side{column-gap:4px;padding-inline:7px}.side .pips{gap:2px}.side .pips i{width:8px;height:8px}}
 /* a short phone: everything still fits without scrolling */
 @media(max-width:760px) and (max-height:740px){:lang(es) .sheet h1{font-size:19px}.sheet{padding:10px 12px;gap:8px}#setup{padding-top:58px}#herds canvas{width:50px;height:32px}#herds button{padding-block:0 3px}#levels button{min-height:42px}#demo{height:92px}#roster canvas{height:44px}#roster button{padding-bottom:3px}#start{min-height:48px}
@@ -213,10 +232,11 @@ button:disabled{cursor:default}
 /* there are three buttons beside the sheet, one under another */
 body:has(#setup:not([hidden])) #corner{flex-direction:column}body:has(#setup:not([hidden])) #options{top:8px;right:66px}
 .sheet{max-width:none;padding:8px 12px 10px;gap:6px 12px}.sheet h1{font-size:19px}.sheet h1 .pips i{width:13px;height:13px}
+#goal{place-items:end center;padding-bottom:8px}#aim h2{font-size:38px}#arena{height:96px;margin-top:4px}#arena canvas{height:92px;width:124px}#aim .side{padding:8px 16px 10px}#aim .num{font-size:28px}#aim .bar{height:14px;margin-top:4px}#aim .pips i{width:18px;height:18px}
 #nine{top:6px;left:8px;translate:none;gap:3px;padding:3px 7px}#nine i{width:28px;height:28px}#nine .icon{width:17px;height:17px}
 #watch{min-height:0;bottom:6px;padding:7px 12px;gap:5px 10px}#cards li{height:56px}#cards canvas{max-width:72px;height:38px}#cards b{font-size:12px}#gaze{height:14px}#zap{width:56px;height:56px}#ask{font-size:15px;padding:7px 14px 8px;bottom:calc(100% + 5px)}#step.near{padding:8px 16px 10px}#step.near div{gap:6px 9px}#step.near b{font-size:26px}#step.near span{font-size:15px}
 #watch.named,#watch.bet,#watch.judge{width:min(820px,calc(100% - 20px));grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-rows:auto;grid-template-areas:"who cards chips zap reveal"}#watch:is(.bet,.judge) #cards li{height:56px}#chips{gap:4px}#chips i{width:36px;height:36px;border-width:4px}#who{min-width:70px}#who canvas{width:66px;height:42px}#who b{font-size:14px}#reveal{font-size:17px;padding:0 14px;min-height:46px}#watch:is(.bet,.judge) #zap{width:48px;height:48px}
 #herds canvas{width:50px;height:38px}#herds button{padding:0 4px 4px;font-size:14px}#demo{min-height:120px}#roster{gap:5px}#roster canvas{height:52px}#roster b{font-size:13px}#roster button{padding:0 2px 4px;border-width:3px}#start{min-height:46px;font-size:19px}}
 /* no motion, but a break still fades in and out, and the name of a step still crosses the screen, in one plain slide */
 @keyframes glide{from{transform:translateX(-150vw) skewX(-12deg)}}@keyframes gone{to{transform:translateX(150vw) skewX(-12deg)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#cry,#grey{animation:show var(--cry) both!important}#step{animation:glide var(--in) ease-out,gone var(--out) calc(var(--ms) - var(--out)) ease-in forwards!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#cry,#grey{animation:show var(--cry) both!important}#step,#band{animation:glide var(--in) ease-out,gone var(--out) calc(var(--ms) - var(--out)) ease-in forwards!important}.flees{opacity:0}}

@@ -84,6 +84,17 @@ The ship's part, all in its colors:
 - **The answers:** dusk falls at once, in one second instead of two. The ship has its own clock, so whoever was in the middle of something stays there, almost still, and goes on afterwards. For each one the camera goes there, the chip spins with a drumroll that climbs, and the last takes longer. Right, and it shows its coat. Wrong, a pink cross and nothing else.
 - **Caught:** a light takes each of them up at once.
 
+## The steps of a fight
+
+A band crosses the screen from left to right with the name of the step, in the colors of whose step it is. It moves like the one in the wild area. They run in real time, whatever the speed of the fight, and a tap skips them. `game/src/ui/steps.js` shows them, and `game/src/fight.js` says when.
+
+| Step | Look | Sound |
+|---|---|---|
+| The goal, once | "Beat the herd" over a dark screen. Three hits take their bravery down, a bison charges and takes it all with a dot, and the herd runs off as the other dots go. Then their bar flies to its place on top | A small thud for each hit, and a crack and a boom for the big one |
+| Placement | Earth and gold. The first time it also says "Tap to place" | Whoosh |
+| Fight! | Red and white, and the word swings like a bell. The round waits for it | A bell, struck twice |
+| Your turn | The ship's violet and light blue, because it is you in person. The first time it also says "Pick one" | The ship's, the same as a step of the wild area |
+
 ## Shared moments
 
 | Moment | Look | Sound |
