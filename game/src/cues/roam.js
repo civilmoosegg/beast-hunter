@@ -59,8 +59,9 @@ export function createRoam(world, { watched }) {
         const going = (async () => {
           if (before.length) await Promise.all(before); else await clock.wait(rand(0, SPREAD));
           if (!all.every(k => world.get(k))) return;
+          const cast = new Map(all.map(k => [k, world.get(k)]));      // even if the ship takes one of them away in the middle of it
           began(e);
-          await (WILD[e.type] || nothing)(w, plain(e), hud, tally);
+          await (WILD[e.type] || nothing)(Object.create(w, { get: { value: k => world.get(k) ?? cast.get(k) } }), plain(e), hud, tally);
           if (e.worked !== undefined && world.get(e.key)) world.get(e.key).worked = e.worked;
         })();
         for (const k of all) busy.set(k, going);

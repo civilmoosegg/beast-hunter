@@ -101,7 +101,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
 
     update(dt, real) {
       const { waits } = visitor;
-      if (waits !== waited) { waited = waits; w.play(waits ? 'slowing' : 'leave'); }
+      if (waits !== waited) { waited = waits; w.play(waits ? 'slowing' : 'leave', null, heeds && waits ? { slow: 0.7 } : {}); }
       pace = SLOW ** visitor.dusk;       // time goes by slower as everything turns violet
       for (const a of actors.values()) {
         const near = (heeds ? w.allies(a) : w.side(1 - a.side)).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];

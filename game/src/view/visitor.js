@@ -46,7 +46,7 @@ function drawAlien(ctx, { t, look, mood }) {
 }
 
 // Seconds it takes for time to wind down and for everything to turn violet, both at once. They come back much faster.
-const WINDS = 2;
+const WINDS = 2;      // seconds until time has almost stopped. Half of that in the wild area, where it only stops to say who was right
 
 // corner: it waits in a corner of the window, because the map moves under it
 export function createVisitor({ camera, corner = false }) {
@@ -87,7 +87,7 @@ export function createVisitor({ camera, corner = false }) {
       const home = perch(), p = v.job ? above(v.job, home.k) : home, s = real / 1000, near = 1 - Math.exp(-real / 200);
       v.t += s;
       v.here = clamp(v.here + (v.wants ? s / 0.6 : -s / 0.45));
-      v.dusk = clamp(v.dusk + (v.stops ? s / WINDS : -s / 0.35));
+      v.dusk = clamp(v.dusk + (v.stops ? s / (corner ? WINDS / 2 : WINDS) : -s / 0.35));
       if (v.fresh || !v.px) { v.px = p.x; v.py = p.y; v.fresh = false; }
       v.px = mix(v.px, p.x, near); v.py = mix(v.py, p.y, near); v.k = p.k;
       const k = v.wants ? ease.out(v.here) : ease.both(v.here), bob = Math.sin(v.t * 2.1) * 5 * p.k;

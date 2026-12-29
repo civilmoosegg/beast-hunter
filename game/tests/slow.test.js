@@ -2,6 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setup } from './stage.js';
+import { Clock } from '../src/core/clock.js';
+import { createSettings } from '../src/core/settings.js';
+import { createWorld } from '../src/view/world.js';
 
 const spin = (world, clock, ms) => { for (let t = 0; t < ms; t += 16) world.update(clock.tick(16), 16); };
 const cast = world => [['e0', 'restless', 1, 30], ['e1', 'wary', 1, 60], ['d', 'dominant', 0, 40]].map(([key, kind, side, hex]) => world.add({ key, kind, side, hex }));
@@ -18,6 +21,11 @@ test('the beasts slow down almost to a stop while the ship waits, but they never
   assert.equal(Math.round(clock.speed), 1, 'the clock itself never changes, because the ship works by it');
   world.visitor.go(); lived(900); lived(600).forEach(k => assert.ok(Math.abs(k - 1) < 0.05));
   for (const s of ['slowing', 'leave']) assert.ok(heard.has(s), s);
+});
+
+test('in the wild area there is nothing to decide, so it takes half the time', () => {
+  const clock = new Clock(), world = createWorld({ clock, sound: { play() {}, hush() {} }, settings: createSettings(null), area: 'wilds', heeds: () => 1 }); spin(world, clock, 50);
+  world.visitor.come(true); spin(world, clock, 800); assert.ok(world.visitor.dusk < 1); spin(world, clock, 250); assert.equal(world.visitor.dusk, 1);
 });
 
 test('whoever the ship is working on is awake', () => {

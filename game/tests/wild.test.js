@@ -138,6 +138,19 @@ test('the one that ran out is easy to find again: it has a shadow, and an arrow 
   const two = v.here('wary')[1].key; await v.go(two); await v.live(60000, () => v.wild.gaze.on, v.hold(two)); v.free(two); assert.equal(v.wild.state.last, null);
 });
 
+test('the answers come at once, wherever everybody is, and then whatever they were doing goes on', async () => {
+  for (const [seed, wait] of [[21, 300], [22, 900], [23, 1500]]) {
+    const v = visit({ seed }), one = v.here('dominant')[0].key; await v.identify(one);
+    const three = v.here('dominant').filter(h => h.key !== one).slice(0, 2).map(h => h.key); three.push(v.here('nimble')[0].key); for (const k of three) await v.token(k);
+    const { beat } = v.wild.field; await v.live(20000, () => v.wild.field.beat > beat); await v.live(wait);      // in the middle of a beat
+    const now = v.wild.field.beat; v.wild.judge(); assert.ok(await v.live(3500, () => v.has('answer')), 'it takes too long to answer');
+    const { clock } = v.world, was = clock.now; assert.ok(await v.live(8000, () => v.told.filter(x => x[0] === 'answer').length === 3));
+    assert.ok(clock.now - was < 600, `${clock.now - was} ms went by for the beasts while the answers came`);
+    assert.equal(v.wild.field.beat, now); await v.live(9000, () => v.has('caught')); assert.ok(v.has('caught'));
+    await v.live(12000); assert.ok(v.wild.field.beat > now + 2, 'nothing goes on'); assert.ok(![...v.world.actors.keys()].some(k => k.startsWith('up ')));
+  }
+});
+
 test('a lost bet sends all four away, and they come back like any other with their cards kept', async () => {
   const v = visit({ seed: 9 }), one = v.here('wary')[0].key; await v.identify(one);
   const three = v.here().filter(h => h.kind !== 'wary').slice(0, 3).map(h => h.key); for (const k of three) await v.token(k);

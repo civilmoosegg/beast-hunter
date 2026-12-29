@@ -3,6 +3,7 @@
 import { createField, missing, species, shows, KINDS, ENOUGH, WILDS } from './rules/index.js';
 import { createRoam } from './cues/roam.js';
 import { createGaze } from './core/gaze.js';
+import { Clock } from './core/clock.js';
 import { SPEEDS } from './core/settings.js';
 import { clamp } from './core/math.js';
 import { GLOW, WRONG } from './view/visitor.js';
@@ -16,8 +17,8 @@ const ROLL = [1100, 1100, 1750];      // how long each answer takes. The last on
 
 // panel: the screen around the map, see ui/field.js. canvas: where the player points. rand: chance, so a test can repeat a visit
 export function createWild({ canvas, world, stage, signals, sound, settings, journal, panel, rand = Math.random }) {
-  const { clock, camera, visitor } = world, gaze = createGaze();
-  let field = null, turn = 0, playing = Promise.resolve();
+  const { clock, camera, visitor } = world, gaze = createGaze(), show = new Clock();      // show: the ship's own time, which goes on while everybody else's almost stops
+  let field = null, turn = 0;
   let mode = 'off';           // 'watch', 'named' for the moment after identifying one, 'bet', and 'judge' while the answers come
   let found = null;           // the key of the one that has just been identified
   let last = null;            // the one that was being observed until it ran out, until another one is
@@ -38,7 +39,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   // Out of the field. forget: they never come back. Otherwise they do, looking like any other
   function expel(keys, forget = true) {
     const here = keys.filter(k => field.has(k));
-    field.leave(here); extra.push(...here.map(key => ({ type: 'exit', key }))); away = away.filter(x => !keys.includes(x.key));
+    field.leave(here); roam.play(here.map(key => ({ type: 'exit', key }))); away = away.filter(x => !keys.includes(x.key));
     if (keys.includes(last)) last = null;
     if (forget) journal.leave(keys); else away.push(...keys.map((key, i) => ({ key, at: field.beat + WILDS.away + i * 2 })));
   }
@@ -56,7 +57,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     while (mine === turn) {
       if (mode === 'judge') { await clock.wait(40); continue; }
       const come = arrivals(), events = [...extra.splice(0), ...come, ...field.step(...[subject(), middle()].filter(Boolean))];
-      const now = roam.play(events, began); playing = Promise.all([before, now]);
+      const now = roam.play(events, began);
       await Promise.all([before, clock.wait(BEAT), Promise.race([now, clock.wait(LONG)])]); before = now;
       for (const a of world.actors.values()) if (field.has(a.key) && roam.free(a.key)) { a.raging = field.raging(a.key); a.tazed = field.out(a.key); a.state = field.stance(a.key); }
     }
@@ -104,19 +105,19 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   // the last one that was put down comes back
   function undo() { if (mode === 'bet' && tokens.length) { tokens.pop(); beep('back'); panel.tokens(tokens.length); } }
 
+  // It is answered at once, wherever everybody is. What they were doing goes on afterwards
   async function judge() {
     if (mode !== 'bet' || tokens.length < WILDS.tokens) return;
     const kind = kindOf(found), right = []; mode = 'judge'; armed = false; press = null; panel.judging();
-    clock.speed *= 1.7; await playing; clock.speed = SPEEDS[settings.get('speed')];      // whatever was going on ends first, in a hurry
-    visitor.come(true); await clock.wait(900);
+    show.speed = clock.speed; visitor.come(true); await show.wait(650);
     for (const [i, t] of tokens.entries()) {
       const { a } = t, ok = kindOf(t.key) === kind;
-      camera.look(a.x, a.y - 40, 1.25, 1); visitor.over(a); visitor.feel(0); await clock.wait(480);
+      camera.look(a.x, a.y - 40, 1.25, 1); visitor.over(a); visitor.feel(0); await show.wait(480);
       sound.play('roll', { power: 0.7 + 0.15 * i, slow: ROLL[i] / ROLL[0] });
-      await clock.tween(ROLL[i], k => { t.spin = 4 * k * k; visitor.shine(a, Math.min(1, k * 4)); });
+      await show.tween(ROLL[i], k => { t.spin = 4 * k * k; visitor.shine(a, Math.min(1, k * 4)); });
       t.spin = 0; t.was = ok ? 'right' : 'wrong'; panel.answer(i, ok);
       if (ok) { right.push(t.key); a.reveal(text.SHORT[kind]); a.flash = 1; ring(a); beep('eureka'); visitor.feel(1); } else { ring(a, WRONG); beep('puzzled'); visitor.feel(-1); }
-      await clock.wait(820); visitor.shine(a, 0);
+      await show.wait(820); visitor.shine(a, 0);
     }
     camera.relax(); visitor.come();                                                       // and time goes on
     const who = [found, ...tokens.map(t => t.key)], won = right.length >= WILDS.right;
@@ -127,11 +128,13 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   }
   // The ship takes them, each in its own light, and that kind is the player's for good
   async function take(kind, keys) {
-    const all = keys.map(k => world.get(k)); tokens = [];
+    // up they go as they are. Whatever they were in the middle of ends without them
+    const all = keys.map(k => { const a = world.get(k); world.remove(k); return Object.assign(world.add({ key: 'up ' + k, kind: a.kind, side: a.side, hex: a.hex }), a, { key: 'up ' + k, pose: { ...a.pose }, clip: null, gait: null, load: null, sink: 0 }); });
+    field.leave(keys); journal.leave(keys); tokens = [];
     const a = all[0]; camera.go(a.x, a.y); visitor.over(a); visitor.feel(1); beep('lift');
     signals.rising = all; for (const x of all) { x.held = true; x.state = null; x.from = x.z; }
-    await clock.tween(1500, k => { for (const x of all) { x.lift = k; x.z = x.from + 560 * k * k; x.alpha = clamp((1 - k) * 3); } });
-    signals.rising = []; field.leave(keys); journal.leave(keys); for (const k of keys) world.remove(k);
+    await show.tween(1500, k => { for (const x of all) { x.lift = k; x.z = x.from + 560 * k * k; x.alpha = clamp((1 - k) * 3); } });
+    signals.rising = []; for (const x of all) world.remove(x.key);
     journal.catch(kind); beep('won'); panel.caught(kind);
   }
 
@@ -236,7 +239,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     },
     leave() {
       if (mode === 'off') return;
-      turn++; mode = 'off'; world.clear(); roam.clear(); signals.clear(); gaze.drop(); points.clear(); press = pinch = mark = found = shown = last = null; tokens = []; away = []; extra = []; armed = false; panel.show(false);
+      turn++; mode = 'off'; world.clear(); show.reset(); roam.clear(); signals.clear(); gaze.drop(); points.clear(); press = pinch = mark = found = shown = last = null; tokens = []; away = []; extra = []; armed = false; panel.show(false);
     },
     // starts close enough to tell what they are doing, over the middle of the field
     refit(fresh = false) {
@@ -248,7 +251,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     undo, judge,
     words() { if (mode !== 'off') { shown = null; if (mode === 'bet') { panel.bet(kindOf(found), journal.who(found).seen, tokens.length); } else if (mode === 'watch') panel.look(); for (const a of world.actors.values()) if (a.sure) a.name = text.SHORT[a.kind]; } },
     update(real) {
-      const dt = clock.tick(real); if (mode === 'off') return;
+      const { pace } = world, dt = clock.tick(real * pace) / pace; show.tick(real); if (mode === 'off') return;
       camera.insets = panel.insets();
       hold(real);
       if (mark) { mark.t += real; if (mark.hit ? performance.now() - mark.hit > 320 : mark.t >= MARK) mark = null; }
