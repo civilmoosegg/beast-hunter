@@ -121,3 +121,8 @@ Newest at the bottom.
 - That was too much: 74% of regular fights were won. Nobody falls for it twice in a round, it only does the last one if it has provoked nobody, and a crash costs 3 instead of 4. Now it is 68%.
 - Fewer trios get nowhere: 1.9%, from 3.4%.
 - It made two things worse: a dominant bison with two wary ones is too easy, and a restless one with two wary ones runs out of rounds more often.
+
+**30. A target for each kind of round.** Until now only the regular one had a number.
+- Won 65% of the time in a regular round, 55% in a harder one and 45% against a boss, and 15 points more with a boost. Only for fights won by breaking the herd.
+- A beast that stands out is balanced first, and the round after. Before, all balance between beasts was waiting.
+- The balance skill lists what can be changed in a beast and in a round. Each round lever was tried once: the number of breaks moves the most, 14 to 17 points for each one, and buffs almost nothing, because both sides get them.

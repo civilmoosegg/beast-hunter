@@ -1,13 +1,27 @@
 ---
 name: balance
-description: Measures whether Beast hunter is fair and every beast is worth bringing, and compares it with an earlier version. Use it whenever a number in tuning.js, a habit, a rule, a map or a herd changes, before delivering it, and whenever the user talks about win rates, difficulty, a beast being too strong, weak, useless or a must, fights being too long or short, or asks how the game is doing. Also part of the new-beast skill.
+description: Measures whether Beast hunter is fair and every beast is worth bringing, says which lever to pull when it isn't, and compares it with an earlier version. Use it whenever a number in tuning.js, a habit, a rule, a map or a herd changes, before delivering it, and whenever the user talks about win rates, difficulty, harder rounds, bosses, how strong a boost should be, a beast being too strong, weak, useless or a must, fights being too long or short, or asks how the game is doing. Also part of the new-beast skill.
 ---
 
 # Balance
 
-A regular fight without boosts should be won about 65% of the time by a casual player. That leaves room for boosts to be decisive, and for a player who understands the beasts to win much more. Every beast should be a reason to build a squad, and none should be in all of them.
+Every beast should be a reason to build a squad, and none should be in all of them. Every kind of round has a target.
 
 If the user asked only how things are, change nothing: measure, report and let them choose.
+
+## Targets
+
+How often a casual player wins with randomly chosen beasts:
+
+| Round | Without a boost | With a boost |
+|---|---|---|
+| Regular | 65% | 80% |
+| Harder | 55% | 70% |
+| Boss | 45% | 60% |
+
+- **They are for fights won by breaking the herd a number of times.** A fight with another goal, like surviving, has no target yet. Ask for one instead of borrowing these.
+- Harder rounds, bosses and boosts aren't built yet, so the report only measures regular rounds. Whoever builds one also adds its line and its limits to `game/tools/balance.js`: five points to each side of the target, like the regular one.
+- A player who understands the beasts should win much more than this.
 
 ## How to measure
 
@@ -18,24 +32,60 @@ node game/tools/beast.js thrower dominant      # what single beasts do and what 
 ```
 
 - `--against` takes any commit. Both versions play the same fights, so a difference between them says more than either number.
-- `TUNE='{"wild":2}' node game/tools/balance.js --against HEAD` tries a number without editing it.
+- `TUNE='{"wild":2}' node game/tools/balance.js --against HEAD` tries a number without editing it. Pairs go as a list, yours first: `'{"breaks":[3,5]}'`. The map isn't in `TUNE`: edit `areas.js`, measure, and put it back if it didn't help.
 - A line marked `LOOK` is outside its limits. It is a question, not a verdict: read the lines around it before calling it a problem.
 - The last line says how far off a number can be. Don't react to a difference smaller than that. Use `--fights 2000` when a decision depends on a few points.
 
-## How to change something
+## What to change: first the beast, then the round
+
+### 1. A beast that stands out
+
+Look for one before touching the round. A round that makes up for one beast is wrong for all the others.
+
+- **On your side:** its line under "Won with it in the squad" is outside the limits.
+- **In the wild:** the herds with it are won far more or far less often than the herds without it.
+
+| Lever | Where |
+|---|---|
+| **Damage** | Its attack in `tuning.js`: `charge`, `strike`, `bite`, `dive`, `graze`, `stone`, `peck`. For the wary bison, what it gives instead: `roar`, `mend` |
+| **Movement, range, charge distance** | `reach`, `dash`, `lob`, `scraps`, `goad`, `tease`. How far it walks in a beat is still written in its habit: move that number to `tuning.js` before changing it |
+| **Idle time between actions** | The beats it spends without attacking: `hunt` for the finisher, `rouse` for the dominant bison, and what its habit makes it do in between, like the run between two charges |
+
+- **Idle time counts in beats.** How long an animation lasts changes how long a round takes to watch, never who wins.
+- **A beast that hardly gets to act needs range or less idle time,** not more damage. `beast.js` says in how many rounds it takes nothing.
+- **See who else uses the number.** `bite` belongs to two prairie dogs, and any beast that is provoked uses `charge` and `reach`.
+- **A kind that is also wild gets the change on both sides,** and it can cancel itself out. A dominant strike of 7 instead of 5 left the win rate of the dominant bison, and of the whole game, where they were.
+
+### 2. The round
+
+Only when no beast stands out, or when what is left is the same for all of them.
+
+| Lever | Where | Regular fights won, from 68% |
+|---|---|---|
+| **Breaks needed** | `breaks` | 82% with 3 for the herd, 51% with 5. The strongest, and it makes fights shorter or longer |
+| **Obstacles** | `trees` in `areas.js` | 52% without trees, 72% with five instead of three |
+| **Number of rounds** | `limit` | 63% with 7, 72% with 10. It mostly changes herds that run out of rounds |
+| **Burrows** | `burrows` in `areas.js` | 64% with two, 71% with six instead of four |
+| **Size of the map** | `cols` and `rows` in `areas.js`, and everything standing on it | 64% with 11 by 9, and more fights run out of rounds |
+| **Buffs** | `roar`, `mend`, `worked`, `rouse` | 67% with a `roar` of 2, 71% with 5. Both sides get them. `worked` alone did nothing, because the dominant bison already goes hunting at `rouse` |
+
+Measured in December 2026, and off by about 3 points. They are for choosing what to try, so measure again.
+
+The herd's bravery and `wild`, its extra damage, also work, but try the ones above first. More bravery makes fights run out of rounds.
+
+## How to change it
 
 1. **One change at a time.** Two at once can hide each other, and then nobody knows which one helped.
 2. **Say what you expect** before measuring. A surprise is worth more than a confirmation.
-3. **Prefer changing what a beast does over what it costs.** A beast that never gets to act isn't fixed by a bigger number.
-4. **Weaknesses belong to actions, not to species.** Never fix a match-up with a rule about bison.
-5. **Look for what it broke:** other herds, other trios, longer rounds.
-6. If something ends outside its limits, either fix it or tell the user why it should stay. The limits are in `LIMITS`, in `game/tools/balance.js`. Move them only with the user, never to make a report look better.
+3. **Weaknesses belong to actions, not to species.** Never fix a match-up with a rule about bison.
+4. **Look for what it broke:** other herds, other trios, longer rounds.
+5. If something ends outside its limits, either fix it or tell the user why it should stay. The limits are in `LIMITS`, in `game/tools/balance.js`. Move them only with the user, never to make a report look better.
 
 `docs/next-steps.md` lists the problems that are already known and wait for a decision. Say whether they got better or worse instead of discovering them again.
 
 ## What these numbers can't say
 
-- They come from a simulated player that sees how six random options would end. It knows more than a person in some ways (it sees the outcome) and less in others (it never learns, guesses or plans). The 65% is a way to compare versions, not a promise about people.
+- They come from a simulated player that sees how six random options would end. It knows more than a person in some ways (it sees the outcome) and less in others (it never learns, guesses or plans). The targets are a way to compare versions, not a promise about people.
 - They don't know whether a fight is fun, whether a loss felt fair or whether a beast has character.
 
 ## Before delivering
@@ -48,7 +98,7 @@ node game/tools/beast.js thrower dominant      # what single beasts do and what 
 
 Give the user, in this order:
 
-1. The verdict in one or two sentences: is it fair, and what got better or worse.
+1. The verdict in one or two sentences: is it fair for its target, does a beast stand out, and what got better or worse.
 2. A small table with **before, after and limit,** only for the lines that moved or are outside.
 3. Why it happens, in terms of what beasts do on the map. Not only numbers.
 4. What you would change next, one thing, and what you expect from it.

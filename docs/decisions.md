@@ -35,11 +35,12 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **Weaknesses belong to actions, not to species.** An attack in a line misses evasion and breaks a brace. An attack in place always hits, and a brace stops it. This has to work for animals from anywhere in the world.
 - **A charge needs a run-up.** Without it, attacks in a line beat everything.
 - **Boosts come back later** as something you can use once per event, unlocked by the win condition, to face stronger and slightly unfair beasts.
-- **A regular fight without boosts should be won about 65% of the time,** so that a boost is decisive and not an afterthought. The herd has more bravery, a fourth break and harder hits for that.
+- **A regular fight without boosts should be won about 65% of the time,** a harder one 55% and a boss 45%, with randomly chosen beasts. That is for fights won by breaking the herd. The herd has more bravery, a fourth break and harder hits for that.
+- **A boost is worth 15 points:** 80%, 70% and 60%. It has to be decisive and not an afterthought.
 - **You place your beasts again every round,** over see-through marks of the last placement. Where they stand is a choice each time, not something left over.
 - **The map shows only what is certain about your own beasts:** the places that suit them, how far they reach and the lines they can charge along. Never a prediction. An arrow for the first move was tried, and it distracted more than it helped because the herd could change it.
 - **What lasts into the next round is shown:** bellows by each side's bar, and working up on your own beasts. A wild beast shows it only with its body, because a mark would name the dominant one.
-- **Balance between beasts waits** until there are more behaviors and actions.
+- **A beast that stands out is balanced before the round it is in.** A round that makes up for one beast is wrong for all the others. Finer balance between beasts waits until there are more behaviors and actions.
 - **No beast does nothing for a whole round by design.** Two rounds on the map are too few for that, so waiting for the right moment always ends in something, even if it is small.
 - **Three against three.** Beasts that support, guard or combine need others around them.
 - **Squad:** own many, bring six, field three. Two rounds in a row means one round of rest, and each card shows how many rounds a beast has left. Choosing the squad is part of the fun.
