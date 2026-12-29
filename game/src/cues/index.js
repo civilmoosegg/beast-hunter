@@ -1,17 +1,19 @@
 // Turns the list of events from a round into a performance. It follows the events and never changes them:
 // at the end every beast stands where the rules left it, and the bars show the rules' numbers. The tests check that.
+import { KINDS } from '../rules/index.js';
 import { CUES, QUIET, certain } from './handlers.js';
 import { createTally } from './tally.js';
 import { room } from './room.js';
-export { lineUp } from './order.js';
 
-const STEP = 340;      // between two of yours that would move at once while they wear their numbers
+const STEP = 340, LEAST = 420;      // between two that would move at once, the first time each one acts. How long whoever acts is lit on the bar, at least
 
-function acts(world, e) {
-  const a = e.key && world.get(e.key);
-  if (!a?.turn || e.type === 'peck' || e.type === 'counter') return;       // a snatch and a hit back are out of turn
-  const f = a.foot(); world.fx.turn(f.x, f.y, a.turn, { z: a.z + a.rig.tall + 26, wild: a.side === 1 });
-  a.turn = 0;
+// Whoever acts is lit on the bar with the order. A snatch and a hit back are out of turn
+async function act(world, e, perform) {
+  const a = !['peck', 'counter'].includes(e.type) && world.get(e.key);
+  if (!a) return perform();
+  a.acts = true; a.waits = false;
+  await perform();
+  a.acts = false;
 }
 
 // hud: { beat(n), bravery(pool, breaks, { quiet }), might([yours, theirs]), tell(event, whether it is certain what did it), broke(side), judge(event) }. Plain functions, so they can be handed around.
@@ -20,6 +22,8 @@ function acts(world, e) {
 export async function playback(world, hud, events, before, { more = false } = {}) {
   const tally = createTally(world, hud, before);
   const beats = Math.max(0, ...events.map(e => e.beat));
+  // the first time, those with a place in the order go one by one, so it can be followed
+  for (const a of world.actors.values()) a.waits = !!KINDS[a.sign];
   for (let b = 0; b <= beats; b++) {
     const now = events.filter(e => e.beat === b);
     if (!now.length) continue;
@@ -30,17 +34,15 @@ export async function playback(world, hud, events, before, { more = false } = {}
       const together = [];
       while (i < now.length && QUIET.has(now[i].type)) together.push(now[i++]);
       if (together.length) {
-        const waiting = together.filter(e => world.get(e.key)?.turn);
+        const waiting = together.filter(e => world.get(e.key)?.waits);
         world.camera.relax();
-        await Promise.all(together.map(async e => { await world.clock.wait(STEP * Math.max(0, waiting.indexOf(e))); await room(world, e); acts(world, e); await cue(world, hud, e, tally); }));
+        await Promise.all(together.map(async e => { await world.clock.wait(STEP * Math.max(0, waiting.indexOf(e))); await room(world, e); await act(world, e, () => Promise.all([cue(world, hud, e, tally), world.clock.wait(LEAST)])); }));
         await world.clock.wait(90); continue;
       }
       // the cue decides when the words appear, so they never spoil the outcome
       const e = now[i++]; let told = false;
-      acts(world, e);
       const tell = () => { if (!told) { told = true; hud.tell(e, certain(world.get(e.key))); } };
-      await cue(world, { ...hud, tell }, e, tally);
-      tell();
+      await act(world, e, async () => { await cue(world, { ...hud, tell }, e, tally); tell(); });
       tally.sync(e);
     }
   }
@@ -56,5 +58,5 @@ async function cue(world, hud, e, tally) {
 
 export function settle(world) {
   world.camera.relax();
-  for (const a of world.actors.values()) { a.state = null; a.tight = 0; a.held = a.spends = false; a.tazed = false; a.turn = 0; if (!a.air) a.z = 0; }
+  for (const a of world.actors.values()) { a.state = null; a.tight = 0; a.held = a.spends = false; a.tazed = a.acts = a.waits = false; if (!a.air) a.z = 0; }
 }

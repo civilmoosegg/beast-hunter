@@ -2,7 +2,7 @@
 import { TAU, rand, clamp, mix, ease } from '../core/math.js';
 import { SLANT } from './layout.js';
 import { LOADS } from './loads.js';
-import { differs, differsWide, plate, turn } from './badges.js';
+import { differs, differsWide, plate } from './badges.js';
 import { DEEP, GLOW } from './visitor.js';
 import { shade } from './soft.js';
 
@@ -40,8 +40,6 @@ export function createFx() {
     // it hits harder from now on: a red plate, with how much if the player may know
     differs(x, y, n, gives, { z = 100 } = {}) { add('sign', { x, y, z, life: 1500, draw: ctx => differs(ctx, n, gives), half: differsWide(n) / 2, from: 1.7, rise: 14 }); },
     power(x, y, text = '', { z = 100 } = {}) { add('sign', { x, y, z, life: 1250, draw: ctx => plate(ctx, text), half: text ? 54 : 24, from: 1.7, rise: 14 }); },
-    // the number it was wearing on the first beat goes off: this one acts now
-    turn(x, y, n, { z = 100, wild = false } = {}) { add('sign', { x, y, z, life: 460, draw: ctx => turn(ctx, n, wild), half: 24, from: 1, to: 1.7, rise: 6 }); },
     word(x, y, text, { style = 'call', z = 100 } = {}) { add('word', { x, y, z, text, style, life: style === 'call' ? 820 : 1050 }); },
 
     // pace: how fast time goes for what floats around, like dust. The rest are signs, and those are never slow

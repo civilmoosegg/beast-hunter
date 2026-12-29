@@ -117,7 +117,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **A break stops everything.** It is the only step towards winning or losing, so for two seconds it is the only thing with color: green when you break them, red when they break you. Nothing else in a round may be as big or as loud.
 - **Hitting harder never looks like bravery.** It has its own sign everywhere, a red plate with claw marks: over the beast, at its feet, on its card and under the bar.
 - **Each step of a fight says its name as it begins,** like the phases of a card game, because those who tried it didn't know what came next. First the goal, without a rule in it: their bravery runs out, a big hit takes a dot, and when all the dots are gone so is the herd. Then "Placement", a bell and "Fight!", and "Your turn". What to do goes under the name only the first time, and a tap skips any of them.
-- **On the first beat your beasts wear the order they act in.** A wild one only does once you have named it, and it is the turn of that name. If it acts out of turn, the name is wrong.
+- **The order they act in is a bar on top,** with a portrait of everybody, and whoever acts stands out on it. It used to be a number over each beast, which moved around with it. A wild one only has a place once you have named it, and it is the place of that name: if it acts out of turn, the name is wrong. The ones without a name wait at the end, without a letter, because a letter there looks like an order. Whatever is found out in the middle of a round shows on the bar at once.
 
 ## Working assumptions
 

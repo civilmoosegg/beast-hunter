@@ -1,6 +1,5 @@
 // One cue per event type. The event fields are listed in docs/cues.md.
 // A cue says what happens and when. How a beast looks doing it lives in body/, how it sounds in audio/sounds.js.
-import { number } from './order.js';
 import { clamp, hump, mix } from '../core/math.js';
 import { bodyOf } from '../body/index.js';
 import { TUNE, gives } from '../rules/index.js';
@@ -464,7 +463,6 @@ async function scan(w, e, hud, tally) {
   await w.clock.tween(260, k => visitor.shine(t, k, { sweep: 0 }));
   await w.clock.tween(490 * times, k => visitor.shine(t, 1, { sweep: 0.5 - 0.5 * Math.cos(k * 2 * times * Math.PI) }));
   learn(w, t, e.kind, e.shift);      // out of the flash comes its own coat
-  if (wrong) number(w);
   visitor.feel(wrong ? -1 : 1); w.play(wrong ? 'puzzled' : 'eureka', t); hud.judge(e);
   const f = t.foot(); w.fx.ring(f.x, f.y, { size: 84, color: wrong ? WRONG : GLOW, width: 9, life: 620 });
   hud.tell();

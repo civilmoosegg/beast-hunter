@@ -138,7 +138,7 @@ export function createHud({ settings, portraits, demo, on }) {
     show(v) { $('hud').hidden = !v; if (!v) { hud.hint(); shown[0] = shown[1] = null; planned = 0; hud.calm(); hud.might([0, 0], []); $('end').hidden = true; } },
     // how much of the window the controls cover, so the map can fit in the rest. They slide in, and what counts is where they end up
     insets() {
-      const top = $('top').getBoundingClientRect().bottom + 4, c = $('controls');
+      const top = $('order').getBoundingClientRect().bottom + 6, c = $('controls');
       const bottom = c.hidden ? 24 : innerHeight - c.offsetTop;
       return { top, bottom };
     },

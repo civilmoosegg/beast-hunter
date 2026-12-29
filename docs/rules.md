@@ -144,7 +144,7 @@ Each hit that lands gives its side 1 bravery. A prairie dog's two bites give 2, 
 
 A taunt at a beast that charges and a throw reach 3 hexes, which covers about 21 hexes around a beast. That is the same amount of ground the territorial prairie dog guards: 20 hexes are next to a burrow.
 
-On the first beat and when the round stops, each of your beasts wears its place in the order until it acts. Wild ones only do once you have named them, by that name.
+The bar on top shows everybody in the order they act. Wild ones only have a place on it once you have named them, by that name.
 
 Nobody recovers bravery at the end of a round. It comes from hits that land, from a wary bison's bellows, and yours also from being right about a wild beast.
 

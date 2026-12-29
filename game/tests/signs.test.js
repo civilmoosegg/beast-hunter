@@ -2,36 +2,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newFight, playRound, kindOf, boost, KINDS } from '../src/rules/index.js';
-import { playback, lineUp } from '../src/cues/index.js';
+import { playback } from '../src/cues/index.js';
+import { lineUp } from '../src/ui/order.js';
 import { SOUNDS } from '../src/audio/sounds.js';
 import { bodyOf } from '../src/body/index.js';
 import { rng, randomChoice, randomNames, HERDS, SQUADS } from './helpers.js';
 import { setup, run } from './stage.js';
 
-test('on the first beat your beasts wear the order they act in, and a wild one only the one of the name you gave it', async t => {
+test('the bar has everybody in the order they act, and a wild one only in the place of the name you gave it', async t => {
   t.mock.method(console, 'warn', m => assert.fail(m));
-  const rand = rng(9), { world, clock } = setup(true), silent = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {}, judge() {} }; let seen = 0, wild = 0;
+  const rand = rng(9), { world, clock } = setup(true), silent = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {}, judge() {} }, keys = l => l.map(a => a.key); let seen = 0, named = 0;
   for (let i = 0; i < 12; i++) {
-    const s = newFight(HERDS[(i * 13) % HERDS.length], SQUADS[(i * 5) % SQUADS.length]), mine = randomChoice(s, rand), popped = [], turn = world.fx.turn, names = s.names = i % 3 ? randomNames(s, rand) : {}, said = a => KINDS[a.side ? names[a.key] : a.kind];
+    const s = newFight(HERDS[(i * 13) % HERDS.length], SQUADS[(i * 5) % SQUADS.length]), mine = randomChoice(s, rand), names = s.names = i % 3 ? randomNames(s, rand) : {};
     world.clear();
-    mine.forEach(m => world.add({ key: m.id, kind: kindOf(m.id), side: 0, hex: m.pos })); s.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
-    const before = { pool: [...s.pool], breaks: [...s.breaks] }, events = playRound(s, mine);
-    lineUp(world, names);
-    const worn = Object.fromEntries([...world.actors.values()].map(a => [a.key, a.turn])), acted = events.filter(e => e.beat === 0 && worn[e.key] && !['peck', 'counter'].includes(e.type)).map(e => worn[e.key]);
-    assert.deepEqual(world.side(0).filter(a => a.turn).sort((a, b) => a.turn - b.turn).map(a => a.key), [...mine.map(m => m.id)].sort((a, b) => KINDS[kindOf(a)].order - KINDS[kindOf(b)].order));
-    // all of them, by what the player takes them for. One without a name wears nothing, and a wrong name wears the wrong number
-    const order = [...world.actors.values()].filter(said).sort((a, b) => said(a).order - said(b).order || a.side - b.side).map(a => a.key);
-    assert.deepEqual(order.map(k => worn[k]), order.map((_, n) => n + 1)); wild += world.side(1).filter(a => a.turn).length;
-    assert.ok(world.side(1).every(a => !!a.turn === !!names[a.key]));
-    world.fx.turn = (x, y, n, o) => { popped.push(n); return turn(x, y, n, o); };
-    await run(world, clock, playback(world, silent, events, before));
-    world.fx.turn = turn;
-    // each one loses its number when it really acts. They only go in order if every name was right
-    assert.deepEqual(popped, acted); seen += popped.length;
-    if (s.wild.every(w => !names[w.key] || names[w.key] === w.kind)) assert.deepEqual(popped, popped.map((_, n) => n + 1));
-    assert.ok([...world.actors.values()].every(a => !a.turn && !a.spends));
+    // each one wears what it does on the map: its symbol, or a letter while nobody has said what it is
+    mine.forEach(m => Object.assign(world.add({ key: m.id, kind: kindOf(m.id), side: 0, hex: m.pos }), { sign: kindOf(m.id) }));
+    s.wild.forEach(w => Object.assign(world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }), { sign: names[w.key] ?? w.key, guess: !!names[w.key] }));
+    const { line, rest } = lineUp(world), place = a => KINDS[a.side ? names[a.key] : a.kind].order;
+    assert.deepEqual(keys(rest), keys(world.side(1).filter(a => !names[a.key])), 'one without a name has a place, or one with a name has none');
+    assert.deepEqual(keys(line.filter(a => !a.side)), mine.map(m => m.id).sort((a, b) => KINDS[kindOf(a)].order - KINDS[kindOf(b)].order));
+    line.slice(1).forEach((a, n) => assert.ok(place(line[n]) <= place(a), 'a wrong name has the place of what it really is'));
+    named += line.length - mine.length;
+    // whoever acts is lit, and nobody else. If every name was right, on the first beat they light up in the order of the bar
+    const before = { pool: [...s.pool], breaks: [...s.breaks] }, events = playRound(s, mine), lit = [], on = new Set(); let beat = 0;
+    await run(world, clock, playback(world, { ...silent, beat: b => { beat = b; } }, events, before), () => { for (const a of world.actors.values()) { if (a.acts && !on.has(a.key)) { on.add(a.key); lit.push([beat, a.key]); } else if (!a.acts) on.delete(a.key); } });
+    const acted = new Set(events.filter(e => e.key && !['peck', 'counter'].includes(e.type)).map(e => e.key)), first = lit.filter(([b, k]) => !b && line.some(a => a.key === k)).map(([, k]) => k);
+    assert.deepEqual(new Set(lit.map(([, k]) => k)), acted, 'somebody acted and wasn\'t lit, or the other way around'); seen += lit.length;
+    if (s.wild.every(w => !names[w.key] || names[w.key] === w.kind)) assert.deepEqual(first, keys(line).filter(k => first.includes(k)));
+    assert.ok([...world.actors.values()].every(a => !a.acts && !a.waits && !a.spends));
+    // being broken teaches what one of them is, and it takes its place at that moment
+    for (const { shows } of events) if (shows) { const now = lineUp(world).line.find(a => a.key === shows.key); assert.ok(now && now.sign === shows.kind && !now.guess); }
   }
-  assert.ok(seen > 30 && wild > 8);
+  assert.ok(seen > 100 && named > 8, `${seen} lit, ${named} named`);
 });
 
 test('a break is said once for the whole side, and hitting harder never looks like bravery', async t => {

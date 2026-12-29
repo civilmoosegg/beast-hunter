@@ -378,3 +378,8 @@ Newest at the bottom.
 
 - It starts with the goal: a small scene in which the herd's bravery runs out, a big hit takes a dot, and the herd runs away.
 - "Placement", a bell and "Fight!", and "Your turn" cross the screen, each in its own colors.
+
+**74. The order is a bar.** Numbers that moved around with the beasts were hard to follow. Now everybody has a portrait on top, in the order they act.
+
+- The first version had A, B and C on the ones nobody had named, and it looked like their order. They have no letter now.
+- It also waited for the round to end before showing what was found out. Now it looks at the map all the time, so both say the same at every moment.

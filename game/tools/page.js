@@ -26,7 +26,7 @@ const warn = console.warn; console.warn = (...a) => { errors.push(a.join(' ')); 
 // It counts the page's own frames, because a tab nobody looks at has very few.
 async function drawn() { const was = game.frames; for (let i = 0; i < 3; i++) await Promise.race([new Promise(requestAnimationFrame), new Promise(r => setTimeout(r, 4000))]); if (!document.hidden && game.frames === was) errors.push('nothing is being drawn any more: see the console'); return [...errors]; }
 const hop = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
-export async function run(ms) { for (let t = 0; t < ms; t += 20) { world.update(clock.tick(20), 20); fight.follow(); await hop(); } }
+export async function run(ms) { for (let t = 0; t < ms; t += 20) { world.update(clock.tick(20), 20); fight.follow(); game.order.follow(!!fight.state && $('end').hidden); await hop(); } }
 export const hex = (c, r) => r * world.map.cols + c;
 
 // places: [id, column, row]. level: 'regular', 'medium' or 'boss'
@@ -162,10 +162,10 @@ export function fits() {
   const out = [], box = e => e.getBoundingClientRect(), name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = innerWidth, H = innerHeight;
   const over = $('options'), o = box(over);
   if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
-  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,#watch,#step div,#band div,#aim,#menu h1,#doors button,#roster button')].filter(seen);
+  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,#watch,#step div,#band div,#aim,#menu h1,#doors button,#roster button')].filter(seen);
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
-    if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || a.id === 'end' || b.id === 'end') return;      // tabs that hang from a bar, and the result on top of everything
+    if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || [a.id, b.id].some(id => id === 'end' || id === 'aim')) return;      // tabs that hang from a bar, and the result and the goal on top of everything
     const p = box(a), q = box(b); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) out.push(`${name(a)} covers ${name(b)}`);
   }));
   for (const e of [...document.querySelectorAll('button,summary,p,h1,h2,b,small,span,em')].filter(seen)) {

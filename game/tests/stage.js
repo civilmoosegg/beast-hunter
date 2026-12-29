@@ -24,15 +24,15 @@ export function watch(world) {
   return { together: () => longest };
 }
 
-// Runs a promise to its end by turning the game clock by hand. Returns the game time it took.
-export async function run(world, clock, promise) {
+// Runs a promise to its end by turning the game clock by hand. each: called after every turn. Returns the game time it took.
+export async function run(world, clock, promise, each) {
   let over = false, failed; const start = clock.now;
   promise.then(() => { over = true; }, e => { over = true; failed = e; });
   for (let i = 0; !over; i++) {
     assert.ok(i < 20000, 'the performance never ended');
     world.update(clock.tick(16), 16);
     for (const a of world.actors.values()) for (const v of [a.x, a.y, a.z, a.flip, ...Object.values(a.pose)]) assert.ok(Number.isFinite(v), `${a.kind} has a broken pose`);
-    await breathe();
+    each?.(); await breathe();
   }
   if (failed) throw failed;
   return clock.now - start;

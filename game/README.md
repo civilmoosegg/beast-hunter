@@ -49,7 +49,8 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | What happens on an event | Its cue in `cues/handlers.js` |
 | A word, in any language | Its file in `text/`. Every language has the same names in it |
 | Another language | A new file in `text/`, and a line in `text/index.js`. The settings show it by themselves |
-| The red plate for hitting harder, and the numbers of the first beat | `view/badges.js`. The claw marks are in `core/shapes.js`, because the interface uses them too |
+| The bar with the order they act in | `ui/order.js`. It reads what each beast wears on the map |
+| The red plate for hitting harder | `view/badges.js`. The claw marks are in `core/shapes.js`, because the interface uses them too |
 | A beast's symbol | `SIGNS` in `core/shapes.js`, once for the map and the interface. `emblem` in `view/badges.js` puts it at its feet |
 | The bravery dial | Its look in `view/dials.js`. When and how much it moves in `cues/tally.js` |
 | A map, and which herds aren't fair there | `rules/areas.js` |
@@ -70,7 +71,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 - No round breaks a rule: thousands of random rounds, with every kind of beast on both sides, are checked event by event.
 - Whole fights are performed without a screen: every beast ends where the rules left it, and the bars and the dial show the rules' numbers, with body language on and off.
 - Breaking them climbs and bursts with its sound, being broken hits at once, and both last the same at any speed.
-- A break is said once and for the whole side, hitting harder never uses the bravery dial, and a wild beast only wears the number of the name it was given.
+- A break is said once and for the whole side, hitting harder never uses the bravery dial, and a wild beast only has the place in the order of the name it was given.
 - What the player does when the round stops can't change what came before, your beasts believe any name, and the wild ones never hear one.
 - What the map shows while placing is true, and it is the same whatever the wild beasts are.
 - Every kind has all the movements and sounds it needs, and a demo in which it does what it is brought for.

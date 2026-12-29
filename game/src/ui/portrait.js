@@ -28,10 +28,10 @@ export function createPortraits(settings) {
   return {
     // Draws one of the things a kind does, over and over. It has been seen doing it, so it moves like itself, but in the coat all wild ones share. mine: in its own
     act(canvas, kind, trait, { mine = false } = {}) { list.set(canvas, { a: new Actor({ key: kind, kind, side: mine ? 0 : 1 }), trait, t: 0, body: bodyOf(kind, true) }); },
-    // Draws `kind` into a canvas until the canvas leaves the page. wild: one of the herd, in the coat they all share
-    show(canvas, kind, { zoom = 1, asleep = false, wild = false } = {}) {
+    // Draws `kind` into a canvas until the canvas leaves the page. wild: one of the herd, in the coat they all share. flip: it looks to the left
+    show(canvas, kind, { zoom = 1, asleep = false, wild = false, flip = false } = {}) {
       const a = new Actor({ key: kind, kind, side: wild ? 1 : 0 });
-      a.threat = wild ? -1e4 : 1e4; a.z = a.air ? 46 : 0;
+      a.threat = wild || flip ? -1e4 : 1e4; if (flip) a.face = a.flip = -1; a.z = a.air ? 46 : 0;
       list.set(canvas, { a, zoom, asleep, how: wild ? PLAIN : settings });
     },
     // a picture of it that doesn't move, as an address for an <img>

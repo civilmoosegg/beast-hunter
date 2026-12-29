@@ -2,7 +2,7 @@
 import { TAU, mix } from '../core/math.js';
 import { readable } from './layout.js';
 import { createOutlook } from './outlook.js';
-import { plate, turn, stride, differs, differsWide, sparks, reticle, frame, emblem } from './badges.js';
+import { plate, stride, differs, differsWide, sparks, reticle, frame, emblem } from './badges.js';
 import { boost, gives, TUNE } from '../rules/index.js';
 import { paintGround, clearing, dice, drawProp, flat, SKY, SOIL } from './scenery.js';
 import { patch, shade } from './soft.js';
@@ -87,12 +87,6 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
     if (a.shift !== null) { const s = 0.76 * big, wide = differsWide(a.shift) * s, fits = world.camera.toScreen(right + wide, y).x < w - 2, left = x - half - 8 - (a.span ? 45 * big : 0); ctx.save(); ctx.translate(fits ? right + wide / 2 : left - wide / 2, y); ctx.scale(s, s); differs(ctx, a.shift, gives(a.kind)); ctx.restore(); }
     if (a.side === 0 && a.raging) { const s = 0.6 * big; ctx.save(); ctx.translate(right + 21 * s, y); ctx.scale(s, s); plate(ctx, '', true); ctx.restore(); }
   }
-  // the order they act in, on the first beat and when the round stops
-  function number(a) {
-    if (!a.turn) return;
-    const f = a.foot(), k = readable(world.camera.scale, 17, 13);
-    ctx.save(); ctx.translate(f.x, f.y - a.z - a.rig.tall - 8 - 20 * k); ctx.scale(k, k); turn(ctx, a.turn, a.side === 1); ctx.restore();
-  }
 
   const at = e => { const r = canvas.getBoundingClientRect(); return world.camera.toWorld(e.clientX - r.left, e.clientY - r.top); };
   return {
@@ -122,7 +116,6 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
       for (const [x, k] of vivid) if (x.rig) { ctx.save(); ctx.globalAlpha = k; ring(x); ctx.restore(); const { alpha } = x; x.alpha = alpha * k; x.draw(ctx); x.alpha = alpha; } else drawProp(ctx, { ...x, fade: x.fade * k });
       if (waits) ghosts.forEach(a => a.draw(ctx));
       [...ghosts, ...actors].forEach(label);
-      actors.forEach(number);
       world.fx.draw(ctx, 'sign', readable(world.camera.scale, 20, 13), { left: world.camera.toWorld(0, 0).x, right: world.camera.toWorld(w, 0).x });
       actors.forEach(a => { if (a.tazed) { const f = a.foot(); ctx.save(); ctx.translate(f.x, f.y - a.z); sparks(ctx, performance.now(), a.rig.tall); ctx.restore(); } });
       for (const a of told.keys()) if (world.actors.get(a.key) !== a && world.ghosts.get(a.key) !== a) told.delete(a);

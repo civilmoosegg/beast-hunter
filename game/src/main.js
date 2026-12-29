@@ -10,10 +10,11 @@ import { createJournal } from './core/journal.js';
 import { createSignals } from './view/signals.js';
 import { createFieldPanel } from './ui/field.js';
 import { createDemo } from './demo.js';
-import { use, language, preferred } from './text/index.js';
+import { use, language, preferred, letter } from './text/index.js';
 import { dress } from './ui/page.js';
 import { createHud } from './ui/hud.js';
 import { createSteps } from './ui/steps.js';
+import { createOrder } from './ui/order.js';
 import { createMenu } from './ui/menu.js';
 import { createSetup } from './ui/setup.js';
 import { createPortraits } from './ui/portrait.js';
@@ -45,6 +46,7 @@ function open(to) {
 const roam = () => open('wild'), home = () => open('menu'), back = () => open(BACK[screen]);
 const hud = createHud({ settings, portraits, demo: demos.hint, on: { pick: fight.pick, begin: fight.begin, guess: fight.guess, tool: fight.tool, say: fight.say, again: fight.again, quit: back } });
 fight.hud = hud;
+const order = createOrder({ box: $('order'), world, portraits, calm: settings.calm, letter });
 const menu = createMenu({ portraits, visitor: createGreeter($('alien'), settings.calm), sound, owns, roam, hunt: () => open('squad') });
 const setup = createSetup({ portraits, sound, demo: demos.setup, calm: settings.calm, owns, onStart: o => { open('fight'); fight.start(o); } });
 const options = createOptions(settings, sound);
@@ -76,11 +78,11 @@ requestAnimationFrame(function frame(now) {
   const real = Math.max(0, Math.min(50, now - last)); last = now;      // the first frame can say it began before this did
   const dt = clock.tick(real);
   if (wild?.active) wild.update(real);
-  else { world.update(dt, real); fight.follow(); menu.update(real); demos.setup.update(real); demos.hint.update(real); stage.draw(); }
+  else { world.update(dt, real); fight.follow(); order.follow(!!fight.state && $('end').hidden); menu.update(real); demos.setup.update(real); demos.hint.update(real); stage.draw(); }
   portraits.update(real);
   game.frames++;
   requestAnimationFrame(frame);
 });
 
 // for poking around in the browser console
-globalThis.game = { frames: 0, world, stage, fight, steps, settings, sound, clock, demos, speak, language, journal, panel, portraits, open, roam, home, get wild() { return wild; } };
+globalThis.game = { frames: 0, world, stage, fight, steps, order, settings, sound, clock, demos, speak, language, journal, panel, portraits, open, roam, home, get wild() { return wild; } };

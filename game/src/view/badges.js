@@ -43,12 +43,6 @@ export function emblem(ctx, { sign, wild = false, sure = false, text = '', open 
   return w;
 }
 
-// Whose turn it is on the first beat. wild: one of the herd, by the name it was given
-export function turn(ctx, n, wild = false) {
-  ctx.beginPath(); ctx.arc(0, 0, 19, 0, TAU); shade(ctx); ctx.fillStyle = wild ? WILD : PAPER; ctx.fill(); bare(ctx);
-  ctx.font = '400 21px "Alfa Slab One", Rockwell, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = wild ? '#fff' : INK; ctx.fillText(n, 0, 1.5);
-}
-
 // It goes farther, or not as far, since the ship has had it: a round pill with arrows. It returns how wide it is
 export function stride(ctx, n) {
   const w = 62, h = 32, way = n < 0 ? -1 : 1;

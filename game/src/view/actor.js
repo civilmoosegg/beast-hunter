@@ -27,8 +27,8 @@ export class Actor {
     this.threat = null; this.missing = 0; this.tight = 0; this.worked = 0;
     this.raging = false;             // it is enraged, so it charges too
     this.spends = false;             // it is using up what it had built up
-    this.turn = 0;                   // its place in the order, worn as a number until it acts. A wild one only has it once it has a name
-    this.as = null;                  // the kind that place comes from: what the player takes it for
+    this.acts = false;               // it is its turn right now
+    this.waits = false;              // it has a place in the order, and hasn't acted since the round began or went on
     this.span = 0;                   // how many hexes more or less it moves, since the ship has had it
     this.shift = null;               // how much more or less it does than its kind always does, once that is certain. 0: the same
     this.tazed = false;              // out for the rest of the round
@@ -40,7 +40,7 @@ export class Actor {
   // Every wild beast of a species shares one coat, until it is certain what it is. known: whether it shows its own
   dress(known) { const { looks } = this.rig; this.look = known && looks[this.kind] || looks.wild; }
   // from now on the player is certain of what it is. How it differs is the next thing to find out
-  reveal(name) { Object.assign(this, { sign: this.kind, name, guess: false, sure: true, as: this.kind }); this.dress(true); }
+  reveal(name) { Object.assign(this, { sign: this.kind, name, guess: false, sure: true }); this.dress(true); }
   get dir() { return this.face; }
   mouth() { const m = this.rig.mouth; return { x: this.x + this.ox + m.x * this.face, y: this.y + this.oy + FOOT, z: m.z + this.z }; }
   foot() { return { x: this.x + this.ox, y: this.y + this.oy + FOOT }; }

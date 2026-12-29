@@ -1,7 +1,7 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
 import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, canCome, learned, might, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
-import { playback, lineUp } from './cues/index.js';
+import { playback } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { text, letter } from './text/index.js';
 
@@ -109,9 +109,6 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
     if (v) { hud.visit(v.s, v.act?.type); ask(v); hud.message(v.act ? text.USE[v.act.type] : text.VISIT); board.cursor = board.hover = -1; }
     else if (on) { hud.plan(st); hud.hint(st.selected && !placed(st.selected) ? kindOf(st.selected) : null); hud.message(why ? text.WHY[why] : st.selected ? text.PLACE[kindOf(st.selected)] : st.before.some(b => !placed(b.id) && !resting(st.fight, b.id) && canPlace(st.fight, b.pos)) ? text.GOAL.again : text.GOAL.place); }
     else board.cursor = board.hover = -1;
-    // whose turn it is when, as soon as there is somebody to compare with
-    if (v || on) lineUp(world, now().names);
-    if (!v && on && !Object.keys(st.fight.names).length) for (const a of world.actors.values()) a.turn = 0;
     board.danger = on ? lanes(st.fight) : null;
     board.aims = v?.act ? aims(v.s, v.act).map(a => a.hex) : null;
     board.after = v?.act ? { haul: 'things', pull: 'mine' }[v.act.type] ?? 'wild' : null;
@@ -171,7 +168,6 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
     world.visitor.go(); go();
     await Promise.all(st.walks.values());      // whoever was on its way gets there first
     if (me !== turn) return;
-    lineUp(world, st.fight.names);
     await steps.band('fight', { title: text.STEP.fight, ms: 1050, sound: 'bell' });
     if (me !== turn) return;
     // up to where it stops, which is the same whatever the player does then
