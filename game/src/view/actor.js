@@ -26,6 +26,8 @@ export class Actor {
     this.spends = false;             // it is using up what it had built up
     this.turn = 0;                   // its place in the order, worn as a number until it acts. A wild one only has it once it has a name
     this.as = null;                  // the kind that place comes from: what the player takes it for
+    this.span = 0;                   // how many hexes more or less it moves, since the ship has had it
+    this.tazed = false;              // out for the rest of the round
     this.sure = false;               // it has been investigated, so its label is certain
   }
   get dir() { return this.face; }

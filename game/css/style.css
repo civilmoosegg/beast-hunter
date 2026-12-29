@@ -63,10 +63,10 @@ button:disabled{cursor:default}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 #extra{grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;gap:10px}
 #guess button{display:flex;align-items:center;gap:2px;padding:0 4px 0 12px;min-height:46px}#guess b{font-weight:800;font-size:17px}#guess canvas{width:58px;height:42px}
-#guess .open{position:relative}#guess .open canvas{opacity:.38}#guess .open::after{content:"?";position:absolute;right:26px;font:400 22px/1 var(--head)}
+#guess .stride{margin:0 6px 0 0}#squad button{position:relative}#squad .stride{position:absolute;left:5px;top:5px;margin:0}#guess .open{position:relative}#guess .open canvas{opacity:.38}#guess .open::after{content:"?";position:absolute;right:26px;font:400 22px/1 var(--head)}
 #recap{position:relative;z-index:2;font-size:14px}#recap summary{background:var(--cream);border-radius:10px;width:50px;height:46px;display:grid;place-items:center;cursor:pointer;list-style:none}#recap summary::-webkit-details-marker{display:none}
 #recaplist{position:absolute;right:0;bottom:52px;width:min(330px,88vw);max-height:46vh;overflow:auto;background:var(--cream);border-radius:12px;padding:8px 14px;list-style:none;box-shadow:0 6px 0 #2a150b40}
-#recaplist li{display:grid;grid-template-columns:44px 1fr 44px 120px;align-items:center;gap:6px;padding:3px 0;font-weight:600}#recaplist li.next{border-top:2px solid #2a150b33;margin-top:3px;padding-top:6px}
+#recaplist li{display:grid;grid-template-columns:44px 1fr 44px 104px;align-items:center;gap:6px;padding:3px 0;font-weight:600}#recaplist li.next{border-top:2px solid #2a150b33;margin-top:3px;padding-top:6px}
 #recaplist s{text-decoration:none;font-weight:800;height:32px;display:grid;place-items:center}#recaplist s.wild{color:#a92409;font-size:17px}#recaplist s img{height:34px;display:block}#recaplist li>b{display:flex;flex-wrap:wrap;gap:0 5px;align-items:center;justify-content:end;font-weight:800}#recaplist b span{display:flex;gap:4px;align-items:center;white-space:nowrap}#recaplist .broke{color:#fff;background:var(--hot);border-radius:6px;padding:0 6px;justify-self:end}#recaplist .theirs{color:var(--ink);background:#3fbf5a}#recaplist .icon{width:15px;height:15px}
 #squad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 #squad button{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:6px;padding:1px 14px 1px 4px;opacity:.86}
@@ -90,6 +90,7 @@ button:disabled{cursor:default}
 #tools button:hover:not(:disabled){transform:translateY(-3px)}#tools button[aria-pressed=true]{background:var(--glow);color:var(--deep);box-shadow:inset 0 0 0 3px #fff,0 0 0 4px var(--deep),0 0 26px 6px #74f1ff9e}#tools button[aria-pressed=true] b{color:var(--deep)}#tools button[aria-pressed=true] .icon{filter:none}
 #tools button:disabled{opacity:.5;filter:saturate(.35)}#tools button:disabled::after{display:none}
 #guess .sure{background:var(--deep);color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow);border-radius:23px}#guess .sure canvas{filter:drop-shadow(0 0 3px #74f1ff)}#guess .nudge{animation:hit .34s}
+.stride{font:800 12px/1 Archivo,system-ui,sans-serif;color:var(--glow);background:var(--deep);border-radius:9px;padding:3px 6px;margin-left:5px;box-shadow:inset 0 0 0 1.5px var(--glow);white-space:nowrap;vertical-align:1px}
 #recaplist .ship{color:var(--glow);background:var(--deep);border-radius:16px;width:32px;justify-self:center}#recaplist .ship .icon{width:22px;height:22px}
 #alien{display:block;pointer-events:none}
 #end{pointer-events:auto;position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--cream);border-radius:16px;padding:20px 24px;display:grid;gap:10px;width:min(480px,calc(100% - 24px));box-shadow:0 8px 0 #2a150b40;animation:rise .3s ease-out}
@@ -122,8 +123,9 @@ button:disabled{cursor:default}
 #squad button{grid-template-columns:1fr;justify-items:center;gap:1px;padding:2px 2px 7px}#squad canvas{width:74px;height:50px}#squad b{font-size:14px}#squad em{min-height:16px}#squad em.rests .icon{width:20px;height:20px;margin-block:-2px;padding:3px}
 #top{gap:6px;padding-inline:8px}.side{padding:6px 9px 8px;column-gap:6px}.side .num{font-size:20px}#round{min-width:58px;padding-inline:8px}.side .pips{gap:3px}.side .pips i{width:10px;height:10px}#cry{--out:0px;padding:13px 16px 15px;gap:10px}#cry b{font-size:31px}#cry .pips i{width:22px;height:22px}
 #extra{gap:6px}#guess canvas{width:52px;height:38px}#guess button{padding-left:10px}#guess .open::after{right:23px}
+#tools{gap:7px}#tools button{flex-direction:column;gap:3px;min-height:80px;padding:4px 2px;border-radius:26px;font-size:13px}#tools .icon{width:32px;height:32px}
 #hint{left:0;right:0;margin-inline:auto;top:120px;width:206px;height:92px}
-#setup{padding:60px 10px 10px}.sheet{padding:14px 12px;gap:10px;grid-template-columns:1fr;grid-template-areas:"title" "herds" "demo" "roster" "ready";grid-template-rows:none}.sheet h1{font-size:25px}:lang(es) .sheet h1{font-size:21px;gap:10px}      /* a longer title, still in one line */
+#alien{left:10px;right:auto;top:-57px;width:92px;height:75px}#setup{padding:60px 10px 10px}.sheet{padding:14px 12px;gap:10px;grid-template-columns:1fr;grid-template-areas:"title" "herds" "demo" "roster" "ready";grid-template-rows:none}.sheet h1{font-size:25px}:lang(es) .sheet h1{font-size:21px;gap:10px}      /* a longer title, still in one line */
 #demo{height:160px;min-height:0}#herds canvas{width:58px;height:46px}#roster{gap:7px}#roster canvas{height:60px}#roster b{font-size:14px}#ready{position:sticky;bottom:0}}
 /* a short phone: everything still fits without scrolling */
 @media(max-width:760px) and (max-height:740px){:lang(es) .sheet h1{font-size:19px}.sheet{padding:10px 12px;gap:8px}#setup{padding-top:58px}#herds canvas{height:36px}#herds button{padding-block:1px 5px}#demo{height:112px}#roster canvas{height:44px}#roster button{padding-bottom:4px}#start{min-height:50px}}
@@ -136,8 +138,8 @@ button:disabled{cursor:default}
 #controls{max-width:none;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;padding:0 8px 6px;align-items:end}
 #extra{grid-column:auto;align-items:end;gap:4px}#guess{gap:4px}#guess button{min-height:44px;flex-direction:column;justify-content:center;gap:0;padding:2px 3px 0}#guess b{font-size:13px;line-height:1}#guess canvas{width:42px;height:28px}#guess .open::after{right:50%;translate:50% 0;bottom:5px;font-size:17px}#recap summary{width:44px;height:44px}#recaplist{right:auto;left:0;max-height:60vh}
 #squad{gap:4px;grid-template-columns:repeat(6,1fr)}#squad button{grid-template-columns:1fr;justify-items:center;gap:0;padding:1px 1px 5px}#squad canvas{width:52px;height:36px}#squad b{font-size:12px}#squad em{min-height:9px}#squad em{gap:3px}#squad em u{width:9px;height:9px}#squad em .icon{width:13px;height:13px;margin-block:-3px}#squad em.rests .icon{width:18px;height:18px;margin-block:-5px;padding:3px}#squad mark{font-size:11px;padding:0 3px;margin-left:2px}#squad mark .icon{width:10px;height:10px}
-#go{font-size:19px;padding:0 14px;min-width:104px}
-#setup{padding:8px 110px 8px 8px}.sheet{max-width:none;padding:8px 12px 10px;gap:6px 12px}.sheet h1{font-size:19px}.sheet h1 .pips i{width:13px;height:13px}
+#go{font-size:19px;padding:0 14px;min-width:104px}#tools{gap:7px}#tools button{min-height:58px;gap:7px;padding:0 8px;font-size:14px}#tools .icon{width:26px;height:26px}#guess .stride{font-size:11px;padding:1px 3px;margin:0}
+#alien{right:-103px;top:64px;width:96px;height:78px}#setup{padding:8px 110px 8px 8px}.sheet{max-width:none;padding:8px 12px 10px;gap:6px 12px}.sheet h1{font-size:19px}.sheet h1 .pips i{width:13px;height:13px}
 #herds canvas{width:50px;height:38px}#herds button{padding:0 4px 4px;font-size:14px}#demo{min-height:120px}#roster{gap:5px}#roster canvas{height:52px}#roster b{font-size:13px}#roster button{padding:0 2px 4px;border-width:3px}#start{min-height:46px;font-size:19px}}
 /* no motion, but a break still fades in and out */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#cry,#grey{animation:show var(--cry) both!important}}

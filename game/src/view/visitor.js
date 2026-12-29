@@ -46,7 +46,7 @@ function drawAlien(ctx, { t, look, mood }) {
 }
 
 export function createVisitor({ camera }) {
-  const v = { here: 0, wants: false, t: 0, mood: 0, dusk: 0, stops: false, look: { x: -0.6, y: 0.6 }, eye: null, beam: null, at: { x: 0, y: 0 }, k: 1 };
+  const v = { here: 0, wants: false, t: 0, mood: 0, dusk: 0, stops: false, look: { x: -0.6, y: 0.6 }, eye: null, job: null, beam: null, zap: 0, at: { x: 0, y: 0 }, k: 1 };
   // Beside the board if there is room, and otherwise above it. In pixels, because it isn't on the ground.
   function perch() {
     const { w, h, top } = camera.view, b = camera.bounds, k = clamp(Math.min(w / 700, h / 640), 0.6, 1), edge = camera.toScreen(b.right, b.top), half = SIZE * k / 2;
@@ -54,21 +54,31 @@ export function createVisitor({ camera }) {
     const gap = edge.y - top;
     return { x: gap > 84 * k ? w / 2 : w - half - 8, y: top + Math.max(58 * k, gap / 2 + 12 * k), k };
   }
+  // Right above what it is working on. With no room up there, a little to one side
+  function above({ x, y }, k) {
+    const { w, top } = camera.view, at = camera.toScreen(x, y - 235), low = top + 48 * k, half = SIZE * k / 2;
+    if (at.y < low) at.x += Math.min(low - at.y, 90 * k) * 1.5 * (at.x > w * 0.7 ? -1 : 1);
+    return { x: clamp(at.x, half + 4, w - half - 4), y: Math.max(at.y, low), k };
+  }
   return {
     get here() { return v.here > 0.02; }, get dusk() { return v.dusk; }, get waits() { return v.stops; },
     come(stop = false) { v.wants = true; v.mood = 0; v.stops = stop; if (v.here < 0.02) v.fresh = true; },
-    go() { v.wants = false; v.stops = false; v.eye = null; },
+    go() { v.wants = false; v.stops = false; v.eye = v.job = null; },
+    // flies over to something and stays above it, also when it moves
+    over(at) { v.job = v.eye = at; },
     feel(mood) { v.mood = mood; },
     // follows a beast, or a place, with its eyes
     watch(at) { v.eye = at; },
     // Its light on something on the ground, for as long as `k` says: 0 is off, 1 is full. sweep: where a line crosses it, 0 to 1
     shine(at, k, { sweep = null, wide = 58, tall = 96 } = {}) { v.beam = k > 0 ? { at, k, sweep, wide, tall } : null; },
-    clear() { v.here = 0; v.wants = v.stops = false; v.beam = v.eye = null; v.mood = 0; v.dusk = 0; },
+    // lightning down its light
+    spark(k) { v.zap = k; },
+    clear() { v.zap = 0; v.here = 0; v.wants = v.stops = false; v.beam = v.eye = v.job = null; v.mood = 0; v.dusk = 0; },
     // where bravery it wins comes from
     foot() { return { x: v.at.x, y: v.at.y }; },
 
     update(real) {
-      const s = real / 1000, p = perch(), near = 1 - Math.exp(-real / 200);
+      const home = perch(), p = v.job ? above(v.job, home.k) : home, s = real / 1000, near = 1 - Math.exp(-real / 200);
       v.t += s;
       v.here = clamp(v.here + (v.wants ? s / 0.6 : -s / 0.45));
       v.dusk = clamp(v.dusk + (v.stops ? s / 0.35 : -s / 0.35));
@@ -91,6 +101,10 @@ export function createVisitor({ camera }) {
         ctx.save(); ctx.globalAlpha = on;
         ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(top.x - 17 * k, top.y); ctx.lineTo(top.x + 17 * k, top.y); ctx.lineTo(f.x + side, low); ctx.ellipse(f.x, low, side, side * 0.4, 0, 0, Math.PI); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = GLOW; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(f.x, low, side, side * 0.4, 0, 0, TAU); ctx.stroke();
+        if (v.zap) for (let i = 0; i < 3; i++) {
+          const n = 7, bolt = Array.from({ length: n + 1 }, (_, j) => { const q = j / n, loose = j && j < n ? 26 : 8; return [mix(top.x, f.x, q) + (Math.random() - 0.5) * loose * 2, mix(top.y, low - 26, q) + (Math.random() - 0.5) * loose]; });
+          for (const [w, c] of [[13, VIOLET], [5, '#fff']]) { ctx.lineWidth = w * v.zap * (i ? 0.6 : 1); ctx.lineJoin = 'round'; ctx.strokeStyle = c; ctx.beginPath(); bolt.forEach(([a, b], j) => ctx[j ? 'lineTo' : 'moveTo'](a, b)); ctx.stroke(); }
+        }
         if (sweep !== null) { const y = low - sweep * tall; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(f.x, y, side * 0.94, side * 0.3, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = GLOW; ctx.lineWidth = 13; ctx.globalAlpha = on * 0.4; ctx.stroke(); }
         ctx.restore();
       }

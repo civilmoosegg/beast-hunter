@@ -9,7 +9,7 @@ export const SIDEWAYS = [1, 5, 2, 4];     // where a beast steps when something 
 export function wreck(map, unitAt, f, p, u, far) {
   const { next, solid } = map, l = map.line(f.pos, p), open = q => q >= 0 && !solid(q) && (!unitAt(q) || unitAt(q) === u);
   if (!l || l.path.length < TUNE.runup || l.path.length > far || !l.path.every(open) || !SIDEWAYS.some(k => open(next[p][(l.d + k) % 6]))) return null;
-  let left = Math.max(TUNE.reach - l.path.length, 2);
+  let left = Math.max(TUNE.reach + (f.span || 0) - l.path.length, 2);
   for (let q = next[p][l.d]; q >= 0 && left-- > 0; q = next[q][l.d]) { if (solid(q)) return 1; const t = unitAt(q); if (t && t !== u) return t.side === f.side ? 2 : 0; }
   return 0;
 }

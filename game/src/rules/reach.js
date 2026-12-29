@@ -2,13 +2,13 @@
 // It never predicts a move, and it never looks at what a wild beast is, so it can't give a personality away.
 import { TUNE } from './tuning.js';
 import { kindOf, KINDS } from './kinds.js';
-import { mapOf } from './map.js';
+import { groundOf } from './map.js';
 import { canPlace } from './fight.js';
 import { wreck, shelters } from './lines.js';
 
 // the straight ways out of a hex, up to whoever is in the way
-const straight = ({ map, pos, mineAt, wildAt }, far) => {
-  const lines = [];
+const straight = ({ map, pos, span, mineAt, wildAt }, reach) => {
+  const lines = [], far = reach + span;
   if (pos !== undefined) for (let d = 0; d < 6; d++) {
     const path = [];
     for (let p = map.next[pos][d]; p >= 0 && path.length < far && !map.solid(p) && !mineAt(p); p = map.next[p][d]) { path.push(p); if (wildAt(p)) break; }
@@ -31,15 +31,15 @@ export const REACH = {
   nimble: o => { const lines = straight(o, TUNE.dash); return { lines, range: [...o.around(1), ...lines.flat()] }; },
   // a burrow with something on it is plugged
   territorial: ({ map, pos, free }) => ({ spots: map.burrows, range: map.burrows.filter(b => b === pos || free(b)).flatMap(b => [b, ...map.next[b]]) }),
-  cheeky: ({ map, s, unitAt, me, around }) => ({ spots: map.next.flatMap((_, p) => (s.wild.some(w => wreck(map, unitAt, { pos: w.pos, side: 1 }, p, me, TUNE.tease)) ? [p] : [])), range: around(TUNE.tease) }),
+  cheeky: ({ map, s, unitAt, me, around }) => ({ spots: map.next.flatMap((_, p) => (s.wild.some(w => wreck(map, unitAt, { pos: w.pos, side: 1, span: s.span[w.key] }, p, me, TUNE.tease)) ? [p] : [])), range: around(TUNE.tease) }),
 };
 
 // mine: the beasts placed so far, [{ id, pos }]. pos: the hex to ask about, or nothing for a beast that isn't on the map yet.
 export function reach(s, id, mine, pos) {
-  const map = mapOf(s.area), me = { side: 0 }, grounded = mine.filter(m => m.id !== id && !KINDS[kindOf(m.id)].flies);
+  const map = groundOf(s), span = s.span[id] || 0, me = { side: 0 }, grounded = mine.filter(m => m.id !== id && !KINDS[kindOf(m.id)].flies);
   const mineAt = p => grounded.some(m => m.pos === p), wildAt = p => s.wild.some(w => w.pos === p);
   const unitAt = p => (wildAt(p) ? { side: 1 } : mineAt(p) ? { side: 0 } : null), free = p => p >= 0 && !map.solid(p) && !unitAt(p);
   const around = n => (pos === undefined ? [] : map.next.flatMap((_, p) => (map.dist(p, pos) <= n ? [p] : [])));
-  const { lines = [], range = [], spots = [] } = REACH[kindOf(id)]({ s, map, pos, me, mineAt, wildAt, unitAt, free, around });
+  const { lines = [], range = [], spots = [] } = REACH[kindOf(id)]({ s, map, pos, span, me, mineAt, wildAt, unitAt, free, around });
   return { lines, range: [...new Set(range)].filter(p => p >= 0), spots: spots.filter(p => canPlace(s, p) && !mineAt(p)) };
 }

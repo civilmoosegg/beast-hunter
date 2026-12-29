@@ -1,18 +1,18 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, playRound, opening, aims, canPlace, resting, threatened, reach, kindOf, mapOf, fairHerd, AREAS, KINDS, TUNE } from './rules/index.js';
+import { newFight, playRound, opening, aims, whole, canPlace, resting, threatened, reach, kindOf, mapOf, groundOf, fairHerd, AREAS, KINDS, TUNE } from './rules/index.js';
 import { playback, lineUp } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { text, letter } from './text/index.js';
 
-const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'bellow', 'horn', 'chatter', 'recover', 'scan']);   // worth a line in the recap
+const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'bellow', 'horn', 'chatter', 'recover', 'scan', 'taze', 'pull', 'haul']);   // worth a line in the recap
 
 export function createFight({ world, stage, sound, settings, area = 'plains' }) {
   const map = mapOf(area), { board } = stage;
   let hud, st = null, busy = false, turn = 0;
 
   const planning = () => st && !busy && !st.fight.over;
-  // While a round is stopped st.visit is { s: the fight as it is now, tool: the one in hand, done: goes on with what was decided }.
+  // While a round is stopped st.visit is { s: the fight as it is now, act: what is decided so far, like { type } or { type, target }, or null, done: goes on with what was decided }.
   // The names belong to it then, because the beats before have already been played with the old ones.
   const visiting = () => st?.visit, now = () => visiting()?.s ?? st.fight;
   const placed = id => st.mine.find(m => m.id === id);
@@ -39,14 +39,14 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     if (here) return me && !on ? { id: me, instead: here.id } : { id: here.id, select: true };
     const last = st.before.find(g => g.pos === hex && !placed(g.id)), tired = last && resting(st.fight, last.id), back = last && !tired && !ready() && (!me || on);
     if (!back && !me) return { why: tired ? 'resting' : 'pick' };
-    if (!canPlace(st.fight, hex)) return { why: map.solid(hex) ? 'solid' : 'near' };
+    if (!canPlace(st.fight, hex)) return { why: groundOf(st.fight).solid(hex) ? 'solid' : 'near' };
     if (back) return { id: last.id };
     return !on && ready() ? { why: 'full' } : { id: me };
   }
   const after = (o, hex) => [...st.mine.filter(m => m.id !== o.id && m.id !== o.instead), { id: o.id, pos: hex }];
   function put(o, hex) {
     if (o.instead) world.remove(o.instead);
-    if (!placed(o.id)) world.add({ key: o.id, kind: kindOf(o.id), side: 0, hex, label: text.SHORT[kindOf(o.id)] }).worked = st.fight.worked[o.id] || 0;
+    if (!placed(o.id)) world.add({ key: o.id, kind: kindOf(o.id), side: 0, hex, label: text.SHORT[kindOf(o.id)] }).worked = st.fight.worked[o.id] || 0, world.get(o.id).span = st.fight.span[o.id] || 0;
     st.mine = after(o, hex); st.selected = o.id;
     const a = world.get(o.id);
     world.put(a, hex); world.perform(a, 'arrive', { wait: false });
@@ -59,7 +59,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     st.mine = []; st.selected = null;
     label();
     world.clock.speed = 1;
-    for (const a of world.actors.values()) { a.air = !!(KINDS[a.kind].flies || KINDS[a.kind].hovers); a.missing = 1 - st.fight.pool[1 - a.side] / TUNE.max[1 - a.side]; a.worked = st.fight.worked[a.key] || 0; }
+    for (const a of world.actors.values()) { a.air = !!(KINDS[a.kind].flies || KINDS[a.kind].hovers); a.missing = 1 - st.fight.pool[1 - a.side] / TUNE.max[1 - a.side]; a.worked = st.fight.worked[a.key] || 0; a.span = st.fight.span[a.key] || 0; }
     hud.round(st.fight.round); hud.bravery(st.fight.pool, st.fight.breaks); hud.might(st.fight.roar);
     world.visitor.come(); if (st.fight.round === 1) sound.play('arrive');
     refresh();
@@ -67,14 +67,16 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   // why: the player just tried something that isn't possible
   function refresh(why) {
     const on = planning(), v = visiting();
-    if (v) { hud.visit(v.s, v.tool); hud.message(v.tool ? text.USE[v.tool] : text.VISIT); board.cursor = board.hover = -1; }
+    if (v) { hud.visit(v.s, v.act?.type); hud.message(v.act ? text.USE[v.act.type] : text.VISIT); board.cursor = board.hover = -1; }
     else if (on) { hud.plan(st); hud.hint(st.selected && !placed(st.selected) ? kindOf(st.selected) : null); hud.message(why ? text.WHY[why] : st.selected ? text.PLACE[kindOf(st.selected)] : st.before.some(b => !placed(b.id) && !resting(st.fight, b.id) && canPlace(st.fight, b.pos)) ? text.GOAL.again : text.GOAL.place); }
     else board.cursor = board.hover = -1;
     // whose turn it is when, as soon as there is somebody to compare with
     if (v || on) lineUp(world, now().names);
     if (!v && on && !Object.keys(st.fight.names).length) for (const a of world.actors.values()) a.turn = 0;
     board.danger = on ? threatened(st.fight) : null;
-    board.aims = v?.tool ? aims(v.s, v.tool).map(a => a.hex) : null;
+    board.aims = v?.act ? aims(v.s, v.act).map(a => a.hex) : null;
+    board.beasts = v?.act?.type !== 'haul';
+    board.held = v?.act?.target === undefined ? null : board.beasts ? v.s.now.find(u => u.key === v.act.target).pos : v.s.solids[v.act.target];
     board.selected = on ? st.selected : null;
     look();
     world.camera.insets = hud.insets();
@@ -82,14 +84,22 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   // Nothing happens there, and whatever is in the way shows it.
   function refuse(why, hex) {
     if (why === 'solid') world.props.at(hex).jolt = 0.7;
-    if (why === 'near') board.no = { hexes: [...new Set(st.fight.wild.flatMap(w => [w.pos, ...map.next[w.pos]]))].filter(p => p >= 0 && !map.solid(p)), at: performance.now() };
+    if (why === 'near') board.no = { hexes: [...new Set(st.fight.wild.flatMap(w => [w.pos, ...map.next[w.pos]]))].filter(p => p >= 0 && !groundOf(st.fight).solid(p)), at: performance.now() };
     if (why === 'full') st.mine.forEach(m => world.perform(world.get(m.id), 'arrive', { wait: false }));
     if (why === 'pick') hud.nudge();
     if (why === 'resting') hud.nudge(st.before.find(g => g.pos === hex).id);
   }
   // What the beast in hand reaches from the hex under the pointer, or from where it stands.
   function look() {
-    if (visiting()) { const hex = board.hover >= 0 ? board.hover : board.cursor; board.open = hex >= 0 && !board.aims?.includes(hex) && wildAt(hex) >= 0 && !visiting().tool; return; }
+    if (visiting()) {
+      const { act, s } = visiting(), hex = board.hover >= 0 ? board.hover : board.cursor, aimed = hex >= 0 && board.aims?.includes(hex);
+      board.open = hex >= 0 && !aimed && wildAt(hex) >= 0 && !act;
+      // where what it holds would go
+      const mine = aimed && act.type === 'pull' && act.target;
+      world.ghost('try', mine && { kind: kindOf(mine), hex, alpha: 0.7 });
+      board.lift = aimed && act.type === 'haul' && act.target !== undefined ? { kind: act.target ? 'tree' : 'boulder', hex } : null;
+      return;
+    }
     const on = planning(), hex = board.hover >= 0 ? board.hover : board.cursor, o = on && hex >= 0 ? intent(hex) : {}, trying = o.id && !o.select;
     const id = on ? o.id ?? st.selected : null, mine = trying ? after(o, hex) : st?.mine, from = id ? mine.find(m => m.id === id)?.pos : undefined;
     board.open = !!o.id;
@@ -130,16 +140,17 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   const wildAt = hex => now().now.findIndex(u => u.side === 1 && u.pos === hex) - st.mine.length;
   function visit(s) {
     world.clock.speed = 1; world.visitor.come(true); sound.play('arrive');
-    return new Promise(done => { st.visit = { s, tool: null, done }; label(); refresh(); });
+    return new Promise(done => { st.visit = { s, act: null, done }; label(); refresh(); });
   }
   function decide(act) {
     const { s, done } = st.visit;
-    sound.play(act ? 'blip' : 'tap'); st.visit = null; st.fight.names = { ...st.fight.names };
+    sound.play(act ? 'blip' : 'tap'); st.visit = null; board.lift = null; world.ghost('try');
     done({ names: { ...s.names }, ...(act && { act }) });
   }
   function point(hex) {
-    const { s, tool } = st.visit, aim = tool && aims(s, tool).find(a => a.hex === hex), i = wildAt(hex);
-    if (aim) return decide(aim.act);
+    const { s, act } = st.visit, tool = act?.type, at = a => aims(s, a).find(x => x.hex === hex), aim = act && (at(act) ?? at({ type: tool })), i = wildAt(hex);
+    if (aim && whole(aim.act)) return decide(aim.act);
+    if (aim) { st.visit.act = aim.act; sound.play('blip'); return refresh(); }
     if (i < 0) return;
     if (tool === 'scan') { if (!s.names[s.wild[i].key]) hud.unnamed(i); } else if (!tool) fight.guess(i);
   }
@@ -163,7 +174,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
       plan();
     },
     again() { fight.start(st.chosen); },
-    leave() { turn++; busy = false; st = null; world.clear(); board.danger = board.outlook = board.selected = board.aims = null; hud.show(false); },
+    leave() { turn++; busy = false; st = null; world.clear(); board.danger = board.outlook = board.selected = board.aims = board.lift = null; board.held = null; hud.show(false); },
     begin,
     // a card was tapped: takes that beast in hand, or puts it back if it already was
     pick(id) {
@@ -179,7 +190,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
       sound.play('tap'); label(); refresh();
     },
     // takes a tool in hand, or puts it back
-    tool(t) { const v = visiting(); if (!v) return; v.tool = v.tool === t ? null : t; sound.play('blip'); refresh(); },
+    tool(t) { const v = visiting(); if (!v) return; v.act = v.act?.type === t ? null : { type: t }; sound.play('blip'); refresh(); },
     // a hex was clicked, or chosen with the keyboard
     choose(hex) {
       if (hex < 0) return;

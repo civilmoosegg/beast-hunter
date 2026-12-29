@@ -44,4 +44,6 @@ export const TUNE = {
   // the player in person
   pause: 2,         // the round stops before this beat, counting from 0
   prize: 3,         // bravery for being right about a wild beast
+  pull: 2,          // how far one of yours can be pulled or pushed
+  haul: 3,          // how far a tree or the boulder can be moved
 };

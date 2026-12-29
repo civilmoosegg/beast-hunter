@@ -43,7 +43,9 @@ The weaknesses live in the actions, so any animal in the world can be built from
 
 ## Boosts
 
-Not built. Something you can use **once per event**, unlocked by a trigger that depends on the win condition, such as your first break. It helps against stronger and slightly unfair beasts. In simulation, one that lends your beasts a brace, a dodge, stronger hits or healing helped without deciding the fight, so they have to be bigger than that. Regular fights are tuned to about 65% wins without boosts to leave room for them.
+**The three tools that work once a fight are the first ones:** see "You, in person" in [Rules](rules.md). You have them from the start.
+
+Not built: something you can use **once per event**, unlocked by a trigger that depends on the win condition, such as your first break. It helps against stronger and slightly unfair beasts. In simulation, one that lends your beasts a brace, a dodge, stronger hits or healing helped without deciding the fight, so they have to be bigger than that. Regular fights are tuned to about 65% wins without boosts to leave room for them.
 
 ## Fielding
 

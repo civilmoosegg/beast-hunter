@@ -2,7 +2,7 @@
 // The player is "tú". The game's own words are always the same ones:
 //   beast bestia · herd manada · side bando · squad equipo · round ronda · beat tiempo · hex casilla · bravery valentía
 //   break doblegar · brace guardia · charge embestida · bellow bramido · burrow madriguera · boulder roca · worked up furia
-import { KINDS, kindOf, mapOf, TUNE } from '../rules/index.js';
+import { KINDS, kindOf, TUNE } from '../rules/index.js';
 import { letter, wild } from './letter.js';
 
 export const LANGUAGE = 'Español';
@@ -72,9 +72,12 @@ export const UI = {
   last: 'Última ronda', result: 'Resultado', which: '¿Cuál es?',
   pick: 'Elige', fight: 'Luchar', begin: 'Empezar la pelea', start: 'Empezar', round: 'Empezar la ronda', again: 'Otra vez', squad: 'Cambiar de equipo', broken: '¡Doblegados!', on: 'Seguir', tools: 'Lo que puedes hacer',
 };
-export const TOOL = { scan: 'Investigar' };
+export const TOOL = { scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar' };
 export const USE = {
   scan: 'Investigar: elige una bestia salvaje con nombre. Si el nombre es correcto ganas valentía, y en cualquier caso descubres qué es.',
+  taze: 'Paralizar: elige una bestia salvaje. Queda fuera el resto de la ronda, y desde entonces avanza un paso menos. Una vez por combate.',
+  pull: 'Arrastrar: elige una de tus bestias y luego a dónde, atrás o adelante. Desde entonces avanza un paso más. Una vez por combate.',
+  haul: 'Levantar: elige un árbol o la roca, y luego a dónde. Ahí se queda. Una vez por combate.',
 };
 export const VISIT = 'La ronda se detiene. Cambia los nombres si quieres, y usa una herramienta o sigue.';
 export const SPEED = { slow: 'Lenta', normal: 'Normal', fast: 'Rápida' };
@@ -89,7 +92,7 @@ export const SAY = {
   charge: '¡Embestida!', dive: '¡Picada!', drop: '¡Tiro!', strike: '¡Golpe!', peck: '¡Picotazo!', bellow: '¡Bramido!', taunt: '¡Burla!',
   dodged: 'Esquivó', blocked: '¡Bloqueado!', open: 'Sin guardia', provoked: 'Provocado', dazed: 'Aturdido', clash: '¡A los suyos!',
 };
-export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', bellow: 'Bramido', horn: 'Furia', chatter: 'Furia', recover: 'Respiro', scan: 'Investigar' };
+export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', bellow: 'Bramido', horn: 'Furia', chatter: 'Furia', recover: 'Respiro', scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar' };
 export const CAME = { right: 'Acierto', wrong: 'Error', dodged: 'Esquivado', blocked: 'Bloqueado', crash: 'Choque', clash: 'A los suyos' };
 
 const name = key => (wild(key) ? `el bisonte ${letter(key)}` : `tu ${NAMES[kindOf(key)].toLowerCase()}`);
@@ -98,16 +101,20 @@ const first = t => t[0].toUpperCase() + t.slice(1);
 const broken = side => (side ? ' ¡La manada queda doblegada!' : ' ¡Te doblegan!');
 
 // One sentence about an event.
-export function sentence(e, area = 'plains') {
+const ON = { boulder: 'la roca', tree: 'el árbol' };
+export function sentence(e) {
   if (e.type === 'recover') return `${e.side ? 'La manada recupera el aliento' : 'Te recuperas'}: +${e.gain}.`;
   if (e.type === 'scan') return `Investigas ${to(e.target)}: es ${SHORT[e.kind].toLowerCase()}. ${e.right ? `Acertaste: +${e.gain}.` : 'Te equivocaste.'}`;
+  if (e.type === 'taze') return `Paralizas ${to(e.target)}. Queda fuera el resto de la ronda, y desde ahora es más lento.`;
+  if (e.type === 'pull') return `Arrastras ${to(e.target)}. Desde ahora llega más lejos.`;
+  if (e.type === 'haul') return `Mueves ${ON[e.on]}.`;
   const who = first(name(e.key)), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' desaparece en una madriguera' : ' se aparta')).join(', ');
   const at = e.target && name(e.target), whom = e.target && to(e.target), foe = 1 - e.side, end = e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '';
   const hit = `${e.guard === 'broken' ? ' y rompe su guardia' : ''}: −${e.dmg}.`, slam = e.slam ? ` El choque le quita ${e.slam} más.` : '';
   if (e.type === 'charge') {
     const t = `${who} embiste${slips && `, ${slips}`}`;
     if (e.end === 'hit') return `${t}${slips && ', y golpea'} ${whom}${hit}${slam}${end}`;
-    if (e.end === 'crash') return `${t}${slips && ','} y se estrella contra ${e.into === mapOf(area).boulder ? 'la roca' : 'el árbol'}: −${e.self}.${end}`;
+    if (e.end === 'crash') return `${t}${slips && ','} y se estrella contra ${ON[e.on]}: −${e.self}.${end}`;
     if (e.end === 'clash') return `${t}${slips && ','} y golpea ${whom}, de su propio bando${hit}${slam}${end}`;
     return t + (slips ? ', y pasa de largo.' : '.');
   }
@@ -117,6 +124,6 @@ export function sentence(e, area = 'plains') {
   const verb = { strike: 'golpea', nip: e.out === undefined ? 'muerde' : 'sale de una madriguera y muerde', peck: 'le da un picotazo' }[e.type];
   if (verb) return e.guard === 'held' ? `${first(at)} se pone en guardia y frena ${to(e.key)}.` : `${who} ${verb} ${whom}${hit}${e.type === 'peck' ? ` Se queda con ${e.gain}.` : ''}${end}`;
   if (e.type === 'bellow') return e.heal === undefined ? `${who} brama. Los ataques de su bando quitan ${e.roar} más.` : `${who} brama y cura a su bando: +${e.heal}.`;
-  const does = { horn: `cornea ${e.into === mapOf(area).boulder ? 'la roca' : 'el árbol'} y se enfurece`, chatter: 'chilla y se enfurece', dazed: 'queda aturdido', grounded: 'está en el suelo, al alcance' }[e.type];
+  const does = { horn: `cornea ${ON[e.on]} y se enfurece`, chatter: 'chilla y se enfurece', dazed: 'queda aturdido', grounded: 'está en el suelo, al alcance' }[e.type];
   return does ? `${who} ${does}.` : '';
 }

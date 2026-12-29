@@ -12,7 +12,7 @@ export function restless(u, R) {
   let best = null, bs = -1e9;
   for (let d = 0; d < 6; d++) {
     const path = [];
-    for (let p = R.map.next[u.pos][d]; R.free(p) && path.length < 4; p = R.map.next[p][d]) {
+    for (let p = R.map.next[u.pos][d]; R.free(p) && path.length < R.steps(u, 4); p = R.map.next[p][d]) {
       path.push(p);
       const v = path.length + (R.foes(u).some(t => R.clearLine(u, p, t)) ? 4 : 0);
       if (path.length > 1 && v > bs) { bs = v; best = [...path]; }

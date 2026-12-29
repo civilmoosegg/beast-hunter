@@ -36,7 +36,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
       }
       a.alpha = o.alpha; a.label = o.label || ''; w.put(a, o.hex);
     },
-    clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); visitor.clear(); camera.relax(); clock.reset(); },
+    clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); },
     side: side => [...actors.values()].filter(a => a.side === side),
     allies: a => w.side(a.side).filter(x => x !== a).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)),     // closest first
     spot: hex => layout.spot(hex),

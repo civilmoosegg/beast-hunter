@@ -8,10 +8,19 @@ export function mapOf(area) {
   return made[area] ??= build(AREAS[area]);
 }
 
+// The map as it is in a fight, with its trees and its boulder wherever they are by now.
+export function groundOf(s) {
+  const base = mapOf(s.area);
+  if (s.solids.every((p, i) => p === base.solids[i])) return base;
+  return made[`${s.area} ${s.solids}`] ??= stand(base, [...s.solids]);
+}
+// solids: the boulder first, and then the trees
+const stand = (map, solids) => ({ ...map, solids, boulder: solids[0], trees: solids.slice(1), solid: p => solids.includes(p) });
+
 function build(a) {
   const { cols, rows } = a, cells = cols * rows;
   const at = ([c, r]) => r * cols + c;
-  const boulder = at(a.boulder), trees = a.trees.map(at), burrows = a.burrows.map(at);
+  const burrows = a.burrows.map(at);
   const axial = p => { const r = Math.floor(p / cols), c = p % cols; return [c - (r - (r & 1)) / 2, r]; };
   // next[p][d] is the hex one step away in direction d, or -1 off the map
   const next = Array.from({ length: cells }, (_, p) => DIRS.map(([dq, dr]) => {
@@ -30,9 +39,5 @@ function build(a) {
     }
     return null;
   };
-  return {
-    cols, rows, cells, boulder, trees, burrows, next, dist, line,
-    solid: p => p === boulder || trees.includes(p),
-    wildStart: a.wildStart.map(at),
-  };
+  return stand({ cols, rows, cells, burrows, next, dist, line, wildStart: a.wildStart.map(at) }, [a.boulder, ...a.trees].map(at));
 }

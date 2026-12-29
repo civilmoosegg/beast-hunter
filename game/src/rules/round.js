@@ -8,10 +8,10 @@
 //   out of a burrow       always hits        goes under it, and leaves it as it was       a bite that starts in another burrow
 import { TUNE } from './tuning.js';
 import { KINDS, kindOf, boost } from './kinds.js';
-import { mapOf } from './map.js';
+import { groundOf } from './map.js';
 import { GOALS } from './goals.js';
 import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
-import { TOOLS, taken } from './tools.js';
+import { use, taken } from './tools.js';
 
 // The first beats of a round, up to where it stops for the player: { events, s }. s.now says where everybody is by then,
 // and it isn't there if the fight ended before. The fight it is asked about stays as it was.
@@ -20,12 +20,15 @@ export function opening(s, mine) { const c = structuredClone(s), events = playRo
 // mine: [{ id, pos }, ...], as many as TUNE.field says. In a demo, `still` keeps a beast from acting until that beat.
 // names and act: what the player says and does when the round stops. The beats before it are the same without them.
 export function playRound(s, mine, { names, act: does, stop } = {}) {
-  const map = mapOf(s.area), { next, dist, solid } = map, events = [];
+  let map = groundOf(s), { solid } = map;      // the ship can move what stands on it
+  const { next, dist } = map, events = [];
 
   const unit = (key, kind, side, pos, w, still = 0) => ({
     key, kind, side, pos, w, still,
     evade: !!KINDS[kind].evades, brace: !!KINDS[kind].braces, air: !!KINDS[kind].flies,
     hears: KINDS[kind].supports ? 0 : KINDS[kind].charges ? TUNE.goad : TUNE.tease,      // from how far a taunt works on it. Whoever never attacks, never
+    get span() { return s.span[key] || 0; },      // how many hexes more or less it moves
+    out: false,       // out for the rest of the round
     dazed: false, turned: false, quiet: false, loaded: false,
     taunted: null,    // whoever taunted it, until it answers
     fooled: false, mocked: false,      // it has been taunted, or has taunted somebody, this round
@@ -45,14 +48,16 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
   const ally = u => nearest(u, units.filter(x => x.side === u.side && x !== u));
   const gap = (u, p) => Math.min(...units.filter(x => x.side !== u.side).map(x => dist(p, x.pos)));
   // a straight way to run at `t` from a hex, with enough room for a run-up
-  const clearLine = (u, from, t, reach = TUNE.reach) => {
+  const clearLine = (u, from, t, far = TUNE.reach) => {
     const l = map.line(from, t.pos);
-    return l && l.path.length >= TUNE.runup && l.path.length <= reach && l.path.every(p => p === t.pos || p === u.pos || free(p)) ? l : null;
+    return l && l.path.length >= TUNE.runup && l.path.length <= far + u.span && l.path.every(p => p === t.pos || p === u.pos || free(p)) ? l : null;
   };
   const wreck = (f, p, u) => wreckAt(map, unitAt, f, p, u, f.hears);
   // how far a hex is from the nearest free place beside a tree or the boulder, 0 when it is one
-  const shelter = shelters(map);
+  let shelter = shelters(map);
   const cover = p => Math.min(...shelter.filter(q => q === p || free(q)).map(q => dist(p, q)));
+  const haul = (i, to) => { s.solids[i] = to; map = groundOf(s); solid = map.solid; shelter = shelters(map); };
+  const steps = (u, n) => Math.max(1, n + u.span);      // how far it really goes when its habit says n
   const landing = (u, t) => next[t.pos].filter(free).sort((a, b) => dist(a, u.pos) - dist(b, u.pos))[0] ?? -1;
 
   const log = (u, type, o = {}) => { events.push({ beat: R.beat, key: u ? u.key : null, side: u ? u.side : o.side, type, pool: [...s.pool], breaks: [...s.breaks], might: [...s.roar], ...o }); };
@@ -115,17 +120,18 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
     if (e.dmg) scraps(t);
   }
 
+  const what = p => (p === map.boulder ? 'boulder' : 'tree');
   // In a line: runs straight until something stops it. Trees and the boulder hurt.
   function charge(u, d, base) {
     const from = u.pos, path = [], slips = [];
-    let left = TUNE.reach, end = 'open', extra = {}, bled = null;
+    let left = TUNE.reach + u.span, end = 'open', extra = {}, bled = null;
     u.turned = true;
     while (left-- > 0) {
       const p = next[u.pos][d];
       if (p < 0) { end = 'edge'; break; }
       if (solid(p)) {
         const broke = lose(u.side, TUNE.crash);
-        u.dazed = true; bled = u; end = 'crash'; extra = { into: p, self: TUNE.crash, broke };
+        u.dazed = true; bled = u; end = 'crash'; extra = { into: p, on: what(p), self: TUNE.crash, broke };
         break;
       }
       const t = unitAt(p);
@@ -191,7 +197,7 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
   // Goes to the best hex within n steps, by lowest score. A beast that hovers passes over anything, but needs a free place to stop.
   function walk(u, n, score, type = 'walk', stay = false) {
     const prev = new Map([[u.pos, -1]]);
-    let edge = [u.pos]; const over = u.air || KINDS[u.kind].hovers;
+    let edge = [u.pos]; const over = u.air || KINDS[u.kind].hovers; n = steps(u, n);
     for (let i = 0; i < n; i++) {
       const more = [];
       for (const p of edge) for (const q of next[p]) if (!prev.has(q) && (over ? q >= 0 : free(q))) { prev.set(q, p); more.push(q); }
@@ -212,10 +218,10 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
   }
 
   // Everything a habit may use. Habits only talk to the round through this.
-  const R = { s, map, beat: 0, free, solid, within, wreck, cover, taunt, tunnel, drop, settle, foes, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, braced, softer, strike, charge, dive, walk, circle };
+  const R = { s, get map() { return map; }, get solid() { return solid; }, beat: 0, get: key => units.find(u => u.key === key), haul, steps, what, free, within, wreck, cover, taunt, tunnel, drop, settle, foes, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, braced, softer, strike, charge, dive, walk, circle };
 
   function act(u) {
-    if (R.beat < u.still) return;
+    if (R.beat < u.still || u.out) return;
     if (u.dazed) { u.dazed = false; return log(u, 'dazed'); }
     if (!foes(u).length && !u.air) return log(u, 'wait');
     // provoked: whatever it is, it forgets its habits for a beat and charges, no matter who has stepped in the way.
@@ -231,7 +237,7 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
     if (R.beat === TUNE.pause) {
       if (stop) { s.now = units.map(({ key, side, pos, air }) => ({ key, side, pos, air })); return events; }
       if (names) s.names = { ...names };
-      if (does) TOOLS[does.type].use(does, R);
+      if (does) use(does, R);
     }
     for (const u of queue) { if (done()) break; act(u); }
   }

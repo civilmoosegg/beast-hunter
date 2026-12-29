@@ -36,15 +36,15 @@ export function placeAnywhere() {
     fight.choose(Math.floor(Math.random() * world.map.cells));
   }
 }
-const until = async there => { for (let i = 0; i < 5000 && !there(); i++) { world.update(clock.tick(20), 20); await hop(); } await run(400); };
-export const stopped = () => !$('controls').hidden && $('controls').classList.contains('visit');
+const until = async there => { await hop(); for (let i = 0; i < 5000 && !there(); i++) { world.update(clock.tick(20), 20); await hop(); } await run(400); };
+export const stopped = () => !!fight.state?.visit;
 // plays up to where the round stops, or to its end if the fight ends before
 export async function half() { $('go').click(); await until(() => !$('controls').hidden || !$('end').hidden); }
-// and the rest of it. tool: the one to use, on the first thing it can be used on
+// and the rest of it. tool: the one to use, on anything it can be used on
 export async function rest(tool) {
   const { s } = fight.state.visit;
   if (tool && !s.names.e0) fight.guess(0);
-  if (tool && usable(s, tool)) { fight.tool(tool); fight.choose(pickOne(aims(s, tool)).hex); }
+  if (tool && usable(s, tool)) { fight.tool(tool); while (stopped()) fight.choose(pickOne(aims(s, fight.state.visit.act)).hex); }
   if (stopped()) $('go').click(); await until(() => (!$('controls').hidden && !stopped()) || !$('end').hidden);
 }
 export async function round(tool) { await half(); if (stopped()) await rest(tool); }
@@ -136,7 +136,7 @@ export async function look(id = language()) {
   out['one round'] = await heard(async () => {
     await half(); note('the round stops');
     fight.guess(0); fight.tool('scan'); await run(200); note('the round stops, a tool in hand');
-    fight.tool('scan'); await rest('scan');
+    await rest('taze');
   });
   note('placing, second round');
   while (!fight.state.fight.over) { placeAnywhere(); await round(); }

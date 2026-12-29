@@ -1,7 +1,7 @@
 // English.
 // Few of these words are on the screen. The long ones are only spoken, for whoever can't see the drawings that say the same: ABOUT, PLACE,
 // WHY, sentence(), and what GOAL says besides its title.
-import { KINDS, kindOf, mapOf, TUNE } from '../rules/index.js';
+import { KINDS, kindOf, TUNE } from '../rules/index.js';
 import { letter, wild } from './letter.js';
 
 export const LANGUAGE = 'English';
@@ -76,9 +76,12 @@ export const UI = {
   pick: 'Pick', fight: 'Fight', begin: 'Start the fight', start: 'Start', round: 'Start round', again: 'Again', squad: 'Change squad', broken: 'Broken!', on: 'Go on', tools: 'What you can do',
 };
 // what you do in person when a round stops: the name of each tool, and how to use it
-export const TOOL = { scan: 'Investigate' };
+export const TOOL = { scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift' };
 export const USE = {
   scan: 'Investigate: choose a wild beast with a name. If the name is right you win bravery, and either way you learn what it is.',
+  taze: 'Taze: choose a wild beast. It is out for the rest of the round, and from then on it goes one step less. Once a fight.',
+  pull: 'Pull: choose one of your beasts, and then where to, back or forward. From then on it goes one step more. Once a fight.',
+  haul: 'Lift: choose a tree or the boulder, and then where to. It stays there. Once a fight.',
 };
 export const VISIT = 'The round stops. Change the names if you want, and use one tool or go on.';
 export const SPEED = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
@@ -93,23 +96,26 @@ export const SAY = {
   charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', bellow: 'Bellow!', taunt: 'Taunt!',
   dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!',
 };
-export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', recover: 'Recover', scan: 'Investigate' };
+export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', recover: 'Recover', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift' };
 export const CAME = { right: 'Right', wrong: 'Wrong', dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
 
 const name = (key, first) => { const t = wild(key) ? `bison ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
 const broken = side => (side ? ' The herd breaks!' : ' You are broken!');
 
 // One sentence about an event.
-export function sentence(e, area = 'plains') {
+export function sentence(e) {
   if (e.type === 'recover') return `${e.side ? 'The herd catches its breath' : 'You recover'}: +${e.gain}.`;
   if (e.type === 'scan') return `You investigate ${name(e.target)}: it is ${SHORT[e.kind].toLowerCase()}. ${e.right ? `You were right: +${e.gain}.` : 'You were wrong.'}`;
+  if (e.type === 'taze') return `You taze ${name(e.target)}. It is out for the rest of the round, and slower from now on.`;
+  if (e.type === 'pull') return `You pull ${name(e.target)}. It goes farther from now on.`;
+  if (e.type === 'haul') return `You move the ${e.on}.`;
   const who = name(e.key, true), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' vanishes into a burrow' : ' slips aside')).join(', ');
   const at = e.target && name(e.target), foe = 1 - e.side, end = e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '';
   const hit = `${e.guard === 'broken' ? ' and breaks its brace' : ''}: −${e.dmg}.`;
   if (e.type === 'charge') {
     const t = `${who} charges${slips && `, ${slips}`}`;
     if (e.end === 'hit') return `${t}${slips ? ', and it hits' : ' into'} ${at}${hit}${e.slam ? ` Slammed for ${e.slam} more.` : ''}${end}`;
-    if (e.end === 'crash') return `${t}${slips ? ', and it crashes' : ' and crashes'} into the ${e.into === mapOf(area).boulder ? 'boulder' : 'tree'}: −${e.self}.${end}`;
+    if (e.end === 'crash') return `${t}${slips ? ', and it crashes' : ' and crashes'} into the ${e.on}: −${e.self}.${end}`;
     if (e.end === 'clash') return `${t} and it hits ${at}, on its own side${hit}${e.slam ? ` Slammed for ${e.slam} more.` : ''}${end}`;
     return t + (slips ? ' and it runs past.' : '.');
   }
@@ -119,6 +125,6 @@ export function sentence(e, area = 'plains') {
   const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at' }[e.type];
   if (verb) return e.guard === 'held' ? `${who} ${verb}, but ${at} braces and stops it.` : `${who} ${verb} ${at}${hit}${e.type === 'peck' ? ` It keeps ${e.gain}.` : ''}${end}`;
   if (e.type === 'bellow') return e.heal === undefined ? `${who} bellows. Its side hits ${e.roar} harder.` : `${who} bellows and heals its side: +${e.heal}.`;
-  const does = { horn: `horns the ${e.into === mapOf(area).boulder ? 'boulder' : 'tree'} and gets worked up`, chatter: 'calls out and gets worked up', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];
+  const does = { horn: `horns the ${e.on} and gets worked up`, chatter: 'calls out and gets worked up', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];
   return does ? `${who} ${does}.` : '';
 }

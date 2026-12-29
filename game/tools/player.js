@@ -11,8 +11,8 @@ function spotted(events) {
   return names;
 }
 
-// rules: everything rules/index.js exports, from this version of the game or an older one
-export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, resting, playRound, opening, aims, TOOLS }, seed, K = 6) {
+// rules: everything rules/index.js exports, from this version of the game or an older one. The first tools had no acts()
+export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, resting, playRound, opening, aims, acts = (s, type) => aims(s, type).map(a => a.act), TOOLS }, seed, K = 6) {
   const rand = rng(seed);
   const draw = (list, n) => { list = [...list]; return Array.from({ length: n }, () => list.splice(Math.floor(rand() * list.length), 1)[0]); };
   const free = s => [...Array(mapOf(s.area).cells).keys()].filter(p => canPlace(s, p));
@@ -29,7 +29,7 @@ export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, resting, playRound
     if (first.s.now) {
       turn.names = first.s.names = { ...spotted(first.events), ...s.names };
       if (tools) {
-        const after = act => { const c = structuredClone(s); playRound(c, mine, { ...turn, act }); return value(c); }, all = Object.keys(TOOLS).flatMap(t => aims(first.s, t)).map(a => a.act);
+        const after = act => { const c = structuredClone(s); playRound(c, mine, { ...turn, act }); return value(c); }, all = Object.keys(TOOLS).flatMap(t => acts(first.s, t));
         let tv = after();
         for (const act of draw(all, Math.min(tools, all.length))) { const v = after(act); if (v > tv) { tv = v; turn.act = act; } }
       }

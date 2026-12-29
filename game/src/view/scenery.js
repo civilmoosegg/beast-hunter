@@ -66,11 +66,13 @@ const path = d => ART[d] ??= new Path2D(d);
 
 // Things on the map. `hit` makes them react.
 export function createProps(map, layout) {
-  const make = (kind, hex) => ({ kind, hex, ...layout.spot(hex), jolt: 0, dir: 1, phase: rand(0, TAU), stir: 0, fade: 1 });
-  const all = [make('boulder', map.boulder), ...map.trees.map(t => make('tree', t)), ...map.burrows.map(b => make('burrow', b))];
+  const make = (kind, hex) => ({ kind, hex, ...layout.spot(hex), z: 0, jolt: 0, dir: 1, phase: rand(0, TAU), stir: 0, fade: 1 });
+  const solids = map.solids.length, all = [make('boulder', map.boulder), ...map.trees.map(t => make('tree', t)), ...map.burrows.map(b => make('burrow', b))];
   return {
     all,
     at: hex => all.find(p => p.hex === hex),
+    // the boulder first, and then the trees. Without a list, back to where they were at the start
+    stand(list = map.solids) { for (let i = 0; i < solids; i++) Object.assign(all[i], { hex: list[i], z: 0, ...layout.spot(list[i]) }); },
     // trees turn see-through while someone stands behind them
     update(dt, actors = []) { for (const p of all) {
       if (p.kind === 'tree') { const hides = actors.some(a => Math.abs(a.x - p.x) < 92 && a.y < p.y - 4 && a.y > p.y - 96); p.fade += ((hides ? 0.45 : 1) - p.fade) * (1 - Math.exp(-dt / 120)); } p.jolt *= Math.exp(-dt / 190); p.stir = Math.max(0, p.stir - dt); p.phase += dt / 1000; } },
@@ -90,7 +92,7 @@ export function drawProp(ctx, p) {
     ctx.fillStyle = '#3b1c0a'; ctx.beginPath(); ctx.ellipse(0, 1, 24, 10, 0, 0, TAU); ctx.fill();
   } else if (p.kind === 'boulder') {
     ctx.fillStyle = '#2a150b38'; ctx.beginPath(); ctx.ellipse(4, 30, 62, 15, 0, 0, TAU); ctx.fill();
-    ctx.translate(-62 + shake * 5, -76);
+    ctx.translate(-62 + shake * 5, -76 - p.z);
     ctx.fillStyle = '#7d6a5c'; ctx.fill(path('M4 104Q4 74 20 46L56 10l44 20q20 40 20 74Q62 118 4 104z'));
     ctx.fillStyle = '#5c4a3f'; ctx.fill(path('M56 10l44 20q20 40 20 74-22 6-48 7-2-52-16-101z'));
     ctx.fillStyle = '#a8968a'; ctx.fill(path('M20 46L56 10l8 36-28 20z'));
@@ -98,7 +100,7 @@ export function drawProp(ctx, p) {
   } else {
     const sway = Math.sin(p.phase * 1.1) * 0.018 + shake * 0.14 + p.dir * p.jolt * 0.06;
     ctx.fillStyle = '#2a150b38'; ctx.beginPath(); ctx.ellipse(4, 28, 42, 11, 0, 0, TAU); ctx.fill();
-    ctx.translate(0, 28); ctx.rotate(sway * 0.4); ctx.scale(1.12, 1.12);
+    ctx.translate(0, 28 - p.z); ctx.rotate(sway * 0.4); ctx.scale(1.12, 1.12);
     ctx.fillStyle = '#6b3b1a'; ctx.fill(path('M-8 2Q-4-22-6-50H7Q5-22 11 2z'));
     ctx.fillStyle = '#7f4a22'; ctx.fill(path('M-8 2Q-4-22-6-50H-1Q-1-20-1 2z'));
     ctx.translate(0, -44); ctx.rotate(sway);

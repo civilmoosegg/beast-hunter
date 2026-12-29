@@ -44,7 +44,7 @@ async function stopped(w, hud, a, t) {
   w.perform(t, 'held', { wait: false });      // and it stays planted until its next move
   await w.clock.wait(200);
 }
-const relax = a => { if (a.state === 'brace') a.state = null; };
+const relax = a => { if (a.state === 'brace') a.state = a.tazed ? 'dazed' : null; };
 function shaken(w, t, e) {
   t.state = 'shaken';
   w.play('crack', t, { power: 0.5 }); w.perform(t, 'shaken', { wait: false });
@@ -408,10 +408,13 @@ async function recover(w, e, hud, tally) {
 }
 
 // --- the player in person ---
+// The ship flies over to what it is going to work on, with everything else in the dark.
+async function approach(w, at) { w.visitor.come(true); w.visitor.over(at); w.play('blip', at); await w.clock.wait(520 * w.clock.speed); }
+
 // The ship's light goes over it from the ground up, twice, and then its name is certain.
 async function scan(w, e, hud, tally) {
   const t = w.get(e.target), { visitor } = w;
-  visitor.come(true); visitor.watch(t);
+  await approach(w, t);
   w.play('scan', t);
   await w.clock.tween(260, k => visitor.shine(t, k, { sweep: 0 }));
   await w.clock.tween(980, k => visitor.shine(t, 1, { sweep: 0.5 - 0.5 * Math.cos(k * 4 * Math.PI) }));
@@ -433,11 +436,64 @@ async function scan(w, e, hud, tally) {
   visitor.go();
 }
 
+// Lightning, and it is out. It stays dazed, with sparks on it, until the round ends.
+async function taze(w, e, hud) {
+  const t = w.get(e.target), { visitor } = w, f = t.foot();
+  await approach(w, t);
+  w.play('charged', t);
+  await w.clock.tween(420, k => visitor.shine(t, k, { wide: 34 }));
+  w.play('taze', t); visitor.spark(1); t.tazed = true; t.state = 'dazed'; t.flash = 1; w.camera.shake(0.45);
+  w.perform(t, 'hurt', { wait: false }); hud.tell();
+  w.fx.ring(f.x, f.y, { size: 92, color: '#74f1ff', width: 11, life: 640 });
+  for (let i = 0; i < 4; i++) { await w.clock.wait(110); t.flash = i % 2 ? 1 : 0; visitor.spark(i % 2 ? 1 : 0.4); }
+  visitor.spark(0); visitor.feel(1);
+  w.say(t, text.SAY.dazed, 'sure'); t.span -= 1;
+  await w.clock.tween(260, k => visitor.shine(t, 1 - k, { wide: 34 }));
+  visitor.shine(t, 0);
+  await w.clock.wait(560);
+  visitor.go();
+}
+
+// Takes something off the ground, carries it and puts it down. thing: a beast, or a tree or the boulder
+async function carry(w, thing, to, { up, wide, down }) {
+  const { visitor } = w, from = { x: thing.x, y: thing.y }, z0 = thing.z, far = Math.hypot(to.x - from.x, to.y - from.y), under = () => ({ x: thing.x, y: thing.y, z: 0 });
+  await approach(w, thing);
+  await w.clock.tween(300, k => visitor.shine(under(), k, { wide }));
+  w.play('lift', thing);
+  await w.clock.tween(380, k => { const v = k * k * (3 - 2 * k); thing.z = mix(z0, up, v); visitor.shine(under(), 1, { wide }); });
+  await w.clock.tween(260 + far * 1.5, k => { const v = k * k * (3 - 2 * k); Object.assign(thing, toward(from, to, v)); visitor.shine(under(), 1, { wide }); });
+  await w.clock.tween(200, k => { thing.z = mix(up, z0, k * k); visitor.shine(under(), 1 - k * 0.6, { wide }); });
+  thing.z = z0; down(); visitor.feel(1);
+  await w.clock.tween(220, k => visitor.shine(under(), 0.4 * (1 - k), { wide }));
+  visitor.shine(thing, 0);
+}
+async function pull(w, e, hud) {
+  const a = w.get(e.target), start = { x: a.x + a.ox, y: a.y + a.oy };
+  a.held = true; a.ox = a.oy = 0; Object.assign(a, start); a.px = a.x; a.py = a.y;
+  await carry(w, a, w.spot(e.to), { up: a.z + 58, wide: 46, down() {
+    w.put(a, e.to); a.held = false; a.span += 1; hud.tell();
+    const f = a.foot(); w.play('eureka', a); if (!a.air) w.fx.dust(f.x, f.y, { n: 7, power: 0.6 }); w.fx.ring(f.x, f.y, { size: 84, color: '#74f1ff', width: 9, life: 620 }); w.perform(a, 'arrive', { wait: false });
+  } });
+  await w.clock.wait(520);
+  w.visitor.go();
+}
+async function haul(w, e, hud) {
+  const p = w.props.at(e.from), tree = p.kind === 'tree';
+  p.jolt = 0.6; if (tree) w.fx.leaves(p.x, p.y + 10, { n: 8, power: 0.5, z: 74 }); else w.fx.dirt(p.x, p.y + 22, { n: 9, power: 0.6, z: 4 });
+  await carry(w, p, w.spot(e.to), { up: 84, wide: 66, down() {
+    p.hex = e.to; Object.assign(p, w.spot(e.to)); hud.tell();
+    p.jolt = 1.2; w.play(tree ? 'crack' : 'boom', p, { power: 0.7 }); w.camera.shake(tree ? 0.3 : 0.5); w.fx.dust(p.x, p.y + 24, { n: 11, power: 0.9 }); w.fx.ring(p.x, p.y + 20, { size: 104, color: '#74f1ff', width: 9, life: 620 });
+    if (tree) w.fx.leaves(p.x, p.y + 10, { n: 10, power: 0.6, z: 74 });
+  } });
+  await w.clock.wait(520);
+  w.visitor.go();
+}
+
 export const CUES = {
   walk: stroll, run: stroll, back: stroll, fly,
   wait: async () => {}, watch,
   charge, dive, drop, strike, nip, peck,
   rise, land, tunnel: dig,
   taunt, horn, chatter, bellow, dazed, grounded, recover,
-  scan,
+  scan, taze, pull, haul,
 };

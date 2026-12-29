@@ -27,6 +27,9 @@ You are an alien studying Earth's animals, and you know nothing about them. **Th
 | Tool | On | Does |
 |---|---|---|
 | **Investigate** | A wild beast with a name | Says for certain what it is. If the name was right, you win 3 bravery. If it wasn't, you lose nothing. As many times in a fight as you want |
+| **Taze** | A wild beast | It is out for the rest of the round. If it was in the air, it falls. From then on it moves and charges **one hex less**, and never less than one. Once a fight |
+| **Pull** | One of yours, and then where to | Goes one or two hexes straight back or forward, along its row. On the ground it can't go through anything. From then on it moves and charges **one hex more**. Once a fight |
+| **Lift** | A tree or the boulder, and then where to | Goes to any free hex up to 3 away, and stays there for the rest of the fight. Whatever used it, for good or bad, uses it there. Once a fight |
 
 What a name changes:
 
@@ -113,7 +116,7 @@ At the end of a round your side recovers 1 bravery and the herd 3.
 
 ## Simulated win rates
 
-**The target is about 65% for a regular fight without using any tool, and 80% using them.** Today it is 62% and 75%. The simulated player names a beast once it has seen it do something only its kind does.
+**The target is about 65% for a regular fight without using any tool, and 80% using them.** Today it is 62% and 88%. That second one is too high, and waits for the herd that grows with each break, which will bring it down. The simulated player names a beast once it has seen it do something only its kind does.
 
  800 fights for each herd, with random squads of six, for a player who weighs six options each round and sees how each would end.
 

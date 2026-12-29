@@ -22,6 +22,8 @@ for (const body of [true, false]) test(`what you see is what the rules decided (
       mine.forEach(m => world.add({ key: m.id, kind: kindOf(m.id), side: 0, hex: m.pos }));
       s.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
       for (const [k, n] of Object.entries(s.worked)) if (world.get(k)) world.get(k).worked = n;
+      for (const [k, n] of Object.entries(s.span)) if (world.get(k)) world.get(k).span = n;
+      world.props.stand(s.solids);
       let shown = [...s.pool], broken = [...s.breaks], might = [...s.roar];
       // the round stops half way, like it does for the player
       const bars = f => ({ pool: [...f.pool], breaks: [...f.breaks] }), turn = randomTurn(s, mine, rand), { events: first, s: half } = opening(s, mine), from = [bars(s), bars(half)], events = playRound(s, mine, turn);
@@ -34,12 +36,14 @@ for (const body of [true, false]) test(`what you see is what the rules decided (
         took += await run(world, clock, playback(world, hud, events.slice(first.length), from[1]));
       }
       times.push(took);
+      s.solids.forEach((p, i) => { const x = world.props.all[i], at = world.spot(p); assert.ok(x.hex === p && x.x === at.x && x.y === at.y && x.z === 0, `the ${x.kind} is somewhere else`); });
       assert.ok(!world.visitor.waits, 'the ship was left waiting');
       assert.deepEqual([shown, broken, might], [s.pool, s.breaks, s.roar], 'the bars show other numbers than the rules');
       for (const u of [...s.mine.map(m => [m.id, m.pos]), ...s.wild.map(w => [w.key, w.pos])]) {
         const a = world.get(u[0]), at = world.spot(u[1]);
         assert.ok(Math.hypot(a.x - at.x, a.y - at.y) < 0.01 && a.hex === u[1], `${a.kind} ended in the wrong place`);
         assert.equal(a.worked, s.worked[u[0]] || 0, `${a.kind} looks more or less worked up than it is`);
+        assert.ok(a.span === (s.span[u[0]] || 0) && !a.tazed, `${a.kind} doesn't show how far it goes`);
         assert.ok(a.sink === 0 && a.gait === null && !a.held && (s.over || a.load === null), `${a.kind} was left half way through a move`);
       }
     }

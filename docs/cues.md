@@ -51,7 +51,11 @@ You, in person: a small alien in a saucer, above the plains, whenever it is your
 - **Look:** violet and a cold blue light, rounded, glowing. It is used for the ship, its tools, the frames around what they can be used on, and the names that are certain. Nothing else in the game may use it.
 - **Sound:** pure tones that glide and wobble, with a buzz inside and never any noise. Everything on the plains has noise in it.
 - **The round stops:** the ship flies in, and everything but the beasts goes violet.
+- **Any tool:** what it can be used on is framed. The ship flies over to what you chose, and works from right above it.
 - **Investigating:** a cone of light, and a ring that goes over the beast twice. Its name comes up in a violet pill. The alien hops with its eyes closed if you were right, and tilts its head if you weren't.
+- **Taze:** a whine that climbs, and lightning down a narrow light. The beast flashes and stays dazed, with sparks on it, until the round ends.
+- **Pull and lift:** the light takes it off the ground, humming, and carries it to where you said. While you choose, every place it could go has a small light, and a see-through copy shows it there. A tree loses leaves, and the boulder lands with a boom.
+- **Farther, or not as far:** a violet pill with arrows, »+1 or «−1, next to the name of the beast for the rest of the fight. It is on its card too.
 
 ## Shared moments
 
@@ -87,7 +91,7 @@ Bravery belongs to the whole side, so each side has one dial. It jumps to whoeve
 | `run` | Restless running | `from`, `path` |
 | `walk`, `back` | Walking. Bolting back to its own | `from`, `path` |
 | `watch`, `bellow` | Wary | `heal`, or `roar`: how much stronger its side hits now |
-| `horn` | Dominant working itself up | `worked`: how many times it has. `boost()` says how much harder it hits. `into`: the tree or the boulder |
+| `horn` | Dominant working itself up | `worked`: how many times it has. `boost()` says how much harder it hits. `into`: where the tree or the boulder is, and `on`: which of the two. A `charge` that crashes has `on` too |
 | `strike`, `nip` | Attacks in place: dominant, prairie dogs | `target`, `dmg`, `gain`. A bite from another burrow adds `from` and `out`, and a dash before it adds `from` and `path`. `worked: 0` when it spends what was built up |
 | `peck` | Scavenger's snatch, always right after the hit that caused it | `target`, `dmg`, `gain` |
 | `chatter` | Territorial prairie dog working itself up | `worked` |
@@ -97,6 +101,9 @@ Bravery belongs to the whole side, so each side has one dial. It jumps to whoeve
 | `fly`, `dive`, `grounded` | Vultures in the air, and the finisher | `path`, `target`, `slips`, `dmg` |
 | `dazed`, `wait` | Nothing to do | |
 | `scan` | You investigate, at the start of beat 3 (2, counting from 0) | `target`, `kind`, `right`, `gain`. It has no `key` |
+| `taze` | You daze a wild beast, at the same moment | `target`. A `land` comes right after if it was in the air |
+| `pull` | You move one of yours | `target`, `from`, `to` |
+| `haul` | You move a tree or the boulder | `target`: which one, in `s.solids`. `from`, `to`, `on` (`boulder` or `tree`) |
 | `recover` | End of round, beat 5 counting from 0 | `side`, `gain` |
 
 `guard` says what a brace did: `held` or `broken`. A bite with `out` goes under it, so it never has one. `might` says how much bellows add to each side's hits after the event.

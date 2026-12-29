@@ -19,6 +19,7 @@ export function createHud({ settings, portraits, demo, on }) {
   const outcome = e => {
     const out = [];
     if (e.type === 'scan') out.push(e.right ? text.CAME.right : text.CAME.wrong, ...(e.gain ? [`+${e.gain}`] : []));
+    if (e.type === 'taze' || e.type === 'pull') out.push(stride(e.type === 'pull' ? 1 : -1));
     if (e.slips?.length) out.push(text.CAME.dodged);
     if (e.guard === 'held') out.push(text.CAME.blocked);
     if (e.dmg) out.push(`−${e.dmg + (e.slam || 0)}`);
@@ -31,11 +32,13 @@ export function createHud({ settings, portraits, demo, on }) {
     return `<b class="${e.broke ? (theirs ? 'broke theirs' : 'broke') : ''}">${out.map(o => `<span>${o}</span>`).join('')}</b>`;
   };
 
+  // it goes farther, or not as far
+  const stride = n => (n ? `<i class="stride">${n > 0 ? '»+' + n : '«−' + -n}</i>` : '');
   const side = i => ({ num: $('n' + i), bar: $('b' + i), ghost: $('g' + i), pips: $('k' + i), box: $('p' + i) });
   // a button for each wild one, with what the player takes it for. Pressing it goes to the next kind, until it has been investigated
-  function name(wild, { names, known }) {
-    $('guess').innerHTML = wild.map((w, i) => { const at = letter(w.key), as = names[w.key], sure = known[w.key]; return `<button data-guess="${i}" class="${sure ? 'sure' : as ? '' : 'open'}" ${sure ? 'disabled' : ''} aria-label="${sure ? text.KNOWN(at, as) : text.WILD(at, as)}" title="${text.SHORT[as] ?? text.UI.which}"><b>${at}</b><canvas></canvas></button>`; }).join('');
-    [...$('guess').children].forEach((b, i) => { const as = names[wild[i].key]; portraits.show(b.lastChild, as || 'restless', { wild: !as }); });
+  function name(wild, { names, known, span }) {
+    $('guess').innerHTML = wild.map((w, i) => { const at = letter(w.key), as = names[w.key], sure = known[w.key]; return `<button data-guess="${i}" class="${sure ? 'sure' : as ? '' : 'open'}" ${sure ? 'disabled' : ''} aria-label="${sure ? text.KNOWN(at, as) : text.WILD(at, as)}" title="${text.SHORT[as] ?? text.UI.which}"><b>${at}</b><canvas></canvas>${stride(span[w.key])}</button>`; }).join('');
+    [...$('guess').children].forEach((b, i) => { const as = names[wild[i].key]; portraits.show(b.querySelector('canvas'), as || 'restless', { wild: !as }); });
   }
   const hud = {
     bravery(pool, breaks) {
@@ -91,13 +94,13 @@ export function createHud({ settings, portraits, demo, on }) {
       const s = st.fight, fresh = planned !== s.round; planned = s.round;
       $('squad').innerHTML = st.squad.map(id => {
         const left = roundsLeft(s, id), tired = left === 0, up = st.mine.some(m => m.id === id), on = id === st.selected, kind = kindOf(id), more = boost(kind, s.worked[id] || 0), ready = more && text.NEXT[kind]?.(more), spent = fresh && st.before.some(b => b.id === id);
-        return `<button data-id="${id}" class="${on ? 'on' : ''}" aria-pressed="${up}" aria-label="${text.NAMES[kind]}. ${text.LEFT(left)}. ${ready || ''}" title="${text.LEFT(left)}" ${tired ? 'disabled' : ''}><canvas></canvas><b>${text.SHORT[kind]}${ready ? `<mark>${icon('hit')}+${more}</mark>` : ''}</b><em class="${tired ? 'rests' : left < 2 ? 'last' : ''}">${track(left, spent)}</em></button>`;
+        return `<button data-id="${id}" class="${on ? 'on' : ''}" aria-pressed="${up}" aria-label="${text.NAMES[kind]}. ${text.LEFT(left)}. ${ready || ''}" title="${text.LEFT(left)}" ${tired ? 'disabled' : ''}><canvas></canvas><b>${text.SHORT[kind]}${ready ? `<mark>${icon('hit')}+${more}</mark>` : ''}${stride(s.span[id])}</b><em class="${tired ? 'rests' : left < 2 ? 'last' : ''}">${track(left, spent)}</em></button>`;
       }).join('');
       [...$('squad').children].forEach((b, i) => portraits.show(b.firstChild, kindOf(st.squad[i]), { asleep: b.disabled }));
       $('squad').classList.toggle('wait', !st.mine.length && !st.selected);       // nothing in hand yet: this is where it starts
       name(s.wild, s);
       $('recap').hidden = !st.last.length || !settings.get('words');
-      $('recaplist').innerHTML = st.last.map((e, i) => `<li class="${i && st.last[i - 1].beat !== e.beat ? 'next' : ''}" aria-label="${text.sentence(e)}">${TOOLS[e.type] ? `<s class="ship">${icon(e.type)}</s>` : e.key === null ? `<s class="${e.side ? 'wild' : ''}">${e.side ? text.UI.herd : text.UI.you}</s>` : who(e.key)}<span>${text.DID[e.type]}</span>${who(e.target)}${outcome(e)}</li>`).join('');
+      $('recaplist').innerHTML = st.last.map((e, i) => `<li class="${i && st.last[i - 1].beat !== e.beat ? 'next' : ''}" aria-label="${text.sentence(e)}">${TOOLS[e.type] ? `<s class="ship">${icon(e.type)}</s>` : e.key === null ? `<s class="${e.side ? 'wild' : ''}">${e.side ? text.UI.herd : text.UI.you}</s>` : who(e.key)}<span>${text.DID[e.type]}</span>${who(e.type === 'haul' ? undefined : e.target)}${outcome(e)}</li>`).join('');
       const free = TUNE.field - st.mine.length;
       $('go').disabled = free > 0; $('go').setAttribute('aria-label', free ? text.MORE.place(free) : text.UI.round);
       $('go').innerHTML = `<span>${text.UI.start}</span><i class="slots">${dots(st.mine.length, TUNE.field)}</i>`;

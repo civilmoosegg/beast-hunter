@@ -14,7 +14,8 @@ export function dominant(u, R) {
   if (roused || near(closest) <= post) return R.walk(u, 2, p => map.dist(p, closest.pos));
   if (post === 1) {
     s.worked[u.key] = Math.min(TUNE.worked, worked + 1);
-    return R.log(u, 'horn', { worked: s.worked[u.key], into: map.next[u.pos].find(q => q >= 0 && R.solid(q)) });
+    const into = map.next[u.pos].find(q => q >= 0 && R.solid(q));
+    return R.log(u, 'horn', { worked: s.worked[u.key], into, on: R.what(into) });
   }
   R.walk(u, 2, p => R.cover(p));
 }

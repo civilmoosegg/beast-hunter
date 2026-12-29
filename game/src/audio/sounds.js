@@ -118,6 +118,17 @@ export const SOUNDS = {
     tone({ dur: 1.3, attack: 0.12, hold: 0.85, hz: [420, 1260, 420, 1260, 420], gain: 0.13 * v, vibrato: { rate: 24, depth: 30 } });
     tone({ dur: 1.3, attack: 0.2, hold: 0.85, wave: 'triangle', hz: [105, 210, 105, 210, 105], gain: 0.2 * v, am: { rate: 38, depth: 0.8 } });
   } },
+  charged: { gap: 300, play({ tone }, v) { tone({ dur: 0.44, attack: 0.3, hz: [160, 1900], gain: 0.13 * v, vibrato: { rate: 34, depth: 60 } }); tone({ dur: 0.44, attack: 0.3, wave: 'triangle', hz: [80, 480], gain: 0.16 * v, am: { rate: 60, depth: 0.9, wave: 'square' } }); } },
+  taze: { gap: 300, play({ tone }, v) {
+    for (let i = 0; i < 5; i++) tone({ at: i * 0.095, dur: 0.085, attack: 0.003, wave: 'sawtooth', hz: [2400 - i * 250, 260], gain: 0.11 * v, vibrato: { rate: 90, depth: 420 } });
+    tone({ dur: 0.62, attack: 0.004, wave: 'square', hz: [130, 62], gain: 0.1 * v, am: { rate: 52, depth: 1, wave: 'square' } });
+    tone({ at: 0.46, dur: 0.5, attack: 0.02, hz: [980, 210], gain: 0.13 * v, vibrato: { rate: 15, depth: 44 } });
+  } },
+  // it hums for as long as something hangs from the light
+  lift: { gap: 300, play({ tone }, v) {
+    tone({ dur: 1.2, attack: 0.2, hold: 0.7, hz: [230, 640, 700, 640, 330], gain: 0.14 * v, vibrato: { rate: 8, depth: 26 } });
+    tone({ dur: 1.2, attack: 0.2, hold: 0.7, wave: 'triangle', hz: [115, 160, 170, 160, 90], gain: 0.2 * v, am: { rate: 21, depth: 0.75 } });
+  } },
   eureka: { gap: 300, play({ tone }, v) { [880, 1175, 1480, 2217].forEach((hz, i) => tone({ at: i * 0.075, dur: i === 3 ? 0.7 : 0.16, attack: 0.005, hz: [hz, hz * 1.01], gain: 0.14 * v, vibrato: { rate: 14, depth: 22 } })); tone({ at: 0.225, dur: 0.7, attack: 0.01, wave: 'triangle', hz: [554, 560], gain: 0.12 * v, am: { rate: 28, depth: 0.6 } }); } },
   puzzled: { gap: 300, play({ tone }, v) { [[0, 620, 470], [0.2, 520, 640]].forEach(([at, a, b]) => tone({ at, dur: 0.24, attack: 0.02, hold: 0.5, hz: [a, b], gain: 0.17 * v, vibrato: { rate: 17, depth: 38 } })); } },
   leave: { gap: 300, play({ tone }, v) { tone({ dur: 0.5, attack: 0.05, hz: [560, 2300], gain: 0.1 * v, vibrato: { rate: 13, depth: 40 } }); tone({ dur: 0.45, attack: 0.05, wave: 'triangle', hz: [280, 1150], gain: 0.08 * v, am: { rate: 46, depth: 0.7 } }); } },

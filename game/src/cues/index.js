@@ -55,5 +55,5 @@ async function cue(world, hud, e, tally) {
 
 export function settle(world) {
   world.camera.relax();
-  for (const a of world.actors.values()) { a.state = null; a.tight = 0; a.held = a.spends = false; a.turn = 0; if (!a.air) a.z = 0; }
+  for (const a of world.actors.values()) { a.state = null; a.tight = 0; a.held = a.spends = false; a.tazed = false; a.turn = 0; if (!a.air) a.z = 0; }
 }

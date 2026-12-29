@@ -1,4 +1,4 @@
-import { TUNE, ROSTER, KINDS, TOOLS, aims, opening, mapOf, canPlace, resting } from '../src/rules/index.js';
+import { TUNE, ROSTER, KINDS, TOOLS, acts, opening, mapOf, groundOf, canPlace, resting } from '../src/rules/index.js';
 
 export function rng(seed) {
   return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -22,20 +22,25 @@ export const randomNames = (s, rand) => Object.fromEntries(s.wild.filter(w => s.
 export function randomTurn(s, mine, rand) {
   const { s: now } = opening(s, mine);
   if (!now.now) return {};
-  const names = now.names = randomNames(s, rand), all = Object.keys(TOOLS).flatMap(t => aims(now, t)).map(a => a.act);
+  const names = now.names = randomNames(s, rand), all = Object.keys(TOOLS).flatMap(t => acts(now, t));
   return { names, ...(all.length && rand() < 0.8 && { act: all[Math.floor(rand() * all.length)] }) };
 }
 
-// Follows a round event by event. Before each one it calls see(event, { pos, air, side }): where everyone stands, and who is in the air.
+// Follows a round event by event. Before each one it calls see(event, { pos, air, side, map, span, out }): where everyone stands, who is in the air,
+// the map with its trees where they are by then, how much farther each one goes, and who has been tazed.
 export function follow({ before, mine, events, kind }, see) {
   const pos = Object.fromEntries([...before.wild.map(w => [w.key, w.pos]), ...mine.map(m => [m.id, m.pos])]);
   const air = new Set(Object.keys(kind).filter(k => KINDS[kind[k]].flies)), side = k => +!mine.some(m => m.id === k);
+  const land = { area: before.area, solids: [...before.solids] }, far = { ...before.span }, out = new Set(), span = k => far[k] || 0; let map = groundOf(land);
   events.forEach((e, i) => {
-    see(e, { pos, air, side, i });
+    see(e, { pos, air, side, i, map, span, out });
     if (e.path?.length) pos[e.key] = e.path.at(-1);
     if (e.out !== undefined) pos[e.key] = e.out;
     for (const x of e.slips || []) pos[x.key] = x.to;
     if (e.push !== undefined) pos[e.target] = e.push;
+    if (e.type === 'pull') { pos[e.target] = e.to; far[e.target] = span(e.target) + 1; }
+    if (e.type === 'taze') { out.add(e.target); far[e.target] = span(e.target) - 1; }
+    if (e.type === 'haul') { land.solids[e.target] = e.to; map = groundOf(land); }
     if (e.type === 'rise') air.add(e.key);
     if (e.type === 'dive' || e.type === 'land') air.delete(e.key);
   });

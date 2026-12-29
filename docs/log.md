@@ -189,3 +189,9 @@ Newest at the bottom.
 - **Investigating is a bet:** it only works on a named beast, being right wins 3 bravery, and being wrong costs nothing and tells you what it is.
 - **The dominant one and the nimble one no longer look for whoever has fought the least.** Nobody could see who that was. Now it is the closest, or one you call wary for the nimble one.
 - A regular fight is won 62% of the time without investigating and 75% with it.
+
+**40. Three more things to do in person.** The second of the five changes. Each works once a fight, so they don't snowball.
+- **Taze** a wild beast: out for the rest of the round, and one hex slower from then on. **Pull** one of yours along its row, and it goes one hex farther from then on. **Lift** a tree or the boulder and leave it somewhere else.
+- The ship flies over to whatever it works on. At first it did everything from its corner, and the light crossed the whole map, over beasts that had nothing to do with it.
+- Pull and lift take two taps: what, and where to. Every place it could go has a small light, and a see-through copy shows it there first.
+- With all the tools, a regular fight is won 88% of the time, and the limit is 85%. The herd is about to grow with each break, so it stays for now. Without tools nothing changed: 62%.
