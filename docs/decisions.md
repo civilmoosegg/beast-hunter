@@ -145,6 +145,6 @@ Used in the game, and not yet confirmed by play:
 
 ## Not decided
 
-- The final engine and platform. The browser version is for feedback, not a commitment.
+- The final engine and platform. The browser version is for feedback, not a commitment. The options are compared in [Where the game lives](platform.md).
 - How the journal and traps work in detail, and whether you can own two beasts of the same kind.
 - The name.
