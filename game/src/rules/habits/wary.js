@@ -7,7 +7,7 @@ export function wary(u, R) {
   if (u.quiet) return far > 1 ? R.walk(u, 2, back, 'back', true) : R.log(u, 'wait');
   if (far > TUNE.call) return R.walk(u, 2, back, 'walk', true);
   if (R.beat === 0) return R.log(u, 'watch');
-  if (s.pool[u.side] <= TUNE.max[u.side] * TUNE.low) return R.log(u, 'bellow', { heal: R.gain(u.side, TUNE.mend) });
+  if (R.low(u.side)) return R.log(u, 'bellow', { heal: R.gain(u.side, TUNE.mend) });
   s.roar[u.side] = Math.min(TUNE.roar, s.roar[u.side] + 1);
   R.log(u, 'bellow', { roar: s.roar[u.side] });
 }

@@ -496,7 +496,7 @@ test('bravery stays within its limits, and events tell the truth about it', () =
 });
 
 test('someone in every area can attack', () => {
-  for (const a of Object.values(AREAS)) assert.ok(a.wild.some(k => !KINDS[k].supports));
+  for (const a of Object.values(AREAS)) assert.ok(!a.wild.length || a.wild.some(k => !KINDS[k].supports));
 });
 
 test('a random fight never sends an unfair herd, in any order, and still sends every kind', () => {

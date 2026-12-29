@@ -18,8 +18,8 @@ export const OFFERED = ['regular'];
 // Dodging was tried too. With all of them slipping away, next to nothing reached them: 26% won, and one fight in four ran out of rounds.
 export const learned = s => (LEVELS[s.level].learns || []).slice(0, s.breaks[1]);
 
-// What bellows and breaks have added to every hit: yours, theirs. The break that ends the fight adds nothing.
-export const might = s => [s.roar[0], s.roar[1] + LEVELS[s.level].rage * Math.min(s.breaks[1], TUNE.breaks[1] - 1)];
+// What bellows and breaks have added to every hit: yours, theirs. The break that ends the fight adds nothing. In an open field only bellows do.
+export const might = s => s.open ? [...s.roar] : [s.roar[0], s.roar[1] + LEVELS[s.level].rage * Math.min(s.breaks[1], TUNE.breaks[1] - 1)];
 
 // The new one comes in from the side the herd started on, as far as it can from everybody.
 export function join(s, map) {

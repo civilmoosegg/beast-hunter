@@ -18,6 +18,14 @@ export const AREAS = {
     wildStart: [[7, 2], [7, 4], [8, 3]],
     wild: ['restless'],
   },
+  // The wild area. Nobody fights there: who lives in it is in field.js.
+  wilds: {
+    cols: 15, rows: 15,
+    boulder: [7, 7],
+    trees: [[2, 2], [6, 1], [12, 3], [4, 5], [10, 8], [1, 9], [5, 11], [12, 12], [8, 13]],
+    burrows: [[4, 2], [9, 2], [13, 6], [1, 5], [7, 4], [3, 9], [11, 10], [8, 10], [2, 13], [11, 14]],
+    wildStart: [], wild: [],
+  },
   plains: {
     cols: 11, rows: 9,
     boulder: [5, 4],

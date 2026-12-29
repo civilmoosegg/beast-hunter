@@ -1,0 +1,100 @@
+// The wild area: who lives there, what they do while nobody wins or loses, and how a beast gives itself away.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { KINDS, TRAITS, ENOUGH, TUNE, WILDS, createField, missing, species, kindsOf, shows, mapOf } from '../src/rules/index.js';
+import { rng } from './helpers.js';
+
+const map = mapOf('wilds'), ALL = Object.keys(KINDS), CAUGHT = [[], ['restless'], kindsOf('bison'), [...kindsOf('bison'), ...kindsOf('dog')], ALL];
+const herd = (caught, rand) => missing(caught, [], rand).map((h, i) => ({ ...h, key: 'e' + i }));
+const field = (seed, caught = []) => { const rand = rng(seed), who = herd(caught, rand); return { who, rand, f: createField(who, { rand }) }; };
+const count = (list, k) => list.filter(h => h.kind === k).length;
+
+test('two species live there, three or four of each kind, in groups of the same size, until they have been caught', () => {
+  for (const caught of CAUGHT) for (let i = 0; i < 20; i++) {
+    const who = herd(caught, rng(i)), kinds = [...new Set(who.map(h => h.kind))];
+    assert.equal(who.length, WILDS.species * WILDS.each);
+    assert.deepEqual([...new Set(who.map(h => KINDS[h.kind].species))].sort(), species(caught).sort());
+    for (const k of kinds) assert.ok(count(who, k) >= WILDS.tokens && count(who, k) <= WILDS.tokens + 1, `${count(who, k)} of ${k}`);
+    // while a kind is out there to catch, there are enough like it to be right, and enough unlike it to be wrong
+    for (const k of kinds) { const others = who.filter(h => h.kind !== k && KINDS[h.kind].species === KINDS[k].species).length; assert.ok(count(who, k) - 1 >= WILDS.right && others > WILDS.tokens); }
+    for (let g = 0; g < WILDS.groups; g++) assert.equal(who.filter(h => h.side === g).length, who.length / WILDS.groups);
+  }
+  assert.deepEqual(species([]), ['bison', 'dog']); assert.deepEqual(species(kindsOf('bison')), ['dog', 'vulture']);
+});
+
+test('whoever is taken is replaced by the same kind, and nobody else comes', () => {
+  for (let i = 0; i < 60; i++) {
+    const rand = rng(i), who = herd([], rand), gone = who.filter(h => rand() < 0.2), left = who.filter(h => !gone.includes(h)), more = missing([], left, rand);
+    assert.equal(more.length, gone.length);
+    for (const k of new Set(who.map(h => h.kind))) assert.ok(count([...left, ...more], k) >= WILDS.tokens);
+  }
+});
+
+test('the same chance always gives the same field', () => {
+  const play = () => { const { f, who } = field(4), all = []; for (let i = 0; i < 60; i++) all.push(f.step(who[3].key)); return all; };
+  assert.deepEqual(play(), play());
+});
+
+test('everybody is always somewhere, nobody shares a place on the ground, and nobody wins or loses', () => {
+  for (let i = 0; i < 24; i++) {
+    const { f, who, rand } = field(i, CAUGHT[i % CAUGHT.length]); let n = who.length;
+    for (let b = 0; b < 120; b++) {
+      const events = f.step(rand() < 0.7 ? who[b % n].key : undefined);
+      for (const e of events) assert.ok(!e.shows, 'a break said what somebody was');
+      const ground = f.here.filter(h => !f.air(h.key) && !KINDS[h.kind].hovers).map(h => h.pos);
+      assert.equal(new Set(ground).size, ground.length, 'two in the same place');
+      assert.ok(f.here.every(h => h.pos >= 0 && h.pos < map.cells) && ground.every(p => !map.solid(p)));
+      assert.equal(f.here.length, n);
+      if (b % 20 === 9) { const [a, c] = f.here; f.leave([a.key, c.key]); assert.ok(!f.has(a.key)); f.arrive([{ ...a, key: 'n' + b }, { ...c, key: 'm' + b }]); assert.ok(f.has('n' + b)); who.splice(0, who.length, ...f.here); }
+    }
+  }
+});
+
+test('whoever is observed does three different things soon enough, whatever it is, and only what is in its nature', () => {
+  for (const kind of ALL) {
+    const caught = CAUGHT.find(c => species(c).includes(KINDS[kind].species)), took = [];
+    assert.ok(Object.keys(TRAITS[kind]).length >= ENOUGH);
+    for (let i = 0; i < 40; i++) {
+      const { f, who } = field(i, caught), me = who.find(h => h.kind === kind).key, seen = new Set(); let b = 0;
+      for (; seen.size < ENOUGH && b < 100; b++) for (const e of f.step(me)) { const t = shows(kind, me, e); if (t) seen.add(t); }
+      took.push(b);
+    }
+    took.sort((a, b) => a - b);
+    assert.ok(took[20] <= 14, `half of the ${kind} ones take ${took[20]} beats`); assert.ok(took[35] <= 45, `some ${kind} ones take ${took[35]} beats`);
+  }
+});
+
+test('no three things are the same for two kinds of a species', () => {
+  for (const a of ALL) for (const b of ALL) if (a !== b && KINDS[a].species === KINDS[b].species) assert.ok(Object.keys(TRAITS[a]).filter(t => t in TRAITS[b]).length < ENOUGH, `${a} and ${b}`);
+});
+
+test('nobody is stuck in a brawl: whoever is hurt too often runs off, and is left alone for a while', () => {
+  let ran = 0;
+  for (let i = 0; i < 20; i++) {
+    const { f, who } = field(i), alone = new Map();
+    for (let b = 0; b < 80; b++) for (const e of f.step(who[i % 20].key)) {
+      if (e.type === 'flee') { ran++; alone.set(e.key, b); }
+      if (e.dmg && alone.has(e.key)) alone.delete(e.key);                              // it started again
+      if (e.dmg && ['strike', 'nip', 'dive', 'drop'].includes(e.type)) assert.ok(!(b - alone.get(e.target) < WILDS.spare && b > alone.get(e.target)), `it was followed by a ${e.type}`);
+    }
+  }
+  assert.ok(ran > 100, `only ${ran} ran off`);
+});
+
+test('a tazed one does nothing for a few beats, comes down if it was flying, and the ship needs a long time to do it again', () => {
+  for (let i = 0; i < 30; i++) {
+    const { f, who } = field(i, kindsOf('bison')), me = who[i % who.length].key;
+    f.step(me); const events = f.taze(me); assert.ok(events && f.out(me) && !f.air(me) && f.charge < 0.1);
+    assert.equal(f.taze(who[0].key), null, 'it worked again at once');
+    const at = () => f.here.find(h => h.key === me).pos;
+    for (let b = 0; b < WILDS.nap; b++) {
+      const was = at(); assert.ok(f.out(me)); const now = f.step(me); assert.ok(!now.some(e => e.key === me), 'it did something');
+      assert.ok(at() === was || now.some(e => e.target === me && e.push === at() || e.slips?.some(x => x.key === me)), 'it moved on its own');
+    }
+    f.step(me); assert.ok(!f.out(me));
+    for (let b = 0; b < WILDS.recharge; b++) f.step(me);
+    assert.equal(f.charge, 1); assert.ok(f.taze(me));
+  }
+});
+
+test('it takes as many kinds to break a herd as beasts go into a squad', () => assert.equal(WILDS.squad, TUNE.bring));

@@ -9,5 +9,7 @@ export { fairHerd } from './herds.js';
 export { newFight, resting, roundsLeft, canPlace, strolls, lanes, threatened } from './fight.js';
 export { playRound, opening } from './round.js';
 export { TOOLS, aims, says, acts, whole, usable } from './tools.js';
+export { TRAITS, ENOUGH, shows } from './traits.js';
+export { WILDS, createField, missing, species, kindsOf } from './field.js';
 export { reach } from './reach.js';
 export { demo } from './demos.js';
