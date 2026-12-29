@@ -43,7 +43,7 @@ The designer's idea. Every number in `game/src/rules/stats.js` and `tuning.js` w
 
 To decide, all of it in `stats.js`, `shifts.js` and `tuning.js`:
 
-1. **The total,** `total()` in `shifts.js`. It gets the herd and the goal, and always answers 0. It could also be a different number each time, now that a random battle can be too hard.
+1. **The total,** `total()` in `shifts.js`. It gets the herd and the goal, and always answers 0. On top of it, everybody that attacks hits 1 harder (`harder`), which was decided. It could also be a different number each time, now that a random battle can be too hard.
 2. **How far a kind can be from its default value,** `vary`. It is 1. Since investigating shows the number, it can be as big as we like: 12 more works and fits on the screen.
 3. **Whether 1 more is worth the same for every kind.** It isn't today: 1 more is half of a bite and a quarter of a charge, and two animals of the same kind count once.
 4. **Whether a change should be about everything a kind does,** as now, or about one of its attacks, or something else, like how far it goes.

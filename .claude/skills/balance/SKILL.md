@@ -44,7 +44,7 @@ node game/tools/beast.js thrower dominant      # what single beasts do and what 
 ```
 
 - `--against` takes any commit. Both versions play the same fights, so a difference between them says more than either number.
-- **In each fight the herd differs a little from its default values,** and the report plays it that way. `TUNE='{"vary":0}'` leaves that out, to look at the default values alone. Its numbers are in `shifts.js` and aren't decided yet.
+- **In each fight the herd differs a little from its default values,** and the report plays it that way. On top of that, everybody in it that attacks hits 1 harder (`harder`). `TUNE='{"vary":0}'` leaves both out, to look at the default values alone. Its numbers are in `shifts.js` and aren't decided yet.
 - `TUNE='{"stats":{"restless":{"charge":5}}}'` tries another default value for one animal.
 - `TUNE='{"crash":5}' node game/tools/balance.js --against HEAD` tries a number without editing it. How much harder the herd hits is in `levels.js`. Pairs go as a list, yours first: `'{"breaks":[3,5]}'`. The map isn't in `TUNE`: edit `areas.js`, measure, and put it back if it didn't help.
 - A line marked `LOOK` is outside its limits. It is a question, not a verdict: read the lines around it before calling it a problem.
@@ -98,6 +98,7 @@ Measured in December 2026, and off by about 3 points. They are for choosing what
 
 These also work, but try the ones above first:
 
+- `harder`, how much harder everybody in the herd that attacks hits, as something the player can find out. From 0 to 1 took 15 points, and 6 from somebody with tools. It hurts most the beasts that get hit a lot.
 - `wild` and `rage` in `levels.js`, the herd's extra damage and how it grows with each break. 1 more took 9 points, and most from beasts that get hit a lot, like the dominant bison.
 - The herd's bravery, `start` and `reset`. 2 more of each took 7 points. More of it makes fights run out of rounds.
 

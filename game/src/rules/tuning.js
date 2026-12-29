@@ -40,6 +40,7 @@ export const TUNE = {
 
   // how the herd differs from its default values in each fight, see shifts.js
   vary: 1,          // the most a kind can be above or below them. With 0 it never differs, and there is nothing to find out
+  harder: 1,        // and how much harder all of them that attack hit, on top of that. It is found out together with the rest
 
   // the herd, while you place
   roam: 2,          // how far from where it was a wild beast may wander

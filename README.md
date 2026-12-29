@@ -20,6 +20,7 @@ You meet a beast you don't understand. You study how it behaves, work out what t
 | [Rules](docs/rules.md) | Exact rules and numbers of the game today |
 | [Visual and sound cues](docs/cues.md) | How each beast should look, move and sound |
 | [Win conditions](docs/win-conditions.md) | How each fight can ask for something different |
+| [Game modes](docs/modes.md) | What else to do with your beasts. Planned, not built |
 | [Beasts](docs/beasts/README.md) | Behaviors, catching, control, and the beast template |
 | [The plains](docs/areas/plains.md) | The first area: fight mix, order, and boss |
 | [Bison](docs/beasts/bison.md), [vulture](docs/beasts/vulture.md), [prairie dog](docs/beasts/prairie-dog.md) | The beasts of the plains |

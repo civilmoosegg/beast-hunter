@@ -110,14 +110,14 @@ Each hit that lands gives its side 1 bravery. A prairie dog's two bites give 2, 
 
 ## How the herd differs in each fight
 
-**Each kind in the herd does 1 more than its default value, 1 less, or the same.** Your own beasts never differ. `game/src/rules/shifts.js`
+**Each kind in the herd that attacks hits as always, 1 harder or 2 harder.** The wary bison gives 1 less, the same or 1 more. Your own beasts never differ. `game/src/rules/shifts.js`
 
 - It counts for everything its kind takes with an attack, never for less than 1 in total. Hitting back stays at 1. For the wary bison it is what each bellow gives, however many hear it: with 1 less and a single friend close, a bellow gives nothing. With nobody to hear it there is nothing to add to.
-- All of them add up to a total, and who has it is chosen at random. **For now the total is always 0:** if one kind does 1 more, another does 1 less, or all of them are as usual. With two kinds in the herd it is one of three ways, and with three, one of seven.
+- First each kind gets 1 more, 1 less or nothing, at random, and all of them add up to 0. With two kinds in the herd it is one of three ways, and with three, one of seven. **Then everybody that attacks gets 1 more** (`harder`). That way at least one kind differs in every fight. Without it, in one of every seven none did, and with two kinds in one of every three.
 - **Nobody says so.** You can investigate one you are certain of, which just shows it, be broken, or work it out from the numbers. Until you are certain of what an animal is, nothing even says there is something else to find out.
 - An animal with no values of its own, like the cheeky prairie dog, has nothing to find out.
 
-**The numbers aren't decided:** how much they can differ (`vary`), and the total (`total` in `shifts.js`), which can depend on the number of animals and the goal. It doesn't have to make every fight fair: only the campaign has to be.
+**The numbers aren't decided:** how much they can differ (`vary`), how much harder all of them hit (`harder`), and the total (`total` in `shifts.js`), which can depend on the number of animals and the goal. It doesn't have to make every fight fair: only the campaign has to be.
 
 ## Charging
 
@@ -152,21 +152,21 @@ Nobody recovers bravery at the end of a round. It comes from hits that land, fro
 
 ## Simulated win rates
 
-**These are with nobody differing from the default values** (`TUNE='{"vary":0}'`), so they can be compared with the older ones. With the differences there are now, a regular fight is won 70% of the time, 92% with tools, and 11% take more than eight rounds. See [what is left to decide](parked.md#balance-that-follows-the-round).
+**These are the game as it is, with the herd differing in each fight.** `TUNE='{"vary":0}'` measures the default values alone: 72%, and 92% with tools. See [what is left to decide](parked.md#balance-that-follows-the-round).
 
 | Fight | Without tools | Target | With tools | Target |
 |---|---|---|---|---|
-| **Regular** | 72% | 65% | 92% | 80% |
+| **Regular** | 55% | 65% | 86% | 80% |
 
-**It is too easy since fights have 30 rounds instead of 8.** It was 64%, and 85% with tools. Most fights that used to run out of rounds are won now. What was tried to make up for it, with the differences there are now, 400 fights for each herd:
+**The herd hits 1 harder since fights have 30 rounds instead of 8.** With 8 a regular fight was won 62% of the time, and 84% with tools. With 30 it went to 70% and 92%, because most fights that used to run out of rounds were won. Hitting harder brings somebody with tools back to where they were, and leaves somebody who never uses them under the target. This is what was tried, 400 fights for each herd:
 
 | | Without tools | With tools | More than 8 rounds |
 |---|---|---|---|
-| As it is | 70% | 92% | 11% |
+| 30 rounds and nothing else | 70% | 92% | 11% |
 | The herd goes back to 24 bravery instead of 21 | 60% | 89% | 15% |
 | And also starts with 27 instead of 24 | 60% | 87% | 19% |
 | You go back to 13 instead of 15 | 62% | 91% | 9% |
-| **The herd hits 1 harder from the start** | 53% | 84% | 8% |
+| **The herd hits 1 harder from the start.** Chosen, and with 800 fights it is 55%, 86% and 9% | 53% | 84% | 8% |
 | It gets 2 harder with each break instead of 1 | 48% | 82% | 10% |
 | Limits | 60% to 70% | 75% to 85% | 10% |
 
@@ -180,17 +180,17 @@ The simulated player names a beast once it has seen it do something only its kin
 
 | Herd | Wins | More than eight rounds |
 |---|---|---|
-| **One of each** | **71%** | 9% |
-| Two restless, one wary | 87% | 6% |
-| Two dominant, one wary | 63% | 13% |
-| *Two wary, one dominant* | *97%* | |
-| *Two wary, one restless* | *98%* | |
-| *Two dominant, one restless* | *14%* | |
-| *Two restless, one dominant* | *15%* | |
+| **One of each** | **52%** | 9% |
+| Two restless, one wary | 77% | 5% |
+| Two dominant, one wary | 47% | 13% |
+| *Two wary, one dominant* | *91%* | |
+| *Two wary, one restless* | *94%* | |
+| *Two dominant, one restless* | *9%* | |
+| *Two restless, one dominant* | *9%* | |
 
 **The ones in italics aren't fair:** won less than 40% or more than 85% of the time, or more than eight rounds in more than one fight in four. The two with two wary ones used to run out of rounds in almost half of the fights, and now they are nearly always won, slowly. Random battles send them anyway, [as was decided](decisions.md), but they stay out of the campaign and of every average here. Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one becomes fair.
 
-The three fair herds that aren't known average 74%, and with one of each that gives the 72%. **What the player gets by choosing an unknown herd is won 64% of the time,** 63% with the differences there are now, because it can be any of the seven. One of each comes up in one of every four, and the others in one of every eight. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
+The three fair herds that aren't known average 57%, and with one of each that gives the 55%. **What the player gets by choosing an unknown herd is won 54% of the time,** because it can be any of the seven. One of each comes up in one of every four, and the others in one of every eight. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
 
 Why the herd has more bravery, a fourth break and harder hits, and not only one of them:
 
@@ -213,7 +213,7 @@ Why the herd has more bravery, a fourth break and harder hits, and not only one 
 
 - **Hitting back takes 1 and nothing adds to it.** With what the herd adds to every other hit, and 1 bravery won, it alone took a regular fight from 66% to 48%.
 
-By beast, wins with it in the squad go from 66% (dominant) to 77% (scavenger), and most are over the limit of 70%, because the whole fight is easier. No single one stands out. **No trio of beasts gets nowhere** against any herd.
+By beast, wins with it in the squad go from 49% (territorial) and 50% (dominant) to 66% (cheeky). Those two and the wary one, at 53%, are under the limit of 55%. All of them went down together, and these are the ones that get hit the most or hit the least. **No trio of beasts gets nowhere** against any herd.
 
 ## The wild area
 

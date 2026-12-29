@@ -26,7 +26,7 @@ With one resource, every win condition is a different question about the same nu
 | Wolf ridge | Proud | Highest bravery after ten rounds | The alpha takes the bravery its pack earned |
 | Deer and hare woods | Skittish | Break it once before it flees | Decoys hide the real one |
 
-Only the plains are in scope for now.
+Only the plains are in scope for now. The modes that don't belong to an area, such as the dummy and the race, are in [Game modes](modes.md).
 
 ## More to draw from
 

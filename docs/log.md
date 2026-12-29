@@ -374,6 +374,11 @@ Newest at the bottom.
 - The averages the beasts are balanced with still count only the fair herds, so they can be compared with the older ones.
 - What it frees: changes of any size in a random battle, and no more beasts changed to rescue one herd.
 
+**73. The ship takes one.** Winning a bet lifted the identified animal and every one with a right token, two or three more. But a squad has one of each, so what was seen didn't match what could be used in a fight.
+
+- Only the identified one goes up. The others stay in the field, showing their coat, and look like any other on the next visit.
+- One comes in to replace it, instead of three or four.
+
 **74. Thirty rounds, and nothing drags forever.** The designer took the limit of eight rounds off random battles, and then set it at 30, with running out of them as a loss. A test that plays random fights had already shown why: without a limit it never finished.
 
 - Taze, pull and lift coming back three rounds after they are used was tried: 94% won with tools. The designer had said to leave them at once a fight if it got too easy, so they stay.
@@ -381,29 +386,43 @@ Newest at the bottom.
 - The 30 rounds alone make it too easy: from 62% to 70%, and from 84% to 92% with tools. The herds with two wary bison went from half won to nearly always.
 - More bravery for the herd hardly helps against somebody with tools, and makes fights longer. Harder hits do help, and make them shorter. Which one waits for the designer.
 
-**75. Each step of a fight says its name.** Everybody who tried it agreed: the game doesn't say enough about what comes next. The designer thought of the big "Main phase 1" of a card game, and it was tried as a mockup before touching the game.
+**75. The herd hits 1 harder, and you can find it out.** To make up for the 30 rounds. The designer's idea is that it also gives something to discover to whoever investigates an animal a second time, so it isn't hidden in the level: it is part of how each kind differs.
+
+- What attacks is now at its default value, 1 above or 2 above. At least one kind differs in every fight now. Before, sometimes none did.
+- The wary bison stays between 1 less and 1 more, because its number is the bravery it gives.
+- With tools a regular fight goes from 92% back to 86% won. Without them, from 70% to 55%.
+- The territorial and the dominant one suffer the most, at 49% and 50% with them in the squad.
+
+**76. Four modes besides breaking the herd.** Planned with the designer, and nothing built. The dummy is next, the race after it, and the high score and the hidden beast later.
+
+- A rough simulation says they are different games. The dominant bison goes from second to last at breaking the herd to the best against the dummy, and the cheeky prairie dog from the best to second to last.
+- The highest bravery has no maximum, so it is a high score. But today bravery goes down for a casual player and barely holds for a careful one, so something has to make it climb.
+- The race began as dragging the animals. That is giving them orders, so you clear their way instead.
+- The evasive beast won't be in the wild area. None of today's could play that part: the nimble prairie dog comes to bite, and gets hurt in most rounds.
+
+**77. Each step of a fight says its name.** Everybody who tried it agreed: the game doesn't say enough about what comes next. The designer thought of the big "Main phase 1" of a card game, and it was tried as a mockup before touching the game.
 
 - It starts with the goal: a small scene in which the herd's bravery runs out, a big hit takes a dot, and the herd runs away.
 - "Placement", a bell and "Fight!", and "Your turn" cross the screen, each in its own colors.
 
-**76. The order is a bar.** Numbers that moved around with the beasts were hard to follow. Now everybody has a portrait on top, in the order they act.
+**78. The order is a bar.** Numbers that moved around with the beasts were hard to follow. Now everybody has a portrait on top, in the order they act.
 
 - The first version had A, B and C on the ones nobody had named, and it looked like their order. They have no letter now.
 - It also waited for the round to end before showing what was found out. Now it looks at the map all the time, so both say the same at every moment.
 
-**77. What a round leaves behind.** Nothing said that a beast had used one of its rounds, that it would rest, or that it was still angry, except for small marks here and there.
+**79. What a round leaves behind.** Nothing said that a beast had used one of its rounds, that it would rest, or that it was still angry, except for small marks here and there.
 
 - "Round over" stops in the middle and the cards of your beasts drop out from under it. They were at the bottom of the screen at first, and the eyes had to run there.
 - The herd has a red glow. A tint was tried next to it, and the glow won: a tint changes the coat, and the coat means something.
 
-**78. Sideways, the map gets the height.** With a row on top and another one below, the map on a phone held sideways was a thin strip. The designer drew it with two columns instead, and that is how it is now.
+**80. Sideways, the map gets the height.** With a row on top and another one below, the map on a phone held sideways was a thin strip. The designer drew it with two columns instead, and that is how it is now.
 
 - The three buttons on the corner are one: the way back and the sound are inside the settings.
 - "Round over" covers the bars for a moment there, and that is fine.
 
-**79. The game can turn itself.** A phone's own rotation can be locked or fail, and a web page can only ask for it on some phones, never on an iPhone. So the setting doesn't ask: it turns the whole page inside the window, and touches are turned with it. Turning the phone the same way undoes it.
+**81. The game can turn itself.** A phone's own rotation can be locked or fail, and a web page can only ask for it on some phones, never on an iPhone. So the setting doesn't ask: it turns the whole page inside the window, and touches are turned with it. Turning the phone the same way undoes it.
 
-**80. The wild area gets the height too.** Sideways, its panel below and the kinds on top left half of the phone for the animals. The designer asked for the sides, as in the fight.
+**82. The wild area gets the height too.** Sideways, its panel below and the kinds on top left half of the phone for the animals. The designer asked for the sides, as in the fight.
 
 - The behavior cards are a column at the left, and an empty one lets the field through. They were as wide as the squad in a fight at first, and the designer cut them in half: the field is what there is to look at. The tokens, the reveal and the taze are at the right, and the taze never changes place.
 - The nine kinds are three by three, one row for each species.

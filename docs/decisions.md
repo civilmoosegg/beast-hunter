@@ -43,7 +43,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 
 - **The wild area comes before the fights.** ([The wild area](wild-area.md)) The tester found fights chaotic, and threw beasts at them to see what sticks. A fight asks for something nobody had taught: placing beasts because of what you know about them. **It is calm:** most animals are idle, in ways that are the same for a whole species, and they come and go. Whoever could match the one being observed never leaves. **Its three steps are announced,** huge and across the middle of the screen: observe, identify, recognize. The second one is small and above the animal, because the player has a finger on it. Players didn't know what came next. It is one word, and it says what to do, never how the animals work.
 - **There is nothing to win there but knowledge:** no bravery, no breaks, no rounds and none of your beasts. Twenty animals that look alike live in a big open field, in hidden groups, and you watch them.
-- **Observe, identify, bet.** Hold on one to observe it, tap it when it does something new, and three different behaviors say what it is. Then three tokens on others you think are the same: two right, and that kind is yours forever.
+- **Observe, identify, bet.** Hold on one to observe it, tap it when it does something new, and three different behaviors say what it is. Then three tokens on others you think are the same: two right, and that kind is yours forever. **For now the ship takes only the one you identified,** because in a fight you have one of each.
 - **Doing nothing can be a behavior too,** when it is part of who a beast is.
 - **The bet answers at the end, all at once.** Until then a token can be taken back, so it is worth thinking about.
 - **Being wrong costs the animals, not what you learned.** They run away, and if you find one again its cards are still there.
@@ -82,7 +82,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **What lasts into the next round is shown:** what breaks have added by the herd's bar, and on your own beasts, working up and being enraged. A wild beast shows it only with its body, because a mark would name the dominant one.
 - **A beast that stands out is balanced before the round it is in.** A round that makes up for one beast is wrong for all the others. Finer balance between beasts waits until there are more behaviors and actions.
 - **A beast's balance must not depend on one kind of round.** Today everything is measured three against three, breaking the herd, mostly with one of each, and that can change. What is left of that is [parked](parked.md#balance-that-follows-the-round).
-- **Each animal has default values of its own, and in each fight the herd is a little above or below them.** By how much is one more thing to find out: by watching the numbers, by investigating an animal you are already certain of, or by being broken. The structure is built, and the numbers are still to be decided.
+- **Each animal has default values of its own, and in each fight the herd is a little above or below them.** By how much is one more thing to find out: by watching the numbers, by investigating an animal you are already certain of, or by being broken. Everybody that attacks also hits 1 harder, to make up for the 30 rounds, and it is there and not hidden in the level, so that in every fight there is something to find by investigating somebody again. The rest of the numbers are still to be decided.
 - **Only what an animal is gets guessed, never its numbers.** Investigating one you already know just shows them, like Libra in Final Fantasy. The guess is for recognizing a behavior, the same one as in the wild area. Having to guess numbers too would be a nuisance, and showing them leaves room for changes as big as we like.
 - **A beast is balanced when it reaches the target on average.** It can be a bad pick against one herd and a great one against another, from 20% to 80% of fights won, and never beyond that. No beast solves every problem, and none is useless.
 - **Only the main campaign has to be fair. Some random battles can't be beaten,** like some shuffles in solitaire. No formula will make every battle fair and enjoyable, so we don't look for one. The fights of the campaign, once there is one, are chosen and checked one by one. Outside it, whatever comes up comes up.
@@ -100,6 +100,15 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **They come from the beast's temperament, and each area has its own.** ([Win conditions](win-conditions.md))
 - **Per area:** 60% break the herd, 30% the area's own condition, 10% boss.
 - **The plains come first:** bison, and survive eight rounds. ([The plains](areas/plains.md))
+
+## Other modes
+
+None of them is built. ([Game modes](modes.md))
+
+- **The dummy is next.** The most damage to a dummy in the center of the map, in a set number of rounds. It is the step between the wild area and the fights.
+- **The race comes after it. You clear the way for an animal and never move it,** because dragging it would be giving it an order. Only bison at first.
+- **High score is the highest bravery with no maximum,** as in an arcade game.
+- **The evasive beast can't be caught in the wild area.** It is another species or a hidden behavior, found somewhere special, like the hidden grottoes of Pokémon Black and White 2.
 
 ## Building it
 
