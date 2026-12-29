@@ -7,8 +7,9 @@ import { readable } from './layout.js';
 const R = 28, COUNT = 320, HOLD = 1050, FADE = 220, SHATTER = 430, REFILL = 480;
 const INK = '#2a150b', COLOR = ['#f3b62f', '#ff6a45'], HOT = '#dd3516';
 
-// max and breaks: one number per side
-export function createDials({ bounds, camera, max, breaks }) {
+// max and breaks: one number per side. sides: the ones that are shown. least: how small a dial may look, in pixels from its center.
+// spare: how far past the bounds a number may go
+export function createDials({ camera, max, breaks, sides = [0, 1], least = 21, spare = 30 }) {
   const make = side => ({ side, at: null, age: 1e9, from: max[side], to: max[side], shown: max[side], ghost: max[side], text: '', size: 1, dir: 1, burst: null, out: 0, next: null });
   let dials = [make(0), make(1)];
 
@@ -45,8 +46,8 @@ export function createDials({ bounds, camera, max, breaks }) {
     },
 
     draw(ctx) {
-      const big = readable(camera.scale, R, 21);
-      const list = dials.filter(visible).map(d => {
+      const big = readable(camera.scale, R, least), bounds = camera.bounds;
+      const list = dials.filter(d => sides.includes(d.side) && visible(d)).map(d => {
         const a = d.at, f = a.foot ? a.foot() : a, r = R * big * d.size;
         const lift = a.rig ? a.z + a.rig.tall + 12 : 30;
         return { d, r, x: clamp(f.x, bounds.left + r + 8, bounds.right - r - 8), y: Math.max(bounds.top + r + 8, f.y - lift - r) };
@@ -92,8 +93,8 @@ export function createDials({ bounds, camera, max, breaks }) {
     }
   }
   function delta(ctx, d, dir, x, r) {
-    const up = d.text[0] === '+', k = ease.out(clamp(d.age / 500));
-    if (x + dir * (r + 46) > bounds.right + 30 || x + dir * (r + 46) < bounds.left - 30) dir = -dir;
+    const up = d.text[0] === '+', k = ease.out(clamp(d.age / 500)), { left, right } = camera.bounds, end = x + dir * r * 2.7;
+    if (end > right + spare || end < left - spare) dir = -dir;
     ctx.font = '400 33px "Alfa Slab One", Rockwell, serif'; ctx.textAlign = dir > 0 ? 'left' : 'right'; ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = INK;
     const px = dir * (R + 9), py = -6 - 10 * k;

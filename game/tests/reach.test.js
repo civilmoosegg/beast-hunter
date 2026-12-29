@@ -39,11 +39,10 @@ test('the places it recommends are places the beast can be put', () => {
 });
 
 // Wary bison close to each other stand still at first, so against three of them the border can be checked exactly:
-// by the given beat a beast attacks, if and only if one of them stood inside. The nimble one may miss a few: it runs at
-// whoever is closest, and a tree can be in between.
-const BY = { restless: 0, territorial: 0, nimble: 1, thrower: 1 }, AT_HOME = new Set(['territorial', 'thrower']);
+// by the given beat a beast attacks, if and only if one of them stood inside.
+const BY = { restless: 0, territorial: 0, nimble: 0, thrower: 1 }, AT_HOME = new Set(['territorial', 'thrower']);
 for (const [kind, by] of Object.entries(BY)) test(`the border of a ${kind} one is where it attacks by beat ${by + 1}`, () => {
-  const rand = rng(5), { id } = ROSTER.find(b => b.kind === kind); let inside = 0, outside = 0, late = 0;
+  const rand = rng(5), { id } = ROSTER.find(b => b.kind === kind); let inside = 0, outside = 0;
   for (let i = 0; i < 160; i++) {
     const s = newFight(['wary', 'wary', 'wary'], [id]), open = cells.filter(p => !map.solid(p)), one = open[Math.floor(rand() * open.length)];
     const near = open.filter(p => p !== one && map.dist(p, one) <= 2);
@@ -54,13 +53,12 @@ for (const [kind, by] of Object.entries(BY)) test(`the border of a ${kind} one i
       if (AT_HOME.has(kind) && !spots.includes(pos)) continue;       // elsewhere it walks home first
       const within = s.wild.filter(w => range.includes(w.pos)).map(w => w.key), e = playRound(structuredClone(s), [{ id, pos }]).find(e => e.key === id && e.target && e.beat <= by);
       if (within.length) inside++; else outside++;
-      if (within.length && !e) late++;
+      assert.ok(e || !within.length, `it didn't attack whoever was inside, from ${pos}, against ${s.wild.map(w => w.pos)}`);
       assert.ok(!e || within.length, `it reached outside the border from ${pos}, against ${s.wild.map(w => w.pos)}`);
       if (e) assert.ok(within.includes(e.target));
     }
   }
   assert.ok(inside > 40 && outside > 40, `${inside} inside, ${outside} outside`);
-  assert.ok(late <= (kind === 'nimble' ? inside * 0.05 : 0), `${late} of ${inside} times it didn't attack whoever was inside`);
 });
 
 test('beside the boulder, a dominant one works itself up at once', () => {

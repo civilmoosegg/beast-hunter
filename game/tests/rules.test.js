@@ -74,18 +74,42 @@ test('a charge needs a run-up', () => {
   for (const { before } of ROUNDS.slice(0, 300)) for (const p of threatened(before)) assert.ok(before.wild.some(w => map.dist(w.pos, p) >= TUNE.runup));
 });
 
-test('a finisher dives only to break the other side, and not before its beat', () => {
-  let missed = 0;
+test('a finisher dives to break the other side, and otherwise only on the last beat, for much less', () => {
+  let missed = 0, grazed = 0;
   often(each((e, r) => {
     if (e.type !== 'dive') return false;
     assert.ok(e.beat + 1 >= TUNE.hunt, 'too early');
-    if (e.slips) missed++; else assert.equal(e.broke, true, 'the dive broke nothing');
+    if (e.slips) missed++;
+    else if (!e.broke) { grazed++; assert.equal(e.beat, TUNE.beats - 1, 'it broke nothing, and it was not the last beat'); assert.equal(e.dmg - e.might[e.side] - (e.side ? TUNE.wild : 0) - (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0) - (e.guard ? TUNE.shatter : 0), TUNE.graze); }
     return true;
   }), 'a dive');
-  often(missed, 'a dodged dive');
-  // the number a player can learn: your dive breaks an open herd at 11 bravery or less
-  const breaks = pool => { const s = newFight(['restless', 'restless'], ['v', 's', 'r', 'd']); s.pool[1] = pool; return playRound(s, [{ id: 'v', pos: at(0, 0) }, { id: 's', pos: at(0, 6) }]).some(e => e.type === 'dive'); };
-  assert.deepEqual([10, 11, 12, 13].map(breaks), [true, true, false, false]);
+  often(missed, 'a dodged dive'); often(grazed, 'a dive that broke nothing');
+  // it never lets a round end without diving, as long as there is somebody to dive at and room to land
+  for (const r of ROUNDS) follow(r, (e, { pos, air, side }) => {
+    if (r.kind[e.key] !== 'finisher' || e.type !== 'fly' || e.beat < TUNE.beats - 1) return;
+    const taken = new Set(Object.keys(r.kind).filter(k => !air.has(k)).map(k => pos[k])), room = p => p >= 0 && !map.solid(p) && !taken.has(p);
+    const foes = Object.keys(r.kind).filter(k => side(k) !== side(e.key) && !air.has(k) && map.next[pos[k]].some(room));
+    assert.equal(foes.length, 0, 'it circled on the last beat');
+  });
+  // the number a player can learn: your dive breaks an open herd at 8 bravery or less
+  const breaks = pool => { const s = newFight(['restless', 'restless'], ['v', 's', 'r', 'd']); s.pool[1] = pool; return playRound(s, [{ id: 'v', pos: at(0, 0) }, { id: 's', pos: at(0, 6) }]).some(e => e.type === 'dive' && e.beat < TUNE.beats - 1); };
+  assert.deepEqual([7, 8, 9, 10].map(breaks), [true, true, false, false]);
+});
+
+test('a nimble prairie dog bites in the same beat as it dashes, in a straight line and not too far', () => {
+  let dashes = 0, near = 0, held = 0;
+  for (const r of ROUNDS) follow(r, (e, { pos, air, side, i }) => {
+    if (r.kind[e.key] !== 'nimble') return;
+    assert.ok(['walk', 'nip', 'dazed', 'wait'].includes(e.type), `a nimble prairie dog did ${e.type}`);
+    if (e.type === 'walk' && !r.events.slice(0, i).some(x => x.type === 'taunt' && x.target === e.key)) { const foes = Object.keys(r.kind).filter(k => side(k) !== side(e.key) && !air.has(k)); assert.ok(foes.every(f => map.dist(pos[e.key], pos[f]) > 1), 'it ran past somebody it could bite'); }
+    if (e.type !== 'nip') return;
+    if (!e.path) { near++; assert.equal(map.dist(pos[e.key], pos[e.target]), 1); return; }
+    dashes++; held += e.guard === 'held';
+    const l = map.line(e.from, pos[e.target]);
+    assert.ok(l && l.path.length <= TUNE.dash && l.path.length >= TUNE.runup, 'not a dash');
+    assert.deepEqual(e.path, l.path.slice(0, -1));
+  });
+  often(dashes, 'a dash'); often(near, 'a bite without one'); often(held, 'a dash into a brace');
 });
 
 test('a scavenger adds a hit whenever something near it is hurt, and keeps what it takes', () => {
@@ -149,7 +173,8 @@ test('a cheeky prairie dog makes beasts that charge run into things', () => {
       if (e.type === 'tunnel') { tunnels++; assert.ok(map.burrows.includes(e.out)); assert.equal(e.from, pos[e.key]); }
       if (e.type !== 'taunt') return;
       assert.ok(e.path.length <= 2 && e.beat < TUNE.beats - 1 && !air.has(e.target));
-      assert.ok(map.dist(e.path.at(-1) ?? pos[e.key], pos[e.target]) <= TUNE.goad, 'too far to be heard');
+      assert.ok(KINDS[kind[e.target]].charges || !KINDS[kind[e.target]].supports, 'there is no point in taunting it');
+      assert.ok(map.dist(e.path.at(-1) ?? pos[e.key], pos[e.target]) <= (KINDS[kind[e.target]].charges ? TUNE.goad : TUNE.tease), 'too far to be heard');
       const answer = events.slice(i + 1).find(x => x.key === e.target && x.type !== 'dazed' && x.type !== 'peck');
       if (!KINDS[kind[e.target]].charges) { drawn++; return; }
       if (!answer) return;
@@ -158,6 +183,20 @@ test('a cheeky prairie dog makes beasts that charge run into things', () => {
   }
   often(answered, 'a taunt that was answered'); often(drawn, 'a taunt at someone who does not charge'); often(tunnels, 'a tunnel');
   assert.ok(wrecked / answered > 0.7, `only ${wrecked} of ${answered} taunts ended in a wreck`);
+});
+
+test('whoever is taunted and does not charge goes after the taunter', () => {
+  let bitten = 0, mixed = 0;
+  for (const r of ROUNDS) {
+    const { events, kind } = r;
+    events.forEach((e, i) => {
+      if (e.type !== 'taunt' || KINDS[kind[e.target]].charges) return;
+      mixed += Object.entries(kind).some(([k, v]) => k !== e.target && KINDS[v].charges && (k[0] === 'e') === (e.target[0] === 'e'));
+      const hit = events.slice(i + 1).find(x => x.key === e.target && ['nip', 'drop'].includes(x.type));
+      if (hit && ['nimble', 'thrower'].includes(kind[e.target])) { bitten++; assert.equal(hit.target, e.key, 'it went after somebody else'); }
+    });
+  }
+  often(bitten, 'an answer'); often(mixed, 'a taunt at one of them while another one charges');
 });
 
 test('running into one of its own hurts its own side, and nobody wins bravery for it', () => {

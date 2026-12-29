@@ -61,12 +61,20 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   // why: the player just tried something that isn't possible
   function refresh(why) {
     const on = planning();
-    if (on) { hud.plan(st); hud.message(why ? WHY[why] : st.selected ? PLACE[kindOf(st.selected)] : st.before.some(b => !placed(b.id) && !resting(st.fight, b.id) && canPlace(st.fight, b.pos)) ? GOAL.again : GOAL.place); }
+    if (on) { hud.plan(st); hud.hint(st.selected && !placed(st.selected) ? kindOf(st.selected) : null); hud.message(why ? WHY[why] : st.selected ? PLACE[kindOf(st.selected)] : st.before.some(b => !placed(b.id) && !resting(st.fight, b.id) && canPlace(st.fight, b.pos)) ? GOAL.again : GOAL.place); }
     else board.cursor = board.hover = -1;
     board.danger = on ? threatened(st.fight) : null;
     board.selected = on ? st.selected : null;
     look();
-    world.camera.insets = hud.insets(busy);
+    world.camera.insets = hud.insets();
+  }
+  // Nothing happens there, and whatever is in the way shows it.
+  function refuse(why, hex) {
+    if (why === 'solid') world.props.at(hex).jolt = 0.7;
+    if (why === 'near') board.no = { hexes: [...new Set(st.fight.wild.flatMap(w => [w.pos, ...map.next[w.pos]]))].filter(p => p >= 0 && !map.solid(p)), at: performance.now() };
+    if (why === 'full') st.mine.forEach(m => world.perform(world.get(m.id), 'arrive', { wait: false }));
+    if (why === 'pick') hud.nudge();
+    if (why === 'resting') hud.nudge(st.before.find(g => g.pos === hex).id);
   }
   // What the beast in hand reaches from the hex under the pointer, or from where it stands.
   function look() {
@@ -134,6 +142,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
       const o = intent(hex);
       if (o.select) { if (o.id !== st.selected) sound.play('tap'); st.selected = o.id; } else if (o.id) put(o, hex);
       refresh(o.why);
+      if (o.why) refuse(o.why, hex);
     },
     hover(hex) {
       const p = planning() ? hex : -1;
@@ -149,7 +158,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
       if (c >= 0 && c < cols && r >= 0 && r < rows) { board.cursor = r * cols + c; board.hover = -1; look(); }
       return true;
     },
-    refit() { if (st) world.camera.insets = hud.insets(busy); },
+    refit() { if (st) world.camera.insets = hud.insets(); },
     words() { if (planning()) refresh(); },
   };
   return fight;

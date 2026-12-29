@@ -2,12 +2,13 @@
 import { TAU, rand, clamp, mix, ease } from '../core/math.js';
 import { SLANT } from './layout.js';
 import { LOADS } from './loads.js';
+import { BURST } from '../core/shapes.js';
 
 const DUST = ['#e9c477', '#d9a94f', '#f3d899'], DIRT = ['#8a5a26', '#6b431b', '#b07a37'], STONE = ['#a8968a', '#7d6a5c', '#5c4a3f'], LEAF = ['#7aa63d', '#4f7d2b', '#94bf52'];
 const any = list => list[Math.floor(Math.random() * list.length)];
 
 export function createFx() {
-  let list = [];
+  let list = [], burst;
   const add = (kind, o) => list.push({ kind, t: 0, life: 500, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, size: 6, rot: rand(0, TAU), vr: 0, ...o });
 
   const puffs = colors => (x, y, { n = 5, power = 0.5, dir = 0, z = 0 } = {}) => {
@@ -31,6 +32,8 @@ export function createFx() {
     },
     // something thrown, on its way. `from` and `to` are { x, y, z }, and it takes `ms`
     fling(what, from, to, ms) { add('load', { what, x: from.x, y: from.y, z: from.z, from, to, arc: 26, life: ms, rot: 0, vr: (to.x > from.x ? 1 : -1) * 9 }); },
+    // it hits harder from now on: a burst, and how much if the player may know
+    power(x, y, text = '', { z = 100 } = {}) { add('word', { x, y, z, text, style: 'power', life: 1150 }); },
     word(x, y, text, { style = 'call', z = 100 } = {}) { add('word', { x, y, z, text, style, life: style === 'call' ? 820 : 1050 }); },
 
     update(dt) {
@@ -76,12 +79,19 @@ export function createFx() {
       }
     },
     drawWord(ctx, p, k, big) {
+      if (p.style === 'power') burst ??= new Path2D(BURST);
       const hurt = p.style !== 'call', pop = k < 0.12 ? mix(0.5, 1.12, k / 0.12) : mix(1.12, 1, clamp((k - 0.12) / 0.1));
       ctx.globalAlpha = clamp((1 - k) * 5);
       ctx.translate(p.x, p.y - p.z - ease.out(k) * (hurt ? 26 : 8)); ctx.scale(pop * big, pop * big);
       ctx.font = hurt ? '400 34px "Alfa Slab One", Rockwell, serif' : '800 20px Archivo, system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (hurt) { ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#2a150b'; ctx.strokeText(p.text, 0, 0); ctx.fillStyle = p.style === 'gain' ? '#ffe27a' : '#fff'; ctx.fillText(p.text, 0, 0); return; }
+      if (p.style === 'power') {
+        const wide = p.text ? ctx.measureText(p.text).width + 4 : 0;
+        ctx.save(); ctx.translate(-wide / 2, 0); ctx.scale(1.5, 1.5); ctx.translate(-12, -12);
+        ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#2a150b'; ctx.stroke(burst); ctx.fillStyle = '#ffb35c'; ctx.fill(burst); ctx.restore();
+        ctx.translate(18, 1);
+      }
+      if (hurt) { ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#2a150b'; ctx.strokeText(p.text, 0, 0); ctx.fillStyle = p.style === 'gain' || p.style === 'power' ? '#ffe27a' : '#fff'; ctx.fillText(p.text, 0, 0); return; }
       const w = ctx.measureText(p.text).width + 22;
       ctx.fillStyle = '#2a150b'; ctx.beginPath(); ctx.roundRect(-w / 2, -16, w, 32, 9); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.fillText(p.text, 0, 1);

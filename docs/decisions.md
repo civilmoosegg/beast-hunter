@@ -20,12 +20,12 @@ What is settled, on one page. Details live in the linked documents. Anything can
 | [Restless bison](beasts/bison.md) | Runs and charges constantly |
 | Wary bison | Pure support: bellows to heal or strengthen its side, and braces |
 | Dominant bison | Works itself up, then strikes in place at whoever fights the least |
-| [Finisher vulture](beasts/vulture.md) | Dives only if that breaks the other side |
+| [Finisher vulture](beasts/vulture.md) | Dives when that breaks the other side, and softly on the last beat if it never did |
 | Scavenger vulture | Hovers low and adds a hit whenever something near it is hurt |
 | Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later |
-| [Nimble prairie dog](beasts/prairie-dog.md) | Evades, and lands many small hits |
+| [Nimble prairie dog](beasts/prairie-dog.md) | Evades, dashes in short straight lines, and lands many small hits |
 | Territorial prairie dog | Guards the burrows and bites whoever stands next to one |
-| Cheeky prairie dog | Taunts beasts that charge, so they run into things and into each other |
+| Cheeky prairie dog | Taunts beasts that charge, so they run into things and into each other. Baits the rest from closer |
 
 ## Combat
 
@@ -40,6 +40,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **The map shows only what is certain about your own beasts:** the places that suit them, how far they reach and the lines they can charge along. Never a prediction. An arrow for the first move was tried, and it distracted more than it helped because the herd could change it.
 - **What lasts into the next round is shown:** bellows by each side's bar, and working up on your own beasts. A wild beast shows it only with its body, because a mark would name the dominant one.
 - **Balance between beasts waits** until there are more behaviors and actions.
+- **No beast does nothing for a whole round by design.** Two rounds on the map are too few for that, so waiting for the right moment always ends in something, even if it is small.
 - **Three against three.** Beasts that support, guard or combine need others around them.
 - **Squad:** own many, bring six, field three. Two rounds in a row means one round of rest, and each card shows how many rounds a beast has left. Choosing the squad is part of the fun.
 
@@ -56,7 +57,8 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **Three skills hold what has to be true before delivering:** new beast, balance and screen check. They are in `.claude/skills/`. Whatever can be measured is a test or a tool, and the skill says how to read it.
 - **Rules decide, everything else performs.** The rules send events and nothing flows back.
 - **Flat, cut-out art.** It started as a placeholder and it stays. A more expensive style can be decided later.
-- **As few words as possible.** Too much text drives people away. Rules are found out by playing, and what a beast does is shown with a short animation in three steps, made with what the game already has.
+- **As few words as possible.** Too much text drives people away. Rules are found out by playing, and what a beast does is shown with a short animation in three steps, made with what the game already has. Nothing on the screen is a sentence: names, one word for an action, numbers and symbols. The sentences are only spoken, for whoever can't see the drawings.
+- **The demos are played by the rules,** on a small board for each beast, so they can't show something it wouldn't do.
 - **Phones count too.** It is a strategy game, so tapping should be enough. Screens have to work upright and sideways.
 - **The pace is right:** like a fast auto-battler where you choose the troops and the strategy, and nothing is random. A round takes about 25 seconds, and up to 10 seconds a beat would still be fine.
 - **Bravery is shown where it is won or lost,** on a dial over the beast, so nobody has to look away from the fight. The bars on top stay.

@@ -37,7 +37,7 @@ Rules first, and play them in the simulator before drawing anything: half of the
 | Sounds | `game/src/audio/sounds.js` |
 | What a new event looks like | `game/src/cues/handlers.js` |
 | Its name | `game/src/ui/text.js`. A name, not an explanation |
-| Its three-step demo | See the screen-check skill. This is how the player meets it |
+| Its three-step demo | Its board in `game/src/rules/demos.js`, and its line in `game/tests/demos.test.js`. This is how the player meets it, see the screen-check skill |
 | Wild somewhere | `game/src/rules/areas.js` |
 
 If it can be wild: it shares the coat of its species, its name appears nowhere, and what it builds up shows only in its body.

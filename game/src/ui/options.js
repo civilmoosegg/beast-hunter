@@ -1,5 +1,6 @@
 // The settings panel: speed, volume, and a switch for each layer of cues.
 import { SPEEDS } from '../core/settings.js';
+import { icon } from './icons.js';
 const $ = id => document.getElementById(id);
 
 export function createOptions(settings, sound) {
@@ -8,7 +9,8 @@ export function createOptions(settings, sound) {
   open.onclick = () => toggle(box.hidden);
   addEventListener('pointerdown', e => { if (!box.hidden && !box.contains(e.target) && !open.contains(e.target)) toggle(false); });
   const sync = () => {
-    $('mute').setAttribute('aria-pressed', settings.get('muted')); $('mute').textContent = settings.get('muted') ? 'Sound off' : 'Sound on';
+    const off = settings.get('muted'), says = off ? 'Sound off' : 'Sound on';
+    $('mute').setAttribute('aria-pressed', off); $('mute').innerHTML = icon(off ? 'silent' : 'sound'); $('mute').setAttribute('aria-label', says); $('mute').title = says + ' (M)';
     $('volume').value = settings.get('volume');
     $('o-body').checked = settings.get('body'); $('o-sound').checked = !settings.get('muted'); $('o-words').checked = settings.get('words');
     [...$('speeds').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.speed === settings.get('speed')));
@@ -21,5 +23,6 @@ export function createOptions(settings, sound) {
   $('o-body').onchange = e => settings.set('body', e.target.checked);
   $('o-sound').onchange = e => settings.set('muted', !e.target.checked);
   $('o-words').onchange = e => settings.set('words', e.target.checked);
+  open.innerHTML = icon('settings'); $('quit').innerHTML = icon('back');
   settings.listen(sync); sync();
 }

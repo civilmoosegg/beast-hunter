@@ -97,3 +97,19 @@ Newest at the bottom.
 - Three skills: new beast, balance and screen check. They go by task and not by topic, because a new beast touches reach, balance and the screen at once.
 - What can be measured became tools: every test side by side, a balance report next to an older version, a portrait of each beast, and a count of the words on each screen.
 - The screen check starts from a decision: as few words as possible. Rules are learned by playing, and behaviors are shown in three steps instead of described.
+
+**27. Three beasts that were left waiting.** Two rounds on the map are few, and some beasts spent them doing nothing. One change at a time, each one measured.
+- The finisher takes at most 8, and always dives by the last beat, for 3 if it breaks nothing. Rounds in which it takes nothing went from 73% to 30%. With a softer cap or a harder last dive, it won more than 70% of the time.
+- The cheeky prairie dog taunts beasts that don't charge, from 2 hexes. A taunt from 3 gave nothing more. Its marked hexes finally help: a round ends 2 bravery better on them.
+- The nimble prairie dog dashes 3 hexes and bites in the same beat. It was the biggest change of the three: rounds with no bite went from 31% to 21%.
+- Together they took a regular fight from 67% to 73%, so the herd now hits for 4 more instead of 3, and it is 66% again. More bravery would have made one fight in seven run out of rounds.
+- The easiest fix was the most useful one: trios that get nowhere went from 10% to 3%, because a finisher now always does something.
+- A test found that the finisher still did nothing when the nearest foe was surrounded and there was no room to land. It now takes the nearest one it can land beside.
+
+**28. Pictures instead of text.** Choosing a squad had 287 words and nobody would read them. Now it has 17.
+- Every beast has a demo of three steps. A small stage shows the one you point at, or all of them in turn, and it comes back for a moment while you place that beast.
+- The demos are boards that the rules play, so changing a habit changes its demo. In a corner of the screen only the herd's dial is shown, because two dials were too much for that size.
+- The bar that told what was happening is gone. The list of the last round is made of portraits, letters and numbers.
+- A tap that can't work is answered where the reason is: the tree shakes, the ground around the herd turns red, or the cards jump.
+- "Works itself up" and "hits +1" became the same burst everywhere: over the beast, on its card, by the bar and in the list. On a wild beast it has no number.
+- The words are still there for screen readers.

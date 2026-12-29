@@ -8,7 +8,8 @@
 
 ### A. Finisher
 - It circles, lower the weaker the other side is.
-- From beat 3 on, it dives as soon as that would break the other side. If it wouldn't, it does nothing.
+- From beat 3 on, it dives as soon as that would break the other side.
+- If it never could, it dives on the last beat anyway, for much less.
 - **Tell:** the height it circles at. A low finisher is a warning.
 - **Answer:** stay above its reach, or put a beast that evades nearest to it. After the dive it is on the ground.
 
@@ -28,6 +29,6 @@
 
 ## On your side
 
-- **Finisher:** a bet that this is the round the herd breaks. Bring it with beasts that wear the herd down, or with a wary bison.
+- **Finisher:** a bet that this is the round the herd breaks, with a small hit if it isn't. Bring it with beasts that wear the herd down, or with a wary bison.
 - **Scavenger:** needs a partner that hits often. It adds nothing next to a wary bison, which never attacks.
 - **Thrower:** the first one that hits from far away, and it opens braces. Beside a tree or the boulder it throws twice, but the herd gets there too.

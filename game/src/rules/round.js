@@ -11,13 +11,13 @@ import { mapOf } from './map.js';
 import { GOALS } from './goals.js';
 import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
 
-// mine: [{ id, pos }, ...], as many as TUNE.field says
+// mine: [{ id, pos }, ...], as many as TUNE.field says. In a demo, `still` keeps a beast from acting until that beat.
 export function playRound(s, mine) {
   const map = mapOf(s.area), { next, dist, solid } = map, events = [];
   let wounds = 0;
 
-  const unit = (key, kind, side, pos, w) => ({
-    key, kind, side, pos, w,
+  const unit = (key, kind, side, pos, w, still = 0) => ({
+    key, kind, side, pos, w, still,
     evade: !!KINDS[kind].evades, brace: !!KINDS[kind].braces, air: !!KINDS[kind].flies,
     charges: !!KINDS[kind].charges, attacks: !KINDS[kind].supports,
     dazed: false, turned: false, quiet: false, loaded: false,
@@ -25,7 +25,7 @@ export function playRound(s, mine) {
     hurt: 0,          // when it was last hurt this round, 0 if it wasn't
     strikes: 0,       // how often it has attacked this round
   });
-  const units = [...mine.map(m => unit(m.id, kindOf(m.id), 0, m.pos)), ...s.wild.map(w => unit(w.key, w.kind, 1, w.pos, w))];
+  const units = [...mine.map(m => unit(m.id, kindOf(m.id), 0, m.pos, undefined, m.still)), ...s.wild.map(w => unit(w.key, w.kind, 1, w.pos, w, w.still))];
   const queue = [...units].sort((a, b) => KINDS[a.kind].order - KINDS[b.kind].order || a.side - b.side);
 
   // --- looking around ---
@@ -33,12 +33,14 @@ export function playRound(s, mine) {
   const free = p => p >= 0 && !solid(p) && !unitAt(p);
   const foes = u => units.filter(x => x.side !== u.side && !x.air);
   const nearest = (u, list) => [...list].sort((a, b) => dist(u.pos, a.pos) - dist(u.pos, b.pos))[0];
+  // who it goes after: whoever taunted it, or else the nearest
+  const prey = u => (u.taunted && !u.taunted.air ? u.taunted : nearest(u, foes(u)));
   const ally = u => nearest(u, units.filter(x => x.side === u.side && x !== u));
   const gap = (u, p) => Math.min(...units.filter(x => x.side !== u.side).map(x => dist(p, x.pos)));
-  // a straight way to charge `t` from a hex, with enough room for a run-up
-  const clearLine = (u, from, t) => {
+  // a straight way to run at `t` from a hex, with enough room for a run-up
+  const clearLine = (u, from, t, reach = TUNE.reach) => {
     const l = map.line(from, t.pos);
-    return l && l.path.length >= TUNE.runup && l.path.length <= TUNE.reach && l.path.every(p => p === t.pos || p === u.pos || free(p)) ? l : null;
+    return l && l.path.length >= TUNE.runup && l.path.length <= reach && l.path.every(p => p === t.pos || p === u.pos || free(p)) ? l : null;
   };
   const wreck = (f, p, u) => wreckAt(map, unitAt, f, p, u);
   // how far a hex is from the nearest free place beside a tree or the boulder, 0 when it is one
@@ -103,7 +105,7 @@ export function playRound(s, mine) {
 
   // In place: at a neighbor, and nothing slips it. `also` is anything else the event should tell.
   function strike(u, t, base, type, o, also) {
-    u.strikes++;
+    u.strikes++; if (t === u.taunted) u.taunted = null;
     const e = hit(u, t, base, o);
     log(u, type, { target: t.key, ...e, ...also });
     if (e.dmg) scraps(t);
@@ -145,7 +147,7 @@ export function playRound(s, mine) {
   // In a line too, but from the air. It ends on the ground.
   function dive(u, t, base, land) {
     const from = u.pos, sl = slip(t, 0);
-    u.air = false; u.pos = land; u.strikes++;
+    u.air = u.attacks = false; u.pos = land; u.strikes++;      // it won't attack again this round
     log(u, 'dive', { from, path: [land], target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
     if (!sl) scraps(t);
   }
@@ -153,7 +155,7 @@ export function playRound(s, mine) {
   // Something heavy, dropped from the air. It flies, so it can be slipped, and it breaks a brace.
   function drop(u, t, base) {
     const sl = slip(t, 0);
-    u.loaded = false; u.strikes++;
+    u.loaded = false; u.strikes++; u.taunted = null;
     log(u, 'drop', { target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
     if (!sl) scraps(t);
   }
@@ -206,9 +208,10 @@ export function playRound(s, mine) {
   }
 
   // Everything a habit may use. Habits only talk to the round through this.
-  const R = { s, map, beat: 0, free, solid, within, wreck, cover, taunt, tunnel, drop, settle, foes, ally, nearest, gap, clearLine, landing, log, gain, damage, strike, charge, dive, walk, circle };
+  const R = { s, map, beat: 0, free, solid, within, wreck, cover, taunt, tunnel, drop, settle, foes, prey, ally, nearest, gap, clearLine, landing, log, gain, damage, strike, charge, dive, walk, circle };
 
   function act(u) {
+    if (R.beat < u.still) return;
     if (u.dazed) { u.dazed = false; return log(u, 'dazed'); }
     if (!foes(u).length && !u.air) return log(u, 'wait');
     KINDS[u.kind].habit(u, R);

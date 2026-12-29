@@ -7,7 +7,7 @@ export const TUNE = {
   // bravery: your side, the herd
   max: [25, 35], start: [20, 28], reset: [15, 21], breaks: [3, 4],
   breath: [2, 3],   // recovered at the end of a round: your side, the herd
-  wild: 3,          // extra damage from wild beasts
+  wild: 4,          // extra damage from wild beasts
   frail: 2,         // extra damage to frail beasts
 
   // attacks in a line
@@ -17,7 +17,8 @@ export const TUNE = {
   crash: 4,         // running into something solid
   slam: 2,          // being pushed into something solid
   charge: 4,
-  dive: [2, 15],    // base, and what it adds against a side with no bravery left. In between, in proportion
+  dive: 8,          // the most a finisher takes, and only when that breaks the other side
+  graze: 3,         // what it takes on the last beat when it couldn't
   stone: 4,         // dropped from the air
   lob: 3,           // how far from it a thrower can drop something, in hexes
   hunt: 3,          // the first beat a finisher may dive
@@ -25,11 +26,13 @@ export const TUNE = {
   // attacks in place
   strike: 5,
   bite: 2,          // two bites of 1, and each wins 1 bravery
+  dash: 3,          // how far a nimble one bites in a straight line, running up to it in the same beat: half a charge, rounded up
   peck: 2,          // what it takes, its own side gets
   scraps: 4,        // how close a scavenger must be to snatch at whoever was just hurt
 
   // support
-  goad: 3,          // how far a taunt reaches, in hexes
+  goad: 3,          // how far a taunt reaches a beast that charges, in hexes
+  tease: 2,         // and any other that attacks: half, rounded up
   roar: 3,          // most that bellows can add to every hit
   mend: 2,          // recovered by a healing bellow
   low: 0.5,         // with this share of its bravery or less, a bellow heals

@@ -10,10 +10,11 @@ import { createDials } from './dials.js';
 import { createProps } from './scenery.js';
 import { Actor } from './actor.js';
 
-export function createWorld({ clock, sound, settings, area = 'plains' }) {
+// small: a stage in a corner of the screen. Only their dial is shown on it, and nothing gets much bigger to be readable
+export function createWorld({ clock, sound, settings, area = 'plains', small = false }) {
   const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout);
   camera.bounds = layout.bounds;
-  const dials = createDials({ bounds: layout.bounds, camera, max: TUNE.max, breaks: TUNE.breaks });
+  const dials = createDials({ camera, max: TUNE.max, breaks: TUNE.breaks, ...(small && { sides: [1], least: 15, spare: 0 }) });
   const actors = new Map(), ghosts = new Map();
 
   const w = {
@@ -80,6 +81,8 @@ export function createWorld({ clock, sound, settings, area = 'plains' }) {
       }
     },
     play(name, at, o = {}) { sound.play(name, { ...o, x: at ? clamp((at.x - layout.width / 2) / (layout.width / 2), -1, 1) : 0 }); },
+    // it hits harder from now on. A wild one doesn't say how much
+    power(a, n, known = true) { const f = a.foot(); fx.power(f.x, f.y, known ? '+' + n : '', { z: a.rig.tall + 34 + a.z }); },
     say(at, text, style, z) { if (settings.get('words')) { const f = at.foot ? at.foot() : at; fx.word(f.x, f.y, text, { style, z: z ?? (at.rig ? at.rig.tall + 26 + at.z : 80) }); } },
 
     update(dt, real) {

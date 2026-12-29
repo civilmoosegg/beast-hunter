@@ -7,3 +7,4 @@ export { mapOf } from './map.js';
 export { newFight, resting, roundsLeft, canPlace, threatened } from './fight.js';
 export { playRound } from './round.js';
 export { reach } from './reach.js';
+export { demo } from './demos.js';

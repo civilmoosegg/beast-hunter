@@ -53,10 +53,11 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 | Brace breaks | Startled jump back, then it trembles for the rest of the round | Crack |
 | Crash | Shake, chips or leaves fly, dazed wobble | Crack for a tree, stone boom for the boulder |
 | Clash | The same as a hit, on one of its own, with "Own side!" over it | The same as a hit |
+| Hits harder from now on | A burst over the beast, with how much. A wild one that works itself up shows the burst without a number | The call or the grinding that caused it |
 | Taunted | Head up, then low and glaring, steam, and it paws until it gets to answer | Snort and a stomp |
 | Slip aside | Quick lean and a dust trail | Whoosh |
 | Worked up | Breathes harder and faster, with more steam, until it attacks. It lasts between rounds. Yours also say how much, wild ones don't | Heavier breathing |
-| Bellows add up | A tab under that side's bar: "Every hit +2". It goes away when the brace breaks | The bellow itself |
+| Bellows add up | A tab under that side's bar: the same burst and "+2". It goes away when the brace breaks | The bellow itself |
 | Bravery lost | A dial over the beast drains. The part just lost stays white for a moment, with the amount beside it | The hit itself |
 | Bravery won | Particles from loser to winner, then a smaller dial fills over the winner | Soft rising tone |
 | Break | The dial shatters and fills up again, with that side's breaks under it. Everything slows, that side staggers | Low drop, then silence |
@@ -74,7 +75,7 @@ Bravery belongs to the whole side, so each side has one dial. It jumps to whoeve
 | `walk`, `back` | Walking. Bolting back to its own | `from`, `path` |
 | `watch`, `bellow` | Wary | `heal`, or `roar`: how much stronger its side hits now |
 | `horn` | Dominant working itself up | `worked`: how much it has built up. `into`, only at the boulder |
-| `strike`, `nip` | Attacks in place: dominant, prairie dogs | `target`, `dmg`, `gain`. A bite from another burrow adds `from` and `out`. `worked: 0` when it spends what was built up |
+| `strike`, `nip` | Attacks in place: dominant, prairie dogs | `target`, `dmg`, `gain`. A bite from another burrow adds `from` and `out`, and a dash before it adds `from` and `path`. `worked: 0` when it spends what was built up |
 | `peck` | Scavenger's snatch, always right after the hit that caused it | `target`, `dmg`, `gain` |
 | `chatter` | Territorial prairie dog working itself up | `worked` |
 | `taunt` | Cheeky prairie dog, after walking there in the same beat | `from`, `path`, `target` |

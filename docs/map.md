@@ -41,9 +41,9 @@ So baiting is not a special rule. You put a beast that evades in front of the bo
 | Restless bison | Always running, in long straight lines. Charges, then needs a run before charging again |
 | Wary bison | Stays near the closest of its own and bellows. Runs back once its brace breaks |
 | Dominant bison | Walks to the boulder and works itself up. Then walks up to whoever has fought least and strikes. Standing next to it or its boulder is a challenge |
-| Finisher vulture | Circles, lower the weaker you are. Dives from beat 3 on if that breaks you |
+| Finisher vulture | Circles, lower the weaker you are. Dives from beat 3 on if that breaks you, and on the last beat in any case |
 | Scavenger vulture | Hovers low, about 4 hexes from every foe. Darts in when one is hurt, and back |
 | Thrower vulture | On the ground beside a tree or the boulder. Up on one beat, throws on the next, and down beside one again |
-| Nimble prairie dog | Runs in to bite. Drops into a burrow when charged |
+| Nimble prairie dog | Dashes in a short straight line and bites. Drops into a burrow when charged |
 | Territorial prairie dog | Stays on a burrow. Comes out of whichever one somebody gets close to |
-| Cheeky prairie dog | Lines up with a beast that charges, with something hard behind itself. Travels by burrow when there is no such place |
+| Cheeky prairie dog | Lines up with a beast that charges, with something hard behind itself. Taunts anyone else from closer. Travels by burrow when there is no good place |

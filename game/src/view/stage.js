@@ -2,15 +2,16 @@
 import { TAU } from '../core/math.js';
 import { readable } from './layout.js';
 import { createOutlook } from './outlook.js';
-import { paintGround, drawProp, flat, trace, SKY, SOIL } from './scenery.js';
+import { paintGround, tiles, drawProp, flat, trace, SKY, SOIL } from './scenery.js';
 
+// ground: true for the whole landscape, 'tiles' for only the hexes, false for nothing
 export function createStage(canvas, world, { ground = true } = {}) {
-  const ctx = canvas.getContext('2d'), scene = ground && paintGround(world.map, world.layout), outlook = createOutlook(world);
+  const ctx = canvas.getContext('2d'), scene = ground === true && paintGround(world.map, world.layout), floor = ground === 'tiles' && tiles(world.map, world.layout), outlook = createOutlook(world);
   let dpr = 1, w = 1, h = 1;
   // What the screen wants shown on the board. Set by whoever runs the fight.
   // danger: hexes in the path of a possible charge    outlook: what the beast in hand reaches, and where it does best
-  // open: choosing the hex under the pointer would do something
-  const board = { danger: null, open: false, hover: -1, cursor: -1, selected: null, outlook: null };
+  // open: choosing the hex under the pointer would do something    no: hexes nothing can be put on, since the moment `at`
+  const board = { no: null, danger: null, open: false, hover: -1, cursor: -1, selected: null, outlook: null };
 
   const fit = () => {
     dpr = Math.min(2, globalThis.devicePixelRatio || 1); w = canvas.clientWidth; h = canvas.clientHeight;
@@ -22,6 +23,8 @@ export function createStage(canvas, world, { ground = true } = {}) {
   function drawBoard() {
     const beat = 0.5 + 0.5 * Math.sin(performance.now() / 420);
     board.danger?.forEach(p => tint(p, `rgba(232,92,38,${0.4 + 0.1 * beat})`));
+    const gone = board.no ? (performance.now() - board.no.at) / 700 : 1;
+    if (gone < 1) board.no.hexes.forEach(p => tint(p, `rgba(163,31,8,${0.62 * (1 - gone)})`));
     if (board.hover >= 0 && board.open) tint(board.hover, '#fff3c9d0');
     if (board.outlook) outlook.draw(ctx, board.outlook, readable(world.camera.scale, 9, 5));
     if (board.cursor >= 0) { trace(ctx, world.layout.spot(board.cursor), 0.9); ctx.strokeStyle = '#2a150b'; ctx.lineWidth = 5; ctx.stroke(); }
@@ -57,7 +60,8 @@ export function createStage(canvas, world, { ground = true } = {}) {
       ctx.fillStyle = SOIL; ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (scene) { ctx.fillStyle = SKY; ctx.fillRect(0, 0, canvas.width, Math.max(0, horizon)); }
       world.camera.apply(ctx, dpr);
-      scene?.draw(ctx);
+      if (scene) scene.draw(ctx);
+      if (floor) floor(ctx);
       drawBoard();
       const actors = [...world.actors.values()], ghosts = [...world.ghosts.values()];
       world.props.all.filter(flat).forEach(p => drawProp(ctx, p));

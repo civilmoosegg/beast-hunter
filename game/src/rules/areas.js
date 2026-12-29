@@ -1,5 +1,14 @@
 // Maps are data. Places are [column, row].
 export const AREAS = {
+  // Nobody goes there: a strip of ground for the demos, with room for one of them around each thing on it.
+  clearing: {
+    cols: 34, rows: 3,
+    boulder: [11, 1],
+    trees: [[20, 1]],
+    burrows: [[26, 1], [29, 1]],
+    wildStart: [[4, 1], [5, 1], [6, 1]],
+    wild: ['restless'],
+  },
   plains: {
     cols: 9, rows: 7,
     boulder: [4, 3],

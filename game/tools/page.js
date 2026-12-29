@@ -2,8 +2,12 @@
 //   const t = await import('/tools/page.js')
 //   await t.look()            every screen: how much there is to read, and what doesn't fit
 //   await t.fights(3)         whole fights with random choices, and any error
+//   await t.demos()           every three-step demo as a row of pictures, at the size of a phone. A click takes them away
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
 // It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
+import { createDemo } from '../src/demo.js';
+import { KINDS } from '../src/rules/index.js';
+
 const { world, fight, clock } = globalThis.game, $ = id => document.getElementById(id);
 const count = s => (s.match(/[\p{L}\p{N}+−]+/gu) || []).length;
 
@@ -45,8 +49,28 @@ export async function fights(n = 3) {
   return { out, errors: [...errors] };
 }
 
+// Returns how long each demo takes, in seconds.
+export async function demos(kinds = Object.keys(KINDS), shots = 6, w = 206, h = 85) {
+  const sheet = document.createElement('div'), took = {}, box = c => { c.style.cssText = `width:${w}px;height:${h}px;background:#dd9b20`; return c; };
+  sheet.style.cssText = `position:fixed;inset:0;z-index:99;background:#fff;display:grid;grid-template-columns:repeat(${shots},${w}px);gap:3px 5px;align-content:start;overflow:auto`;
+  sheet.onclick = () => sheet.remove(); document.body.append(sheet);
+  for (const k of kinds) {
+    const c = box(document.createElement('canvas')), all = []; let t = 0, done = false;
+    c.style.position = 'fixed'; c.style.left = '-999px'; document.body.append(c);
+    const d = createDemo(c); d.show(k, { times: 1, then: () => { done = true; } });
+    while (!done && t < 30000) {
+      d.update(20); t += 20; await hop();
+      if (t % 100 === 0 && !done) { const s = box(document.createElement('canvas')); s.width = c.width; s.height = c.height; s.getContext('2d').drawImage(c, 0, 0); all.push(s); }
+    }
+    took[k] = t / 1000; c.remove();
+    for (let i = 0; i < shots; i++) sheet.append(all[Math.min(all.length - 1, Math.round((i + 0.6) * all.length / (shots + 0.4)))]);
+  }
+  return took;
+}
+
 // --- how much there is to read ---
-const seen = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getClientRects().length > 0;
+// .spoken is only for whoever can't see the screen
+const seen = e => !e.closest('.spoken') && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getClientRects().length > 0;
 // every piece of text on the page now, one for each innermost element
 export function words() {
   const texts = [...document.body.querySelectorAll('*')].filter(e => !['SCRIPT', 'STYLE'].includes(e.tagName) && seen(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())).filter((e, _, all) => !all.some(p => p !== e && p.contains(e)))
@@ -55,7 +79,7 @@ export function words() {
 }
 // what is said while a round plays: over the beasts, and in the bar
 async function heard(play) {
-  const over = [], told = [], word = world.fx.word, box = $('msg'), watch = new MutationObserver(() => { if ($('controls').hidden && !box.hidden && box.textContent) told.push(box.textContent); });
+  const over = [], told = [], word = world.fx.word, box = $('msg'), shown = !box.classList.contains('spoken'), watch = new MutationObserver(() => { if (shown && $('controls').hidden && !box.hidden && box.textContent) told.push(box.textContent); });
   world.fx.word = (x, y, text, o) => { over.push(text); return word.call(world.fx, x, y, text, o); };
   watch.observe(box, { childList: true, characterData: true, subtree: true });
   const from = clock.now; await play(); await hop();
@@ -67,14 +91,14 @@ async function heard(play) {
 // --- what doesn't fit ---
 export function fits() {
   const out = [], box = e => e.getBoundingClientRect(), name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = innerWidth, H = innerHeight;
-  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#msg,#guess button,#recap summary,#squad button,#go,#end')].filter(seen);
+  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#hint,#guess button,#recap summary,#squad button,#go,#end')].filter(seen);
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
     if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || a.id === 'end' || b.id === 'end') return;      // tabs that hang from a bar, and the result on top of everything
     const p = box(a), q = box(b); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) out.push(`${name(a)} covers ${name(b)}`);
   }));
   for (const e of [...document.querySelectorAll('button,summary,p,h1,h2,b,small,span,em')].filter(seen)) {
-    if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push(`"${e.innerText.slice(0, 24)}" is cut off`);
+    if (e.innerText?.trim() && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push(`"${e.innerText.slice(0, 24)}" is cut off`);
     if (e.innerText?.trim() && parseFloat(getComputedStyle(e).fontSize) < 11) out.push(`"${e.innerText.slice(0, 24)}" is smaller than 11 px`);
   }
   if (Math.min(W, H) < 600) for (const e of [...document.querySelectorAll('button,summary')].filter(seen)) if (Math.min(box(e).height, box(e).width) < 40) out.push(`${name(e)} is a small target: ${Math.round(box(e).width)} by ${Math.round(box(e).height)}`);

@@ -1,4 +1,6 @@
-// Every word the player reads, in one place, so it can be rewritten or translated without touching anything else.
+// Every word in the game, in one place, so it can be rewritten or translated without touching anything else.
+// Few of them are on the screen. The long ones are only spoken, for whoever can't see the drawings that say the same: ABOUT, PLACE,
+// WHY, sentence(), and what GOAL says besides its title.
 import { kindOf, mapOf, TUNE } from '../rules/index.js';
 
 export const NAMES = { restless: 'Restless bison', wary: 'Wary bison', dominant: 'Dominant bison', finisher: 'Finisher vulture', scavenger: 'Scavenger vulture', nimble: 'Nimble prairie dog', territorial: 'Territorial prairie dog', cheeky: 'Cheeky prairie dog', thrower: 'Thrower vulture' };
@@ -9,15 +11,13 @@ export const ABOUT = {
   restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one.',
   wary: 'Never attacks. Bellows to heal you when you are low, and to strengthen every hit when you are not. Has a brace.',
   dominant: 'Works itself up, then hunts whoever has fought the least and strikes. Slow and heavy.',
-  finisher: `Circles out of reach. From beat ${TUNE.hunt} on it dives, but only if that breaks the herd, so it gets stronger as they weaken.`,
+  finisher: `Circles out of reach. From beat ${TUNE.hunt} on it dives as soon as that breaks the herd, for up to ${TUNE.dive}. If it never could, it dives on the last beat, for ${TUNE.graze}.`,
   scavenger: 'Hovers low, within reach. When something near it gets hurt, it adds a hit, and you win what it takes.',
   thrower: 'Takes off beside a tree or the boulder, throws a beat later, and lands beside one again. Placed beside one, it throws twice.',
-  nimble: 'Dodges the first charge by dropping into another burrow. Runs in and bites. Fragile.',
+  nimble: 'Dodges the first charge by dropping into another burrow. Dashes in a short straight line and bites. Fragile.',
   territorial: 'Bites whoever stands next to any burrow. While nobody does, its next bite grows. Fragile.',
-  cheeky: 'Never attacks. Taunts a beast that charges, from where stepping aside sends it into a tree, the boulder or its own herd.',
+  cheeky: 'Never attacks. Taunts a beast that charges, from where stepping aside sends it into a tree, the boulder or its own herd. Anyone else has to be closer to hear it, and goes after it.',
 };
-// the same in a few words, for the small cards
-export const HINT = { restless: 'Charges in lines', wary: 'Bellows, braces', dominant: 'Works up, strikes', finisher: 'Dives to break', scavenger: 'Adds to every hit', nimble: 'Dodges, bites', territorial: 'Guards burrows', cheeky: 'Taunts chargers', thrower: 'Throws from above' };
 // what the marks on the ground mean for the beast in hand
 export const PLACE = {
   restless: 'Restless: charges in a line at the closest target inside the border.',
@@ -25,12 +25,12 @@ export const PLACE = {
   dominant: 'Dominant: best on a marked hex, beside the boulder. It strikes inside the border.',
   finisher: 'Finisher: circles above the herd, and can dive on any of them. It has no best place.',
   scavenger: 'Scavenger: adds a hit whenever something is hurt inside the border.',
-  nimble: 'Nimble: runs in, and by beat 2 it can bite anyone inside the border.',
+  nimble: 'Nimble: bites anyone inside the border right away. Farther than that, it runs closer first.',
   territorial: 'Territorial: best on a marked hex, a burrow. It bites anyone inside the border.',
   cheeky: 'Cheeky: taunts inside the border. A charge at a marked hex runs into something, or into its own herd.',
   thrower: 'Thrower: best on a marked hex, where it throws twice. It throws inside the border.',
 };
-// why a hex can't be chosen
+// why a hex can't be chosen. On the screen, whatever is in the way reacts
 export const WHY = {
   pick: 'Choose one of your beasts first.', near: 'Too close to the herd.', solid: 'Nothing can stand there.',
   full: `Only ${word(TUNE.field)} can play. Tap the one it should replace.`, resting: 'That beast is resting this round.',
@@ -43,22 +43,26 @@ export const LEFT = n => (n === 0 ? 'Resting' : `${n} ${n === 1 ? 'round' : 'rou
 export const times = n => ['never', 'once', 'twice'][n] ?? `${word(n)} times`;
 // the numbers come from the rules, so the words never say anything else
 export const GOAL = {
-  title: `Break the herd ${times(TUNE.breaks[1])}`,
+  title: 'Break the herd',
+  times: times(TUNE.breaks[1]),
   about: `You have ${word(TUNE.limit)} rounds. If your side is broken ${times(TUNE.breaks[0])} first, you lose.`,
-  pick: `Pick ${word(TUNE.bring)} beasts`,
-  how: `Each round you place ${word(TUNE.field)} on the map, and they act for themselves. After ${word(TUNE.stay)} rounds in a row, a beast rests for one.`,
+  how: `Pick ${word(TUNE.bring)} beasts. Each round you place ${word(TUNE.field)} on the map, and they act for themselves. After ${word(TUNE.stay)} rounds in a row, a beast rests for one.`,
   place: `Choose a beast and then a hex, ${word(TUNE.field)} times. A charge could come over the orange ones.`,
   again: `Place ${word(TUNE.field)} beasts again. Tap a see-through one to put it back where it was.`,
 };
 export const HERDS = [
-  { name: 'Three bison', about: 'One restless, one wary, one dominant', of: ['restless', 'wary', 'dominant'] },
-  { name: 'Unknown herd', about: 'Three bison at random, never all alike', of: null },
+  { name: 'One of each', about: 'One restless, one wary, one dominant', of: ['restless', 'wary', 'dominant'] },
+  { name: 'Unknown', about: 'Three bison at random, never all alike', of: null },
 ];
 export const letter = key => 'ABC'[+key[1]];
 
 const wild = key => key[0] === 'e';
 const name = (key, first) => { const t = wild(key) ? `bison ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
 const broken = side => (side ? ' The herd breaks!' : ' You are broken!');
+
+// One word for what a beast did, for the list of the last round. The same ones that show over the beasts.
+export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', recover: 'Recover' };
+export const RESULT = { won: 'Herd broken!', lost: 'You were broken', left: 'Out of time' };
 
 // One sentence about an event.
 export function sentence(e, area = 'plains') {

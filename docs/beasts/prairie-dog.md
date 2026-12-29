@@ -10,7 +10,8 @@ All of them are fragile: when something does catch them, it hurts more.
 
 ### A. Nimble
 - When charged, it drops into a burrow and comes out of another. That works once a round.
-- It runs in and bites twice, in place. Each bite is weak, but it wins its side a little bravery.
+- It dashes up to 3 hexes in a straight line and bites twice when it gets there. Each bite is weak, but it wins its side a little bravery.
+- The dash only takes it there. The bite is in place, so it can't be dodged, and a brace stops it.
 - **Tell:** never still, always looking for the way out.
 - **Answer:** a brace, which stops its bites. Or anything that attacks in place, because it can't evade that.
 
@@ -24,12 +25,12 @@ All of them are fragile: when something does catch them, it hurts more.
 ### C. Cheeky
 - It never attacks. It looks for a beast that charges and taunts it from a place where stepping aside sends the charge into a tree, the boulder or another of the herd.
 - When there is no such place within reach, it travels by burrow to look for one.
-- When nobody charges, it taunts whoever does attack, from as far as it can.
+- When nobody charges, it taunts whoever does attack. They only hear it from 2 hexes away, and they go after it past anybody else.
 - **Tell:** hops from foot to foot, then turns its back on you and shakes its tail.
 - **Answer:** attack it in place, because it evades everything that comes in a line. Keep your own beasts out of the line behind it.
 
 ## On your side
 
-- **Nimble:** wastes the biggest charge and keeps your bravery topped up. It can't do anything to a wary bison by itself.
+- **Nimble:** wastes the biggest charge, keeps your bravery topped up, and is back biting right after it comes out of a burrow. It can't do anything to a wary bison by itself.
 - **Territorial:** turns the burrows into ground the herd shouldn't cross. A herd that starts next to one pays for it right away.
-- **Cheeky:** turns a restless bison against its own herd. It also points at it: the one it runs up to and taunts from close by is the one that charges.
+- **Cheeky:** turns a restless bison against its own herd. It also points at it: the one it lines up with is the one that charges. Against the others it is bait, and keeps a strong one busy.

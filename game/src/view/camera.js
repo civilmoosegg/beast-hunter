@@ -14,7 +14,8 @@ export function createCamera(settings) {
   const middle = () => inset.top + (view.h - inset.top - inset.bottom) / 2;
 
   return {
-    set bounds(b) { bounds = b; },
+    get bounds() { return bounds; },
+    set bounds(b) { bounds = b; fresh = true; },
     get scale() { return now.scale; },
     resize(w, h) { view.w = w; view.h = h; fresh = true; },
     set insets(i) { if (i.top !== inset.top || i.bottom !== inset.bottom) Object.assign(inset, i); },

@@ -43,7 +43,7 @@ The exception is the scavenger's snatch, which happens right after someone else'
 |---|---|
 | Restless charge | 4 |
 | Dominant strike | 5, plus 1 for each time it worked itself up, up to 3 |
-| Finisher dive | 2, plus up to 15 as the target side runs out of bravery. Half gone adds 7 |
+| Finisher dive | 8 when that breaks the other side, 3 on the last beat when it doesn't |
 | Thrower's stone or branch | 4 |
 | Nimble prairie dog's bites | 2 in total |
 | Territorial prairie dog's bites | 2 in total, plus 1 for each time it worked itself up, up to 3 |
@@ -51,7 +51,7 @@ The exception is the scavenger's snatch, which happens right after someone else'
 
 Changes to that:
 
-- Wild beasts hit for 3 more.
+- Wild beasts hit for 4 more.
 - Bellows add up to 3 to every hit of their side. That is lost when the wary bison's brace breaks.
 - Prairie dogs take 2 more.
 
@@ -70,42 +70,44 @@ Each hit that lands gives its side 1 bravery. A prairie dog's two bites give 2, 
 - **Restless bison.** Charges the nearest target in a clear line. After a charge it must run before the next one. It runs up to 4 hexes in a straight line and prefers to end lined up with a target.
 - **Wary bison.** Never attacks. It stays within 3 hexes of the closest of its own, watches on beat 1, then bellows every beat. A bellow heals 2 when its side has half of its bravery or less, and strengthens its hits by 1 otherwise. It has a brace. Once that breaks, it runs back to the closest of its own and stays quiet for the rest of the round.
 - **Dominant bison.** Walks to the boulder and works itself up. It is challenged when it is attacked, when someone stands next to it, or when someone stands next to its boulder, and then it works itself up wherever it is. Challenged, or worked up twice, it goes after whoever has fought the least and strikes the first one within reach. The strike spends what it had built up.
-- **Finisher vulture.** Circles. From beat 3 on, it dives as soon as that would break the other side, and not otherwise. After a dive it is on the ground, within reach. Against a beast without a brace, yours breaks the herd at **11 bravery or less**, and one more for each bellow. A wild one breaks you at 12.
+- **Finisher vulture.** Circles. From beat 3 on, it dives as soon as that would break the other side. If the last beat comes and it never could, it dives anyway, for much less. After a dive it is on the ground, within reach. Against a beast without a brace, yours breaks the herd at **8 bravery or less**, and one more for each bellow. A wild one breaks you at 12.
 - **Scavenger vulture.** Hovers just off the ground, so it can be hit, and passes over everything. **Whenever a beast on the other side is hurt within 4 hexes of it, it darts in and snatches 2 bravery for its own side**, then goes back to where it was. A crash counts too. In its own beat it moves up to 3 hexes to stay about 4 away from every foe.
-- **Nimble prairie dog.** Runs in and bites twice. Evades the first attack in a line by dropping into a burrow.
+- **Nimble prairie dog.** **Dashes up to 3 hexes in a clear straight line and bites twice, in the same beat.** That is half of what a bison charges. Without a line it runs 2 hexes closer, and prefers to end lined up. The bite is still an attack in place, so a brace stops it. Evades the first attack in a line by dropping into a burrow.
 - **Territorial prairie dog.** Goes to the nearest burrow, and treats all of them as its own. **When a foe stands next to one, it comes out of that burrow and bites twice, in the same beat.** When nobody does, it works itself up, and the next bite spends that. It doesn't evade. Something standing on a burrow plugs it, and a charge pushes it out of its own.
 - **Cheeky prairie dog.** Never attacks. It looks for a place within 2 steps that is in line with a charging beast, 2 or 3 hexes from it, and where **stepping aside would send the charge into one of the herd, a tree or the boulder.** It prefers one of the herd. It goes there and taunts in the same beat. If there is no such place, it spends the beat going down a burrow to the one that leaves it closest to a good spot. On the last beat it doesn't taunt, because nobody would answer.
   - **Taunted, a restless bison charges the taunter next,** even if it still had to run.
-  - Against a herd where nobody charges, it taunts whoever does attack from as far as it can, and that beast goes after it.
+  - **Beasts that attack but don't charge only hear it from 2 hexes away.** It taunts one of them when no charge can be turned, from as far as it can. That beast goes after it, past anyone else, and a territorial prairie dog leaves its burrow for it.
+  - A wary bison never attacks and a vulture in the air is out of reach, so neither can be taunted.
 - **Thrower vulture.** Lives on the ground. Beside a tree or the boulder, it takes off with something heavy. On the next beat it throws it at the nearest foe within 3 hexes, or flies closer if there is none. Then it comes down beside a tree or the boulder. In the air it is out of reach, and on the ground it isn't. **Placed beside a tree or the boulder, it throws twice, on beats 2 and 5.** Anywhere else it has to walk first and throws once. It never ends a round in the air.
 
-A taunt and a throw reach 3 hexes, which covers about 21 hexes around a beast. That is the same amount of ground the territorial prairie dog guards: 20 hexes are next to a burrow.
+A taunt at a beast that charges and a throw reach 3 hexes, which covers about 21 hexes around a beast. That is the same amount of ground the territorial prairie dog guards: 20 hexes are next to a burrow.
 
 At the end of a round your side recovers 2 bravery and the herd 3.
 
 ## Simulated win rates
 
-**The target is about 65% for a regular fight without boosts.** 700 fights for each herd, with random squads of six, for a player who weighs six options each round and sees how each would end.
+**The target is about 65% for a regular fight without boosts.** 600 fights for each herd, with random squads of six, for a player who weighs six options each round and sees how each would end.
 
-| Herd | Wins | Rounds | Ran out of rounds | Random choices |
-|---|---|---|---|---|
-| **One of each** | **71%** | 5.6 | 4% | 2% |
-| Two wary, one dominant | 85% | 5.8 | 14% | 19% |
-| Two dominant, one wary | 75% | 4.8 | 1% | 10% |
-| Two dominant, one restless | 54% | 4.8 | 0% | 2% |
-| Two restless, one wary | 54% | 6.5 | 14% | 0% |
-| Two wary, one restless | 47% | 7.3 | 53% | 1% |
-| Two restless, one dominant | 23% | 4.6 | 0% | 0% |
+| Herd | Wins | Ran out of rounds |
+|---|---|---|
+| **One of each** | **71%** | 5% |
+| Two wary, one dominant | 81% | 18% |
+| Two dominant, one wary | 73% | 2% |
+| Two dominant, one restless | 54% | 0% |
+| Two restless, one wary | 54% | 12% |
+| Two wary, one restless | 51% | 49% |
+| Two restless, one dominant | 35% | 0% |
 
-An unknown herd averages 60%, so both choices on the start screen together give about 65%. It is never three of a kind: three restless bison were beaten 14 to 18% of the time.
+An unknown herd averages 61%, so both choices on the start screen together give 66%. Random choices win 2%. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
 
-Why three numbers changed and not one:
+Why the herd has more bravery, a fourth break and harder hits, and not only one of them:
 
 - **More bravery and a fourth break, without harder hits:** at 40 bravery it is still won about 70% of the time, and one fight in five runs out of rounds.
 - **Harder hits and a fourth break, without more bravery:** at 4 more damage it is won about 75% of the time, in 4.4 rounds, so there is less time to learn who is who.
-- Together (35 bravery, four breaks, 3 more damage) fights take 5 to 6 rounds and about 6% run out.
+- Together (35 bravery, four breaks, 3 more damage) fights took 5 to 6 rounds and about 6% ran out.
+- **From 3 to 4 more damage** when the finisher, the cheeky and the nimble one got better, because together they took a regular fight to 73%. More bravery instead gave the same win rate, but 13 to 15% of fights ran out of rounds.
 
-By beast, wins with it in the squad go from 55% (dominant) to 70% (restless, wary). **4.5% of the possible trios get nowhere** against a herd, down from 33% of the pairs when it was two against two. Only wary, finisher and scavenger together fail against every herd, because none of them starts anything.
+By beast, wins with it in the squad go from 52% (dominant) to 71% (wary). **3.4% of the possible trios get nowhere** against a herd, down from 10% before the finisher always dived, and no trio fails against every herd.
 
 ## What the map shows while placing
 
@@ -119,11 +121,11 @@ Only what is certain from the hex where a beast stands, for the beast in hand. I
 | Finisher vulture | | |
 | Scavenger vulture | | How far it snatches |
 | Thrower vulture | Beside a tree or the boulder | How far it throws |
-| Nimble prairie dog | | What it can bite by beat 2: it runs on one beat and bites on the next |
+| Nimble prairie dog | | What it can bite on beat 1, with a line along each way it can dash |
 | Territorial prairie dog | Burrows | Next to any burrow that nothing is standing on |
-| Cheeky prairie dog | Where stepping aside sends a charge into something | How far it taunts |
+| Cheeky prairie dog | Where stepping aside sends a charge into something | How far it taunts a beast that charges. Anyone else has to be a hex closer |
 
-Tested against herds that stand still: restless, territorial and thrower attack exactly when a foe is inside the border. The nimble one never bites outside it, and misses about 1% inside, when a tree is in the way.
+Tested against herds that stand still: restless, territorial, thrower and nimble attack exactly when a foe is inside the border.
 
 ## How much placement decides
 

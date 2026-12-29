@@ -6,7 +6,7 @@ export function dominant(u, R) {
   const { s, map } = R, worked = s.worked[u.key] || 0, foes = R.foes(u);
   const byRock = p => map.next[map.boulder].includes(p), near = f => map.dist(u.pos, f.pos);
   const [calm] = foes.sort((a, b) => a.strikes - b.strikes || near(a) - near(b)), close = foes.find(f => near(f) === 1);
-  const prey = u.taunted && !u.taunted.air ? u.taunted : calm;      // a taunt draws it away from whoever it wanted
+  const prey = u.taunted ? R.prey(u) : calm;      // a taunt draws it away from whoever it wanted
   const challenged = (u.w ? u.w.angry : u.hurt) || u.taunted || close || foes.some(f => byRock(f.pos));
 
   if (worked && close) {

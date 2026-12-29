@@ -49,8 +49,9 @@ The game has to be running (see `CLAUDE.md`). Work in your own browser tab, not 
 1. In the console: `window.t = await import('/tools/page.js'); await t.look()`. It goes through every screen, counts the words, lists the sentences and finds what is cut off, covered, off the screen or too small to tap.
 2. Do it at three sizes: **1280 by 800, 390 by 844 and 844 by 390.** Reload after changing the size.
 3. Take a screenshot of each screen that changed, at each size, and look at it. `t.start(herd, squad, places)` sets a board up. The numbers can't see whether something is ugly, confusing or in the wrong place.
-4. `await t.fights(3)` plays whole fights. There should be no errors.
-5. Answer the questions below, with the screenshots in front of you.
+4. `await t.demos()` draws every demo as a row of six pictures at the size of a phone. Look at each row and say what the beast does. If you need to know the rules to understand it, the scene is wrong.
+5. `await t.fights(3)` plays whole fights. There should be no errors.
+6. Answer the questions below, with the screenshots in front of you.
 
 | Limits | Words |
 |---|---|

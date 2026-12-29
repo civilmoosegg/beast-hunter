@@ -11,6 +11,13 @@ export function trace(ctx, { x, y }, k = 1) {
   ctx.closePath();
 }
 
+// Only the hexes.
+export function tiles(map, layout) {
+  const two = [new Path2D(), new Path2D()];
+  for (let p = 0; p < map.cells; p++) { const { x, y } = layout.spot(p); CORNERS.forEach(([a, b], i) => two[p % 2][i ? 'lineTo' : 'moveTo'](x + a, y + b)); two[p % 2].closePath(); }
+  return ctx => { ctx.strokeStyle = '#dc9a1f'; ctx.lineWidth = 2; two.forEach((t, i) => { ctx.fillStyle = i ? '#f2ba40' : '#f6c553'; ctx.fill(t); ctx.stroke(t); }); };
+}
+
 export function paintGround(map, layout) {
   const c = document.createElement('canvas');
   c.width = AREA.w * DETAIL; c.height = AREA.h * DETAIL;

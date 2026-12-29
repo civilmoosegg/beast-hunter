@@ -1,13 +1,14 @@
 # Next steps
 
-## Now: play with the new preparing step
+## Now: play it without reading
 
-Placing now shows where your own beasts do well and how far they reach. You place all three again every round, over see-through marks of the last placement. Bellows and worked-up beasts show what they carry into the next round. ([What the map shows](rules.md#what-the-map-shows-while-placing))
+The sentences are gone from every screen. Three-step demos show what a beast does, and symbols do the rest. The finisher, the cheeky and the nimble one also changed. To find out by playing, and even better by watching somebody who has never seen it:
 
-The marked places, the reach, the charge lines and the buffs are approved. Still to find out by playing:
-
+- **Is each demo clear without a word?** Which beast is misunderstood after watching it once?
+- **What did they tap first,** and did they get stuck before the first round started?
+- Does the finisher's last dive feel like something, or like a consolation prize?
 - Is placing three beasts every round engaging, or a chore? With nothing to change, it is three taps.
-- How often does a person win? The simulated player doesn't use any of this, so its 65% says nothing about how much it helps.
+- How often does a person win? The simulated player doesn't look at any of this.
 
 Possible next part, not decided: **the guess.** Once the player guesses that bison A is wary, the map shows how far a wary bison reaches. It works for wrong guesses too, so it never gives the answer away.
 
@@ -17,14 +18,17 @@ Then, one at a time:
 2. **More behaviors and actions,** then balance all of them together.
 3. **Boosts,** once per event. The rules now leave room for them: a regular fight without one is won about 65% of the time.
 
-Known problems, left for the balance step:
+## Known weak spots
 
-- **Two restless bison and a dominant one are won only 23% of the time.** That could be the first "slightly unfair" fight that asks for a boost.
-- A restless bison with two wary ones ends in time running out more than half the time. Both of them heal and strengthen the herd.
-- The dominant bison is the weakest choice for a squad, at 55%.
-- The cheeky prairie dog spends more than half of each round travelling by burrow, looking for a place to taunt from. When its taunt is answered it works 95% of the time.
-- Wary, finisher and scavenger together never get anywhere.
-- The win rates come from a simulated player that sees how each of six options would end. How a person does is not measured yet.
+A regular fight is won 66% of the time. What stays outside its limits, and waits for a decision:
+
+- **The dominant bison is the weakest choice,** at 52%, and its marked places by the boulder are never better for you: a round ends 1 bravery worse on them. A wild dominant one hunts whoever has fought the least, and a beast waiting by the boulder is exactly that. Next idea: make the boulder worth standing next to.
+- **Two restless bison and a dominant one** are won 35% of the time, up from 26%. That could be the first "slightly unfair" fight that asks for a boost.
+- **A restless bison with two wary ones** runs out of rounds half the time. Both of them heal and strengthen the herd.
+- The wary bison is at the top, at 71%, one point over the limit. That is within what the measurement can be off by.
+- The finisher never gives itself away before beat 3, and the nimble prairie dog only in half of its rounds. Fine while they are only yours, a problem once they are wild.
+
+The win rates come from a simulated player that sees how each of six options would end. How a person does is not measured yet.
 
 ## Also now: make the bison recognizable
 

@@ -16,7 +16,7 @@ const JOBS = {
     for (let i = 0; i < n; i++) {
       const s = newFight(Array.from({ length: TUNE.field }, () => p.draw(kinds, 1)[0]), p.draw(ROSTER.map(b => b.id), TUNE.bring));
       for (let round = 0; !s.over && round < 4; round++) {
-        const mine = p.choose(s), who = Object.fromEntries([...mine.map(m => [m.id, kindOf(m.id)]), ...s.wild.map(w => [w.key, w.kind])]), events = playRound(s, mine);
+        const mine = p.choose(s), who = Object.fromEntries([...mine.map(m => [m.id, kindOf(m.id)]), ...s.wild.map(w => [w.key, w.kind])]), events = playRound(s, mine).flatMap(e => [e, ...(e.slips || []).map(x => ({ type: x.burrow ? 'dodge into a burrow' : 'dodge', key: x.key, beat: e.beat }))]);
         for (const [key, k] of Object.entries(who)) {
           const b = of(k), own = events.filter(e => e.key === key); b.rounds++;
           for (const e of own) b.did[e.type] = (b.did[e.type] || 0) + 1;
