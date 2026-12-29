@@ -11,10 +11,11 @@ import { text } from './text/index.js';
 
 const BEAT = 2100, LONG = 4200;      // the shortest a beat takes, and how long the others wait for something that lasts longer
 const MARK = 2300;            // how long the player has to tap something new
+const FINGER = 46;            // how far above where it touches a finger still covers
 const TAP = 300, SLIP = 10;   // a tap is shorter than this, and moves less than this many pixels
 const EDGE = 46;              // holding on to one this close to the edge moves the map
 const ROLL = [1100, 1100, 1750];      // how long each answer takes. The last one, longer
-const LEARN = 2300, NAME = 1200;      // how long the name of a step is on the screen: with what to do under it until the first kind is caught, and then alone
+const LEARN = 2600, NAME = 1500;      // how long the name of a step is on the screen: with what to do under it until the first kind is caught, and then alone
 
 // panel: the screen around the map, see ui/field.js. canvas: where the player points. rand: chance, so a test can repeat a visit
 export function createWild({ canvas, world, stage, signals, sound, settings, journal, panel, rand = Math.random }) {
@@ -32,12 +33,14 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   const ring = (a, color = GLOW) => { const f = a.foot(); world.fx.ring(f.x, f.y, { size: 84, color, width: 9, life: 620 }); };
 
   // --- which step it is ---
-  // One begins: its name crosses the screen, and time almost stops until it has gone, so nothing is missed behind it. quietly: the player is already busy with it
-  function begin(n, quietly = false) {
+  // One begins: its name crosses the screen, and time almost stops until it has gone, so nothing is missed behind it. quietly: the player is already busy with it.
+  // a: the one the player has a finger on. The name goes above both of them, or the hand would cover it
+  function begin(n, { quietly = false, a = null } = {}) {
     if (n === step) return;
     step = n; if (quietly) return skip();
-    hush = journal.caught.length ? NAME : LEARN; world.hush = true; beep('step'); panel.step(n, hush);
+    hush = journal.caught.length ? NAME : LEARN; world.hush = true; beep('step'); panel.step(n, hush, a && above(a));
   }
+  function above(a) { const f = a.foot(), p = camera.toScreen(f.x, f.y - a.z - a.rig.tall); return { x: p.x, y: Math.min(p.y - 10, (press?.y ?? p.y) - FINGER) }; }
   function skip() { hush = 0; world.hush = false; panel.step(step, 0); }
 
   // --- who lives there ---
@@ -99,7 +102,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     const a = world.get(key), { kind, seen } = journal.who(key);
     beep('scan', 0.7); a.flash = 1; ring(a); asked = true; last = null;
     if (journal.has(kind)) { a.reveal(text.SHORT[kind]); beep('eureka', 0.7); gaze.drop(); panel.known(kind); shown = null; rest(2600); return; }
-    if (seen.length >= ENOUGH) name(key); else begin(2);
+    if (seen.length >= ENOUGH) name(key); else begin(2, { a });
   }
   // back to nobody, once there has been time to read what it says
   const rest = ms => clock.wait(ms).then(() => { if (mode === 'watch' && !gaze.key) { panel.look(); begin(1); } });
@@ -242,7 +245,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     if (had && gaze.key !== was) last = was;
     if (news === 'lost') { panel.look(); shown = null; begin(1); }
     // its cards, as soon as it is being observed and not before: they would say which one it is
-    const now = gaze.key && `${gaze.key} ${gaze.on}`; if (mode === 'watch' && now && now !== shown) { shown = now; if (!gaze.on) begin(1, true); panel.watch(gaze.on ? kindOf(gaze.key) : null, gaze.on ? journal.who(gaze.key).seen : []); }
+    const now = gaze.key && `${gaze.key} ${gaze.on}`; if (mode === 'watch' && now && now !== shown) { shown = now; if (!gaze.on) begin(1, { quietly: true }); panel.watch(gaze.on ? kindOf(gaze.key) : null, gaze.on ? journal.who(gaze.key).seen : []); }
     if (gaze.key !== was && gaze.key) beep('blip', 0.5);
     if (mark && (mark.key !== gaze.key && !mark.hit || !world.get(mark.key))) mark = null;
   }

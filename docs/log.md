@@ -300,3 +300,8 @@ Newest at the bottom.
 - Once it has gone, the name stays above the panel with three dots, because whoever looked away has to be able to find out where they are.
 - After a bet it waits until there has been time to see what was won or lost, and turning to another animal doesn't announce anything.
 - It is shorter from the first kind that is caught, and a tap takes it away.
+
+**63. Identify goes above the finger.** The player is holding the animal when that step begins, so the hand covered the name. It is a small sign above the animal and the finger now. If there is no room up there it goes beside them.
+
+- The banners fly in from the left and leave to the right, so they are seen coming.
+- They seemed to appear out of nowhere because the designer's Windows has its animation effects switched off, and the game obeys that everywhere: no slides, no shaking, no zooming. The banners still cross the screen then, without the rest.

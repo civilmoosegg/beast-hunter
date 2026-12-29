@@ -99,7 +99,7 @@ It keeps an animal still for a while, to observe it or to put a token on it, and
 
 The panel at the bottom is the one from the fights, with other things in it: the bar, the cards, the tokens and the taze. On the map there is only the ship and its light over the animal, the mark that closes, the tokens, the arrows, and the violet shadow of the one that ran out. On top, the nine symbols, lit as they are caught.
 
-**Each step is announced when it begins,** as a card game announces its phases: a band crosses the middle of the screen with its name, huge.
+**Each step is announced when it begins,** as a card game announces its phases: a band flies across the middle of the screen from left to right, with its name, huge.
 
 | Step | When |
 |---|---|
@@ -107,8 +107,9 @@ The panel at the bottom is the one from the fights, with other things in it: the
 | **Identify** | When the bar is full. Not for a kind that is already caught, which shows what it is |
 | **Recognize** | When the animal has been identified and the tokens can be placed |
 
-- **Time almost stops while the band is there,** for the animals, the bar and the mark, so nothing can be missed behind it.
-- It lasts a little over a second. Until the first kind is caught it lasts two, with what to do under the name. A tap takes it away.
+- **Identify is a small sign above the animal,** because the player has a finger on it and the hand would cover anything in the middle. It is above the finger too. If there is no room up there, it goes beside them.
+- **Time almost stops while the name is there,** for the animals, the bar and the mark, so nothing can be missed behind it.
+- It lasts a second and a half. Until the first kind is caught it lasts two and a half, with what to do under the name. A tap takes it away.
 - Turning to another animal goes back to the first step without a band, because the player is already doing it.
 - **Then it stays above the panel,** small: three dots with the current one lit, its name, and what to do until the first kind is caught.
 

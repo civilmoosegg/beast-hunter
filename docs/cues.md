@@ -73,7 +73,7 @@ In a fight, anything that matters gets the stage to itself. With 27 beasts that 
 
 The ship's part, all in its colors:
 
-- **A step begins:** a dark violet band opens across the middle, its name slides in with two notes, and slides out. Time almost stops for everybody meanwhile, also for whoever the ship is over, and nothing turns violet.
+- **A step begins:** a slanted dark violet band flies in from the left across the middle, with a gust and two notes, a gleam crosses it, and it leaves to the right with the wind behind it. When a finger is on the animal it is a small sign right above both, in the light of the ship. With the animations of the system switched off it is one plain slide, because it still has to be seen coming. Time almost stops for everybody meanwhile, also for whoever the ship is over, and nothing turns violet.
 - **Holding:** a ring around its feet fills while the ship's light gets stronger. A thin white ring on another one: it is about to take its place.
 - **The one that ran out:** a violet shadow that breathes, and a violet arrow at the edge of the window when it can't be seen.
 - **Somebody comes in:** a blue arrow on the border that points into the field. Out of the window, it is at its edge and points there.

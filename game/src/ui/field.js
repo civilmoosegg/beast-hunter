@@ -20,14 +20,22 @@ export function createFieldPanel({ portraits, journal, on }) {
   const chips = (n, was = []) => { $('chips').innerHTML = Array.from({ length: WILDS.tokens }, (_, i) => `<i class="${was[i] ?? (i < n ? '' : 'out')}">${was[i] ? icon(was[i] === 'right' ? 'yes' : 'no') : ''}</i>`).join(''); };
   let answers = [];
 
+  function near(s, { x, y }) {
+    const w = s.offsetWidth, h = s.offsetHeight, EDGE = 16, within = (v, size, all) => Math.max(EDGE, Math.min(all - size - EDGE, v));
+    let left = x - w / 2, top = y - h;
+    if (top < 6) { top = 6; const free = x > innerWidth / 2 ? x - 46 - w : x + 46; if (within(free, w, innerWidth) === free) left = free; }
+    s.style.left = within(left, w, innerWidth) + 'px'; s.style.top = top + 'px';
+  }
+
   const panel = {
-    // A step begins: its name crosses the screen for this long. 0: it has gone, and it stays above the panel
-    step(n, ms) {
+    // A step begins: its name crosses the screen for this long. 0: it has gone, and it stays above the panel.
+    // at: where the player has a finger, in the window. Then it is small and right above it, or beside it when there is no room up there
+    step(n, ms, at) {
       const s = $('step'), { hold, tap, same } = text.WILDS; step = n || 1; s.hidden = true; $('ask').classList.toggle('wait', ms > 0); if (todo !== null) hint(todo);
       if (!ms) return;
       const what = helps() ? [hold, tap, same][n - 1] : '', { top, bottom } = panel.insets();
-      s.style.top = `${(top + innerHeight - bottom) / 2}px`; s.style.setProperty('--ms', ms + 'ms'); s.innerHTML = `<div>${pips()}${what ? `<span>${what}</span>` : ''}</div>`;
-      void s.offsetWidth; s.hidden = false; panel.say(`${text.WILDS.steps[n - 1]}. ${what}`);
+      s.className = at ? 'near' : ''; s.style.left = ''; s.style.top = `${(top + innerHeight - bottom) / 2}px`; s.style.setProperty('--ms', ms + 'ms'); s.innerHTML = `<div>${pips()}${what ? `<span>${what}</span>` : ''}</div>`;
+      void s.offsetWidth; s.hidden = false; if (at) near(s, at); panel.say(`${text.WILDS.steps[n - 1]}. ${what}`);
     },
     // nobody is being observed
     look() { state('look'); panel.cards(null, []); hint(helps() ? text.WILDS.hold : ''); $('who').innerHTML = ''; },
