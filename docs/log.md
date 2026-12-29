@@ -293,3 +293,10 @@ Newest at the bottom.
 - **Arrows** say where each one comes in. After a lost bet four others come at once, instead of the same ones much later.
 - **A second of margin** before another animal takes the place of the one being observed, and a **violet shadow** on the one that ran out.
 - **The bet is answered in the middle of the beat,** and everything turns violet in one second instead of two. In the fights it still takes two, because there the player has something to decide.
+
+**61. Each step has a name.** Players agreed that the game doesn't say what comes next. The designer's idea is what card games do with their phases: "Observe", "Identify" and "Recognize", huge, in the middle of the screen, as each one begins.
+
+- Time almost stops while the name is there. Otherwise it could cover the animal just when it did something new.
+- Once it has gone, the name stays above the panel with three dots, because whoever looked away has to be able to find out where they are.
+- After a bet it waits until there has been time to see what was won or lost, and turning to another animal doesn't announce anything.
+- It is shorter from the first kind that is caught, and a tap takes it away.

@@ -4,8 +4,9 @@
 
 The tester found the game chaotic, the animals hard to understand, and fights a matter of throwing things to see what sticks. So before the fights comes a place to learn them: [The wild area](wild-area.md).
 
-Built on 2026-12-29 on the branch `action-rules`. The designer has played it, and it was too busy: it is bigger and calmer now, with all three species, animals that come and go, and arrows for them. **The tester hasn't seen it yet.** Watch somebody who has never seen the game:
+Built on 2026-12-29 on the branch `action-rules`. The designer has played it, and it was too busy: it is bigger and calmer now, with all three species, animals that come and go, and arrows for them. Those who tried it didn't know what came next, so each step is announced now. Watch somebody who has never seen the game:
 
+- Do they know what to do next at every moment, now that each step has a name?
 - Do they understand that they have to hold, and then follow?
 - Do they look at what the animal did, or only at the mark that closes?
 - **Do they watch the others before betting, or put the tokens anywhere?**

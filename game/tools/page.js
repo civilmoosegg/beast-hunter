@@ -92,14 +92,14 @@ export async function observe(key, enough = 3) {
   if (down) pointer('up', spotOf(key)); await live(100);
   return { ...out, seconds: Math.round(t / 1000), mode: w.mode };
 }
-// right: how many of the three tokens go where they should
+// right: how many of the three tokens go where they should. Some kinds only have two others
 export async function wild({ kind, right = 3 } = {}) {
   const { journal, roam } = globalThis.game; if (!area()?.active) roam(); await live(300);
   const here = () => area().field.here, one = here().find(x => (kind ? x.kind === kind : !journal.has(x.kind)));
   const seen = await observe(one.key); await live(3000, () => area().mode === 'bet');
   if (area().mode !== 'bet') return { ...seen, stopped: area().mode };
-  const same = here().filter(x => x.kind === one.kind && x.key !== one.key), other = here().filter(x => x.kind !== one.kind && !area().world.get(x.key).sure);
-  for (const x of [...same.slice(0, right), ...other.slice(0, 3 - right)]) for (let i = 0; i < 6 && !area().state.tokens.includes(x.key); i++) await press(x.key);
+  const same = here().filter(x => x.kind === one.kind && x.key !== one.key).slice(0, right), other = here().filter(x => x.kind !== one.kind && !area().world.get(x.key).sure);
+  for (const x of [...same, ...other.slice(0, 3 - same.length)]) for (let i = 0; i < 6 && !area().state.tokens.includes(x.key); i++) await press(x.key);
   const placed = area().state.tokens.length; $('reveal').click();
   const took = await live(40000, () => area().mode === 'watch'); await live(3000);
   return { ...seen, placed, answers: took / 1000, caught: journal.caught, left: here().length, errors };
@@ -160,7 +160,7 @@ export function fits() {
   const out = [], box = e => e.getBoundingClientRect(), name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = innerWidth, H = innerHeight;
   const over = $('options'), o = box(over);
   if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
-  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,#watch')].filter(seen);
+  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,#watch,#step')].filter(seen);
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
     if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || a.id === 'end' || b.id === 'end') return;      // tabs that hang from a bar, and the result on top of everything
@@ -203,8 +203,10 @@ export async function look(id = language()) {
   while (!fight.state.fight.over) { placeAnywhere(); await round(); }
   note('the end');
   // the wild area: only its panel is filled in, so nothing that is remembered changes
-  const { roam, home, panel } = globalThis.game, three = k => Object.keys(TRAITS[k]).slice(0, 3); roam(); await live(300); note('wild, nobody observed');
-  for (const k of Object.keys(KINDS)) { panel.watch(k, three(k)); await hop(); note('wild, observing ' + k); panel.bet(k, three(k), 3); await hop(); note('wild, betting on ' + k); }
+  const { roam, home, panel } = globalThis.game, three = k => Object.keys(TRAITS[k]).slice(0, 3); roam(); await live(3000); note('wild, nobody observed');
+  for (const n of [1, 2, 3]) { panel.step(n, 3000); await new Promise(r => setTimeout(r, 450)); note('wild, step ' + n + ' begins'); panel.step(n, 0); }
+ 
+  for (const k of Object.keys(KINDS)) { panel.step(2, 0); panel.watch(k, three(k)); await hop(); note('wild, observing ' + k); panel.step(3, 0); panel.bet(k, three(k), 3); await hop(); note('wild, betting on ' + k); }
   panel.caught('territorial'); await hop(); note('wild, caught'); panel.lost(); await hop(); note('wild, lost'); home();
   fight.leave(); $('setup').hidden = false; $('quit').hidden = true; speak(was);
   return { ...out, errors: await drawn() };

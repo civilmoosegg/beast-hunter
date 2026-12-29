@@ -12,7 +12,7 @@ import { createProps } from './scenery.js';
 import { Actor } from './actor.js';
 
 // While the ship is there and the round waits for the player, time almost stops for the beasts and the dust: this much of it goes by.
-const SLOW = 0.07, SOUNDS_SLOW = 2.6;
+const SLOW = 0.07, SOUNDS_SLOW = 2.6, HUSH = 140;
 
 // small: a stage in a corner of the screen. Only their dial is shown on it, and nothing gets much bigger to be readable
 // heeds: only in the wild area, where all of them are wild and nothing may show who is with whom. How much of one is heard and felt, 0 to 1
@@ -21,11 +21,12 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
   camera.bounds = layout.bounds;
   const dials = createDials({ camera, max: TUNE.max, breaks: TUNE.breaks, ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
   const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera, corner: !!heeds });
-  let pace = 1, waited = false;
-  const paceOf = a => (a === visitor.job ? 1 : pace);       // whoever the ship is working on is awake
+  let pace = 1, waited = false, still = 0;
+  const paceOf = a => (a === visitor.job && !still ? 1 : pace);       // whoever the ship is working on is awake
 
   const w = {
     get pace() { return pace; },
+    hush: false,          // while something is announced, time almost stops for everybody, without turning violet
     clock, sound, settings, map, layout, camera, fx, dials, props, actors, ghosts, visitor,
     add(o) { const a = new Actor({ ...o, ...layout.spot(o.hex) }); actors.set(o.key, a); return a; },
     get: key => actors.get(key),
@@ -43,7 +44,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
       }
       a.alpha = o.alpha; a.sign = o.sign ?? null; a.name = o.name ?? ''; w.put(a, o.hex);
     },
-    clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = false; },
+    clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = w.hush = false; still = 0; },
     side: side => [...actors.values()].filter(a => a.side === side),
     allies: a => w.side(a.side).filter(x => x !== a).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)),     // closest first
     spot: hex => layout.spot(hex),
@@ -103,7 +104,8 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
     update(dt, real) {
       const { waits } = visitor;
       if (waits !== waited) { waited = waits; w.play(waits ? 'slowing' : 'leave', null, heeds && waits ? { slow: 0.7 } : {}); }
-      pace = SLOW ** visitor.dusk;       // time goes by slower as everything turns violet
+      still = clamp(still + (w.hush ? real : -real) / HUSH);
+      pace = SLOW ** Math.max(visitor.dusk, still);       // time goes by slower as everything turns violet
       for (const a of actors.values()) {
         const near = (heeds ? w.allies(a) : w.side(1 - a.side)).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
         a.threat = near ? near.x : a.x + a.face;

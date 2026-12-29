@@ -67,12 +67,13 @@ You, in person: a small alien in a saucer, above the plains, whenever it is your
 In a fight, anything that matters gets the stage to itself. With 27 beasts that is far too slow, so in the wild area **everything in a beat happens at the same time,** and each one waits only for whoever it is dealing with. `game/src/cues/roam.js` performs the same cues with some things taken out, because they would say what the player has to find out:
 
 - No bravery, no breaks, no red plates, no bubbles from a bellow to its friends, and no colored rings on the ground.
-- The camera never moves by itself, except for the answers. Time never slows down but for them.
+- The camera never moves by itself, except for the answers. Time never slows down but for them, and for the name of a step.
 - Only the one being observed says a word when it acts, and it is heard in full. The others are quiet, and those out of view are silent.
 - Some things only happen here. **What the idle ones do** is the same for a whole species, with body language on or off: eating, standing, strolling, and sleeping, which can be read by its closed eyes and a Z that floats up. A prairie dog goes down a burrow and only its head is seen, and vultures come down and take off again. **Running off** after being hurt twice. And **coming in and leaving,** at a walk, or running if a bet was lost.
 
 The ship's part, all in its colors:
 
+- **A step begins:** a dark violet band opens across the middle, its name slides in with two notes, and slides out. Time almost stops for everybody meanwhile, also for whoever the ship is over, and nothing turns violet.
 - **Holding:** a ring around its feet fills while the ship's light gets stronger. A thin white ring on another one: it is about to take its place.
 - **The one that ran out:** a violet shadow that breathes, and a violet arrow at the edge of the window when it can't be seen.
 - **Somebody comes in:** a blue arrow on the border that points into the field. Out of the window, it is at its edge and points there.

@@ -99,7 +99,20 @@ It keeps an animal still for a while, to observe it or to put a token on it, and
 
 The panel at the bottom is the one from the fights, with other things in it: the bar, the cards, the tokens and the taze. On the map there is only the ship and its light over the animal, the mark that closes, the tokens, the arrows, and the violet shadow of the one that ran out. On top, the nine symbols, lit as they are caught.
 
-Until the first kind is caught, a line of a few words says what to do now, and until the first time you observe one, an animal shows the gesture: press, and stay. After that there are no instructions.
+**Each step is announced when it begins,** as a card game announces its phases: a band crosses the middle of the screen with its name, huge.
+
+| Step | When |
+|---|---|
+| **Observe** | On coming in, when the one being observed runs out, and once a bet is over and there has been time to see how it went |
+| **Identify** | When the bar is full. Not for a kind that is already caught, which shows what it is |
+| **Recognize** | When the animal has been identified and the tokens can be placed |
+
+- **Time almost stops while the band is there,** for the animals, the bar and the mark, so nothing can be missed behind it.
+- It lasts a little over a second. Until the first kind is caught it lasts two, with what to do under the name. A tap takes it away.
+- Turning to another animal goes back to the first step without a band, because the player is already doing it.
+- **Then it stays above the panel,** small: three dots with the current one lit, its name, and what to do until the first kind is caught.
+
+Until the first time you observe one, an animal shows the gesture: press, and stay.
 
 ## Where it is in the code
 
@@ -109,7 +122,7 @@ Until the first kind is caught, a line of a few words says what to do now, and u
 | What the idle ones do, how often and for how long | `IDLE` in `game/src/rules/field.js`. How it looks: `graze`, `calm` and `asleep` in the body of each species |
 | Which behaviors give a kind away | `game/src/rules/traits.js`. Each needs its words in `TRAIT`, and its picture in `game/src/ui/acts.js` |
 | How long to hold, how fast the bar goes down, and how long before another one takes its place | `game/src/core/gaze.js` |
-| How long the mark waits, and the drumroll | The top of `game/src/wild.js` |
+| How long the mark waits, the drumroll, and how long the name of a step stays | The top of `game/src/wild.js`. When each step begins: `begin()`, there too |
 | What everything in a beat looks like at once | `game/src/cues/roam.js` |
 | The mark, the tokens, the arrows, the shadow, the lights | `game/src/view/signals.js` |
 | What is remembered between visits | `game/src/core/journal.js` |
@@ -121,6 +134,7 @@ Until the first kind is caught, a line of a few words says what to do now, and u
 - **In step 3, do they watch before betting?** That is the whole point.
 - Do they recognize the same beasts later, in a fight?
 - Is it calm enough now? Is it too calm to find something to look at?
+- Do they know what to do next at every moment, now that each step has a name? Does the band get tiresome after a few animals?
 - Do they understand the arrows, or take them for something to tap?
 
 ## Later

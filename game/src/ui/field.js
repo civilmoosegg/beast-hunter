@@ -1,5 +1,5 @@
 // The screen around the wild area: on top the kinds the player has caught, and below, where the squad goes in a fight, how long the one they are
-// observing will last, what has been registered of it, and the tokens. It shows what it is told and reports what is pressed.
+// observing will last, what has been registered of it, and the tokens. Across the middle, the name of each step when it begins. It shows what it is told and reports what is pressed.
 import { KINDS, ENOUGH, WILDS } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { icon, sign } from './icons.js';
@@ -7,8 +7,10 @@ import { icon, sign } from './icons.js';
 const $ = id => document.getElementById(id), ALL = Object.keys(KINDS);
 
 export function createFieldPanel({ portraits, journal, on }) {
-  let full = false, ready = null;
-  const hint = t => { $('ask').textContent = t; $('ask').hidden = !t; };
+  let full = false, ready = null, step = 1, todo = null;
+  // which step it is, out of three, and what to do. null: neither, because there is something else to look at
+  const pips = () => `<i class="steps">${text.WILDS.steps.map((_, i) => `<i class="${i + 1 < step ? 'past' : i + 1 === step ? 'now' : ''}"></i>`).join('')}</i><b>${text.WILDS.steps[step - 1]}</b>`;
+  const hint = t => { todo = t; $('ask').hidden = t === null; $('ask').innerHTML = t === null ? '' : pips() + (t ? `<span>${t}</span>` : ''); };
   const helps = () => !journal.caught.length;       // the words are only there until the first one is caught
   const state = name => { $('watch').className = name; };
   function nine(fresh) {
@@ -19,6 +21,14 @@ export function createFieldPanel({ portraits, journal, on }) {
   let answers = [];
 
   const panel = {
+    // A step begins: its name crosses the screen for this long. 0: it has gone, and it stays above the panel
+    step(n, ms) {
+      const s = $('step'), { hold, tap, same } = text.WILDS; step = n || 1; s.hidden = true; $('ask').classList.toggle('wait', ms > 0); if (todo !== null) hint(todo);
+      if (!ms) return;
+      const what = helps() ? [hold, tap, same][n - 1] : '', { top, bottom } = panel.insets();
+      s.style.top = `${(top + innerHeight - bottom) / 2}px`; s.style.setProperty('--ms', ms + 'ms'); s.innerHTML = `<div>${pips()}${what ? `<span>${what}</span>` : ''}</div>`;
+      void s.offsetWidth; s.hidden = false; panel.say(`${text.WILDS.steps[n - 1]}. ${what}`);
+    },
     // nobody is being observed
     look() { state('look'); panel.cards(null, []); hint(helps() ? text.WILDS.hold : ''); $('who').innerHTML = ''; },
     // somebody is. kind: only once the bar is full, because its cards would give away which one it is
@@ -35,15 +45,15 @@ export function createFieldPanel({ portraits, journal, on }) {
       $('cards').querySelectorAll('canvas').forEach((c, i) => portraits.act(c, kind, last[i]));
     },
     // one more is certain: its own coat, its symbol and its name
-    named(kind, seen) { state('named'); panel.cards(kind, seen); hint(''); panel.who(kind); panel.say(text.NAMES[kind]); },
+    named(kind, seen) { state('named'); panel.cards(kind, seen); hint(null); panel.who(kind); panel.say(text.NAMES[kind]); },
     who(kind) { $('who').innerHTML = `<canvas></canvas>${sign(kind)}<b>${text.SHORT[kind]}</b>`; portraits.show($('who').firstChild, kind); },
     // the kind had already been caught: nothing else to do
-    known(kind) { state('known'); panel.who(kind); hint(''); panel.say(text.NAMES[kind]); },
+    known(kind) { state('known'); panel.who(kind); hint(null); panel.say(text.NAMES[kind]); },
     bet(kind, seen, n) { state('bet'); panel.cards(kind, seen); panel.who(kind); hint(helps() ? text.WILDS.same : ''); answers = []; panel.tokens(n); },
     tokens(n) {
       chips(n); $('reveal').disabled = n < WILDS.tokens; $('chips').setAttribute('aria-label', text.WILDS.placed(n, WILDS.tokens)); $('chips').disabled = !n;
     },
-    judging() { state('judge'); hint(''); $('reveal').disabled = true; },
+    judging() { state('judge'); hint(null); $('reveal').disabled = true; },
     answer(i, ok) { answers[i] = ok ? 'right' : 'wrong'; chips(WILDS.tokens, answers); panel.say(ok ? text.CAME.right : text.CAME.wrong); },
     caught(kind) { state('won'); nine(kind); panel.who(kind); $('who').insertAdjacentHTML('beforeend', `<em>${text.WILDS.caught}</em>`); panel.say(`${text.NAMES[kind]}. ${text.WILDS.caught}`); },
     lost() { state('lost'); $('who').innerHTML = `<em>${text.WILDS.escaped}</em>`; panel.say(text.WILDS.escaped); },
@@ -59,6 +69,6 @@ export function createFieldPanel({ portraits, journal, on }) {
     write() { if (!$('field').hidden) panel.show(true); },
     insets() { return { top: $('nine').getBoundingClientRect().bottom + 4, bottom: innerHeight - $('watch').getBoundingClientRect().top + 6 }; },
   };
-  $('zap').onclick = () => on.arm(); $('chips').onclick = () => on.undo(); $('reveal').onclick = () => on.judge();
+  $('zap').onclick = () => on.arm(); $('chips').onclick = () => on.undo(); $('reveal').onclick = () => on.judge(); $('step').onpointerdown = () => on.skip();
   return panel;
 }

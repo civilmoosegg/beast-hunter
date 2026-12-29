@@ -133,7 +133,7 @@ test('a beast is observed, identified with three behaviors, bet on, and caught f
 test('the one that ran out is easy to find again: it has a shadow, and an arrow when it is out of the window', async () => {
   const v = visit({ seed: 12 }), one = v.here('wary')[0].key, { signals } = v.wild, { camera, layout } = v.world;
   await v.go(one); await v.live(30000, () => v.wild.gaze.on, v.hold(one)); assert.equal(signals.last, null); v.free(one);
-  await v.live(GAZE.last + 2000, () => !v.wild.gaze.key); await v.live(40);
+  await v.live(GAZE.last + 5000, () => !v.wild.gaze.key); await v.live(40);
   assert.equal(v.wild.state.last, one); assert.equal(signals.last, v.world.get(one)); assert.ok(!v.world.get(one).sure && !v.world.get(one).sign, 'it said what it is');
   // from the other side of the field, its arrow takes the player there
   const a = v.world.get(one); camera.zoom(3, 450, 300); camera.go(a.x > layout.width / 2 ? 0 : layout.width, a.y > layout.height / 2 ? 0 : layout.height); await v.live(1500);
@@ -141,6 +141,27 @@ test('the one that ran out is easy to find again: it has a shadow, and an arrow 
   assert.ok(at, 'it has no arrow'); v.send('down', at); v.send('up', at); await v.live(1500); assert.ok(camera.sees(a.x, a.y, 60), 'the arrow doesn\'t take there');
   // holding it hides the shadow, and observing another one forgets it
   const two = v.here('wary')[1].key; await v.go(two); await v.live(60000, () => v.wild.gaze.on, v.hold(two)); v.free(two); assert.equal(v.wild.state.last, null);
+});
+
+test('each step says its name when it begins, and nothing is missed meanwhile', async () => {
+  const v = visit({ seed: 5 }), steps = () => v.told.filter(x => x[0] === 'step' && x[2] > 0).map(x => x[1]), { state } = { get state() { return v.wild.state; } }, now = () => v.wild.state, one = v.here('restless')[0].key;
+  assert.equal(state.step, 1); assert.deepEqual(steps(), [1]); assert.ok(v.heard.includes('step'));
+  // time almost stops for everybody, and goes on by itself
+  await v.live(300); let was = v.world.clock.now; const left = now().hush; await v.live(1000); assert.ok(now().hush > 0 && v.world.clock.now - was < 150, 'time goes by behind it');
+  await v.live(left); assert.equal(now().hush, 0); was = v.world.clock.now; await v.live(1000); assert.ok(v.world.clock.now - was > 800, 'time doesn\'t go on'); assert.deepEqual(v.told.filter(x => x[0] === 'step').at(-1), ['step', 1, 0], 'it stays there');
+  // observing one: the bar waits too, even if the player lets go
+  await v.go(one); await v.live(20000, () => v.wild.gaze.on, v.hold(one)); v.free(one); assert.deepEqual(steps(), [1, 2]); const had = v.wild.gaze.level; await v.live(now().hush - 100); assert.equal(v.wild.gaze.level, had, 'the bar goes down behind it'); assert.equal(now().mark, null);
+  // it runs out: back to the first one. Holding another is part of the first one, so it isn't said again
+  await v.live(GAZE.last + 5000, () => !v.wild.gaze.key); await v.live(40); assert.deepEqual(steps(), [1, 2, 1]);
+  await v.live(3000); await v.live(20000, () => v.wild.gaze.on, v.hold(one)); await v.live(4000, null, v.hold(one)); v.free(one); const two = v.here('nimble')[0].key; await v.go(two); await v.live(12000, () => v.wild.gaze.key === two, v.hold(two)); v.free(two); assert.equal(now().step, 1); assert.deepEqual(steps(), [1, 2, 1, 2]);
+  await v.identify(one); assert.equal(steps().at(-1), 3); assert.equal(steps().filter(n => n === 3).length, 1);
+  // a tap takes it away, and still does what it does
+  const three = v.here().filter(h => h.key !== one && h.kind === 'restless').map(h => h.key).slice(0, 2); three.push(v.here('nimble')[0].key); await v.live(100); assert.ok(now().hush > 0); await v.token(three[0]); assert.equal(now().hush, 0);
+  for (const k of three.slice(1)) await v.token(k); v.wild.judge(); await v.live(40000, () => v.has('caught')); const before = steps().length; await v.live(1500); assert.equal(steps().length, before, 'it covers what has been won');
+  await v.live(6000); assert.equal(steps().at(-1), 1); assert.equal(steps().length, before + 1);
+  // with one caught there is less to read, so it is shorter
+  const long = v.told.filter(x => x[0] === 'step' && x[2] > 0).map(x => x[2]); assert.ok(long.at(-1) < long[0] * 0.6);
+  v.wild.leave(); assert.deepEqual([now().step, now().hush, v.world.hush], [0, 0, false]);
 });
 
 test('the answers come at once, wherever everybody is, and then whatever they were doing goes on', async () => {

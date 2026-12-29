@@ -79,6 +79,7 @@ export const TRAIT = {
   circle: 'Da vueltas', dive: 'Se lanza', grounded: 'Queda abajo', hover: 'Acecha', still: 'No hace nada', peck: 'Da un picotazo', rise: 'Levanta algo', drop: 'Lo tira', land: 'Se posa',
 };
 export const WILDS = {
+  steps: ['Observa', 'Identifica', 'Reconoce'],
   hold: 'Mantén presionado un animal', stay: 'No lo sueltes', tap: '¿Hace algo nuevo? ¡Tócalo!', same: '¿Cuáles más son iguales?',
   reveal: 'Revelar', caught: '¡Atrapado!', escaped: '¡Escaparon!', unknown: 'Aún sin atrapar', roam: 'Zona salvaje',
   placed: (n, all) => `${n} de ${all} fichas puestas. Presiona para recuperar la última`, taze: 'Paralizar: elige un animal. Se queda quieto un momento.',

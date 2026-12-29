@@ -86,6 +86,7 @@ export const TRAIT = {
   circle: 'Circles', dive: 'Dives', grounded: 'Stays down', hover: 'Hovers', still: 'Does nothing', peck: 'Snatches', rise: 'Picks up', drop: 'Throws', land: 'Comes down',
 };
 export const WILDS = {
+  steps: ['Observe', 'Identify', 'Recognize'],
   hold: 'Press an animal, and hold', stay: 'Stay on it', tap: 'Something new? Tap it!', same: 'Which others are the same?',
   reveal: 'Reveal', caught: 'Caught!', escaped: 'They ran away!', unknown: 'Not caught yet', roam: 'Wild area',
   placed: (n, all) => `${n} of ${all} tokens placed. Press to take the last one back`, taze: 'Taze: choose an animal. It stays still for a moment.',
