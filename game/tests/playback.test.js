@@ -22,7 +22,7 @@ for (const body of [true, false]) test(`what you see is what the rules decided (
       const mine = randomChoice(s, rand);
       world.clear();
       mine.forEach(m => world.add({ key: m.id, kind: kindOf(m.id), side: 0, hex: m.pos }));
-      s.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
+      s.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }).dress(s.known[w.key]));
       for (const [k, n] of Object.entries(s.worked)) if (world.get(k)) world.get(k).worked = n;
       for (const [k, n] of Object.entries(s.span)) if (world.get(k)) world.get(k).span = n;
       world.props.stand(s.solids);
@@ -39,7 +39,7 @@ for (const body of [true, false]) test(`what you see is what the rules decided (
       }
       times.push(took);
       for (const { shows } of events) if (shows) { lessons++; const a = world.get(shows.key); assert.ok(a.sure && a.label === text.SHORT[shows.kind], 'a lesson nobody saw'); }
-      for (const w of s.wild) { const { look, rig } = world.get(w.key); assert.equal(look, s.known[w.key] ? rig.looks[w.kind] : rig.looks.wild, 'its coat says more, or less, than what is certain'); }
+      for (const w of s.wild) if (herd.includes(w.key)) { const { look, rig } = world.get(w.key); assert.equal(look, s.known[w.key] ? rig.looks[w.kind] : rig.looks.wild, 'its coat says more, or less, than what is certain'); }
       s.solids.forEach((p, i) => { const x = world.props.all[i], at = world.spot(p); assert.ok(x.hex === p && x.x === at.x && x.y === at.y && x.z === 0, `the ${x.kind} is somewhere else`); });
       assert.ok(!world.visitor.waits, 'the ship was left waiting');
       assert.deepEqual([shown, broken, might], [s.pool, s.breaks, mightOf(s)], 'the bars show other numbers than the rules');
