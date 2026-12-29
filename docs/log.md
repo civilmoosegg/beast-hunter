@@ -405,6 +405,6 @@ Newest at the bottom.
 
 **80. The wild area gets the height too.** Sideways, its panel below and the kinds on top left half of the phone for the animals. The designer asked for the sides, as in the fight.
 
-- The behavior cards are a column at the left, and an empty one lets the field through. The tokens, the reveal and the taze are at the right, and the taze never changes place.
+- The behavior cards are a column at the left, and an empty one lets the field through. They were as wide as the squad in a fight at first, and the designer cut them in half: the field is what there is to look at. The tokens, the reveal and the taze are at the right, and the taze never changes place.
 - The nine kinds are three by three, one row for each species.
 - The arrows that point at whoever is out of sight stay out of the columns.

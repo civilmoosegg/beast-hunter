@@ -94,7 +94,8 @@ export function createFieldPanel({ portraits, journal, calm, on }) {
     say(t) { $('said').textContent = t; },
     show(v) { $('field').hidden = !v; settle(); if (v) { nine(); ready = null; $('zap').innerHTML = `${icon('taze')}`; $('zap').setAttribute('aria-label', text.WILDS.taze); $('zap').title = text.TOOL.taze; $('reveal').textContent = text.WILDS.reveal; } },
     write() { if (!$('field').hidden) panel.show(true); },
-    insets() { return screen.columns ?? { top: screen.box($('nine')).bottom + 4, bottom: screen.h - screen.box($('watch')).top + 6 }; },
+    // the one with the cards is half as wide as the other, --thin in css/style.css: the field is what there is to look at
+    insets() { const c = screen.columns; return c ? { ...c, left: Math.max(76, (c.left - 16) / 2) + 16 } : { top: screen.box($('nine')).bottom + 4, bottom: screen.h - screen.box($('watch')).top + 6 }; },
   };
   $('zap').onclick = () => on.arm(); $('chips').onclick = () => on.undo(); $('reveal').onclick = () => on.judge(); $('step').onpointerdown = () => on.skip();
   return panel;
