@@ -42,8 +42,8 @@ export function createSignals(world) {
   // Whatever is out of the window gets an arrow at its edge. Where it goes, in pixels, and where it points
   function edge({ x, y }) {
     const { camera } = world, { view } = camera, p = camera.toScreen(x, y), side = 34, box = { left: side, right: view.w - side, top: view.top + side, bottom: view.h - view.bottom - side };
-    const at = { x: clamp(p.x, box.left, box.right), y: clamp(p.y, box.top, box.bottom) }, out = Math.hypot(p.x - at.x, p.y - at.y);
-    return { ...at, out: out > 12, turn: Math.atan2(p.y - at.y, p.x - at.x) };
+    const at = { x: clamp(p.x, box.left, box.right), y: clamp(p.y, box.top, box.bottom) }, far = Math.max(-p.x, p.x - view.w, view.top - p.y, p.y - view.h + view.bottom);
+    return { ...at, out: far > 6, turn: Math.atan2(p.y - at.y, p.x - at.x) };
   }
   // big: how much of it is there, 0 to 1
   function arrow(ctx, at, { fill, line, big = 1 }) {

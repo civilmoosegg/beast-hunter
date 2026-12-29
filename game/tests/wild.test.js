@@ -202,6 +202,20 @@ test('some wander off and others come in, but nobody like the one that is observ
   v.free(one); await v.live(GAZE.last + 1000, () => !v.wild.gaze.key); assert.equal(v.wild.state.last, one); await v.live(100000, () => v.wild.field.beat % WILDS.every === WILDS.every - 1); assert.deepEqual(like('territorial'), same, 'one like the one that ran out went away');
 });
 
+test('the arrow of whoever comes in points into the field from its border, and to the border when that is out of the window', async () => {
+  const v = visit({ seed: 17 }), { signals } = v.wild, { camera, layout } = v.world, seen = new Set(); let out = 0;
+  const lines = [], ctx = new Proxy({}, { get: (_, k) => (k === 'rotate' ? a => lines.push(a) : k === 'getTransform' ? () => ({ a: 1, b: 0 }) : () => ({})), set: () => true });
+  await v.live(260000, () => seen.size >= 8, () => {
+    const c = signals.coming.find(x => !seen.has(x) && v.world.clock.now - x.from > 400); if (!c) return; seen.add(c); signals.coming = [c]; signals.last = signals.ask = null;
+    for (const [x, y] of [[c.x, c.y], [layout.width / 2, layout.height / 2]]) {
+      camera.roam({ x, y, scale: 1 }); camera.update(20); lines.length = 0; signals.draw(ctx); const [turn] = lines, p = camera.toScreen(c.x, c.y), { view } = camera, visible = p.x > 0 && p.x < view.w && p.y > view.top && p.y < view.h - view.bottom;
+      if (visible) assert.equal(turn, c.turn, 'it doesn\'t point in'); else { out++; const at = signals.arrowAt({ x: Math.min(view.w - 34, Math.max(34, p.x)), y: Math.min(view.h - view.bottom - 34, Math.max(view.top + 34, p.y)) }); assert.equal(at, c, 'its arrow isn\'t at the edge'); }
+    }
+    assert.ok(Math.abs(c.turn) < 0.01 && c.x < 20 || Math.abs(Math.abs(c.turn) - Math.PI) < 0.01 && c.x > layout.width - 60 || Math.abs(c.turn + Math.PI / 2) < 0.01 && c.y > layout.height, `from ${Math.round(c.x)}, ${Math.round(c.y)} it points to ${c.turn}`);
+  });
+  assert.ok(seen.size >= 8 && out > 2, `${seen.size} arrows, ${out} at the edge of the window`);
+});
+
 test('nobody wanders off while the player bets, or whoever left couldn\'t be of that kind', async () => {
   const v = visit({ seed: 13 }), one = v.here('thrower')[0].key; await v.identify(one); const were = v.here().map(h => h.key).sort(); await v.live(90000); assert.deepEqual(v.here().map(h => h.key).sort(), were);
 });
