@@ -266,3 +266,9 @@ Newest at the bottom.
 - **Two dominant with a restless one** can't be made fair without making the rest too easy, so that herd no longer comes up at random.
 - An enraged one charges like the restless one: never twice in a row. Softer charges were tried, and they didn't help.
 - Over a wild one that isn't certain, the word is "Bellow!" and not "Enraged!", because only one of them gets enraged and the word would name it.
+
+**56. A place to learn them.** The tester found the game chaotic, the animals hard to understand, and fights a matter of throwing things to see what sticks. Instead of changing the fight, the designer's idea is to teach what it asks for first: a wild area where animals that look alike are observed, identified and caught.
+- Observe by holding, identify by tapping three different behaviors in time, and then bet three tokens on others of the same kind. Two right, and that kind is yours.
+- A first version had 2 or 3 animals. With three tokens there was nothing to choose, so now they are 20, in a field that can be dragged and zoomed.
+- A simulation of wild animals on their own showed that four of the nine only do two clearly different things. For the scavenger, the finisher and the territorial one, doing nothing in their own way counts. The restless bison got a new habit.
+- Turned down: that a caught kind shows itself in fights. The mystery would be over before the first one.

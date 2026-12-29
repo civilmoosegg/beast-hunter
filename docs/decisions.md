@@ -28,7 +28,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 
 | Beast | In one line |
 |---|---|
-| [Restless bison](beasts/bison.md) | Runs and charges constantly |
+| [Restless bison](beasts/bison.md) | Runs and charges constantly, and hits back a little at whoever hurts it from beside it |
 | Wary bison | Pure support: bellows to heal or strengthen its side, and braces |
 | Dominant bison | Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on. After a round without landing an attack, it is enraged and charges too |
 | [Finisher vulture](beasts/vulture.md) | Dives when that breaks the other side, and softly on the last beat if it never did |
@@ -37,6 +37,17 @@ What is settled, on one page. Details live in the linked documents. Anything can
 | [Nimble prairie dog](beasts/prairie-dog.md) | Dashes in short straight lines, and comes up from a burrow to bite the closest, or one you call wary. A charge makes it use that to escape instead |
 | Territorial prairie dog | Guards the burrows and bites whoever stands next to one |
 | Cheeky prairie dog | Provokes any beast that attacks into charging, so it runs into things or into its own. Beasts that never attack ignore it |
+
+## Learning to tell them apart
+
+- **The wild area comes before the fights.** ([The wild area](wild-area.md)) The tester found fights chaotic, and threw beasts at them to see what sticks. A fight asks for something nobody had taught: placing beasts because of what you know about them.
+- **There is nothing to win there but knowledge:** no bravery, no breaks, no rounds and none of your beasts. Twenty animals that look alike live in a big open field, in hidden groups, and you watch them.
+- **Observe, identify, bet.** Hold on one to observe it, tap it when it does something new, and three different behaviors say what it is. Then three tokens on others you think are the same: two right, and that kind is yours forever.
+- **Doing nothing can be a behavior too,** when it is part of who a beast is.
+- **The bet answers at the end, all at once.** Until then a token can be taken back, so it is worth thinking about.
+- **Being wrong costs the animals, not what you learned.** They run away, and if you find one again its cards are still there.
+- **Breaking the herd takes six kinds you have caught,** because that is what a squad takes. Other games will ask for other numbers.
+- **What you have caught changes nothing in a fight.** Wild beasts still look alike there. If a caught kind showed itself, the mystery would be over before the first real fight.
 
 ## Combat
 
@@ -107,11 +118,10 @@ Used in the game, and not yet confirmed by play:
 - Four breaks for the herd, and three for you.
 - Break fights have a limit of eight rounds.
 - Every hit that lands wins its side a little bravery.
-- You catch the individual you met, with the personality it showed.
 - All the numbers in [Rules](rules.md).
 
 ## Not decided
 
 - The final engine and platform. The browser version is for feedback, not a commitment.
-- How catching, the journal and traps work in detail.
+- How the journal and traps work in detail, and whether you can own two beasts of the same kind.
 - The name.

@@ -1,6 +1,23 @@
 # Next steps
 
-## Now: put the player in the round
+## Now: the wild area
+
+The tester found the game chaotic, the animals hard to understand, and fights a matter of throwing things to see what sticks. So before the fights comes a place to learn them: [The wild area](wild-area.md).
+
+Built on 2026-12-29, and nobody has played it yet. Watch somebody who has never seen the game:
+
+- Do they understand that they have to hold, and then follow?
+- Do they look at what the animal did, or only at the mark that closes?
+- **Do they watch the others before betting, or put the tokens anywhere?**
+- **Later, in a fight, do they place beasts because of what they saw there?** This is what it is for.
+- Are 20 animals too many? Is it still chaotic?
+
+Then, one at a time:
+
+1. **A last round before the fights** that teaches the rest: placing, the order, bravery and breaks. Small, with what you have caught.
+2. **The journal,** to look again at the cards of what you have caught.
+
+## Before that: put the player in the round
 
 Playtests felt like an autochess, and the guess changed nothing. Five changes, agreed with the designer, one at a time:
 
@@ -86,12 +103,11 @@ The squad and the beasts on both sides feel fresh and distinctive. In simulation
 
 1. Bring the survive fight to the map. A new goal goes in `game/src/rules/goals.js`.
 2. **Bring back the medium and boss fights,** once a regular one is right. They are hidden (`OFFERED` in `game/src/rules/levels.js`), and need balancing again: a boss was won only 38% of the time without tools, for a target of 45%. The boss also needs its own look and its own goal.
-3. Add catching and the journal.
+3. Add the journal.
 4. Bring back traps.
 
 ## Open questions
 
 - Is eight rounds the right limit for breaking the herd four times? It was added so that slow, safe squads aren't the answer to everything.
-- How many beasts should you own?
 - What happens when you lose a survive fight?
-- Does winning always allow the catch, or is there a last step?
+- Does winning a fight catch anything, now that beasts are caught in the wild area?
