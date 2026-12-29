@@ -9,11 +9,11 @@ It is not a real-time strategy game. Rounds stay, a round stops once for you and
 The rules count in hexes, 11 by 9 of them, and **the screen never shows one.** With a grid it looked like chess. So:
 
 - The ground is a clearing with a soft edge, and patches of light and dark that follow no order.
-- Whatever reaches as far as a distance is a **circle**, and a charge is a **bar**. Shapes that touch melt into one. A beast is inside when its feet are.
+- Whatever reaches as far as a distance is a **circle**, and circles that touch melt into one. A charge is a **wide arrow along its path,** one ">" for each place. A beast is inside when its feet are.
 - The good places for a beast are one soft shape around whatever makes them good, like a tree.
 - A see-through beast shows exactly where yours would stand, so you never have to guess where the hexes are.
 
-`game/src/view/soft.js` draws all of them.
+`game/src/view/soft.js` draws the circles, and `lanes.js` the charges.
 
 Why hexes underneath:
 
@@ -29,7 +29,7 @@ Why hexes underneath:
 
 While you place a beast, the map shows its good places as dashed shapes, how far it reaches as a border, and the lines a restless bison can charge along. It never predicts what will happen. ([What it shows](rules.md#what-the-map-shows-while-placing))
 
-The ground in the path of a possible charge is orange, for every bison alike, so the marking never gives away a personality.
+Red arrows on the ground show where a wild bison could charge, for every bison alike, so they never give away a personality. **They are solid where it can hit and faint where it can't:** right beside it, because a charge needs a run-up.
 
 ## Terrain
 

@@ -218,3 +218,7 @@ Newest at the bottom.
 **44. Place them anywhere.** From the first playtest of the five changes, which felt "lovely". With a herd that moves, keeping two steps away meant waiting for it, so that rule is gone.
 - It costs about 3 points in every kind of fight, and brings the tools inside their limit: a regular fight is won 62% of the time, and 84% with tools.
 - The dominant bison drops to 51% and a boss without tools to 38%, both a little under their limits.
+
+**45. Charges as wide arrows.** The orange bars with an arrow inside felt bloated.
+- Each place on the way of a charge has a ">" pointing where it goes, red for the herd and white for your own beast in hand. A glint runs along them.
+- They are solid where it can hit somebody, and faint right beside the beast, where it can't.

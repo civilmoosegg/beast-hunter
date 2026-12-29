@@ -44,7 +44,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **The herd wanders while you place, and stops when you press go.** So a place is only right for a while, and when to start is a choice too. All of them step at the same pace whatever they are: what they do in a fight is saved for the fight.
 - **Every break changes the fight, for both sides.** When you break the herd it answers and gets stronger. When it breaks you, you learn for certain what one of them is. So whoever is behind gets help, and what you have found out matters most at the end.
 - **The harder the fight, the stranger the answer:** only numbers in a regular one, an unknown fourth beast in a medium one, and something new that all of them do in a boss. The boss only uses what the player has already seen some beast do.
-- **The rules count in hexes, and the player never sees one.** Reaches are circles and bars, and the ground is a clearing with a soft edge. With a grid, and a smaller map, it looked like chess.
+- **The rules count in hexes, and the player never sees one.** Reaches are circles, charges are wide arrows, and the ground is a clearing with a soft edge. With a grid, and a smaller map, it looked like chess.
 - **No plans.** Beasts follow their own habits, on your side too. Orders made them all act alike.
 - **Weaknesses belong to actions, not to species.** An attack in a line misses evasion and breaks a brace. An attack in place always hits, and a brace stops it. A bite that comes out of another burrow gets past both. This has to work for animals from anywhere in the world.
 - **A charge needs a run-up.** Without it, attacks in a line beat everything.
@@ -53,6 +53,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **A boost is worth 15 points:** 80%, 70% and 60%. It has to be decisive and not an afterthought.
 - **You place your beasts again every round,** over see-through marks of the last placement. Where they stand is a choice each time, not something left over.
 - **The map shows only what is certain about your own beasts:** the places that suit them, how far they reach and the lines they can charge along. Never a prediction. An arrow for the first move was tried, and it distracted more than it helped because the herd could change it.
+- **A charge is drawn as a wide ">" on each place of its path,** solid where it can hit and faint where it can't. Thick bars with an arrow inside covered too much of the map, and looked just as dangerous where nothing can happen.
 - **What lasts into the next round is shown:** bellows by each side's bar, and working up on your own beasts. A wild beast shows it only with its body, because a mark would name the dominant one.
 - **A beast that stands out is balanced before the round it is in.** A round that makes up for one beast is wrong for all the others. Finer balance between beasts waits until there are more behaviors and actions.
 - **A beast is balanced when it reaches the target on average.** It can be a bad pick against one herd and a great one against another, from 20% to 80% of fights won, and never beyond that. No beast solves every problem, and none is useless.

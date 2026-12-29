@@ -52,7 +52,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | How hard a fight is, and how the herd answers a break | `rules/levels.js`. A new trick also needs its icon, its words in `TRICK`, and how they show it in `REHEARSAL`, in `fight.js` |
 | What the player can do when the round stops | `rules/tools.js`: what a tool can be used on, and what it does. Its cue, its icon, its words and its sound |
 | The ship and the alien | `view/visitor.js` |
-| What the map shows about a beast while you place it | `rules/reach.js`. How that is drawn, `view/outlook.js`, and the circles and bars themselves, `view/soft.js`. What tapping a place does, `intent` in `fight.js` |
+| What the map shows about a beast while you place it | `rules/reach.js`. How that is drawn, `view/outlook.js`, the circles themselves, `view/soft.js`, and the ways to charge, yours and the herd's, `view/lanes.js`. What tapping a place does, `intent` in `fight.js` |
 
 **Adding a beast:** a line in `rules/kinds.js`, its habit, what it reaches in `rules/reach.js`, its demo in `rules/demos.js`, its body, its texts in every file of `text/`, and a rig if the species is new. The tests say what is missing.
 

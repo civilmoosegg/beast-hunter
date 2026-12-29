@@ -4,9 +4,10 @@ import { readable } from './layout.js';
 import { createOutlook } from './outlook.js';
 import { plate, turn, stride, sparks, reticle, frame } from './badges.js';
 import { DEEP, GLOW } from './visitor.js';
-import { boost } from '../rules/index.js';
+import { boost, TUNE } from '../rules/index.js';
 import { paintGround, clearing, dice, drawProp, flat, SKY, SOIL } from './scenery.js';
-import { patch, blob, wide } from './soft.js';
+import { patch } from './soft.js';
+import { createLanes } from './lanes.js';
 
 // ground: true for the whole landscape, 'clearing' for only where they fight, false for nothing
 export function createStage(canvas, world, { ground = true } = {}) {
@@ -25,19 +26,9 @@ export function createStage(canvas, world, { ground = true } = {}) {
   new ResizeObserver(fit).observe(canvas); fit();
 
   const tint = (hex, color) => { patch(ctx, world.layout.spot(hex)); ctx.fillStyle = color; ctx.fill(); };
-  // The danger moves with the herd, so what it was fades out while what it is fades in.
-  let danger = [];
-  function drawDanger(now, beat) {
-    const list = board.danger?.length ? board.danger : null, { spot } = world.layout, is = list && (list.is ??= JSON.stringify(list));
-    if (danger[0]?.is !== is) danger = [{ is, at: now, shape: list && blob(list.map(l => ({ a: spot(l.from), b: spot(l.path.at(-1)), r: 34 }))) }, ...danger.slice(0, 1)];
-    danger.forEach(({ shape }, i) => {
-      const k = Math.min(1, (now - danger[0].at) / 380), on = i ? 1 - k : k; if (!shape || !on) return;
-      ctx.fillStyle = `rgba(232,92,38,${(0.42 + 0.1 * beat) * on})`; ctx.fill(shape); ctx.lineWidth = 7; ctx.strokeStyle = `rgba(232,92,38,${0.34 * on})`; ctx.stroke(shape);
-    });
-  }
+  const calm = () => world.settings.calm?.(), danger = createLanes(world.layout, { fill: '#cf3a10', edge: '#ffd877', calm });
   function drawBoard() {
-    const beat = 0.5 + 0.5 * Math.sin(performance.now() / 420);
-    drawDanger(performance.now(), beat);
+    danger(ctx, (board.danger || []).map(l => ({ ...l, clear: TUNE.runup - 1 })), performance.now());
     if (board.hover >= 0 && board.open) tint(board.hover, '#fff3c9d0');
     if (board.outlook) outlook.draw(ctx, board.outlook, readable(world.camera.scale, 9, 5));
     if (board.cursor >= 0) { patch(ctx, world.layout.spot(board.cursor), 1.06); ctx.strokeStyle = '#2a150b'; ctx.lineWidth = 5; ctx.stroke(); }
