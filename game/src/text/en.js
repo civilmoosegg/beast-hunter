@@ -62,6 +62,15 @@ export const HERDS = {
   each: { name: 'One of each', about: 'One restless, one wary, one dominant' },
   unknown: { name: 'Unknown', about: 'Three bison at random, never all alike' },
 };
+// how hard the fight is
+export const LEVELS = {
+  regular: { name: 'Regular', about: 'The herd hits harder each time it breaks' },
+  medium: { name: 'Medium', about: 'It hits harder, and a stranger joins it after the second break' },
+  boss: { name: 'Boss', about: 'It hits harder, and all of them learn something new after each of the first breaks' },
+};
+// what all of them have learned to do
+export const TRICK = { stampede: 'All of them charge first', brace: 'All of them brace' };
+export const JOINS = 'Another bison joins the herd.';
 // why a hex can't be chosen. On the screen, whatever is in the way reacts
 export const WHY = {
   pick: 'Choose one of your beasts first.', near: 'Too close to the herd.', solid: 'Nothing can stand there.',
@@ -94,7 +103,7 @@ export const RESULT = { won: 'Herd broken!', lost: 'You were broken', left: 'Out
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
   charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', bellow: 'Bellow!', taunt: 'Taunt!',
-  dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!',
+  dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', braces: 'Brace!', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!',
 };
 export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', recover: 'Recover', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift' };
 export const CAME = { right: 'Right', wrong: 'Wrong', dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
@@ -110,7 +119,7 @@ export function sentence(e) {
   if (e.type === 'pull') return `You pull ${name(e.target)}. It goes farther from now on.`;
   if (e.type === 'haul') return `You move the ${e.on}.`;
   const who = name(e.key, true), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' vanishes into a burrow' : ' slips aside')).join(', ');
-  const at = e.target && name(e.target), foe = 1 - e.side, end = e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '';
+  const at = e.target && name(e.target), foe = 1 - e.side, end = (e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '') + (e.shows ? ` Now you know ${name(e.shows.key)}: it is ${SHORT[e.shows.kind].toLowerCase()}.` : '');
   const hit = `${e.guard === 'broken' ? ' and breaks its brace' : ''}: −${e.dmg}.`;
   if (e.type === 'charge') {
     const t = `${who} charges${slips && `, ${slips}`}`;

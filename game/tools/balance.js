@@ -2,7 +2,7 @@
 //   node game/tools/balance.js                     the game as it is
 //   node game/tools/balance.js --against HEAD      next to an older version, playing the same fights
 //   node game/tools/balance.js --fights 200        fewer fights for each herd, faster and rougher (800)
-//   TUNE='{"wild":2}' node game/tools/balance.js --against HEAD      tries numbers without editing them
+//   TUNE='{"crash":5}' node game/tools/balance.js --against HEAD      tries numbers without editing them
 // The limits are in LIMITS. A line outside them is marked, and that means "look at it", not "it is wrong".
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -15,6 +15,9 @@ import { share, answer, isMainThread } from './pool.js';
 const LIMITS = {
   regular: [0.6, 0.7],      // wins of a casual player that uses no tool, over both choices on the start screen
   tools: [0.75, 0.85],      // the same, when it does something each time the round stops
+  // the harder levels, over every herd a random fight can send: without tools, and with them
+  medium: [0.5, 0.6], mediumTools: [0.65, 0.75],
+  boss: [0.4, 0.5], bossTools: [0.55, 0.65],
   herd: [0.4, 0.85],        // wins against any single herd
   beast: [0.55, 0.7],       // wins with a beast in the squad, on average
   match: [0.2, 0.8],        // the same against any single herd: good and bad picks, but never the answer to everything or to nothing
@@ -31,10 +34,10 @@ const load = (dir, f) => import(pathToFileURL(join(dir, 'src', f)));
 
 const JOBS = {
   // whole fights against one herd
-  async fights({ dir, herd, n, seed, K, tools }, rules) {
-    const { TUNE, ROSTER, newFight, playRound, resting } = rules, p = player(rules, seed, K), r = { n, won: 0, late: 0, rounds: 0, beasts: {} };
+  async fights({ herd, n, seed, K, tools, level = 'regular' }, rules) {
+    const { TUNE, ROSTER, AREAS, LEVELS, newFight, playRound, resting } = rules, p = player(rules, seed, K), r = { n, won: 0, late: 0, rounds: 0, beasts: {} };
     for (let i = 0; i < n; i++) {
-      const squad = p.draw(ROSTER.map(b => b.id), TUNE.bring), s = newFight(p.draw(herd, herd.length), squad);
+      const squad = p.draw(ROSTER.map(b => b.id), TUNE.bring), s = newFight(p.draw(herd, herd.length), squad, { level, spare: LEVELS?.[level].joins ? p.draw(AREAS.plains.wild, 1)[0] : null });
       while (!s.over) {
         for (const id of squad) if (!resting(s, id)) (r.beasts[id] ??= [0, 0, 0, 0])[3]++;
         const mine = p.choose(s); if (K) p.round(s, mine, tools); else playRound(s, mine); r.rounds++;
@@ -78,8 +81,11 @@ const JOBS = {
 async function measure(dir, fights) {
   const rules = await load(dir, 'rules/index.js'), herds = herdsOf(rules), lists = herds.filter(h => h.share).map(h => h.herd), one = lists.find(h => new Set(h).size === h.length);
   const jobs = [
-    ...herds.flatMap(({ herd }, h) => [0, 1, 2, 3].map(part => ({ type: 'fights', h, herd, n: Math.ceil(fights / 4), seed: 100 * h + part, K: 6 }))),
+    // herds that never come up at random are only watched, so half of the fights are enough
+    ...herds.flatMap(({ herd, share }, h) => (share ? [0, 1, 2, 3] : [0, 1]).map(part => ({ type: 'fights', h, herd, n: Math.ceil(fights / 4), seed: 100 * h + part, K: 6 }))),
     ...herds.flatMap(({ herd, share }, h) => (share ? [0, 1].map(part => ({ type: 'fights', tooled: h, herd, n: Math.ceil(fights / 4), seed: 100 * h + 50 + part, K: 6, tools: 6 })) : [])),
+    // the harder levels, in the versions that have them
+    ...herds.flatMap(({ herd, share }, h) => (share && rules.LEVELS ? ['medium', 'boss'].flatMap((level, l) => [0, 6].map(tools => ({ type: 'fights', hard: level + (tools ? 'Tools' : ''), of: h, level, herd, n: Math.ceil(fights / 4), seed: 7400 + 100 * l + 10 * h + tools, K: 6, tools }))) : [])),
     { type: 'fights', as: 'random', herd: one, n: fights, seed: 7001, K: 0 },
     ...[0, 1].map(part => ({ type: 'fights', as: 'careful', herd: one, n: Math.ceil(fights / 8), seed: 7100 + part, K: 25 })),
     ...[0, 1, 2, 3].map(part => ({ type: 'trios', herds: lists, seed: 7200 + part, part, parts: 4 })),
@@ -96,6 +102,7 @@ async function measure(dir, fights) {
     // the start screen offers one of each, or a random herd
     const single = byHerd.find(h => new Set(h.herd).size === h.herd.length), mean = (f, all = byHerd) => (f(all[byHerd.indexOf(single)]) + all.reduce((n, h) => n + (h.share && h.share * f(h)), 0)) / 2;
     const tooled = herds.map((h, i) => ({ ...h, ...of(j => j.tooled === i).reduce((a, [, r]) => add(a, r), {}) }));
+    const hard = name => of(j => j.hard === name).reduce((n, [j, r]) => n + herds[j.of].share * r.won / r.n, 0), harder = name => (rules.LEVELS ? [['Against a ' + (name === 'medium' ? 'medium herd' : name), hard(name), LIMITS[name], pc], [`  with the tools, ${name}`, hard(name + 'Tools'), LIMITS[name + 'Tools'], pc]] : []);
     const extra = as => of(j => j.as === as).reduce((a, [, r]) => add(a, r), {}), trios = of(j => j.type === 'trios').flatMap(([, r]) => r), times = of(j => j.type === 'seconds').flatMap(([, r]) => r).sort((a, b) => a - b);
     const random = extra('random'), careful = extra('careful'), took = {};
     for (const t of trios) { const k = t.trio.map(rules.kindOf).join(' + '); (took[k] ??= []).push(t.took); }
@@ -104,6 +111,7 @@ async function measure(dir, fights) {
       lines: [
         ['A regular fight is won', mean(h => h.won / h.n), LIMITS.regular, pc], ['  using the tools', mean(h => h.won / h.n, tooled), LIMITS.tools, pc], ['  one of each', single.won / single.n, null, pc], ['  unknown herd', byHerd.reduce((n, h) => n + h.share * h.won / h.n, 0), null, pc],
         ['  by random choices', random.won / random.n, LIMITS.random, pc], ['  by a careful player', careful.won / careful.n, null, pc],
+        ...harder('medium'), ...harder('boss'),
         ['Rounds in a fight', mean(h => h.rounds / h.n), LIMITS.rounds, x => x.toFixed(1)], ['Fights that run out of rounds', mean(h => h.late / h.n), LIMITS.late, pc],
         ['Seconds in half of the rounds', times[times.length >> 1], LIMITS.seconds, x => x.toFixed(0) + ' s'], ['  in the longest', times.at(-1), LIMITS.longest, x => x.toFixed(0) + ' s'],
         ['Trios that get nowhere', trios.filter(t => t.took <= 1).length / trios.length, LIMITS.stuck, x => (x * 100).toFixed(1) + '%'],

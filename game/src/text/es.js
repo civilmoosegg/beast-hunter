@@ -59,6 +59,13 @@ export const HERDS = {
   each: { name: 'Uno de cada', about: 'Uno inquieto, uno cauteloso, uno dominante' },
   unknown: { name: 'Desconocida', about: 'Tres bisontes al azar, nunca los tres iguales' },
 };
+export const LEVELS = {
+  regular: { name: 'Normal', about: 'La manada golpea más fuerte cada vez que la doblegas' },
+  medium: { name: 'Media', about: 'Golpea más fuerte, y un desconocido se le une después de doblegarla dos veces' },
+  boss: { name: 'Jefe', about: 'Golpea más fuerte, y las primeras veces que la doblegas todos aprenden algo nuevo' },
+};
+export const TRICK = { stampede: 'Todos embisten primero', brace: 'Todos se ponen en guardia' };
+export const JOINS = 'Otro bisonte se une a la manada.';
 export const WHY = {
   pick: 'Primero elige una de tus bestias.', near: 'Demasiado cerca de la manada.', solid: 'Ahí no se puede poner nada.',
   full: `Solo pueden jugar ${word(TUNE.field)}. Toca la que quieras reemplazar.`, resting: 'Esa bestia descansa esta ronda.',
@@ -90,7 +97,7 @@ export const RESULT = { won: '¡Manada doblegada!', lost: 'Te doblegaron', left:
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
   charge: '¡Embestida!', dive: '¡Picada!', drop: '¡Tiro!', strike: '¡Golpe!', peck: '¡Picotazo!', bellow: '¡Bramido!', taunt: '¡Burla!',
-  dodged: 'Esquivó', blocked: '¡Bloqueado!', open: 'Sin guardia', provoked: 'Provocado', dazed: 'Aturdido', clash: '¡A los suyos!',
+  dodged: 'Esquivó', blocked: '¡Bloqueado!', open: 'Sin guardia', braces: '¡En guardia!', provoked: 'Provocado', dazed: 'Aturdido', clash: '¡A los suyos!',
 };
 export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', bellow: 'Bramido', horn: 'Furia', chatter: 'Furia', recover: 'Respiro', scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar' };
 export const CAME = { right: 'Acierto', wrong: 'Error', dodged: 'Esquivado', blocked: 'Bloqueado', crash: 'Choque', clash: 'A los suyos' };
@@ -109,7 +116,7 @@ export function sentence(e) {
   if (e.type === 'pull') return `Arrastras ${to(e.target)}. Desde ahora llega más lejos.`;
   if (e.type === 'haul') return `Mueves ${ON[e.on]}.`;
   const who = first(name(e.key)), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' desaparece en una madriguera' : ' se aparta')).join(', ');
-  const at = e.target && name(e.target), whom = e.target && to(e.target), foe = 1 - e.side, end = e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '';
+  const at = e.target && name(e.target), whom = e.target && to(e.target), foe = 1 - e.side, end = (e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '') + (e.shows ? ` Ahora conoces ${to(e.shows.key)}: es ${SHORT[e.shows.kind].toLowerCase()}.` : '');
   const hit = `${e.guard === 'broken' ? ' y rompe su guardia' : ''}: −${e.dmg}.`, slam = e.slam ? ` El choque le quita ${e.slam} más.` : '';
   if (e.type === 'charge') {
     const t = `${who} embiste${slips && `, ${slips}`}`;

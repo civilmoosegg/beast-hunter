@@ -24,6 +24,9 @@ From the first prototype: attack, heavy and opening against parry, defend and st
 - **Leveling.** Prefer new options over bigger numbers.
 - **Fusing or combining beasts.**
 
+- **Brambles** that appear when the herd breaks in a medium fight, or other obstacles. The fourth beast came first, to add one thing at a time.
+- **A boss that dodges after a break.** Tried with all of them slipping the first charge: next to nothing reached them, and it was won 26% of the time. It could work for only one of them.
+
 ## Bigger directions
 
 - **Multiplayer.** The unknown would come naturally from which beasts the other player brings, but it demands balance we don't need yet.

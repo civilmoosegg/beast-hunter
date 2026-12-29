@@ -49,6 +49,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | The bravery dial | Its look in `view/dials.js`. When and how much it moves in `cues/tally.js` |
 | A map, and which herds never come up at random there | `rules/areas.js` |
 | What a beast's demo shows | Its board in `rules/demos.js`: who stands where, when the others start to act, and the event it stops after |
+| How hard a fight is, and how the herd answers a break | `rules/levels.js`. A new trick also needs its icon, its words in `TRICK`, and how they show it in `REHEARSAL`, in `fight.js` |
 | What the player can do when the round stops | `rules/tools.js`: what a tool can be used on, and what it does. Its cue, its icon, its words and its sound |
 | The ship and the alien | `view/visitor.js` |
 | What the map shows about a beast while you place it | `rules/reach.js`. How that is drawn, `view/outlook.js`, and the circles and bars themselves, `view/soft.js`. What tapping a place does, `intent` in `fight.js` |

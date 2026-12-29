@@ -20,7 +20,8 @@ How often a casual player wins with randomly chosen beasts:
 | Boss | 45% | 60% |
 
 - **They are for fights won by breaking the herd a number of times.** A fight with another goal, like surviving, has no target yet. Ask for one instead of borrowing these.
-- Harder rounds, bosses and boosts aren't built yet, so the report only measures regular rounds. Whoever builds one also adds its line and its limits to `game/tools/balance.js`: five points to each side of the target, like the regular one.
+- The three levels are in `game/src/rules/levels.js`, and the boost is the player's tools. The report has a line for each, with limits five points to each side of the target.
+- **With tools the simulated player is too good:** it sees how each use it weighs would end, so it wins 71% weighing one and 89% weighing six. Weaker tools hardly change that. Trust people over that line.
 - A player who understands the beasts should win much more than this.
 
 ### When a beast is balanced
@@ -34,13 +35,13 @@ How often a casual player wins with randomly chosen beasts:
 ## How to measure
 
 ```
-node game/tools/check.js                       # every test, about 15 s
+node game/tools/check.js                       # every test, about half a minute
 node game/tools/balance.js --against HEAD      # the report, next to the last commit, about a minute
 node game/tools/beast.js thrower dominant      # what single beasts do and what they are worth, seconds
 ```
 
 - `--against` takes any commit. Both versions play the same fights, so a difference between them says more than either number.
-- `TUNE='{"wild":2}' node game/tools/balance.js --against HEAD` tries a number without editing it. Pairs go as a list, yours first: `'{"breaks":[3,5]}'`. The map isn't in `TUNE`: edit `areas.js`, measure, and put it back if it didn't help.
+- `TUNE='{"crash":5}' node game/tools/balance.js --against HEAD` tries a number without editing it. How much harder the herd hits is in `levels.js`. Pairs go as a list, yours first: `'{"breaks":[3,5]}'`. The map isn't in `TUNE`: edit `areas.js`, measure, and put it back if it didn't help.
 - A line marked `LOOK` is outside its limits. It is a question, not a verdict: read the lines around it before calling it a problem.
 - The last line says how far off a number can be. Don't react to a difference smaller than that. Use `--fights 2000` when a decision depends on a few points.
 
@@ -91,7 +92,7 @@ Measured in December 2026, and off by about 3 points. They are for choosing what
 These also work, but try the ones above first:
 
 - `breath`, what each side recovers after a round. 1 less for you took 3 points, about the same for every beast. The gentlest one.
-- `wild`, the herd's extra damage. 1 more took 9 points, and most from beasts that get hit a lot, like the dominant bison.
+- `wild` and `rage` in `levels.js`, the herd's extra damage and how it grows with each break. 1 more took 9 points, and most from beasts that get hit a lot, like the dominant bison.
 - The herd's bravery. More of it makes fights run out of rounds.
 
 ## How to change it

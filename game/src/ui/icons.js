@@ -12,6 +12,8 @@ const DRAW = {
   again: line('M20 12a8 8 0 11-2.4-5.7M20.5 3v4.6h-4.6'),
   past: line('M4 12a8 8 0 102.4-5.7M3.5 3v4.6h4.6M12 8v4.5l3 1.8'),
   hit: solid(CLAWS),
+  stampede: line('M9 5.500l6.500 6.500L9 18.500M15 5.500l6.500 6.500-6.500 6.500M2.500 9h5M2.500 15h5'),
+  brace: solid('M12 2.500l8 3v6.200c0 4.700-3.200 8.200-8 9.800-4.800-1.600-8-5.100-8-9.800V5.500z'),
   rest: solid('M20.5 14.8A9 9 0 019.2 3.5a9 9 0 1011.3 11.3z'),
   yes: line('M4.5 12.5l5 5L20 6.5'), no: line('M6 6l12 12M18 6L6 18'),
   // the ship's: thin, round, and lit from inside

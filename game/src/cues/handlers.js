@@ -108,6 +108,22 @@ async function breaks(w, tally, who, e) {
   w.clock.slow(0.38, 900); w.camera.shake(0.5);
   for (const a of w.side(side)) { a.flash = 1; w.perform(a, 'stagger', { wait: false }); const f = a.foot(); w.fx.ring(f.x, f.y, { size: 96, color: side ? '#3fbf5a' : '#dd3516', life: 700, width: 9 }); }
   await w.clock.wait(1050 * w.clock.speed);
+  if (side && e.breaks[1] < TUNE.breaks[1]) await enraged(w, e);
+  if (e.shows) await lesson(w, e.shows);
+}
+// A herd that breaks and isn't done hits harder from now on. They rear up, and their plates say how much.
+async function enraged(w, e) {
+  if (!e.might?.[1]) return;
+  for (const a of w.side(1)) { w.power(a, e.might[1]); w.perform(a, 'provoked', { wait: false }); }
+  await w.clock.wait(620);
+}
+// Being broken teaches the player what one of them is. It is as certain as if the ship had looked, so it wears the ship's colors.
+async function lesson(w, { key, kind }) {
+  const t = w.get(key), f = t.foot();
+  t.label = text.SHORT[kind]; t.sure = true; t.as = kind; t.flash = 1;
+  w.play('eureka', t); w.fx.ring(f.x, f.y, { size: 84, color: '#74f1ff', width: 9, life: 620 });
+  w.say(t, text.SHORT[kind], 'sure');
+  await w.clock.wait(760);
 }
 
 // --- getting out of the way ---

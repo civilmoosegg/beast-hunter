@@ -8,7 +8,7 @@ const $ = id => document.getElementById(id);
 // demo: a small stage that shows what the beast in hand does
 export function createHud({ settings, portraits, demo, on }) {
   const shown = [null, null], lost = [0, 0];
-  let planned = 0, crying;      // the round the cards were last drawn for, and when the sign of a break goes away
+  let planned = 0, taught = [], crying;      // the round the cards were last drawn for, and when the sign of a break goes away
   // the rounds in a row it can play, and then its rest: a dot for each one, empty once it is used, and a moon. spent: one was used just now
   const track = (left, spent) => Array.from({ length: TUNE.stay }, (_, n) => { const used = TUNE.stay - left; return `<u class="${n < used ? 'out' : ''}${spent && n === used - 1 ? ' spent' : ''}"></u>`; }).join('') + icon('rest');
   // one dot for each place taken
@@ -53,14 +53,15 @@ export function createHud({ settings, portraits, demo, on }) {
         shown[i] = pool[i]; lost[i] = breaks[i];
       });
     },
-    // what bellows have added to every hit of a side. It lasts until its brace breaks
-    might(list) {
+    // what bellows and breaks have added to every hit of a side, and what all of the herd have learned. Without `tricks`, those don't change
+    might(list, tricks = taught) {
+      const fresh = tricks.length > taught.length; taught = tricks;
       list.forEach((n, i) => {
-        const el = $('m' + i), was = +el.dataset.n || 0;
-        el.title = text.MIGHT(n); el.setAttribute('aria-label', el.title);
-        if (n === was) return;
-        el.dataset.n = n; el.hidden = !n; el.innerHTML = n ? `${icon('hit')}+${n}` : '';
-        el.classList.remove('up'); void el.offsetWidth; if (n > was) el.classList.add('up');
+        const el = $('m' + i), was = +el.dataset.n || 0, all = i ? taught : [], shows = [n, ...all].join();
+        el.title = [...(n ? [text.MIGHT(n)] : []), ...all.map(t => text.TRICK[t])].join('. '); el.setAttribute('aria-label', el.title);
+        if (shows === el.dataset.shows) return;
+        el.dataset.n = n; el.dataset.shows = shows; el.hidden = !n && !all.length; el.innerHTML = (n ? `${icon('hit')}+${n}` : '') + all.map(icon).join('');
+        el.classList.remove('up'); void el.offsetWidth; if (n > was || i && fresh) el.classList.add('up');
       });
     },
     // The whole side breaks, and nothing matters more: the screen loses its color, except for a sign that grows out of that
@@ -124,7 +125,7 @@ export function createHud({ settings, portraits, demo, on }) {
       $('end').hidden = false;
     },
     hideEnd() { $('end').hidden = true; },
-    show(v) { $('hud').hidden = !v; if (!v) { hud.hint(); shown[0] = shown[1] = null; planned = 0; hud.calm(); hud.might([0, 0]); $('end').hidden = true; } },
+    show(v) { $('hud').hidden = !v; if (!v) { hud.hint(); shown[0] = shown[1] = null; planned = 0; hud.calm(); hud.might([0, 0], []); $('end').hidden = true; } },
     // how much of the window the controls cover, so the map can fit in the rest
     insets() {
       const top = $('top').getBoundingClientRect().bottom + 4, c = $('controls');

@@ -5,14 +5,15 @@ import { rng } from '../tests/helpers.js';
 
 // What gives each kind away. A charge does too, unless somebody provoked it.
 const SIGNS = { run: 'restless', watch: 'wary', bellow: 'wary', back: 'wary', horn: 'dominant', strike: 'dominant', charge: 'restless' };
-function spotted(events) {
+// Nor does one on the first beat, once all of them charge then.
+function spotted(events, all) {
   const names = {}, taunted = new Set();
-  for (const e of events) { if (e.type === 'taunt') taunted.add(e.target); if (e.key?.[0] === 'e' && SIGNS[e.type] && !(e.type === 'charge' && taunted.has(e.key))) names[e.key] ??= SIGNS[e.type]; }
+  for (const e of events) { if (e.type === 'taunt') taunted.add(e.target); if (e.key?.[0] === 'e' && SIGNS[e.type] && !(e.type === 'charge' && (taunted.has(e.key) || all && !e.beat))) names[e.key] ??= SIGNS[e.type]; }
   return names;
 }
 
 // rules: everything rules/index.js exports, from this version of the game or an older one. The first tools had no acts()
-export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, resting, playRound, opening, aims, acts = (s, type) => aims(s, type).map(a => a.act), TOOLS }, seed, K = 6) {
+export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, resting, playRound, opening, aims, acts = (s, type) => aims(s, type).map(a => a.act), TOOLS }, seed, K = 6) {
   const rand = rng(seed);
   const draw = (list, n) => { list = [...list]; return Array.from({ length: n }, () => list.splice(Math.floor(rand() * list.length), 1)[0]); };
   const free = s => [...Array(mapOf(s.area).cells).keys()].filter(p => canPlace(s, p));
@@ -30,17 +31,17 @@ export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, resting, 
   // Plays a round, names included. Versions from before the round stopped have neither names nor tools.
   function round(s, mine, tools = 0) {
     if (!opening) return playRound(s, mine);
-    const first = opening(s, mine), turn = {};
+    const first = opening(s, mine), turn = {}, all = learned?.(s).includes('stampede');
     if (first.s.now) {
-      turn.names = first.s.names = { ...spotted(first.events), ...s.names };
+      turn.names = first.s.names = { ...spotted(first.events, all), ...s.names };
       if (tools) {
-        const after = act => { const c = structuredClone(s); playRound(c, mine, { ...turn, act }); return value(c); }, all = Object.keys(TOOLS).flatMap(t => acts(first.s, t));
+        const after = act => { const c = structuredClone(s); playRound(c, mine, { ...turn, act }); return value(c); }, things = Object.keys(TOOLS).flatMap(t => acts(first.s, t));
         let tv = after();
-        for (const act of draw(all, Math.min(tools, all.length))) { const v = after(act); if (v > tv) { tv = v; turn.act = act; } }
+        for (const act of draw(things, Math.min(tools, things.length))) { const v = after(act); if (v > tv) { tv = v; turn.act = act; } }
       }
     }
     const events = playRound(s, mine, turn);
-    s.names = { ...spotted(events), ...s.names };
+    s.names = { ...spotted(events, all), ...s.names };
     return events;
   }
   return { rand, draw, free, option, life, value, best, choose, round };

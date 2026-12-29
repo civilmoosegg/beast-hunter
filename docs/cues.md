@@ -70,7 +70,11 @@ You, in person: a small alien in a saucer, above the plains, whenever it is your
 | Provoked | Head up, then low and glaring, steam, and it paws until it charges. A prairie dog drops on all fours and shakes, a vulture stretches its neck and half opens its wings | Snort and a stomp, a yelp, or a cry |
 | Slip aside | Quick lean and a dust trail | Whoosh |
 | Worked up | Breathes harder and faster, with more steam, until it attacks. It lasts between rounds. Yours also keep a small plate at their feet, which swells as they strike and is gone. Wild ones don't | Heavier breathing |
-| Bellows add up | A tab under that side's bar: the same red plate and "+2". It goes away when the brace breaks | The bellow itself |
+| Bellows and breaks add up | A tab under that side's bar: the same red plate and "+2". What bellows added goes away when a brace breaks, and what breaks added stays | The bellow itself |
+| The herd answers a break | All of them rear up with the red plate and how much, and so does the tab under their bar | Each one's own |
+| All of a boss's beasts learn something | When you place again, all of them do it at once: they paw the ground, or plant their feet, with the word. From then on the tab under their bar has its sign: an arrow, or a shield | Hooves |
+| Another one joins | It walks in from outside the map while you place, with the next letter | Hooves |
+| Being broken teaches you something | That beast gets its name in the ship's colors, like when you investigate it, because it is just as certain | Bright, the ship's |
 | Bravery lost | A dial over the beast drains. The part just lost stays white for a moment, with the amount beside it | The hit itself |
 | Bravery won | Particles from loser to winner, then the same dial over the winner. The part just won is white before it fills up | Soft rising tone |
 | You break them | **It happens to the side, so it is said on its bar, and it stops everything.** The screen loses most of its color, except for a green sign that grows out of their bar with the breaks they have left. The picture holds still while the sound climbs. Then the sign bursts and all of them reel at once, with the whole map in view | A roll that gets louder and faster for half a second, and a bright, sharp burst |
@@ -84,6 +88,8 @@ Bravery belongs to the whole side, so each side has one dial. It jumps to whoeve
 ## Hooking into the code
 
 `playRound()` in `game/src/rules/` returns events. Each has a `beat`, a `key` (which beast), a `side` (0 yours, 1 wild) and a `type`. Each type has a cue in `game/src/cues/handlers.js`, and no rule has to change.
+
+Any event also says how things are after it: `pool`, `breaks` and `might`, what bellows and breaks have added to every hit of each side. The one that breaks you has `shows` too, `{ key, kind }`: the wild beast you now know for certain.
 
 | Event | When | Useful fields |
 |---|---|---|

@@ -1,6 +1,6 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, playRound, opening, aims, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, groundOf, fairHerd, AREAS, KINDS, TUNE } from './rules/index.js';
+import { newFight, playRound, opening, aims, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, groundOf, fairHerd, learned, might, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
 import { playback, lineUp } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { text, letter } from './text/index.js';
@@ -23,10 +23,12 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     for (const w of wild) { const a = world.get(w.key), as = names[w.key]; a.sure = !!known[w.key] && !end; a.label = end ? text.SHORT[w.kind] : known[w.key] ? text.SHORT[as] : as ? text.GUESS(as) : letter(w.key); }
     world.side(0).forEach(a => { a.label = text.SHORT[a.kind]; });
   }
+  const any = l => l[Math.floor(Math.random() * l.length)];
+  const bars = s => { hud.round(s.round); hud.bravery(s.pool, s.breaks); hud.might(might(s), learned(s)); };
   const shuffle = list => { const l = [...list]; return list.map(() => l.splice(Math.floor(Math.random() * l.length), 1)[0]); };
   function anyHerd() {
     const kinds = AREAS[area].wild; let h;
-    do h = Array.from({ length: map.wildStart.length }, () => kinds[Math.floor(Math.random() * kinds.length)]); while (!fairHerd(h, area));
+    do h = Array.from({ length: map.wildStart.length }, () => any(kinds)); while (!fairHerd(h, area));
     return h;
   }
 
@@ -56,18 +58,34 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   // Shows the board the player plans on.
   function plan() {
     world.side(0).forEach(a => { const f = a.foot(); world.fx.dust(f.x, f.y, { n: 4, power: 0.4 }); world.remove(a.key); });
-    st.mine = []; st.selected = null;
+    st.mine = []; st.selected = null; st.walks = new Map();
+    const joined = st.fight.wild.filter(w => !world.get(w.key)); joined.forEach(joins);
     label();
     world.clock.speed = 1;
     for (const a of world.actors.values()) { a.air = !!(KINDS[a.kind].flies || KINDS[a.kind].hovers); a.missing = 1 - st.fight.pool[1 - a.side] / TUNE.max[1 - a.side]; a.worked = st.fight.worked[a.key] || 0; a.span = st.fight.span[a.key] || 0; }
-    hud.round(st.fight.round); hud.bravery(st.fight.pool, st.fight.breaks); hud.might(st.fight.roar);
+    bars(st.fight);
     world.visitor.come(); if (st.fight.round === 1) sound.play('arrive');
     refresh(); graze();
+    if (joined.length) hud.message(text.JOINS);
+    const all = learned(st.fight); if (all.length > st.tricks) { st.tricks = all.length; rehearse(all.at(-1)); }
+  }
+  // Another one comes in from outside the map.
+  function joins(w) {
+    const a = world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }); a.x += 330; a.px = a.x;
+    st.walks.set(w.key, world.travel(a, [world.spot(w.pos)], 2100, { by: 'both' }).then(() => { st?.walks.delete(w.key); world.perform(a, 'arrive', { wait: false }); }));
+  }
+  // What all of them have just learned, shown by all of them at once before they ever use it.
+  const REHEARSAL = { stampede: ['windup', 'charge'], brace: ['brace', 'braces'] };
+  async function rehearse(trick) {
+    const me = turn, [clip, word] = REHEARSAL[trick];
+    await world.clock.wait(450); if (me !== turn) return;
+    for (const a of world.side(1)) { if (trick === 'brace') a.state = 'brace'; world.perform(a, clip, { wait: false }); world.say(a, text.SAY[word]); }
+    await world.clock.wait(1100); if (me !== turn) return;
+    for (const a of world.side(1)) if (a.state === 'brace') a.state = null;
   }
   // The herd wanders while the player places, all of them at the same pace whatever they are, so when to start is a choice too.
   async function graze() {
-    const me = ++grazing, home = Object.fromEntries(st.fight.wild.map(w => [w.key, w.pos])), any = l => l[Math.floor(Math.random() * l.length)];
-    st.walks = new Map();
+    const me = ++grazing, home = Object.fromEntries(st.fight.wild.map(w => [w.key, w.pos]));
     for (;;) {
       await world.clock.wait(700 + Math.random() * 900);
       if (me !== grazing || !planning()) return;
@@ -130,7 +148,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   async function begin() {
     if (visiting()) return decide(null);
     if (!planning() || !ready()) return;
-    const me = ++turn, mine = st.mine.map(m => ({ ...m })), bars = s => ({ pool: [...s.pool], breaks: [...s.breaks] }), go = () => { world.clock.speed = SPEEDS[settings.get('speed')]; hud.hidePlan(); hud.message(''); refresh(); };
+    const me = ++turn, mine = st.mine.map(m => ({ ...m })), had = s => ({ pool: [...s.pool], breaks: [...s.breaks] }), go = () => { world.clock.speed = SPEEDS[settings.get('speed')]; hud.hidePlan(); hud.message(''); refresh(); };
     sound.play('plan'); busy = true;
     st.before = st.mine.map(m => ({ ...m }));
     world.visitor.go(); go();
@@ -140,13 +158,13 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     await world.clock.wait(1000);      // enough to read the numbers
     // up to where it stops, which is the same whatever the player does then
     const { events: first, s } = opening(st.fight, mine), stops = !!s.now;
-    await playback(world, hud, first, bars(st.fight), { more: stops });
+    await playback(world, hud, first, had(st.fight), { more: stops });
     if (me !== turn) return;
     let does = {};
     if (stops) { does = await visit(s); if (me !== turn) return; go(); if (!does.act) world.visitor.go(); }
     const events = playRound(st.fight, mine, does);
     st.last = events.filter(e => TOLD.has(e.type));
-    if (stops) await playback(world, hud, events.slice(first.length), bars(s));
+    if (stops) await playback(world, hud, events.slice(first.length), had(s));
     await world.clock.wait(250);
     if (me !== turn) return;
     busy = false;
@@ -180,11 +198,11 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   const fight = {
     set hud(h) { hud = h; },
     get state() { return st; },
-    start({ herd, squad }) {
+    start({ herd, squad, level = 'regular' }) {
       turn++; busy = false; world.clear();
       const wild = herd ? shuffle(herd) : anyHerd();
       // mine: where the player has placed beasts this round. before: where they were placed last round
-      st = { chosen: { herd, squad }, squad, fight: newFight(wild, squad, { area }), mine: [], before: [], selected: null, visit: null, last: [] };
+      st = { chosen: { herd, squad, level }, squad, fight: newFight(wild, squad, { area, level, spare: LEVELS[level].joins ? any(AREAS[area].wild) : null }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] };
       st.fight.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
       hud.show(true); hud.hideEnd();
       plan();
@@ -238,7 +256,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
       if (!st) return;
       label();
       if (busy) return visiting() && refresh();       // the bars say it again when the round ends
-      hud.round(st.fight.round); hud.bravery(st.fight.pool, st.fight.breaks); hud.might(st.fight.roar);
+      bars(st.fight);
       if (st.fight.over) hud.end(st); else refresh();
     },
   };

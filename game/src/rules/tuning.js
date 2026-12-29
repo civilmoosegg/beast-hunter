@@ -1,4 +1,4 @@
-// Every number that shapes a fight. Explained in docs/rules.md.
+// Every number that shapes a fight, except how hard it is: that is in levels.js. Explained in docs/rules.md.
 export const TUNE = {
   beats: 5, limit: 8,
   field: 3, bring: 6,             // beasts on the map, and in the team
@@ -7,7 +7,6 @@ export const TUNE = {
   // bravery: your side, the herd
   max: [25, 35], start: [20, 28], reset: [15, 21], breaks: [3, 4],
   breath: [1, 3],   // recovered at the end of a round: your side, the herd
-  wild: 3,          // extra damage from wild beasts
   frail: 2,         // extra damage to frail beasts
 
   // attacks in a line

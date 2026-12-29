@@ -16,7 +16,7 @@ Read `docs/decisions.md` first, then `docs/next-steps.md` for the current task.
 - Play: double-click `game/play.cmd`, or `node game/serve.js --open`. It opens http://localhost:8123.
 - Online: https://civilmoosegg.github.io/beast-hunter/. **Every push to `main` goes live there** once the tests pass (`.github/workflows/publish.yml`). Work on a branch.
 - Workshop, every movement and sound on its own: http://localhost:8123/workshop.html
-- Test: `node game/tools/check.js`, every test side by side in about 15 seconds. Run it after every change.
+- Test: `node game/tools/check.js`, every test side by side in about half a minute. Run it after every change.
 - Measure: `node game/tools/balance.js --against HEAD` for the whole game, `node game/tools/beast.js thrower` for one beast.
 - Simulate a single herd: `node game/tools/simulate.js 500 restless,wary,dominant`
   - The second argument is the herd: three of `restless`, `wary`, `dominant`, or `any` for a random one each time.

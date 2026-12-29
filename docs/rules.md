@@ -43,6 +43,19 @@ What a name changes:
 
 A brace you have already seen breaking counts for nothing. **A named beast also wears its turn,** which comes from the name and not from what it is. If it acts out of turn, the name is wrong.
 
+## When a side breaks
+
+**When you break the herd, it hits harder.** When it breaks you, you learn something. So losing a break helps you read them, and winning one makes reading them matter more. `game/src/rules/levels.js`
+
+| Fight | The herd's hits | And also |
+|---|---|---|
+| **Regular** | 2 more than yours, and 1 more after each break | |
+| **Medium** | The same | After the second break, **a fourth beast joins** at the start of the next round, from the herd's side of the map. Nobody has seen it before, and it can be any of the area's |
+| **Boss** | The same | **All of them learn something,** whatever they are, from the next round on. After the first break, whoever has a clear line on beat 1 charges. After the second, all of them brace, like the wary one |
+
+- **Being broken says for certain what one of them is:** the one that did it, or if you already knew, or it was your own crash, another you weren't sure of. It works like investigating, without the bravery. The break that ends the fight teaches nothing.
+- Your beasts know what all of them have learned. They leave a boss that braces for last, like a wary one, and the map shows charges from all of them.
+
 ## Order within a beat
 
 In each beat every beast does one thing: it moves or it acts, never both. Nobody gives it orders. It follows its own habit, on your side as in the wild.
@@ -117,23 +130,29 @@ At the end of a round your side recovers 1 bravery and the herd 3.
 
 ## Simulated win rates
 
-**The target is about 65% for a regular fight without using any tool, and 80% using them.** Today it is 70% and 92%. Both are too high since the herd wanders, and wait for the herd that grows with each break, which will bring them down. The numbers below are from before it wandered. The simulated player names a beast once it has seen it do something only its kind does.
+| Fight | Without tools | Target | With tools | Target |
+|---|---|---|---|---|
+| **Regular** | 65% | 65% | **89%** | 80% |
+| **Medium** | 55% | 55% | 81% | 70% |
+| **Boss** | 42% | 45% | 64% | 60% |
 
- 800 fights for each herd, with random squads of six, for a player who weighs six options each round and sees how each would end.
+**With tools a regular fight is won too often, and the size of what they do isn't why.** Less bravery for being right, shorter pulls and shorter lifts, all at once, only took 4 points off. What counts is how well a tool is chosen, and the simulated player sees exactly how each use it weighs would end: 71% weighing one, 82% weighing three, 89% weighing six. No person sees that, so this waits for people playing it.
+
+The simulated player names a beast once it has seen it do something only its kind does. A regular fight without tools, 800 for each herd (400 for those that never come up), with random squads of six, for a player who weighs six options each round and sees how each would end:
 
 | Herd | Wins | Ran out of rounds |
 |---|---|---|
-| **One of each** | **67%** | 7% |
-| Two dominant, one wary | 73% | 2% |
-| Two restless, one wary | 65% | 17% |
-| Two dominant, one restless | 45% | 1% |
-| *Two wary, one dominant* | *75%* | Never at random, though it could come back |
-| *Two wary, one restless* | *44%* | Never at random: it runs out of rounds about half of the time |
-| *Two restless, one dominant* | *29%* | Never at random |
+| **One of each** | **67%** | 6% |
+| Two dominant, one wary | 77% | 2% |
+| Two restless, one wary | 63% | 17% |
+| Two dominant, one restless | 46% | 1% |
+| *Two wary, one dominant* | *82%* | Never at random, though it could come back |
+| *Two wary, one restless* | *51%* | Never at random: it runs out of rounds about half of the time |
+| *Two restless, one dominant* | *27%* | Never at random |
 
 **A herd won less than 40% or more than 85% of the time, or that runs out of rounds in more than one fight in four, never comes up at random.** Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one could come back.
 
-An unknown herd averages 63%, so both choices on the start screen together give 65%. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
+An unknown herd averages 64%, so both choices on the start screen together give 65%. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
 
 Why the herd has more bravery, a fourth break and harder hits, and not only one of them:
 
@@ -143,9 +162,10 @@ Why the herd has more bravery, a fourth break and harder hits, and not only one 
 - **From 3 to 4 more damage** when the finisher, the cheeky and the nimble one got better, because together they took a regular fight to 73%. More bravery instead gave the same win rate, but 13 to 15% of fights ran out of rounds.
 - **From 4 to 3 for a crash** when any beast that attacks could be provoked, because crashes became much more common.
 - **From 2 to 1 for what you recover** when the thrower got better and the hardest herd stopped coming up, because together they took a regular fight to 72%. One more damage from the herd instead took it to 63%, but it left the dominant bison at 49%, since it is the one that gets hit the most.
+- **From always 3 more damage to 2, and 1 more with each break,** when the herd began to answer. A fight is won as often as with 3 all along, and the end is harder than the beginning.
 - **From 4 to 3 more damage** when the dominant bison could work itself up beside any tree. Wild ones start next to one, so they strike a beat earlier and more often, and a regular fight had fallen to 50%. Its strike also went from 5 to 3, and what it gains each time from 1 to 2. A weaker strike alone wasn't enough: 57%.
 
-By beast, wins with it in the squad go from 55% (dominant) to 70% (wary). **0.3% of the possible trios get nowhere** against a herd, and no trio fails against every herd.
+By beast, wins with it in the squad go from 55% (dominant) to 70% (wary), both right at their limits. **0.3% of the possible trios get nowhere** against a herd, and no trio fails against every herd.
 
 ## What the map shows while placing
 

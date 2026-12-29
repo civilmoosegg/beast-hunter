@@ -5,10 +5,12 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const dir = fileURLToPath(new URL('../tests/', import.meta.url)), start = Date.now();
-// the playback tests are slow, so they are split: body language on and off, and half of the herds each
-const runs = readdirSync(dir).filter(f => f.endsWith('.test.js')).flatMap(f => (f.startsWith('playback') ? ['on', 'off'].flatMap(b => ['0/2', '1/2'].map(part => ({ f, only: `language ${b}`, part }))) : [{ f }]));
-const run = ({ f, only, part }) => new Promise(done => {
-  const p = spawn(process.execPath, ['--test', ...(only ? [`--test-name-pattern=${only}`] : []), dir + f], { env: { ...process.env, ...(part && { PART: part }) } }); let out = '';
+// The slow ones are split. Playback: body language on and off, and a third of the herds each. Rules: the slowest of its tests, and all the others
+const SLOW = 'believe the names|says for certain|goes for whatever';
+const SPLIT = { 'playback.test.js': ['on', 'off'].flatMap(b => ['0/3', '1/3', '2/3'].map(part => ({ only: `language ${b}`, part }))), 'rules.test.js': [{ only: SLOW }, { skip: SLOW }] };
+const runs = readdirSync(dir).filter(f => f.endsWith('.test.js')).flatMap(f => (SPLIT[f] || [{}]).map(o => ({ f, ...o })));
+const run = ({ f, only, skip, part }) => new Promise(done => {
+  const p = spawn(process.execPath, ['--test', ...(only ? [`--test-name-pattern=${only}`] : []), ...(skip ? [`--test-skip-pattern=${skip}`] : []), dir + f], { env: { ...process.env, ...(part && { PART: part }) } }); let out = '';
   p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { out += d; }); p.on('close', code => done({ f, out, code }));
 });
 const all = await Promise.all(runs.map(run)), sum = k => all.reduce((n, r) => n + +(r.out.match(new RegExp(`^ℹ ${k} (\\d+)`, 'm'))?.[1] || 0), 0);

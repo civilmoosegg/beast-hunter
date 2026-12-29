@@ -23,7 +23,8 @@ export const randomNames = (s, rand) => Object.fromEntries(s.wild.filter(w => s.
 export function randomTurn(s, mine, rand) {
   const { s: now } = opening(s, mine);
   if (!now.now) return {};
-  const names = now.names = randomNames(s, rand), all = Object.keys(TOOLS).flatMap(t => acts(now, t));
+  // a tool first and then what to do with it, or most of the time it would be lifting something
+  const names = now.names = randomNames(s, rand), tools = Object.keys(TOOLS), all = acts(now, tools[Math.floor(rand() * tools.length)]);
   return { names, ...(all.length && rand() < 0.8 && { act: all[Math.floor(rand() * all.length)] }) };
 }
 

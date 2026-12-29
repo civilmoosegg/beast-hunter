@@ -2,12 +2,14 @@
 import { TUNE } from './tuning.js';
 import { mapOf, groundOf } from './map.js';
 import { KINDS } from './kinds.js';
+import { learned } from './levels.js';
 
 // The state is plain data, so it can be copied, saved and simulated.
-export function newFight(wild, squad, { area = 'plains', goal = 'break' } = {}) {
+// spare: the kind of the one that joins later, in a level where one does
+export function newFight(wild, squad, { area = 'plains', goal = 'break', level = 'regular', spare = null } = {}) {
   const map = mapOf(area);
   return {
-    area, goal, round: 1, over: null, squad,
+    area, goal, level, spare, round: 1, over: null, squad,
     pool: [...TUNE.start], // bravery: yours, theirs
     breaks: [0, 0],
     roar: [0, 0],                     // what bellows have added to every hit
@@ -41,10 +43,11 @@ export function strolls(s, mine, home) {
 }
 
 // The straight ways any wild beast could charge right now, each as { from, path }. They are the same for every personality, so they give nothing away.
-// Once it has a name the map believes it, right or wrong: whoever never charges leaves nothing to fear.
+// Once it has a name the map believes it, right or wrong: whoever never charges leaves nothing to fear, unless all of them have learned to.
 export function lanes(s) {
   const map = groundOf(s), out = [];
-  for (const w of s.wild) if (!s.names[w.key] || KINDS[s.names[w.key]].charges) for (let d = 0; d < 6; d++) {
+  const all = learned(s).includes('stampede');
+  for (const w of s.wild) if (all || !s.names[w.key] || KINDS[s.names[w.key]].charges) for (let d = 0; d < 6; d++) {
     const path = [], far = TUNE.reach + (s.span[w.key] || 0);
     for (let p = map.next[w.pos][d]; p >= 0 && path.length < far && !map.solid(p) && !s.wild.some(x => x.pos === p); p = map.next[p][d]) path.push(p);
     if (path.length >= TUNE.runup) out.push({ from: w.pos, path });

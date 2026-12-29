@@ -33,7 +33,7 @@ test('what the map shows is the same whatever the wild beasts are', () => {
 
 test('naming one that never charges takes its orange away, right or wrong', () => {
   for (const { before } of BOARDS.slice(0, 200)) for (const w of before.wild) {
-    const s = structuredClone(before), all = threatened(s), only = structuredClone(before); only.wild = only.wild.filter(x => x.key === w.key);
+    const s = structuredClone(before); s.names = {}; const all = threatened(s), only = structuredClone(before); only.wild = only.wild.filter(x => x.key === w.key);
     s.names = { [w.key]: 'restless' }; assert.deepEqual(threatened(s), all);
     for (const k of ['wary', 'dominant']) { s.names = only.names = { [w.key]: k }; const left = threatened(s); assert.ok([...left].every(p => all.has(p))); assert.equal(threatened(only).size, 0); }
   }

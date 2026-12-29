@@ -207,3 +207,10 @@ Newest at the bottom.
 - **Only steps.** Nobody runs, strikes or bellows before the round, so they give away no more than how they walk, and all of them set off equally often.
 - **It never undoes what you did:** they don't walk up to a beast you have placed, and they stay within two steps of where they were, so waiting forever doesn't bring them all into a line.
 - A regular fight went from 65% to 70% won, because they end up farther apart than where they start. The last change makes the herd stronger, so both get balanced together.
+
+**43. The herd answers.** The last of the five changes. Breaking the herd was only progress, and being broken was only a loss.
+- **Break them and they hit harder,** 1 more each time, starting at 2 instead of 3. The start screen has three levels now: regular is only that, in a medium one a fourth unknown beast joins after the second break, and a boss learns to charge first and then to brace, all of them.
+- **Be broken and you learn what one of them is.** It wears the ship's colors, like when you investigate it.
+- Won 65%, 55% and 42% of the time, for targets of 65%, 55% and 45%. The herd that wanders had made it too easy, and this brought it back.
+- **A boss that dodges was too much:** 26%, and with all three tricks 6%.
+- **With tools, 89%, and it stays outside the limit.** Making the tools weaker hardly changes it. The simulated player sees how each use would end, so only people can say if they are too strong.

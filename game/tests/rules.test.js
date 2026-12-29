@@ -1,7 +1,7 @@
 // Plays thousands of random rounds, with every kind of beast on both sides, and checks that no event breaks a rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNE, KINDS, AREAS, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, acts } from '../src/rules/index.js';
+import { TUNE, KINDS, AREAS, LEVELS, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, acts } from '../src/rules/index.js';
 import { rng, randomChoice, randomNames, randomTurn, follow, HERDS, SQUADS } from './helpers.js';
 
 const map = mapOf('plains'), at = (c, r) => r * map.cols + c;
@@ -22,8 +22,11 @@ const ROUNDS = [];
   }
 }
 const each = f => { let n = 0; for (const r of ROUNDS) r.events.forEach((e, i) => { if (f(e, r, i)) n++; }); return n; };
-// what the player takes a wild one for when something happens
-const takes = (r, e, key) => KINDS[(e.beat < TUNE.pause ? r.before : r.after).names[key]];
+// what the player takes a wild one for when something happens. Finding out what it is, in person or by being broken, changes it at that moment
+const takes = (r, e, key) => {
+  const i = r.events.indexOf(e), sure = r.before.known[key] || r.events.slice(0, i).some(x => x.type === 'scan' && x.target === key || x.shows?.key === key);
+  return KINDS[sure ? r.kind[key] : (e.beat >= TUNE.pause && r.turn.names || r.before.names)[key]];
+};
 const often = (n, what) => assert.ok(n > 40, `${what} was only seen ${n} times, so this test proves little`);
 
 test('the same choices always give the same round', () => {
@@ -83,7 +86,7 @@ test('a finisher dives to break the other side, and otherwise only on the last b
   often(each((e, r) => {
     if (e.type !== 'dive') return false;
     assert.ok(e.beat + 1 >= TUNE.hunt, 'too early');
-    const base = e.dmg - e.might[e.side] - (e.side ? TUNE.wild : 0) - (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0) - (e.guard ? TUNE.shatter : 0);
+    const base = e.dmg - e.might[e.side] - (e.side ? LEVELS.regular.wild : 0) - (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0) - (e.guard ? TUNE.shatter : 0);
     if (e.slips) missed++;
     else if (!e.broke && base === TUNE.dive) { fooled++; assert.ok(!e.side && takes(r, e, e.target)?.braces && !e.guard, 'it broke nothing, and nobody had told it wrong'); }
     else if (!e.broke) { grazed++; assert.equal(e.beat, TUNE.beats - 1, 'it broke nothing, and it was not the last beat'); assert.equal(base, TUNE.graze); }
@@ -397,9 +400,9 @@ test('taze, pull and move work once a fight, and only investigating works every 
 test('your beasts believe the names you give, right or wrong, and the wild ones have none', () => {
   // the same round with other names: only your own beasts can be the first to do something else
   let changed = 0; const who = {};
-  for (const r of ROUNDS.slice(0, 2500)) {
-    const plain = structuredClone(r.before); plain.names = {}; plain.known = {};
-    const events = playRound(plain, r.mine, {}), told = playRound(structuredClone(r.before), r.mine, {}), i = told.findIndex((e, n) => JSON.stringify(e) !== JSON.stringify(events[n]));
+  for (const r of ROUNDS.slice(0, 5000)) {
+    const plain = structuredClone(r.before), quiet = l => l.map(({ shows, ...e }) => e); plain.names = {}; plain.known = {};
+    const events = quiet(playRound(plain, r.mine, {})), told = quiet(playRound(structuredClone(r.before), r.mine, {})), i = told.findIndex((e, n) => JSON.stringify(e) !== JSON.stringify(events[n]));
     if (i < 0) continue;
     const e = told[i].type === 'peck' ? told[i - 1] : told[i]; changed++;
     assert.equal(e.side, 0, `a wild ${r.kind[e.key]} listened`); who[r.kind[e.key]] = (who[r.kind[e.key]] || 0) + 1;

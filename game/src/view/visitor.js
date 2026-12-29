@@ -47,12 +47,12 @@ function drawAlien(ctx, { t, look, mood }) {
 
 export function createVisitor({ camera }) {
   const v = { here: 0, wants: false, t: 0, mood: 0, dusk: 0, stops: false, look: { x: -0.6, y: 0.6 }, eye: null, job: null, beam: null, zap: 0, at: { x: 0, y: 0 }, k: 1 };
-  // Beside the board if there is room, and otherwise above it. In pixels, because it isn't on the ground.
+  // Beside the board if there is room, and otherwise above it, away from the plate that hangs from the herd's bar. In pixels, because it isn't on the ground.
   function perch() {
     const { w, h, top } = camera.view, b = camera.bounds, k = clamp(Math.min(w / 700, h / 640), 0.6, 1), edge = camera.toScreen(b.right, b.top), half = SIZE * k / 2;
     if (w - edge.x > SIZE * k * 0.92) return { x: Math.min((edge.x + w) / 2, w - half - 6), y: Math.max(top + 74 * k, 66 + 62 * k), k };
     const gap = edge.y - top;
-    return { x: gap > 84 * k ? w / 2 : w - half - 8, y: top + Math.max(58 * k, gap / 2 + 12 * k), k };
+    return { x: gap > 84 * k ? w / 2 : half + 8, y: top + Math.max(58 * k, gap / 2 + 12 * k), k };
   }
   // Right above what it is working on. With no room up there, a little to one side
   function above({ x, y }, k) {

@@ -8,7 +8,7 @@ Playtests felt like an autochess, and the guess changed nothing. Five changes, a
 2. **Done. Three tools, once a fight each:** taze a wild beast, pull or push one of yours, move an obstacle.
 3. **Done. A bigger map without a grid:** 11 by 9, two more trees and a burrow, and soft shapes instead of hexes.
 4. **Done. A herd that roams** until you press go.
-5. **A herd that grows each time you break it.** Plain numbers in a regular fight, one strange thing in a medium one, and new behaviors in a boss. When they break you, you learn something about them.
+5. **Done. A herd that grows each time you break it.** Plain numbers in a regular fight, a fourth beast in a medium one, and new behaviors in a boss. When they break you, you learn what one of them is.
 
 Then play it, and even better, watch somebody who has never seen it:
 
@@ -16,6 +16,8 @@ Then play it, and even better, watch somebody who has never seen it:
 - Is stopping once a round the right rhythm, or does it cut the fight?
 - Do they understand that the ship is them?
 - Do they wait for a good moment to press go, or do they not care that the herd moves? Does it annoy them?
+- Do they notice that the herd changes after a break, and that being broken taught them something?
+- **How often do they win using the tools?** The simulated player wins 89%, but it sees the future.
 - Do they save the tools for the right moment, or spend them in the first rounds?
 - Is each demo clear without a word, and what did they tap first?
 
@@ -33,11 +35,11 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 A regular fight is won 65% of the time. What stays outside its limits, and waits for a decision:
 
 - **The dominant bison is still the weakest choice,** at 55%, ten points under the average. Its marked places, now beside any tree too, went from 1.5 bravery worse to no difference. A third time working itself up, and other strengths were tried again with the new rule. Going hunting after working itself up once gave 2 points, not enough to be sure, and would take away what its demo shows.
-- **Two dominant bison and a wary one** are won 73% of the time. Only a wary one of yours still wins too much there, 91%, because every attack in place stops at its brace.
+- **Two dominant bison and a wary one** are won 77% of the time. Only a wary one of yours still wins too much there, 91%, because every attack in place stops at its brace.
 - **The finisher has no good or bad herd:** it never moves more than 3 points from the average squad. The thrower was like that until it aimed at braces.
-- **Two restless bison and a dominant one** are won 29% of the time, so they never come up at random. That could be the first "slightly unfair" fight that asks for a boost. If restless bison ran twice between charges it would be about 50%, but regular fights would get much easier too.
+- **Two restless bison and a dominant one** are won 27% of the time, so they never come up at random. That could be the first "slightly unfair" fight that asks for a boost. If restless bison ran twice between charges it would be about 50%, but regular fights would get much easier too.
 - **A restless bison with two wary ones** runs out of rounds more than half of the time, so it doesn't come up at random. Both of them heal and strengthen the herd, and neither can be provoked. A brace that opens after stopping one attack made it end sooner, but then two dominant bison with a restless one were won only 39% of the time.
-- **Two wary bison and a dominant one** are won 75% of the time, so they could come up at random again. **Not decided:** it would be a fifth herd, and an easy one.
+- **Two wary bison and a dominant one** are won 82% of the time, so they could come up at random again. **Not decided:** it would be a fifth herd, and an easy one.
 - **The wary bison is at the top, at 70%,** right at its limit.
 - The finisher never gives itself away before beat 3, and the nimble prairie dog uses a burrow, one way or the other, in about two rounds out of three. Fine while they are only yours, a problem once they are wild.
 
@@ -71,7 +73,7 @@ The squad and the beasts on both sides feel fresh and distinctive. In simulation
 ## After that
 
 1. Bring the survive fight to the map. A new goal goes in `game/src/rules/goals.js`.
-2. Add the boss, once regular rounds feel right.
+2. Give the boss its own look and its own goal. Today it is a herd that learns, chosen on the start screen.
 3. Add catching and the journal.
 4. Bring back traps.
 

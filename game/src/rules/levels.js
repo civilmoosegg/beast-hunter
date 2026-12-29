@@ -1,0 +1,28 @@
+// How hard a fight is, and that is how the herd answers each time it is broken. The harder the fight, the stranger the answer.
+//   wild     extra damage from every wild beast, from the start
+//   rage     and how much more for each time the herd has been broken
+//   joins    one more beast, that nobody has seen yet, comes after this many breaks
+//   learns   what all of them can do from the next round on, one thing for each of the first breaks, in this order
+import { TUNE } from './tuning.js';
+
+export const LEVELS = {
+  regular: { wild: 2, rage: 1 },
+  medium: { wild: 2, rage: 1, joins: 2 },
+  boss: { wild: 2, rage: 1, learns: ['stampede', 'brace'] },
+};
+// Both are in some beasts already, so they need no rules of their own:
+//   stampede   on the first beat, whoever has a clear line to somebody charges
+//   brace      stops attacks in place, until a line breaks it
+// Dodging was tried too. With all of them slipping away, next to nothing reached them: 26% won, and one fight in four ran out of rounds.
+export const learned = s => (LEVELS[s.level].learns || []).slice(0, s.breaks[1]);
+
+// What bellows and breaks have added to every hit: yours, theirs. The break that ends the fight adds nothing.
+export const might = s => [s.roar[0], s.roar[1] + LEVELS[s.level].rage * Math.min(s.breaks[1], TUNE.breaks[1] - 1)];
+
+// The new one comes in from the side the herd started on, as far as it can from everybody.
+export function join(s, map) {
+  if (!s.spare || s.breaks[1] < LEVELS[s.level].joins) return;
+  const edge = [...Array(map.cells).keys()].filter(p => p % map.cols >= map.cols - 2 && !map.solid(p) && !map.burrows.includes(p)), room = p => Math.min(...s.wild.map(w => map.dist(w.pos, p)));
+  s.wild.push({ key: 'e' + s.wild.length, kind: s.spare, pos: edge.sort((a, b) => room(b) - room(a))[0] });
+  s.spare = null;
+}

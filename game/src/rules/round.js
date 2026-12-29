@@ -11,7 +11,8 @@ import { KINDS, kindOf, boost } from './kinds.js';
 import { groundOf } from './map.js';
 import { GOALS } from './goals.js';
 import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
-import { use, taken } from './tools.js';
+import { use, learn, taken } from './tools.js';
+import { LEVELS, learned, might, join } from './levels.js';
 
 // The first beats of a round, up to where it stops for the player: { events, s }. s.now says where everybody is by then,
 // and it isn't there if the fight ended before. The fight it is asked about stays as it was.
@@ -21,11 +22,11 @@ export function opening(s, mine) { const c = structuredClone(s), events = playRo
 // names and act: what the player says and does when the round stops. The beats before it are the same without them.
 export function playRound(s, mine, { names, act: does, stop } = {}) {
   let map = groundOf(s), { solid } = map;      // the ship can move what stands on it
-  const { next, dist } = map, events = [];
+  const { next, dist } = map, events = [], tricks = learned(s);
 
   const unit = (key, kind, side, pos, w, still = 0) => ({
     key, kind, side, pos, w, still,
-    evade: !!KINDS[kind].evades, brace: !!KINDS[kind].braces, air: !!KINDS[kind].flies,
+    evade: !!KINDS[kind].evades, brace: !!KINDS[kind].braces || side === 1 && tricks.includes('brace'), air: !!KINDS[kind].flies,
     hears: KINDS[kind].supports ? 0 : KINDS[kind].charges ? TUNE.goad : TUNE.tease,      // from how far a taunt works on it. Whoever never attacks, never
     get span() { return s.span[key] || 0; },      // how many hexes more or less it moves
     out: false,       // out for the rest of the round
@@ -41,7 +42,7 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
   const free = p => p >= 0 && !solid(p) && !unitAt(p);
   const foes = u => units.filter(x => x.side !== u.side && !x.air);
   // what its side takes a foe for. A brace that has been seen breaking is no reason to go for it, or to stay away
-  const seems = (u, f) => taken(s, u, f), braced = (u, f) => !!seems(u, f)?.braces && !f.quiet;
+  const seems = (u, f) => taken(s, u, f), braced = (u, f) => (!!seems(u, f)?.braces || u.side === 0 && tricks.includes('brace')) && !f.quiet;
   // whoever a brace won't stop, unless that is everybody
   const softer = (u, list) => { const l = list.filter(f => !braced(u, f)); return l.length ? l : list; };
   const nearest = (u, list) => [...list].sort((a, b) => dist(u.pos, a.pos) - dist(u.pos, b.pos))[0];
@@ -60,7 +61,15 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
   const steps = (u, n) => Math.max(1, n + u.span);      // how far it really goes when its habit says n
   const landing = (u, t) => next[t.pos].filter(free).sort((a, b) => dist(a, u.pos) - dist(b, u.pos))[0] ?? -1;
 
-  const log = (u, type, o = {}) => { events.push({ beat: R.beat, key: u ? u.key : null, side: u ? u.side : o.side, type, pool: [...s.pool], breaks: [...s.breaks], might: [...s.roar], ...o }); };
+  let fell = s.breaks[0];
+  const log = (u, type, o = {}) => { events.push({ beat: R.beat, key: u ? u.key : null, side: u ? u.side : o.side, type, pool: [...s.pool], breaks: [...s.breaks], might: might(s), ...o, ...(s.breaks[0] > fell && !done() && lesson(u)) }); };
+  // Being broken teaches the player something: what the one that did it is, or else one they aren't certain of yet.
+  function lesson(u) {
+    fell = s.breaks[0];
+    const w = s.wild.find(x => x.key === u?.key && !s.known[x.key]) ?? s.wild.find(x => !s.known[x.key]);
+    if (w) learn(s, w.key);
+    return w && { shows: { key: w.key, kind: w.kind } };
+  }
   const done = () => s.breaks.some((n, i) => n >= TUNE.breaks[i]);
 
   // --- bravery ---
@@ -78,7 +87,7 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
 
   // --- attacks meet defenses ---
   const damage = (u, t, base, line, brace = t.brace) =>
-    base + s.roar[u.side] + (u.side === 1 ? TUNE.wild : 0) + (KINDS[t.kind].frail ? TUNE.frail : 0) + (line && brace ? TUNE.shatter : 0);
+    base + might(s)[u.side] + (u.side === 1 ? LEVELS[s.level].wild : 0) + (KINDS[t.kind].frail ? TUNE.frail : 0) + (line && brace ? TUNE.shatter : 0);
   const expect = (u, t, base) => damage(u, t, base, true, braced(u, t));      // what it thinks an attack in a line will take
 
   // An attack reaches its target. Returns what the event should tell.
@@ -231,12 +240,17 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
       u.taunted = null;
       if (l && l.path.length >= TUNE.runup && free(l.path[0])) return charge(u, l.d, TUNE.charge);
     }
+    if (R.beat === 0 && u.side === 1 && tricks.includes('stampede')) {
+      const l = foes(u).map(f => clearLine(u, u.pos, f)).filter(Boolean).sort((a, b) => a.path.length - b.path.length)[0];
+      if (l) return charge(u, l.d, TUNE.charge);
+    }
     KINDS[u.kind].habit(u, R);
   }
   for (; R.beat < TUNE.beats && !done(); R.beat++) {
     if (R.beat === TUNE.pause) {
       if (stop) { s.now = units.map(({ key, side, pos, air }) => ({ key, side, pos, air })); return events; }
       if (names) s.names = { ...names };
+      s.wild.forEach(w => { if (s.known[w.key]) s.names[w.key] = w.kind; });
       if (does) use(does, R);
     }
     for (const u of queue) { if (done()) break; act(u); }
@@ -252,6 +266,6 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
   s.mine = units.filter(u => u.side === 0).map(u => ({ id: u.key, pos: u.pos }));
   s.squad.forEach(id => { s.streak[id] = mine.some(m => m.id === id) ? s.streak[id] + 1 : 0; });
   s.over = GOALS[s.goal](s);
-  if (!s.over) s.round++;
+  if (!s.over) { s.round++; join(s, map); }
   return events;
 }

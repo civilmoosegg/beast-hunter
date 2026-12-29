@@ -7,7 +7,7 @@
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
 // It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
 import { createDemo } from '../src/demo.js';
-import { KINDS, TOOLS, aims, usable } from '../src/rules/index.js';
+import { KINDS, LEVELS, TOOLS, aims, usable } from '../src/rules/index.js';
 
 const { world, fight, clock, speak, language } = globalThis.game, $ = id => document.getElementById(id);
 const pickOne = l => l[Math.floor(Math.random() * l.length)];
@@ -22,10 +22,10 @@ const hop = () => new Promise(r => { const c = new MessageChannel(); c.port1.onm
 export async function run(ms) { for (let t = 0; t < ms; t += 20) { world.update(clock.tick(20), 20); await hop(); } }
 export const hex = (c, r) => r * world.map.cols + c;
 
-// places: [id, column, row]
-export async function start(herd, squad = ['r', 'd', 'p2', 'w', 't', 's'], places = []) {
+// places: [id, column, row]. level: 'regular', 'medium' or 'boss'
+export async function start(herd, squad = ['r', 'd', 'p2', 'w', 't', 's'], places = [], level = 'regular') {
   fight.leave(); $('setup').hidden = true; $('quit').hidden = false;
-  fight.start({ herd, squad });
+  fight.start({ herd, squad, level });
   for (const [id, c, r] of places) { fight.pick(id); fight.choose(hex(c, r)); }
   await run(700);
 }
@@ -40,10 +40,15 @@ const until = async there => { await hop(); for (let i = 0; i < 5000 && !there()
 export const stopped = () => !!fight.state?.visit;
 // plays up to where the round stops, or to its end if the fight ends before
 export async function half() { $('go').click(); await until(() => !$('controls').hidden || !$('end').hidden); }
+// A herd that has already been broken twice, right after a round: a fourth one has just come in, or all of them have learned everything.
+export async function grown(level) {
+  await start(['restless', 'wary', 'dominant'], undefined, [], level);
+  Object.assign(fight.state.fight, { breaks: [0, 2], pool: [20, 35] }); placeAnywhere(); await round(); await run(2600);
+}
 // and the rest of it. tool: the one to use, on anything it can be used on
 export async function rest(tool) {
   const { s } = fight.state.visit;
-  if (tool && !s.names.e0) fight.guess(0);
+  if (tool) s.wild.forEach((w, i) => { if (!s.names[w.key]) fight.guess(i); });
   if (tool && usable(s, tool)) { fight.tool(tool); while (stopped()) fight.choose(pickOne(aims(s, fight.state.visit.act)).hex); }
   if (stopped()) $('go').click(); await until(() => (!$('controls').hidden && !stopped()) || !$('end').hidden);
 }
@@ -51,9 +56,10 @@ export async function round(tool) { await half(); if (stopped()) await rest(tool
 export async function fights(n = 3) {
   const out = [], ids = ['r', 'w', 'd', 'v', 's', 't', 'p1', 'p2', 'p3'];
   for (let i = 0; i < n; i++) {
-    await start(null, [...ids].sort(() => Math.random() - 0.5).slice(0, 6));
+    const level = pickOne(Object.keys(LEVELS));
+    await start(null, [...ids].sort(() => Math.random() - 0.5).slice(0, 6), [], level);
     while (!fight.state.fight.over) { placeAnywhere(); await round(pickOne([null, ...Object.keys(TOOLS)])); }
-    out.push(`${fight.state.fight.over} in ${fight.state.fight.round}`);
+    out.push(`${level}: ${fight.state.fight.over} in ${fight.state.fight.round}`);
   }
   return { out, errors: [...errors] };
 }
@@ -139,6 +145,8 @@ export async function look(id = language()) {
     await rest('taze');
   });
   note('placing, second round');
+  await grown('boss'); note('placing, against a boss that has learned');
+  await grown('medium'); note('placing, against four');
   while (!fight.state.fight.over) { placeAnywhere(); await round(); }
   note('the end');
   fight.leave(); $('setup').hidden = false; $('quit').hidden = true; speak(was);
