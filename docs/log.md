@@ -383,3 +383,8 @@ Newest at the bottom.
 
 - The first version had A, B and C on the ones nobody had named, and it looked like their order. They have no letter now.
 - It also waited for the round to end before showing what was found out. Now it looks at the map all the time, so both say the same at every moment.
+
+**75. What a round leaves behind.** Nothing said that a beast had used one of its rounds, that it would rest, or that it was still angry, except for small marks here and there.
+
+- "Round over" stops in the middle and the cards of your beasts drop out from under it. They were at the bottom of the screen at first, and the eyes had to run there.
+- The herd has a red glow. A tint was tried next to it, and the glow won: a tint changes the coat, and the coat means something.

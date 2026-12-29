@@ -94,11 +94,13 @@ A band crosses the screen from left to right with the name of the step, in the c
 | Placement | Earth and gold. The first time it also says "Tap to place" | Whoosh |
 | Fight! | Red and white, and the word swings like a bell. The round waits for it | A bell, struck twice |
 | Your turn | The ship's violet and light blue, because it is you in person. The first time it also says "Pick one" | The ship's, the same as a step of the wild area |
+| Round over | Light, with dark lines. It stops in the middle, moves up a little, and the cards drop out from under it, so the eyes don't have to go anywhere else. On each card a dot is used up. Whoever has none left turns dark and lies down, under a moon. Then the plates come out: the red ones for harder hits and anger, and the pill for how far it goes | Whoosh, a tap for each dot, a breath for whoever lies down, and a stomp for each card with plates |
 
 ## Shared moments
 
 | Moment | Look | Sound |
 |---|---|---|
+| Whose each beast is | A white ring for yours, and a red one with a red glow around the whole beast for the herd. In the wild area nobody has either | |
 | Hit | Short freeze, knockback, dust | Dull thud, heavier with more damage |
 | Brace holds | It turns to the attack, rears, and stomps down low and wide with its horns first. It slides back a little and heaves the attacker off. Pale ring, and the attacker reels. It stays planted until its next move | Knock of horn on horn |
 | Brace breaks | Startled jump back, and it comes down curled up. It stays like that for the rest of the round, also when it is hit again | Crack |

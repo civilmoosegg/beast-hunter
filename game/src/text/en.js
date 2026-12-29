@@ -114,7 +114,7 @@ export const USE = {
   haul: 'Lift: choose a tree or the boulder, and then where to. It stays there. Once a fight.',
 };
 // the name of each step of a fight as it begins, and what to do, only the first time
-export const STEP = { place: 'Placement', tap: 'Tap to place', fight: 'Fight!', turn: 'Your turn', pick: 'Pick one' };
+export const STEP = { place: 'Placement', tap: 'Tap to place', fight: 'Fight!', turn: 'Your turn', pick: 'Pick one', over: 'Round over' };
 export const VISIT = 'The round stops. Change the names if you want, and use one tool or go on.';
 export const SPEED = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
 export const MUTE = { on: 'Sound on', off: 'Sound off' };

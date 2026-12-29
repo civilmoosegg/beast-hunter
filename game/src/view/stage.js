@@ -57,9 +57,20 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
     if (!rings || a.sink > 0.5) return;
     const f = a.foot(), mine = a.side === 0, on = board.selected === a.key, pulse = on ? 2 * Math.sin(performance.now() / 180) : 0;
     ctx.save(); ctx.beginPath(); ctx.ellipse(f.x - a.ox, f.y - a.oy, (on ? 50 : 45) + pulse, (on ? 22 : 19) + pulse * 0.6, 0, 0, TAU);
-    ctx.fillStyle = mine ? (on ? '#ffffffa6' : '#ffffff66') : '#a31f0838'; ctx.fill();
+    ctx.fillStyle = mine ? (on ? '#ffffffa6' : '#ffffff66') : '#e0220a8c'; ctx.fill();
     if (on) shade(ctx);      // the selected one stands out by its shadow, and a bigger ring
-    ctx.lineWidth = on ? 8 : 5; ctx.strokeStyle = mine ? '#fff' : '#a31f08'; ctx.stroke(); ctx.restore();
+    ctx.lineWidth = on ? 8 : mine ? 5 : 6; ctx.strokeStyle = mine ? '#fff' : '#c81f12'; ctx.stroke(); ctx.restore();
+  }
+  // The herd has a red glow around it, so whose each one is can be told at a glance. It is on all of them alike, whatever is known about them
+  let sheet;
+  function body(c, a) {
+    if (!rings || !a.side || a.sink > 0.9) return a.draw(c);
+    const m = c.getTransform(), k = m.a, wide = Math.ceil(300 * k), high = Math.ceil(260 * k), f = a.foot(), low = Math.round(high * 0.8), x = f.x * k + m.e - wide / 2, y = f.y * k + m.f - low;
+    sheet ??= document.createElement('canvas'); if (sheet.width < wide || sheet.height < high) { sheet.width = wide; sheet.height = high; }
+    const s = sheet.getContext('2d'); s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(0, 0, wide, high); s.setTransform(k, 0, 0, k, wide / 2 - f.x * k, low - f.y * k); a.draw(s);
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.shadowColor = '#ff2208';
+    for (const far of [15, 7, 4]) { c.shadowBlur = far * k; c.drawImage(sheet, 0, 0, wide, high, x, y, wide, high); }
+    c.restore();
   }
   // a beast that isn't really there: a dashed ring, and nothing moves
   function ghost(a) {
@@ -110,10 +121,10 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
       board.aims?.forEach(p => { const at = world.layout.spot(p); ctx.save(); ctx.translate(at.x, at.y + 14); reticle(ctx, performance.now(), p === board.hover || p === board.cursor, board.held !== null); ctx.restore(); });
       world.fx.draw(ctx, 'ground');
       const stands = world.props.all.filter(p => !flat(p)), waits = world.visitor.waits;
-      const things = [...stands.map(p => ({ y: p.y + (p.z > 4 ? 400 : 14), draw: c => drawProp(c, p) })), ...[...(waits ? [] : ghosts), ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: c => a.draw(c) }))].sort((a, b) => a.y - b.y);
+      const things = [...stands.map(p => ({ y: p.y + (p.z > 4 ? 400 : 14), draw: c => drawProp(c, p) })), ...[...(waits ? [] : ghosts), ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: c => body(c, a) }))].sort((a, b) => a.y - b.y);
       dye(c => { things.forEach(t => t.draw(c)); world.fx.draw(c, 'drift'); });
       colors([...actors, ...stands], performance.now());
-      for (const [x, k] of vivid) if (x.rig) { ctx.save(); ctx.globalAlpha = k; ring(x); ctx.restore(); const { alpha } = x; x.alpha = alpha * k; x.draw(ctx); x.alpha = alpha; } else drawProp(ctx, { ...x, fade: x.fade * k });
+      for (const [x, k] of vivid) if (x.rig) { ctx.save(); ctx.globalAlpha = k; ring(x); ctx.restore(); const { alpha } = x; x.alpha = alpha * k; body(ctx, x); x.alpha = alpha; } else drawProp(ctx, { ...x, fade: x.fade * k });
       if (waits) ghosts.forEach(a => a.draw(ctx));
       [...ghosts, ...actors].forEach(label);
       world.fx.draw(ctx, 'sign', readable(world.camera.scale, 20, 13), { left: world.camera.toWorld(0, 0).x, right: world.camera.toWorld(w, 0).x });

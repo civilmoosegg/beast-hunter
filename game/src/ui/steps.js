@@ -1,7 +1,8 @@
-// What announces each step of a fight: the goal, and a band with the name of the step that crosses the screen.
+// What announces each step of a fight: the goal, a band with the name of the step that crosses the screen, and what a round leaves behind.
 // It runs in real time, whatever the speed of the fight. A tap skips it, and it never decides anything.
-import { TUNE } from '../rules/index.js';
-import { text } from '../text/index.js';
+import { TUNE, boost, kindOf, roundsLeft } from '../rules/index.js';
+import { text, letter } from '../text/index.js';
+import { icon } from './icons.js';
 
 const $ = id => document.getElementById(id);
 
@@ -19,11 +20,11 @@ export function createSteps({ sound, portraits, calm }) {
     });
   }
 
-  // look: whose step it is, 'place', 'fight' or 'turn', which decides its colors. sub: a smaller line under the name. ms: how long it lasts
-  function band(look, { title, sub = '', ms, sound: name }) {
+  // look: whose step it is, 'place', 'fight' or 'turn', which decides its colors. on and sub: smaller lines over and under the name. ms: how long it lasts
+  function band(look, { title, on = '', sub = '', ms, sound: name }) {
     const b = $('band');
     return scene(async (wait, end) => {
-      b.className = look; b.style.setProperty('--ms', ms + 'ms'); b.innerHTML = `<div><b>${title}</b>${sub && `<span>${sub}</span>`}</div>`;
+      b.className = look; b.style.setProperty('--ms', ms + 'ms'); b.innerHTML = `<div>${on && `<i>${on}</i>`}<b>${title}</b>${sub && `<span>${sub}</span>`}</div>`;
       b.hidden = false; if (name) beep(name); await wait(ms); end();
     }, () => { b.hidden = true; });
   }
@@ -56,11 +57,40 @@ export function createSteps({ sound, portraits, calm }) {
     }, () => { g.hidden = true; g.replaceChildren(); home.classList.remove('hit', 'gain'); void home.offsetWidth; home.classList.add('gain'); });
   }
 
-  for (const id of ['band', 'goal']) $(id).onpointerdown = () => over?.();
+  // A round is over: the band comes in, moves up a little, and under it drops a card for each of yours, with the round it has just used, whether it rests now,
+  // and what it takes to the next round. Of the wild ones, only those that are certain: a mark on any other would say what it is.
+  // s: the fight after the round. mine: the keys of yours that played
+  function review(s, mine, { on, title }) {
+    const b = $('band'), box = $('review'), stay = TUNE.stay;
+    const marks = (key, kind) => { const n = boost(kind, s.worked[key] || 0), far = s.span[key] || 0; return (n ? `<u class="plate">${icon('hit')}+${n}</u>` : '') + (s.raging[key] ? `<u class="plate">${icon('restless')}</u>` : '') + (far ? `<i class="stride">${far > 0 ? '»+' + far : '«−' + -far}</i>` : ''); };
+    const cards = [...mine.map(key => ({ key, kind: kindOf(key), left: roundsLeft(s, key) })), ...s.wild.filter(w => s.known[w.key]).map(w => ({ key: w.key, kind: w.kind, wild: true }))].map(c => ({ ...c, marks: marks(c.key, c.kind) })).filter(c => !c.wild || c.marks);
+    return scene(async (wait, end) => {
+      b.className = 'over'; b.innerHTML = `<div><i>${on}</i><b>${title}</b></div>`; b.hidden = false; beep('whoosh');
+      const track = left => `<em>${Array.from({ length: stay }, (_, n) => `<u class="${n < stay - left - 1 ? 'out' : ''}"></u>`).join('')}${icon('rest')}</em>`;
+      box.className = ''; box.innerHTML = `<div>${cards.map((c, i) => `<section class="${c.wild ? 'wild' : ''}" style="--at:${i * 70}ms"><canvas></canvas>${c.wild ? `<b>${letter(c.key)}</b>` : track(c.left)}<p>${c.marks}</p></section>`).join('')}</div>`; box.hidden = false;
+      const list = box.firstChild, all = [...list.children]; all.forEach((e, i) => portraits.show(e.firstChild, cards[i].kind, { flip: !!cards[i].wild }));
+      await wait(760);
+      // the two of them, around the middle
+      const room = $('hud').clientHeight, high = b.offsetHeight, gap = Math.min(16, room * 0.02), top = Math.max(6, room * 0.47 - (high + gap + list.offsetHeight) / 2);
+      b.style.top = top + high / 2 + 'px'; list.style.top = top + high + gap + 'px'; box.className = 'shown';
+      await wait(480);
+      for (const [i, { wild, left, kind }] of cards.entries()) if (!wild) {
+        all[i].querySelectorAll('em u')[stay - left - 1].className = 'spent'; beep('tap', 0.9);
+        if (!left) { await wait(180); all[i].classList.add('tired'); portraits.show(all[i].firstChild, kind, { asleep: true, lies: true }); beep('breath'); await wait(120); }
+        await wait(170);
+      }
+      await wait(80);
+      for (const [i, c] of cards.entries()) if (c.marks) { all[i].classList.add('marked'); beep('stomp', 0.8); await wait(200); }
+      await wait(950);
+      b.classList.add('leaves'); box.classList.add('leaves'); await wait(260); end();
+    }, () => { box.hidden = b.hidden = true; box.replaceChildren(); b.style.top = ''; });
+  }
+
+  for (const id of ['band', 'goal', 'review']) $(id).onpointerdown = () => over?.();
   return {
-    band, goal,
+    band, goal, review,
     // whether it covers the screen, and nothing else can be done until it ends
-    get covers() { return !$('goal').hidden; },
+    get covers() { return !$('goal').hidden || !$('review').hidden; },
     skip() { over?.(); },
     // for whoever turns the clock by hand: nothing is announced
     set off(v) { off = v; over?.(); },

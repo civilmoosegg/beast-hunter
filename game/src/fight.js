@@ -74,7 +74,7 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
   async function announce() {
     const me = turn, first = st.fight.round === 1;
     if (first) { await steps.goal(); if (me !== turn) return; }
-    steps.band('place', { title: text.STEP.place, sub: first ? text.STEP.tap : '', ms: first ? 1900 : 1200, sound: 'whoosh' });
+    steps.band('place', { on: text.ROUND(st.fight.round, TUNE.limit), title: text.STEP.place, sub: first ? text.STEP.tap : '', ms: first ? 1900 : 1200, sound: 'whoosh' });
   }
   // Another one comes in from outside the map.
   function joins(w) {
@@ -181,6 +181,11 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
     if (stops) await playback(world, hud, events.slice(first.length), had(s));
     await world.clock.wait(250);
     if (me !== turn) return;
+    if (!st.fight.over) {
+      for (const { id } of mine) Object.assign(world.get(id), { raging: !!st.fight.raging[id], state: resting(st.fight, id) ? 'asleep' : null });      // the map says the same as the cards
+      await steps.review(st.fight, mine.map(m => m.id), { on: text.ROUND(st.fight.round - 1, TUNE.limit), title: text.STEP.over });
+      if (me !== turn) return;
+    }
     busy = false;
     if (st.fight.over) finish(); else plan();
   }

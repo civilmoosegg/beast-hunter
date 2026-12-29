@@ -52,11 +52,12 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | The bar with the order they act in | `ui/order.js`. It reads what each beast wears on the map |
 | The red plate for hitting harder | `view/badges.js`. The claw marks are in `core/shapes.js`, because the interface uses them too |
 | A beast's symbol | `SIGNS` in `core/shapes.js`, once for the map and the interface. `emblem` in `view/badges.js` puts it at its feet |
+| The herd's glow | `body` in `view/stage.js` |
 | The bravery dial | Its look in `view/dials.js`. When and how much it moves in `cues/tally.js` |
 | A map, and which herds aren't fair there | `rules/areas.js` |
 | What a beast's demo shows | Its board in `rules/demos.js`: who stands where, when the others start to act, and the event it stops after |
 | How hard a fight is, which levels can be chosen, and how the herd answers a break | `rules/levels.js`. A new trick also needs its icon, its words in `TRICK`, and how they show it in `REHEARSAL`, in `fight.js` |
-| The goal, and the name of each step of a fight | `ui/steps.js`. When each one comes, `fight.js` |
+| The goal, the name of each step of a fight, and the cards at the end of a round | `ui/steps.js`. When each one comes, `fight.js` |
 | What the player can do when the round stops | `rules/tools.js`: what a tool can be used on, and what it does. Its cue, its icon, its words and its sound |
 | The ship and the alien | `view/visitor.js` |
 | How investigating asks what a beast is, and says how it went | `ui/bet.js`, and `scan` in `cues/handlers.js` |
