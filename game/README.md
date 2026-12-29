@@ -46,6 +46,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | A word, in any language | Its file in `text/`. Every language has the same names in it |
 | Another language | A new file in `text/`, and a line in `text/index.js`. The settings show it by themselves |
 | The red plate for hitting harder, and the numbers of the first beat | `view/badges.js`. The claw marks are in `core/shapes.js`, because the interface uses them too |
+| A beast's symbol | `SIGNS` in `core/shapes.js`, once for the map and the interface. `emblem` in `view/badges.js` puts it at its feet |
 | The bravery dial | Its look in `view/dials.js`. When and how much it moves in `cues/tally.js` |
 | A map, and which herds never come up at random there | `rules/areas.js` |
 | What a beast's demo shows | Its board in `rules/demos.js`: who stands where, when the others start to act, and the event it stops after |

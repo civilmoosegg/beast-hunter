@@ -40,7 +40,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
         a.ox = a.oy = 0; a.still = true;
         ghosts.set(key, a);
       }
-      a.alpha = o.alpha; a.label = o.label || ''; w.put(a, o.hex);
+      a.alpha = o.alpha; a.sign = o.sign ?? null; a.name = o.name ?? ''; w.put(a, o.hex);
     },
     clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = false; },
     side: side => [...actors.values()].filter(a => a.side === side),

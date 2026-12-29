@@ -1,7 +1,7 @@
 // Choosing the herd and the squad. One stage shows what a beast does: the one you point at, or each of them in turn.
 import { ROSTER, OFFERED, TUNE } from '../rules/index.js';
 import { text } from '../text/index.js';
-import { icon } from './icons.js';
+import { icon, sign } from './icons.js';
 
 const $ = id => document.getElementById(id);
 const SQUAD = TUNE.bring;
@@ -34,7 +34,7 @@ export function createSetup({ portraits, visitor, sound, demo, calm, onStart }) 
   [...$('herds').children].forEach((b, i) => b.querySelectorAll('canvas').forEach((c, n) => (HERDS[i].of ? portraits.show(c, HERDS[i].of[n]) : portraits.show(c, 'restless', { wild: true }))));
   $('levels').innerHTML = levels.map((_, i) => `<button data-i="${i}"><b></b><i>${icon('hit').repeat(i + 1)}</i></button>`).join('');       // the harder, the more claws
   $('levels').hidden = levels.length < 2;
-  $('roster').innerHTML = ROSTER.map(b => `<button data-id="${b.id}"><canvas></canvas><b></b>${icon('yes')}</button>`).join('');
+  $('roster').innerHTML = ROSTER.map(b => `<button data-id="${b.id}"><canvas></canvas>${sign(b.kind)}<b></b>${icon('yes')}</button>`).join('');
   cards().forEach((b, i) => portraits.show(b.firstChild, ROSTER[i].kind));
   // the words, again for each language
   function write() {

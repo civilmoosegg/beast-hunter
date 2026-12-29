@@ -9,6 +9,7 @@ import { RIGS, FLASH } from '../src/view/rigs/index.js';
 import { bodyOf } from '../src/body/index.js';
 import { SOUNDS } from '../src/audio/sounds.js';
 import { Actor } from '../src/view/actor.js';
+import { CLAWS, SIGNS } from '../src/core/shapes.js';
 import { createFx } from '../src/view/fx.js';
 import { createLayout, CORNERS, ACROSS } from '../src/view/layout.js';
 
@@ -62,6 +63,11 @@ test('wild bison share one coat until it is certain what they are, and look the 
   wild.forEach(a => a.dress(true)); assert.equal(new Set(wild.map(a => a.look)).size, wild.length);
   wild.forEach(a => { a.dress(false); assert.equal(a.look, a.rig.looks.wild); assert.equal(new Actor({ key: 'r', kind: a.kind, side: 0 }).look, a.rig.looks[a.kind]); });
   assert.equal(new Set(wild.map(a => bodyOf(a.kind, false).shown)).size, 1);
+});
+
+test('every beast has a symbol of its own', () => {
+  const all = Object.keys(KINDS).map(k => { assert.ok(SIGNS[k] && (SIGNS[k].line || SIGNS[k].solid), `${k} has no symbol`); return JSON.stringify(SIGNS[k]); });
+  assert.equal(new Set([...all, CLAWS]).size, all.length + 1);
 });
 
 test('the rules never look outside their folder, and use no page and no chance', () => {

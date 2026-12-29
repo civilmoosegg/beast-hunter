@@ -1,7 +1,7 @@
 // The bars, the squad and the start button around the map. It shows what it is told and reports what is clicked.
 import { TUNE, TOOLS, boost, kindOf, roundsLeft, usable } from '../rules/index.js';
 import { text, letter } from '../text/index.js';
-import { icon } from './icons.js';
+import { icon, sign } from './icons.js';
 import { createBet } from './bet.js';
 
 const $ = id => document.getElementById(id);
@@ -38,7 +38,7 @@ export function createHud({ settings, portraits, demo, on }) {
   const side = i => ({ num: $('n' + i), bar: $('b' + i), ghost: $('g' + i), pips: $('k' + i), box: $('p' + i) });
   // a button for each wild one, with what the player takes it for. Pressing it goes to the next kind, until it has been investigated
   function name(wild, { names, known, span }) {
-    $('guess').innerHTML = wild.map((w, i) => { const at = letter(w.key), as = names[w.key], sure = known[w.key]; return `<button data-guess="${i}" class="${sure ? 'sure' : as ? '' : 'open'}" ${sure ? 'disabled' : ''} aria-label="${sure ? text.KNOWN(at, as) : text.WILD(at, as)}" title="${text.SHORT[as] ?? text.UI.which}"><b>${at}</b><canvas></canvas>${stride(span[w.key])}</button>`; }).join('');
+    $('guess').innerHTML = wild.map((w, i) => { const at = letter(w.key), as = names[w.key], sure = known[w.key]; return `<button data-guess="${i}" class="${sure ? 'sure' : as ? '' : 'open'}" ${sure ? 'disabled' : ''} aria-label="${sure ? text.KNOWN(at, as) : text.WILD(at, as)}" title="${text.SHORT[as] ?? text.UI.which}"><b>${at}</b><canvas></canvas>${as ? sign(as, { guess: !sure }) : ''}${stride(span[w.key])}</button>`; }).join('');
     [...$('guess').children].forEach((b, i) => { const { key } = wild[i], sure = known[key]; portraits.show(b.querySelector('canvas'), sure ? names[key] : 'restless', { wild: !sure }); });      // its own coat only once it is certain
   }
   const bet = createBet({ box: $('bet'), settings, portraits, say: on.say });
@@ -97,7 +97,7 @@ export function createHud({ settings, portraits, demo, on }) {
       const s = st.fight, fresh = planned !== s.round; planned = s.round;
       $('squad').innerHTML = st.squad.map(id => {
         const left = roundsLeft(s, id), tired = left === 0, up = st.mine.some(m => m.id === id), on = id === st.selected, kind = kindOf(id), more = boost(kind, s.worked[id] || 0), ready = more && text.NEXT[kind]?.(more), spent = fresh && st.before.some(b => b.id === id);
-        return `<button data-id="${id}" class="${on ? 'on' : ''}" aria-pressed="${up}" aria-label="${text.NAMES[kind]}. ${text.LEFT(left)}. ${ready || ''}" title="${text.LEFT(left)}" ${tired ? 'disabled' : ''}><canvas></canvas><b>${text.SHORT[kind]}${ready ? `<mark>${icon('hit')}+${more}</mark>` : ''}${stride(s.span[id])}</b><em class="${tired ? 'rests' : left < 2 ? 'last' : ''}">${track(left, spent)}</em></button>`;
+        return `<button data-id="${id}" class="${on ? 'on' : ''}" aria-pressed="${up}" aria-label="${text.NAMES[kind]}. ${text.LEFT(left)}. ${ready || ''}" title="${text.LEFT(left)}" ${tired ? 'disabled' : ''}><canvas></canvas>${sign(kind)}<b>${text.SHORT[kind]}${ready ? `<mark>${icon('hit')}+${more}</mark>` : ''}${stride(s.span[id])}</b><em class="${tired ? 'rests' : left < 2 ? 'last' : ''}">${track(left, spent)}</em></button>`;
       }).join('');
       [...$('squad').children].forEach((b, i) => portraits.show(b.firstChild, kindOf(st.squad[i]), { asleep: b.disabled }));
       $('squad').classList.toggle('wait', !st.mine.length && !st.selected);       // nothing in hand yet: this is where it starts

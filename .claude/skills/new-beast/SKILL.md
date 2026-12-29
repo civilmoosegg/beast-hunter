@@ -38,6 +38,7 @@ Rules first, and play them in the simulator before drawing anything: half of the
 | Sounds | `game/src/audio/sounds.js` |
 | What a new event looks like | `game/src/cues/handlers.js` |
 | Its name | `game/src/text/`, in every language. A name, not an explanation |
+| Its symbol | `SIGNS` in `game/src/core/shapes.js`, for what it does. It has to be told apart from the others at 16 pixels |
 | Its three-step demo | Its board in `game/src/rules/demos.js`, and its line in `game/tests/demos.test.js`. This is how the player meets it, see the screen-check skill |
 | Wild somewhere | `game/src/rules/areas.js` |
 

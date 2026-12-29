@@ -15,6 +15,7 @@ If layer 1 is already enough, the others are there for feel and don't need to ca
 ## Principles
 
 - **Every cue comes from the personality.** It is never a color, an icon or a name. Only the ship says a name, once you have investigated.
+- **Each beast wears a small symbol at its feet,** for what it does. The dark letter of a wild one becomes the symbol of the name you gave it, with a question mark, and in the ship's colors once it is certain. Its whole name opens beside it when you point at it, tap it or reach it with the keyboard.
 - **Announce before acting.** A cue is useful if it comes early enough to change your next placement.
 - **One strong signature each.** Three clear ideas beat ten subtle ones.
 - **Sound is never the only source.** The game must be readable while muted.
@@ -48,17 +49,17 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 
 You, in person: a small alien in a saucer, above the plains, whenever it is your turn. It leaves while the beasts act.
 
-- **Look:** violet and a cold blue light, rounded, glowing. It is used for the ship, its tools, the frames around what they can be used on, and the names that are certain. Nothing else in the game may use it.
+- **Look:** violet and a cold blue light, rounded, glowing. It is used for the ship, its tools, the frames around what they can be used on, and the symbols that are certain. Nothing else in the game may use it.
 - **Sound:** pure tones that glide and wobble, with a buzz inside and never any noise. Everything on the plains has noise in it.
 - **The round stops:** the ship flies in, and time winds down until it almost stands still. The beasts are always halfway through some small movement of their own, dust hangs in the air, and what they sound like comes out low and long. Whoever the ship works on wakes up. The rest go on when it leaves. (`SLOW` in `view/world.js`)
-- **Everything turns violet, the beasts too.** Only what the ship is pointed at, or working on, keeps its own colors, whether it is a beast, a tree or the boulder. Names, numbers and whatever is the ship's stay bright.
+- **Everything turns violet, the beasts too.** Only what the ship is pointed at, or working on, keeps its own colors, whether it is a beast, a tree or the boulder. Symbols, numbers and whatever is the ship's stay bright.
 - **Any tool:** what it can be used on is framed. The ship flies over to what you chose, and works from right above it.
 - **Investigating:** you press the tool, tap a beast, and a small picture of each kind appears beside it, in its own coat and with a sign of what it does: arrows for charging, waves for calling, a burst for striking. The one you press stays there under a cone of light while a ring goes over the beast twice. Then its name comes up in a violet pill.
   - **Right:** your picture lights up with a tick, the alien hops with its eyes closed, and bravery flies to your side.
   - **Wrong:** your picture goes gray under a pink cross, the light turns pink and stutters out, and the sound buzzes down twice. The right picture lights up, and the 3 bravery you didn't win are under them, crossed out. Pink is only for this.
 - **Taze:** a whine that climbs, and lightning down a narrow light. The beast flashes and stays dazed, with sparks on it, until the round ends.
 - **Pull and lift:** the light takes it off the ground, humming, and carries it to where you said. While you choose, every place it could go has a small light, and a see-through copy shows it there. A tree loses leaves, and the boulder lands with a boom.
-- **Farther, or not as far:** a violet pill with arrows, »+1 or «−1, next to the name of the beast for the rest of the fight. It is on its card too.
+- **Farther, or not as far:** a violet pill with arrows, »+1 or «−1, next to the symbol of the beast for the rest of the fight. It is on its card too.
 
 ## Shared moments
 
@@ -77,7 +78,7 @@ You, in person: a small alien in a saucer, above the plains, whenever it is your
 | The herd answers a break | All of them rear up with the red plate and how much, and so does the tab under their bar | Each one's own |
 | All of a boss's beasts learn something | When you place again, all of them do it at once: they paw the ground, or plant their feet, with the word. From then on the tab under their bar has its sign: an arrow, or a shield | Hooves |
 | Another one joins | It walks in from outside the map while you place, with the next letter | Hooves |
-| Being broken teaches you something | That beast gets its name in the ship's colors, like when you investigate it, because it is just as certain | Bright, the ship's |
+| Being broken teaches you something | That beast gets its symbol in the ship's colors, and its own coat, like when you investigate it, because it is just as certain | Bright, the ship's |
 | Bravery lost | A dial over the beast drains. The part just lost stays white for a moment, with the amount beside it | The hit itself |
 | Bravery won | Particles from loser to winner, then the same dial over the winner. The part just won is white before it fills up | Soft rising tone |
 | You break them | **It happens to the side, so it is said on its bar, and it stops everything.** The screen loses most of its color, except for a green sign that grows out of their bar with the breaks they have left. The picture holds still while the sound climbs. Then the sign bursts and all of them reel at once, with the whole map in view | A roll that gets louder and faster for half a second, and a bright, sharp burst |

@@ -34,9 +34,9 @@ home();
 // input
 addEventListener('pointerdown', sound.wake, { capture: true });
 addEventListener('keydown', sound.wake, { capture: true });
-canvas.onpointermove = e => { canvas.style.cursor = fight.hover(stage.pick(e).hex) ? 'pointer' : ''; };
-canvas.onpointerleave = () => fight.hover(-1);
-canvas.onclick = e => fight.choose(stage.pick(e).hex);
+canvas.onpointermove = e => { stage.ask(e); canvas.style.cursor = fight.hover(stage.pick(e).hex) ? 'pointer' : ''; };
+canvas.onpointerleave = () => { stage.ask(null); fight.hover(-1); };
+canvas.onclick = e => { stage.tap(e); fight.choose(stage.pick(e).hex); };
 canvas.onkeydown = e => { if (fight.steer(e.key)) e.preventDefault(); };
 addEventListener('keydown', e => {
   if (e.target.matches?.('input') || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -57,4 +57,4 @@ requestAnimationFrame(function frame(now) {
 });
 
 // for poking around in the browser console
-globalThis.game = { frames: 0, world, fight, settings, sound, clock, demos, speak, language };
+globalThis.game = { frames: 0, world, stage, fight, settings, sound, clock, demos, speak, language };

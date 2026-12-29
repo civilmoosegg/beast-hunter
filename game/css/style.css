@@ -14,6 +14,7 @@ button:disabled{cursor:default}
 .spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .icon{width:22px;height:22px;flex:none;display:block}
 .demo{display:block;background:#dd9b20;transition:opacity .18s}.demo.out{opacity:.15}
+.sign{flex:none;height:26px;min-width:26px;padding:0 5px;border-radius:13px;background:#fffaf0;color:var(--ink);box-shadow:0 2px 6px #2a150b80;display:inline-flex;align-items:center;justify-content:center;gap:2px;font:800 14px/1 Archivo,system-ui,sans-serif}.sign .icon{width:16px;height:16px;margin:0 -1px}
 .slots{display:inline-flex;gap:5px}.slots u{width:11px;height:11px;border-radius:50%;background:currentColor}.slots u.out{background:none;box-shadow:inset 0 0 0 2.5px currentColor;opacity:.6}
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block;outline-offset:-4px;touch-action:manipulation}
 #corner{position:fixed;z-index:5;top:10px;right:12px;display:flex;gap:6px}
@@ -70,7 +71,7 @@ button:disabled{cursor:default}
 #recaplist s{text-decoration:none;font-weight:800;height:32px;display:grid;place-items:center}#recaplist s.wild{color:#a92409;font-size:17px}#recaplist s img{height:34px;display:block}#recaplist li>b{display:flex;flex-wrap:wrap;gap:0 5px;align-items:center;justify-content:end;font-weight:800}#recaplist b span{display:flex;gap:4px;align-items:center;white-space:nowrap}#recaplist .broke{color:#fff;background:var(--hot);border-radius:6px;padding:0 6px;justify-self:end}#recaplist .theirs{color:var(--ink);background:#3fbf5a}#recaplist .icon{width:15px;height:15px}
 #squad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 #squad button{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:6px;padding:1px 14px 1px 4px;opacity:.86}
-#squad canvas{width:70px;height:50px}
+#squad canvas{width:70px;height:50px;grid-area:1/1}#squad .sign{grid-area:1/1;place-self:end;margin:0 -4px 3px 0}
 /* the rounds it can play in a row, and the moon: then it rests */
 #squad em{display:flex;gap:4px;align-items:center}#squad em .icon{width:16px;height:16px;opacity:.38}#squad em.last .icon{opacity:1}#squad em.rests .icon{opacity:1;width:24px;height:24px;margin-block:-4px;color:#fff;background:var(--ink);border-radius:50%;padding:4px}#squad em u.spent{animation:spent .9s .35s both}
 #squad em u{width:12px;height:12px;border-radius:50%;background:currentColor}#squad em u.out{background:none;box-shadow:inset 0 0 0 2px #2a150b59}
@@ -89,7 +90,7 @@ button:disabled{cursor:default}
 #tools button::after{content:"";position:absolute;inset:0;background:linear-gradient(#74f1ff00 42%,#74f1ff3d 50%,#74f1ff00 58%);animation:sweep 2.6s linear infinite}@keyframes sweep{from{transform:translateY(-70%)}to{transform:translateY(70%)}}
 #tools button:hover:not(:disabled){transform:translateY(-3px)}#tools button[aria-pressed=true]{background:var(--glow);color:var(--deep);box-shadow:inset 0 0 0 3px #fff,var(--dusk),0 0 26px 6px #74f1ff9e}#tools button[aria-pressed=true] b{color:var(--deep)}#tools button[aria-pressed=true] .icon{filter:none}
 #tools button:disabled{opacity:.5;filter:saturate(.35)}#tools button:disabled::after{display:none}
-#guess .sure{background:var(--deep);color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow);border-radius:23px}#guess .sure canvas{filter:drop-shadow(0 0 3px #74f1ff)}
+#guess .sure{background:var(--deep);color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow);border-radius:23px}#guess .sure canvas{filter:drop-shadow(0 0 3px #74f1ff)}#guess .sign{margin:0 5px 0 -14px;align-self:end;translate:0 -4px;background:#a31f08;color:#fff}#guess .sure .sign{background:var(--deep);color:var(--glow);box-shadow:0 0 0 2px var(--glow)}
 /* what could it be: a picture of each kind, lit from inside, with a sign of what it does */
 #bet{position:absolute;left:0;top:0;z-index:3;display:flex;gap:20px;pointer-events:auto;padding:8px;--bad:#ff5fa8}
 #bet button{position:relative;width:72px;height:72px;min-height:0;padding:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#b9f3fb 75%);box-shadow:0 0 0 4px var(--glow),0 6px 12px 3px #22124f80,0 0 22px 8px #74f1ff80;display:grid;place-items:center;animation:pop .26s backwards ease-out;transition:transform .14s,opacity .2s,filter .2s}#bet button:nth-child(2){animation-delay:.05s}#bet button:nth-child(3){animation-delay:.1s}
@@ -116,15 +117,15 @@ button:disabled{cursor:default}
 #against{grid-area:against;display:grid;gap:12px}#herds{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #herds button{padding:3px 8px 8px;display:grid;justify-items:center;border-radius:14px;border:4px solid var(--cream);line-height:1.2}#herds span{display:flex;justify-content:center}#herds canvas{width:70px;height:54px;margin:0 -5px}#herds b{font-weight:800}
 #herds button:last-child canvas{filter:brightness(.28)}
-#herds button:not([aria-pressed=true]),#levels button:not([aria-pressed=true]){opacity:.72}#herds button[aria-pressed=true],#levels button[aria-pressed=true]{background:#fff;border-color:#fff;box-shadow:var(--drop)}
+#herds button:not([aria-pressed=true]),#levels button:not([aria-pressed=true]){opacity:.86}#herds button[aria-pressed=true],#levels button[aria-pressed=true]{background:#fff;border-color:#fff;box-shadow:var(--drop)}
 #levels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#levels button{min-height:46px;padding:2px 6px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:14px;border:4px solid var(--cream)}#levels b{font-weight:800}#levels i{display:flex;color:#c81f12}#levels .icon{width:17px;height:17px;margin:0 -2px}
 #demo{grid-area:demo;width:100%;height:100%;min-height:210px;border-radius:14px;box-shadow:var(--drop)}
 /* a row for each species */
 #roster{grid-area:roster;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 #roster button{position:relative;background:var(--cream);padding:2px 2px 7px;display:grid;justify-items:center;align-content:center;border:4px solid var(--cream);border-radius:14px;line-height:1.2}
 #roster canvas{width:100%;max-width:112px;height:80px}#roster b{font-weight:800;font-size:15px}
-#roster .icon{position:absolute;right:4px;top:4px;padding:3px;border-radius:50%;background:var(--hot);color:#fff;opacity:0}
-#roster button[aria-pressed=true]{background:#fff;border-color:var(--hot)}#roster button[aria-pressed=true] .icon{opacity:1}
+#roster>button>.icon{position:absolute;right:4px;top:4px;padding:3px;border-radius:50%;background:var(--hot);color:#fff;opacity:0}#roster .sign{position:absolute;left:6px;top:6px;height:30px;min-width:30px;border-radius:15px}#roster .sign .icon{width:20px;height:20px}
+#roster button[aria-pressed=true]{background:#fff;border-color:var(--hot)}#roster button[aria-pressed=true]>.icon{opacity:1}
 #roster button{transition:transform .14s,box-shadow .14s}#roster .now{box-shadow:var(--drop);transform:translateY(-3px)}
 #ready{grid-area:ready}#start{width:100%;font:400 23px/1 var(--head);display:flex;align-items:center;justify-content:center;gap:14px;min-height:58px}#start .slots u{width:13px;height:13px}
 
@@ -132,9 +133,9 @@ button:disabled{cursor:default}
 @media(max-width:1180px){#top{padding-top:62px;padding-inline:14px}#corner{left:14px;right:14px;justify-content:flex-end}#hint{top:150px}}
 @media(max-width:760px){
 #controls{grid-template-columns:1fr;padding-inline:10px;gap:7px}#squad{grid-template-columns:repeat(3,1fr);gap:6px}#go{min-height:54px;display:flex;align-items:center;justify-content:center;gap:14px}
-#squad button{grid-template-columns:1fr;justify-items:center;gap:1px;padding:2px 2px 7px}#squad canvas{width:74px;height:50px}#squad b{font-size:14px}#squad em{min-height:16px}#squad em.rests .icon{width:20px;height:20px;margin-block:-2px;padding:3px}
+#squad button{grid-template-columns:1fr;justify-items:center;gap:1px;padding:2px 2px 7px}#squad .sign{place-self:start end;margin:3px 2px 0 0;height:24px;min-width:24px;padding:0 4px}#squad canvas{width:74px;height:50px}#squad b{font-size:14px}#squad em{min-height:16px}#squad em.rests .icon{width:20px;height:20px;margin-block:-2px;padding:3px}
 #top{gap:6px;padding-inline:8px}.side{padding:6px 9px 8px;column-gap:6px}.side .num{font-size:20px}#round{min-width:58px;padding-inline:8px}.side .pips{gap:3px}.side .pips i{width:10px;height:10px}#cry{--out:0px;padding:13px 16px 15px;gap:10px}#cry b{font-size:31px}#cry .pips i{width:22px;height:22px}
-#extra{gap:6px}#guess canvas{width:52px;height:38px}#guess button{padding-left:10px}#guess .open::after{right:23px}#guess:has(:nth-child(4)){gap:5px}#guess:has(:nth-child(4)) button{padding:0 3px 0 7px;gap:0}#guess:has(:nth-child(4)) canvas{width:46px}#guess:has(:nth-child(4)) .open::after{right:19px}
+#extra{gap:6px}#guess canvas{width:52px;height:38px}#guess button{padding-left:10px}#guess .open::after{right:23px}#guess:has(>:nth-child(4)){gap:5px}#guess:has(>:nth-child(4)) button{padding:0 3px 0 7px;gap:0}#guess:has(>:nth-child(4)) canvas{width:46px}#guess:has(>:nth-child(4)) .open::after{right:19px}
 #tools{gap:7px}#tools button{flex-direction:column;gap:3px;min-height:80px;padding:4px 2px;border-radius:26px;font-size:13px}#tools .icon{width:32px;height:32px}
 #hint{left:0;right:0;margin-inline:auto;top:120px;width:206px;height:92px}
 #alien{left:10px;right:auto;top:-57px;width:92px;height:75px}#setup{padding:60px 10px 10px}.sheet{padding:14px 12px;gap:10px;grid-template-columns:1fr;grid-template-areas:"title" "against" "demo" "roster" "ready";grid-template-rows:none}.sheet h1{font-size:25px}:lang(es) .sheet h1{font-size:21px;gap:10px}      /* a longer title, still in one line */
@@ -143,7 +144,7 @@ button:disabled{cursor:default}
 /* a short phone: everything still fits without scrolling */
 @media(max-width:760px) and (max-height:740px){:lang(es) .sheet h1{font-size:19px}.sheet{padding:10px 12px;gap:8px}#setup{padding-top:58px}#herds canvas{width:50px;height:32px}#herds button{padding-block:0 3px}#levels button{min-height:42px}#demo{height:92px}#roster canvas{height:44px}#roster button{padding-bottom:3px}#start{min-height:48px}
 /* and the map gets the room, because that is what has to be tapped */
-#controls{gap:5px;padding-bottom:8px}#squad{gap:5px}#squad button{padding:0 2px 4px;min-height:0;gap:0}#squad canvas{width:56px;height:34px}#squad b{font-size:13px}#squad em{min-height:13px}#squad em u{width:10px;height:10px}#squad em .icon{width:14px;height:14px}#go{min-height:46px}#guess button{min-height:42px}#guess:has(:nth-child(4)) canvas{width:38px;height:30px}#guess:has(:nth-child(4)) .open::after{right:15px}#recap summary{height:42px}#tools button{min-height:70px}}
+#controls{gap:5px;padding-bottom:8px}#squad{gap:5px}#squad button{padding:0 2px 4px;min-height:0;gap:0}#squad canvas{width:56px;height:34px}#squad b{font-size:13px}#squad em{min-height:13px}#squad em u{width:10px;height:10px}#squad em .icon{width:14px;height:14px}#go{min-height:46px}#guess button{min-height:42px}#guess:has(>:nth-child(4)) canvas{width:38px;height:30px}#guess:has(>:nth-child(4)) .open::after{right:15px}#recap summary{height:42px}#tools button{min-height:70px}}
 /* a phone held sideways: one row on top, one row below */
 @media(max-height:500px) and (min-width:640px){
 #top{padding:6px 162px 0 10px;gap:6px;grid-template-columns:1fr auto 1fr}#corner{top:6px;right:8px;left:auto;gap:4px}
@@ -152,7 +153,7 @@ button:disabled{cursor:default}
 #options{top:56px;right:8px;width:460px;padding:12px 16px;gap:8px 16px;grid-template-columns:auto 1fr;align-items:center}#options>label:not(.check),#options label+h3{grid-column:1/-1}
 #controls{max-width:none;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;padding:0 8px 6px;align-items:end}
 #extra{grid-column:auto;align-items:end;gap:4px}#guess{gap:4px}#guess button{min-height:44px;flex-direction:column;justify-content:center;gap:0;padding:2px 3px 0}#guess b{font-size:13px;line-height:1}#guess canvas{width:42px;height:28px}#guess .open::after{right:50%;translate:50% 0;bottom:5px;font-size:17px}#recap summary{width:44px;height:44px}#recaplist{right:auto;left:0;max-height:60vh}
-#squad{gap:4px;grid-template-columns:repeat(6,1fr)}#squad button{grid-template-columns:1fr;justify-items:center;gap:0;padding:1px 1px 5px}#squad canvas{width:52px;height:36px}#squad b{font-size:12px}#squad em{min-height:9px}#squad em{gap:3px}#squad em u{width:9px;height:9px}#squad em .icon{width:13px;height:13px;margin-block:-3px}#squad em.rests .icon{width:18px;height:18px;margin-block:-5px;padding:3px}#squad mark{font-size:11px;padding:0 3px;margin-left:2px}#squad mark .icon{width:10px;height:10px}
+#squad{gap:4px;grid-template-columns:repeat(6,1fr)}#squad .sign{place-self:start end;margin:1px 1px 0 0;height:20px;min-width:20px;padding:0 3px}#squad .sign .icon{width:14px;height:14px}#guess .sign{height:21px;min-width:21px;padding:0 4px;font-size:12px}#guess .sign .icon{width:13px;height:13px}#roster .sign{left:4px;top:4px;height:23px;min-width:23px;padding:0 3px}#roster .sign .icon{width:16px;height:16px}#squad button{grid-template-columns:1fr;justify-items:center;gap:0;padding:1px 1px 5px}#squad canvas{width:52px;height:36px}#squad b{font-size:12px}#squad em{min-height:9px}#squad em{gap:3px}#squad em u{width:9px;height:9px}#squad em .icon{width:13px;height:13px;margin-block:-3px}#squad em.rests .icon{width:18px;height:18px;margin-block:-5px;padding:3px}#squad mark{font-size:11px;padding:0 3px;margin-left:2px}#squad mark .icon{width:10px;height:10px}
 #go{font-size:19px;padding:0 14px;min-width:104px}#tools{gap:7px}#tools button{min-height:58px;gap:7px;padding:0 8px;font-size:14px}#tools .icon{width:26px;height:26px}#guess .stride{font-size:11px;padding:1px 3px;margin:0}
 #alien{right:-103px;top:64px;width:96px;height:78px}#setup{padding:8px 110px 8px 8px}.sheet{max-width:none;padding:8px 12px 10px;gap:6px 12px}.sheet h1{font-size:19px}.sheet h1 .pips i{width:13px;height:13px}
 #herds canvas{width:50px;height:38px}#herds button{padding:0 4px 4px;font-size:14px}#demo{min-height:120px}#roster{gap:5px}#roster canvas{height:52px}#roster b{font-size:13px}#roster button{padding:0 2px 4px;border-width:3px}#start{min-height:46px;font-size:19px}}

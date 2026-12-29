@@ -250,3 +250,8 @@ Newest at the bottom.
 **52. Finding out is what you win.** Arrows around the whole herd showed something about beasts nobody knew yet, and finding out only changed a word.
 - The map shows where a wild beast can charge only once you are certain that it does. A name you guessed changes nothing on the map.
 - Once it is certain, it changes into its own coat, out of the flash of the ship's light. It keeps it for the rest of the fight, and has it in the tray too.
+
+**53. Symbols instead of names on the map.** Names were long, hard to read over the ground, and said the same with more.
+- Nine symbols, for what each beast does: arrows, waves, a burst, folded wings, a bone, a thrown stone, a gust, a flag and a tongue out.
+- They are at the feet of each beast, light for yours and red for the herd. Where you choose the squad and on the cards they sit next to the name, so they are learned there.
+- Pointing at a beast or tapping it opens its whole name for a moment.

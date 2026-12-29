@@ -38,7 +38,7 @@ for (const body of [true, false]) test(`what you see is what the rules decided (
         took += await run(world, clock, playback(world, hud, events.slice(first.length), from[1]));
       }
       times.push(took);
-      for (const { shows } of events) if (shows) { lessons++; const a = world.get(shows.key); assert.ok(a.sure && a.label === text.SHORT[shows.kind], 'a lesson nobody saw'); }
+      for (const { shows } of events) if (shows) { lessons++; const a = world.get(shows.key); assert.ok(a.sure && a.sign === shows.kind && a.name === text.SHORT[shows.kind], 'a lesson nobody saw'); }
       for (const w of s.wild) if (herd.includes(w.key)) { const { look, rig } = world.get(w.key); assert.equal(look, s.known[w.key] && rig.looks[w.kind] || rig.looks.wild, 'its coat says more, or less, than what is certain'); }
       s.solids.forEach((p, i) => { const x = world.props.all[i], at = world.spot(p); assert.ok(x.hex === p && x.x === at.x && x.y === at.y && x.z === 0, `the ${x.kind} is somewhere else`); });
       assert.ok(!world.visitor.waits, 'the ship was left waiting');

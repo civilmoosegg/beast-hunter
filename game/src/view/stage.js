@@ -2,11 +2,10 @@
 import { TAU, mix } from '../core/math.js';
 import { readable } from './layout.js';
 import { createOutlook } from './outlook.js';
-import { plate, turn, stride, sparks, reticle, frame } from './badges.js';
-import { DEEP, GLOW } from './visitor.js';
+import { plate, turn, stride, sparks, reticle, frame, emblem } from './badges.js';
 import { boost, TUNE } from '../rules/index.js';
 import { paintGround, clearing, dice, drawProp, flat, SKY, SOIL } from './scenery.js';
-import { patch, shade, INK, NIGHT } from './soft.js';
+import { patch, shade } from './soft.js';
 import { createLanes } from './lanes.js';
 
 // ground: true for the whole landscape, 'clearing' for only where they fight, false for nothing
@@ -68,21 +67,20 @@ export function createStage(canvas, world, { ground = true } = {}) {
     ctx.beginPath(); ctx.ellipse(f.x, f.y, 45, 19, 0, 0, TAU); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.stroke();
     ctx.restore();
   }
+  // What each one is, at its feet: only its symbol, and its whole name for the one the player asks about.
+  const told = new Map(); let over = null, tapped = null, until = 0, last = 0, step = 1;
+  const asked = a => a.key === board.selected || (a === over && !world.ghosts.has('try')) || (a === tapped && performance.now() < until) || (board.cursor >= 0 && a.hex === board.cursor);
+  // whoever is drawn at a point of the ground, the closest one to the front
+  const whose = p => [...world.actors.values(), ...world.ghosts.values()].filter(a => { const f = a.foot(); return a.sign && Math.abs(p.x - f.x) < 48 && p.y < f.y + 36 && p.y > f.y - a.z - a.rig.tall; }).sort((a, b) => b.y - a.y)[0] ?? null;
   function label(a) {
-    if (a.sink > 0.5) return;
-    const f = a.foot(), text = world.settings.get('words') && a.label, big = readable(world.camera.scale, 17, 12), size = 17 * big, x = f.x - a.ox, y = f.y - a.oy + 21;
-    let end = null, start = x;
-    if (text) {
-      ctx.font = `800 ${size}px Archivo, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-      ctx.save(); shade(ctx, { ink: a.sure ? NIGHT : INK }); ctx.globalAlpha = Math.min(1, a.alpha * 1.8); ctx.fillStyle = a.sure ? GLOW : '#fff'; ctx.fillText(text, x, y); ctx.restore();
-      end = x + ctx.measureText(text).width / 2; start = 2 * x - end;
-    }
-    if (a.span) { const k = 0.62 * big; ctx.save(); ctx.translate(end === null ? x : start - 31 * k - 6, y); ctx.scale(k, k); stride(ctx, a.span); ctx.restore(); }
+    if (a.sink > 0.5 || !a.sign) return;
+    const f = a.foot(), big = readable(world.camera.scale, 16, 9.5), x = f.x - a.ox, y = f.y - a.oy + 6 + 16 * big, words = world.settings.get('words') && a.name, k = mix(told.get(a) ?? 0, words && asked(a) ? 1 : 0, step), sign = { sign: a.sign, wild: a.side === 1, sure: a.sure };
+    if (k > 0.02) told.set(a, k); else told.delete(a);
+    ctx.save(); ctx.translate(x, y); ctx.scale(big, big); ctx.globalAlpha = Math.min(1, a.alpha * 1.8);
+    const half = big / 2 * emblem(ctx, k > 0.02 ? { ...sign, text: a.name, open: k } : { ...sign, text: a.guess ? '?' : '' }); ctx.restore();
+    if (a.span) { const s = 0.62 * big; ctx.save(); ctx.translate(x - half - 31 * s - 5, y); ctx.scale(s, s); stride(ctx, a.span); ctx.restore(); }
     // how much harder it hits next. Only yours: on a wild one it would say who it is
-    if (a.side === 0 && a.worked) {
-      const k = 0.6 * big * (a.spends ? 1.5 : 1);
-      ctx.save(); ctx.translate(end === null ? x : end + 30 * k + 10, y); ctx.scale(k, k); plate(ctx, '+' + boost(a.kind, a.worked)); ctx.restore();
-    }
+    if (a.side === 0 && a.worked) { const s = 0.6 * big * (a.spends ? 1.5 : 1); ctx.save(); ctx.translate(x + half + 30 * s + 8, y); ctx.scale(s, s); plate(ctx, '+' + boost(a.kind, a.worked)); ctx.restore(); }
   }
   // the order they act in, on the first beat and when the round stops
   function number(a) {
@@ -91,6 +89,7 @@ export function createStage(canvas, world, { ground = true } = {}) {
     ctx.save(); ctx.translate(f.x, f.y - a.z - a.rig.tall - 8 - 20 * k); ctx.scale(k, k); turn(ctx, a.turn, a.side === 1); ctx.restore();
   }
 
+  const at = e => { const r = canvas.getBoundingClientRect(); return world.camera.toWorld(e.clientX - r.left, e.clientY - r.top); };
   return {
     board, fit,
     draw() {
@@ -120,14 +119,19 @@ export function createStage(canvas, world, { ground = true } = {}) {
       actors.forEach(number);
       world.fx.draw(ctx, 'sign', readable(world.camera.scale, 20, 13), { left: world.camera.toWorld(0, 0).x, right: world.camera.toWorld(w, 0).x });
       actors.forEach(a => { if (a.tazed) { const f = a.foot(); ctx.save(); ctx.translate(f.x, f.y - a.z); sparks(ctx, performance.now(), a.rig.tall); ctx.restore(); } });
-      const now = performance.now(), aimed = x => sought(x) && (board.held === null ? board.aims?.includes(x.hex) : x.hex === board.held), over = hex => hex === board.hover || hex === board.cursor || hex === board.held;
-      const around = (x, y, hex, tall, wide) => { ctx.save(); ctx.translate(x, y); frame(ctx, now, tall, over(hex), wide); ctx.restore(); };
+      for (const a of told.keys()) if (world.actors.get(a.key) !== a && world.ghosts.get(a.key) !== a) told.delete(a);
+      const now = performance.now(); step = 1 - Math.exp((last - now) / 60); last = now;
+      const aimed = x => sought(x) && (board.held === null ? board.aims?.includes(x.hex) : x.hex === board.held), on = hex => hex === board.hover || hex === board.cursor || hex === board.held;
+      const around = (x, y, hex, tall, wide) => { ctx.save(); ctx.translate(x, y); frame(ctx, now, tall, on(hex), wide); ctx.restore(); };
       actors.forEach(a => { if (aimed(a)) { const f = a.foot(); around(f.x, f.y - (a.z > 20 ? a.z : 0), a.hex, a.rig.tall); } });
       world.props.all.forEach(p => { if (aimed(p)) around(p.x, p.y + 20, p.hex, p.kind === 'tree' ? 136 : 92, 68); });
       world.visitor.draw(ctx);
       world.dials.draw(ctx);
     },
     // which hex is under a point of the page
-    pick(e) { const r = canvas.getBoundingClientRect(), p = world.camera.toWorld(e.clientX - r.left, e.clientY - r.top); return { hex: world.layout.hexAt(p.x, p.y), ...p }; },
+    pick(e) { const p = at(e); return { hex: world.layout.hexAt(p.x, p.y), ...p }; },
+    // the beast at a point of the page says its name: while the pointer is on it, or for a moment if it was tapped
+    ask(e) { over = e && whose(at(e)); },
+    tap(e) { tapped = whose(at(e)); until = performance.now() + 1800; },
   };
 }

@@ -20,8 +20,8 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
 
   function label() {
     const { wild, names, known } = now(), end = st.fight.over && !busy;
-    for (const w of wild) { const a = world.get(w.key), as = names[w.key]; a.sure = !!known[w.key] && !end; a.dress(known[w.key] || end); a.label = end ? text.SHORT[w.kind] : known[w.key] ? text.SHORT[as] : as ? text.GUESS(as) : letter(w.key); }
-    world.side(0).forEach(a => { a.label = text.SHORT[a.kind]; });
+    for (const w of wild) { const a = world.get(w.key), as = names[w.key], certain = known[w.key] || end; if (certain) a.reveal(text.SHORT[w.kind]); else Object.assign(a, { sign: as ?? letter(w.key), guess: !!as, name: as ? text.GUESS(as) : text.UI.which }); a.sure = certain && !end; }
+    world.side(0).forEach(a => { a.sign = a.kind; a.name = text.SHORT[a.kind]; });
   }
   const any = l => l[Math.floor(Math.random() * l.length)];
   const bars = s => { hud.round(s.round); hud.bravery(s.pool, s.breaks); hud.might(might(s), learned(s)); };
@@ -48,7 +48,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   const after = (o, hex) => [...st.mine.filter(m => m.id !== o.id && m.id !== o.instead), { id: o.id, pos: hex }];
   function put(o, hex) {
     if (o.instead) world.remove(o.instead);
-    if (!placed(o.id)) world.add({ key: o.id, kind: kindOf(o.id), side: 0, hex, label: text.SHORT[kindOf(o.id)] }).worked = st.fight.worked[o.id] || 0, world.get(o.id).span = st.fight.span[o.id] || 0;
+    if (!placed(o.id)) Object.assign(world.add({ key: o.id, kind: kindOf(o.id), side: 0, hex }), { sign: kindOf(o.id), name: text.SHORT[kindOf(o.id)], worked: st.fight.worked[o.id] || 0, span: st.fight.span[o.id] || 0 });
     st.mine = after(o, hex); st.selected = o.id;
     const a = world.get(o.id);
     world.put(a, hex); world.perform(a, 'arrive', { wait: false });
@@ -150,7 +150,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     const busyAt = p => trying && p === hex || st.mine.some(m => m.pos === p);
     st?.squad.forEach(k => {
       const g = on && !placed(k) && st.before.find(b => b.id === k), tired = g && resting(st.fight, k);
-      world.ghost(k, g && !busyAt(g.pos) && { kind: kindOf(k), hex: g.pos, alpha: tired || !canPlace(st.fight, g.pos) ? 0.22 : 0.42, label: tired ? text.LEFT(0) : text.SHORT[kindOf(k)] });     // fainter when it can't go back
+      world.ghost(k, g && !busyAt(g.pos) && { kind: kindOf(k), hex: g.pos, alpha: tired || !canPlace(st.fight, g.pos) ? 0.22 : 0.42, sign: tired ? 'rest' : kindOf(k), name: tired ? text.LEFT(0) : text.SHORT[kindOf(k)] });     // fainter when it can't go back
     });
     world.ghost('try', trying && placed(o.id)?.pos !== hex && { kind: kindOf(o.id), hex, alpha: 0.7 });
   }

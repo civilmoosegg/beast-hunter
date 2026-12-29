@@ -1,12 +1,12 @@
 // Small signs drawn over the beasts. Bravery is always the round dial of dials.js, so nothing here may look like it:
 // hitting harder is a red plate with claw marks, and the order they act in is a light disc.
 import { TAU } from '../core/math.js';
-import { CLAWS } from '../core/shapes.js';
+import { CLAWS, SIGNS } from '../core/shapes.js';
 import { DEEP, GLOW, VIOLET } from './visitor.js';
 import { shade, bare, NIGHT } from './soft.js';
 
 const INK = '#2a150b', PAPER = '#fffaf0', FURY = '#c81f12', WILD = '#a31f08';
-let claws;
+let claws; const drawn = new Map();
 
 // It hits harder. text: how much, or nothing if the player may not know. It is drawn around 0, 0, and returns how wide it is.
 export function plate(ctx, text = '') {
@@ -19,6 +19,24 @@ export function plate(ctx, text = '') {
   ctx.fillStyle = '#fff';
   ctx.save(); ctx.translate(-w / 2 + 8, -14); ctx.scale(1.16, 1.16); ctx.fill(claws); ctx.restore();
   if (text) ctx.fillText(text, -w / 2 + 38, 1.5);
+  return w;
+}
+
+// What a beast wears at its feet: its symbol on a disc, or a letter for a wild one nobody has named. It grows into a pill for `text`.
+// open: how much of that shows, 0 to 1. It is drawn around 0, 0, and returns how wide it is.
+export function emblem(ctx, { sign, wild = false, sure = false, text = '', open = 1 }) {
+  const R = 16, ink = sure ? GLOW : wild ? '#fff' : INK, d = SIGNS[sign];
+  ctx.font = '800 18px Archivo, system-ui, sans-serif';
+  const w = 2 * R + (text ? (ctx.measureText(text).width + 9) * open : 0), x = R - w / 2;
+  ctx.beginPath(); ctx.roundRect(-w / 2, -R, w, 2 * R, R); shade(ctx, sure ? { ink: NIGHT } : {}); ctx.fillStyle = sure ? DEEP : wild ? WILD : PAPER; ctx.fill(); bare(ctx);
+  if (sure) { ctx.lineWidth = 2.5; ctx.strokeStyle = GLOW; ctx.stroke(); }
+  ctx.fillStyle = ctx.strokeStyle = ink; ctx.textBaseline = 'middle';
+  if (d) {
+    if (!drawn.has(sign)) drawn.set(sign, { line: d.line && new Path2D(d.line), solid: d.solid && new Path2D(d.solid) });
+    const { line, solid } = drawn.get(sign);
+    ctx.save(); ctx.translate(x, 0); ctx.scale(0.86, 0.86); ctx.translate(-12, -12); ctx.lineWidth = 2.8; ctx.lineCap = ctx.lineJoin = 'round'; if (line) ctx.stroke(line); if (solid) ctx.fill(solid); ctx.restore();
+  } else { ctx.textAlign = 'center'; ctx.fillText(sign, x, 1); }
+  if (text && open > 0.05) { ctx.save(); ctx.beginPath(); ctx.rect(x + R - 5, -R, w - 2 * R + 1, 2 * R); ctx.clip(); ctx.globalAlpha *= open; ctx.textAlign = 'left'; ctx.fillText(text, x + R - 3, 1); ctx.restore(); }
   return w;
 }
 
