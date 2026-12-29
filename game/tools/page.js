@@ -1,0 +1,102 @@
+// For checking the game in a browser, from its console or from an agent driving it:
+//   const t = await import('/tools/page.js')
+//   await t.look()            every screen: how much there is to read, and what doesn't fit
+//   await t.fights(3)         whole fights with random choices, and any error
+//   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
+// It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
+const { world, fight, clock } = globalThis.game, $ = id => document.getElementById(id);
+const count = s => (s.match(/[\p{L}\p{N}+−]+/gu) || []).length;
+
+export const errors = [];
+addEventListener('error', e => errors.push(e.message));
+addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+const warn = console.warn; console.warn = (...a) => { errors.push(a.join(' ')); warn(...a); };
+
+const hop = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+export async function run(ms) { for (let t = 0; t < ms; t += 20) { world.update(clock.tick(20), 20); await hop(); } }
+export const hex = (c, r) => r * world.map.cols + c;
+
+// places: [id, column, row]
+export async function start(herd, squad = ['r', 'd', 'p2', 'w', 't', 's'], places = []) {
+  fight.leave(); $('setup').hidden = true; $('quit').hidden = false;
+  fight.start({ herd, squad });
+  for (const [id, c, r] of places) { fight.pick(id); fight.choose(hex(c, r)); }
+  await run(700);
+}
+export function placeAnywhere() {
+  for (let n = 0; fight.state.mine.length < 3 && n < 900; n++) {
+    const id = [...document.querySelectorAll('#squad button')].filter(b => !b.disabled).map(b => b.dataset.id).find(x => !fight.state.mine.some(m => m.id === x));
+    if (fight.state.selected !== id) fight.pick(id);
+    fight.choose(Math.floor(Math.random() * world.map.cells));
+  }
+}
+export async function round() {
+  $('go').click();
+  for (let i = 0; i < 5000 && $('controls').hidden && $('end').hidden; i++) { world.update(clock.tick(20), 20); await hop(); }
+  await run(400);
+}
+export async function fights(n = 3) {
+  const out = [], ids = ['r', 'w', 'd', 'v', 's', 't', 'p1', 'p2', 'p3'];
+  for (let i = 0; i < n; i++) {
+    await start(null, [...ids].sort(() => Math.random() - 0.5).slice(0, 6));
+    while (!fight.state.fight.over) { placeAnywhere(); await round(); }
+    out.push(`${fight.state.fight.over} in ${fight.state.fight.round}`);
+  }
+  return { out, errors: [...errors] };
+}
+
+// --- how much there is to read ---
+const seen = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getClientRects().length > 0;
+// every piece of text on the page now, one for each innermost element
+export function words() {
+  const texts = [...document.body.querySelectorAll('*')].filter(e => !['SCRIPT', 'STYLE'].includes(e.tagName) && seen(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())).filter((e, _, all) => !all.some(p => p !== e && p.contains(e)))
+    .map(e => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  return { words: texts.reduce((n, t) => n + count(t), 0), sentences: texts.filter(t => count(t) > 5) };
+}
+// what is said while a round plays: over the beasts, and in the bar
+async function heard(play) {
+  const over = [], told = [], word = world.fx.word, box = $('msg'), watch = new MutationObserver(() => { if ($('controls').hidden && !box.hidden && box.textContent) told.push(box.textContent); });
+  world.fx.word = (x, y, text, o) => { over.push(text); return word.call(world.fx, x, y, text, o); };
+  watch.observe(box, { childList: true, characterData: true, subtree: true });
+  const from = clock.now; await play(); await hop();
+  watch.disconnect(); world.fx.word = word;
+  const sum = l => l.reduce((n, t) => n + count(t), 0);
+  return { seconds: Math.round((clock.now - from) / 1000), overBeasts: sum(over), inTheBar: sum(told), longest: told.sort((a, b) => count(b) - count(a))[0] };
+}
+
+// --- what doesn't fit ---
+export function fits() {
+  const out = [], box = e => e.getBoundingClientRect(), name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = innerWidth, H = innerHeight;
+  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#msg,#guess button,#recap summary,#squad button,#go,#end')].filter(seen);
+  for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
+  panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
+    if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || a.id === 'end' || b.id === 'end') return;      // tabs that hang from a bar, and the result on top of everything
+    const p = box(a), q = box(b); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) out.push(`${name(a)} covers ${name(b)}`);
+  }));
+  for (const e of [...document.querySelectorAll('button,summary,p,h1,h2,b,small,span,em')].filter(seen)) {
+    if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push(`"${e.innerText.slice(0, 24)}" is cut off`);
+    if (e.innerText?.trim() && parseFloat(getComputedStyle(e).fontSize) < 11) out.push(`"${e.innerText.slice(0, 24)}" is smaller than 11 px`);
+  }
+  if (Math.min(W, H) < 600) for (const e of [...document.querySelectorAll('button,summary')].filter(seen)) if (Math.min(box(e).height, box(e).width) < 40) out.push(`${name(e)} is a small target: ${Math.round(box(e).width)} by ${Math.round(box(e).height)}`);
+  if (!$('hud').hidden && $('end').hidden) {
+    const at = [...Array(world.map.cells).keys()].map(p => { const s = world.spot(p); return world.camera.toScreen(s.x, s.y); }), under = at.filter(p => p.x < 0 || p.x > W || p.y < 0 || p.y > H || panels.some(e => { const b = box(e); return p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom; })).length;
+    if (under) out.push(`${under} hexes are covered or off the screen`);
+    const wide = Math.abs(world.camera.toScreen(world.spot(1).x, 0).x - world.camera.toScreen(world.spot(0).x, 0).x);
+    if (wide < 32) out.push(`hexes are only ${Math.round(wide)} px wide, hard to tap`);
+  }
+  return [...new Set(out)];
+}
+
+// Goes through every screen at the current size.
+export async function look() {
+  const out = { size: `${innerWidth} by ${innerHeight}` }, note = k => { out[k] = { ...words(), fits: fits() }; };
+  fight.leave(); $('setup').hidden = false; $('quit').hidden = true; await run(100); note('choosing the squad');
+  await start(['restless', 'wary', 'dominant']); note('placing, nothing in hand');
+  fight.pick('d'); fight.choose(hex(3, 3)); await run(300); note('placing, a beast in hand');
+  fight.pick('p2'); fight.choose(hex(1, 2)); fight.pick('r'); fight.choose(hex(2, 4));
+  out['one round'] = await heard(round); note('placing, second round');
+  while (!fight.state.fight.over) { placeAnywhere(); await round(); }
+  note('the end');
+  fight.leave(); $('setup').hidden = false; $('quit').hidden = true;
+  return { ...out, errors: [...errors] };
+}

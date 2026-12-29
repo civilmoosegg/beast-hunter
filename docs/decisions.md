@@ -53,8 +53,10 @@ What is settled, on one page. Details live in the linked documents. Anything can
 
 - **The game runs in the browser for now,** because it gives the fastest feedback. ([The game](../game/README.md))
 - **It is made of replaceable modules:** rules, cues, body language, drawing and sound don't know each other's insides.
+- **Three skills hold what has to be true before delivering:** new beast, balance and screen check. They are in `.claude/skills/`. Whatever can be measured is a test or a tool, and the skill says how to read it.
 - **Rules decide, everything else performs.** The rules send events and nothing flows back.
 - **Flat, cut-out art.** It started as a placeholder and it stays. A more expensive style can be decided later.
+- **As few words as possible.** Too much text drives people away. Rules are found out by playing, and what a beast does is shown with a short animation in three steps, made with what the game already has.
 - **Phones count too.** It is a strategy game, so tapping should be enough. Screens have to work upright and sideways.
 - **The pace is right:** like a fast auto-battler where you choose the troops and the strategy, and nothing is random. A round takes about 25 seconds, and up to 10 seconds a beat would still be fine.
 - **Bravery is shown where it is won or lost,** on a dial over the beast, so nobody has to look away from the fight. The bars on top stay.

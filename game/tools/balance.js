@@ -1,0 +1,141 @@
+// Is the game fair, and is every beast worth bringing? One report, in about a minute.
+//   node game/tools/balance.js                     the game as it is
+//   node game/tools/balance.js --against HEAD      next to an older version, playing the same fights
+//   node game/tools/balance.js --fights 200        fewer fights for each herd, faster and rougher (800)
+//   TUNE='{"wild":2}' node game/tools/balance.js --against HEAD      tries numbers without editing them
+// The limits are in LIMITS. A line outside them is marked, and that means "look at it", not "it is wrong".
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { player, herdsOf, combos, pc } from './player.js';
+import { share, answer, isMainThread } from './pool.js';
+
+const LIMITS = {
+  regular: [0.6, 0.7],      // wins of a casual player, over both choices on the start screen
+  herd: [0.4, 0.85],        // wins against any single herd
+  beast: [0.55, 0.7],       // wins with a beast in the squad
+  random: [0, 0.1],         // wins without thinking: choices have to matter
+  late: [0, 0.1],           // fights that run out of rounds
+  herdLate: [0, 0.25],      // the same against any single herd
+  stuck: [0, 0.05],         // trios that take nothing from a herd
+  rounds: [4.5, 7],
+  seconds: [0, 30],         // half of the rounds are shorter than this
+  longest: [0, 50],
+};
+const HERE = fileURLToPath(new URL('..', import.meta.url));
+const load = (dir, f) => import(pathToFileURL(join(dir, 'src', f)));
+
+const JOBS = {
+  // whole fights against one herd
+  async fights({ dir, herd, n, seed, K }, rules) {
+    const { TUNE, ROSTER, newFight, playRound, resting } = rules, p = player(rules, seed, K), r = { n, won: 0, late: 0, rounds: 0, beasts: {} };
+    for (let i = 0; i < n; i++) {
+      const squad = p.draw(ROSTER.map(b => b.id), TUNE.bring), s = newFight(p.draw(herd, herd.length), squad);
+      while (!s.over) {
+        for (const id of squad) if (!resting(s, id)) (r.beasts[id] ??= [0, 0, 0, 0])[3]++;
+        const mine = p.choose(s); playRound(s, mine); r.rounds++;
+        for (const m of mine) r.beasts[m.id][2]++;
+      }
+      const won = +(s.over === 'won'); r.won += won; r.late += s.over === 'left';
+      for (const id of squad) { r.beasts[id][0] += won; r.beasts[id][1]++; }
+    }
+    return r;
+  },
+  // how much each trio takes from each herd in one round
+  async trios({ herds, seed, part, parts }, rules) {
+    const { TUNE, ROSTER, newFight, playRound } = rules, p = player(rules, seed), full = TUNE.start[1] + TUNE.reset[1] * TUNE.breaks[1], out = [];
+    for (const [i, trio] of combos(ROSTER.map(b => b.id), TUNE.field).entries()) if (i % parts === part) for (const herd of herds) {
+      let took = 0;
+      for (let k = 0; k < 20; k++) { const s = newFight(herd, trio); playRound(s, p.choose(s)); took += (full - p.life(s, 1)) / 20; }
+      out.push({ trio, herd, took });
+    }
+    return out;
+  },
+  // how long rounds last on screen
+  async seconds({ dir, herds, seed }, rules) {
+    const [{ Clock }, { createSettings }, { createWorld }, { playback }] = await Promise.all(['core/clock.js', 'core/settings.js', 'view/world.js', 'cues/index.js'].map(f => load(dir, f)));
+    const { TUNE, ROSTER, KINDS, kindOf, newFight, playRound } = rules, p = player(rules, seed), clock = new Clock(), times = [];
+    const world = createWorld({ clock, sound: { play() {}, hush() {} }, settings: createSettings(null) }), hud = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {} };
+    for (const herd of [...herds, ...herds]) {
+      const s = newFight(herd, p.draw(ROSTER.map(b => b.id), TUNE.bring));
+      while (!s.over) {
+        const mine = p.choose(s); world.clear();
+        mine.forEach(m => world.add({ key: m.id, kind: kindOf(m.id), side: 0, hex: m.pos })); s.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
+        const before = { pool: [...s.pool], breaks: [...s.breaks] }, events = playRound(s, mine); let over = false, t = 0;
+        playback(world, hud, events, before).then(() => { over = true; });
+        while (!over) { world.update(clock.tick(16), 16); t += 16; await new Promise(r => setImmediate(r)); }
+        times.push(t / 1000);
+      }
+    }
+    return times;
+  },
+};
+
+async function measure(dir, fights) {
+  const rules = await load(dir, 'rules/index.js'), herds = herdsOf(rules), lists = herds.map(h => h.herd), one = lists.find(h => new Set(h).size === h.length);
+  const jobs = [
+    ...herds.flatMap(({ herd }, h) => [0, 1, 2, 3].map(part => ({ type: 'fights', h, herd, n: Math.ceil(fights / 4), seed: 100 * h + part, K: 6 }))),
+    { type: 'fights', as: 'random', herd: one, n: fights, seed: 7001, K: 0 },
+    ...[0, 1].map(part => ({ type: 'fights', as: 'careful', herd: one, n: Math.ceil(fights / 8), seed: 7100 + part, K: 25 })),
+    ...[0, 1, 2, 3].map(part => ({ type: 'trios', herds: lists, seed: 7200 + part, part, parts: 4 })),
+    ...[0, 1, 2].map(part => ({ type: 'seconds', herds: lists.filter((_, i) => i % 3 === part), seed: 7300 + part })),
+  ].map(j => ({ ...j, dir, tune: dir === HERE ? process.env.TUNE : null }));
+  const add = (a, b) => { for (const k of ['n', 'won', 'late', 'rounds']) a[k] = (a[k] || 0) + b[k]; return a; };
+  return { jobs, read(out) {
+    const of = f => jobs.map((j, i) => [j, out[i]]).filter(([j]) => f(j)), byHerd = herds.map((h, i) => ({ ...h, ...of(j => j.h === i).reduce((a, [, r]) => add(a, r), {}) })), beasts = {};
+    for (const [j, r] of of(j => j.h !== undefined)) for (const [id, v] of Object.entries(r.beasts)) { const b = beasts[id] ??= [0, 0, 0, 0], w = herds[j.h].share; v.forEach((x, i) => { b[i] += x * w; }); }
+    // the start screen offers one of each, or a random herd
+    const single = byHerd.find(h => new Set(h.herd).size === h.herd.length), mean = f => (f(single) + byHerd.reduce((n, h) => n + h.share * f(h), 0)) / 2;
+    const extra = as => of(j => j.as === as).reduce((a, [, r]) => add(a, r), {}), trios = of(j => j.type === 'trios').flatMap(([, r]) => r), times = of(j => j.type === 'seconds').flatMap(([, r]) => r).sort((a, b) => a - b);
+    const random = extra('random'), careful = extra('careful'), took = {};
+    for (const t of trios) { const k = t.trio.map(rules.kindOf).join(' + '); (took[k] ??= []).push(t.took); }
+    const everywhere = Object.entries(took).filter(([, l]) => l.every(x => x <= 1)).map(([k]) => k), ranked = Object.entries(took).map(([k, l]) => [k, l.reduce((a, b) => a + b) / l.length]).sort((a, b) => b[1] - a[1]);
+    return {
+      lines: [
+        ['A regular fight is won', mean(h => h.won / h.n), LIMITS.regular, pc], ['  one of each', single.won / single.n, null, pc], ['  unknown herd', byHerd.reduce((n, h) => n + h.share * h.won / h.n, 0), null, pc],
+        ['  by random choices', random.won / random.n, LIMITS.random, pc], ['  by a careful player', careful.won / careful.n, null, pc],
+        ['Rounds in a fight', mean(h => h.rounds / h.n), LIMITS.rounds, x => x.toFixed(1)], ['Fights that run out of rounds', mean(h => h.late / h.n), LIMITS.late, pc],
+        ['Seconds in half of the rounds', times[times.length >> 1], LIMITS.seconds, x => x.toFixed(0) + ' s'], ['  in the longest', times.at(-1), LIMITS.longest, x => x.toFixed(0) + ' s'],
+        ['Trios that get nowhere', trios.filter(t => t.took <= 1).length / trios.length, LIMITS.stuck, x => (x * 100).toFixed(1) + '%'],
+        ['Won against'],
+        ...byHerd.map(h => ['  ' + h.herd.join(' '), h.won / h.n, LIMITS.herd, pc]),
+        ['Runs out of rounds against'],
+        ...byHerd.map(h => ['  ' + h.herd.join(' '), h.late / h.n, LIMITS.herdLate, pc]),
+        ['Won with it in the squad'],
+        ...rules.ROSTER.map(b => ['  ' + b.kind, beasts[b.id][0] / beasts[b.id][1], LIMITS.beast, pc]),
+        ['Placed when it could be'],
+        ...rules.ROSTER.map(b => ['  ' + b.kind, beasts[b.id][2] / beasts[b.id][3], null, pc]),
+      ],
+      notes: [`Trios that get nowhere, by herd: ${lists.map(h => `${h.join(' ')} ${pc(trios.filter(t => t.herd.join() === h.join() && t.took <= 1).length, trios.length / lists.length)}`).join(', ')}`, `Never get anywhere against any herd: ${everywhere.join(', ') || 'none'}`, `Take the most: ${ranked.slice(0, 3).map(([k, v]) => `${k} (${v.toFixed(0)})`).join(', ')}`, `Take the least: ${ranked.slice(-3).map(([k, v]) => `${k} (${v.toFixed(0)})`).join(', ')}`],
+    };
+  } };
+}
+
+if (!isMainThread) answer(async job => {
+  const rules = await load(job.dir, 'rules/index.js');
+  if (job.tune) Object.assign(rules.TUNE, JSON.parse(job.tune));
+  return JOBS[job.type](job, rules);
+});
+else {
+  const arg = k => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : null; }, fights = +(arg('fights') || 800), ref = arg('against'), start = Date.now();
+  let old = null;
+  if (ref) { old = mkdtempSync(join(tmpdir(), 'beast-')); execFileSync('tar', ['-xf', '-'], { cwd: old, input: execFileSync('git', ['archive', '--format=tar', `${ref}:game`], { cwd: join(HERE, '..'), maxBuffer: 1 << 28 }) }); }
+  try {
+    const now = await measure(HERE, fights), was = old && await measure(old, fights), out = await share(new URL(import.meta.url), [...now.jobs, ...(was?.jobs || [])]);
+    const a = now.read(out.slice(0, now.jobs.length)), b = was?.read(out.slice(now.jobs.length)), then = new Map(b?.lines.map(l => [l[0], l]));
+    // a name can come up under several headings
+    let head = ''; const keyed = lines => { let h = ''; return new Map(lines.map(l => { if (l.length === 1) h = l[0]; return [h + l[0], l]; })); }, before = b && keyed(b.lines);
+    console.log(`${''.padEnd(34)}${'now'.padStart(7)}${b ? ref.slice(0, 9).padStart(11) : ''}   limits`);
+    for (const l of a.lines) {
+      const [name, v, limit, show] = l;
+      if (l.length === 1) { head = name; console.log(name); continue; }
+      const off = limit && (v < limit[0] || v > limit[1]), w = before?.get(head + name)?.[1];
+      console.log(`${name.padEnd(34)}${show(v).padStart(7)}${b ? (w === undefined ? '-' : show(w)).padStart(11) : ''}${limit ? `   ${show(limit[0])} to ${show(limit[1])}${off ? '   <-- LOOK' : ''}` : ''}`);
+    }
+    a.notes.forEach(n => console.log(n));
+    // two versions play the same fights, so a difference is less noisy than each number on its own
+    console.log(`${fights} fights for each herd: a herd's or a beast's number can be off by about ${Math.round(200 * Math.sqrt(0.24 / fights))} points. ${((Date.now() - start) / 1000).toFixed(0)} s.`);
+  } finally { if (old) rmSync(old, { recursive: true, force: true }); }
+}

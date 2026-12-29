@@ -36,8 +36,10 @@ async function run(world, clock, promise) {
 for (const body of [true, false]) test(`what you see is what the rules decided (body language ${body ? 'on' : 'off'})`, async t => {
   // a cue that counts bravery differently from the rules warns about it
   t.mock.method(console, 'warn', m => assert.fail(m));
-  const rand = rng(body ? 3 : 4), { world, clock, heard } = setup(body), types = new Set(), times = [];
-  for (let i = 0; i < HERDS.length; i++) {
+  const rand = rng((body ? 3 : 4) + 10 * +(process.env.PART || '0')[0]), { world, clock, heard } = setup(body), types = new Set(), times = [];
+  // PART=1/3 plays only the second third of the herds, so tools/check.js can run them side by side
+  const [part, parts] = (process.env.PART || '0/1').split('/').map(Number);
+  for (let i = part; i < HERDS.length; i += parts) {
     const s = newFight(HERDS[i % HERDS.length], SQUADS[(i * 4) % SQUADS.length]);
     while (!s.over) {
       const mine = randomChoice(s, rand);

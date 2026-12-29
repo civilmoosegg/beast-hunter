@@ -92,3 +92,8 @@ Newest at the bottom.
 - Reach is now measured from the hex where the beast stands, not from where it was expected to walk.
 - For the nimble prairie dog that would have been useless, because nobody can be placed next to a wild beast. Its border is what it can bite by beat 2.
 - The territorial one's border counted burrows with something standing on them, where it can't come out. Fixed.
+
+**26. Skills for delivering.** With nine beasts, what has to be checked no longer fits in anybody's head.
+- Three skills: new beast, balance and screen check. They go by task and not by topic, because a new beast touches reach, balance and the screen at once.
+- What can be measured became tools: every test side by side, a balance report next to an older version, a portrait of each beast, and a count of the words on each screen.
+- The screen check starts from a decision: as few words as possible. Rules are learned by playing, and behaviors are shown in three steps instead of described.

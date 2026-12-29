@@ -6,7 +6,9 @@ The browser version of Beast hunter. Plain JavaScript modules, no build step, no
 |---|---|
 | Play | Double-click `play.cmd`, or `node game/serve.js --open` |
 | Workshop | http://localhost:8123/workshop.html. Every movement and sound on its own, in slow motion and frame by frame |
-| Test | `node --test "game/tests/*.test.js"` |
+| Test | `node game/tools/check.js`, every test side by side |
+| Measure | `node game/tools/balance.js --against HEAD` for the whole game next to the last commit, `node game/tools/beast.js thrower` for one beast |
+| Look | `await (await import('/tools/page.js')).look()` in the browser's console: words on each screen, and what doesn't fit |
 | Simulate | `node game/tools/simulate.js 500 restless,wary,dominant`, or `any` for random herds |
 
 ## Modules

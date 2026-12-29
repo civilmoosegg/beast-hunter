@@ -15,10 +15,19 @@ Read `docs/decisions.md` first, then `docs/next-steps.md` for the current task.
 
 - Play: double-click `game/play.cmd`, or `node game/serve.js --open`. It opens http://localhost:8123.
 - Workshop, every movement and sound on its own: http://localhost:8123/workshop.html
-- Test: `node --test "game/tests/*.test.js"`. Run it after every change.
-- Simulate random squads: `node game/tools/simulate.js 500 restless,wary,dominant`
+- Test: `node game/tools/check.js`, every test side by side in about 15 seconds. Run it after every change.
+- Measure: `node game/tools/balance.js --against HEAD` for the whole game, `node game/tools/beast.js thrower` for one beast.
+- Simulate a single herd: `node game/tools/simulate.js 500 restless,wary,dominant`
   - The second argument is the herd: three of `restless`, `wary`, `dominant`, or `any` for a random one each time.
   - `K=6` sets how many options the simulated player weighs. `V=1` prints how often each wild beast does each thing. `TUNE='{"crash":5}'` overrides numbers.
+
+## Skills
+
+They hold what has to be true before delivering. Use them without being asked:
+
+- **new-beast** when a beast or a habit is added or changed. It uses the other two.
+- **balance** when a number, a rule, a map or a herd changes.
+- **screen-check** when anything the player sees changes.
 
 ## How the code is split
 
@@ -31,7 +40,8 @@ Read `docs/decisions.md` first, then `docs/next-steps.md` for the current task.
 
 - **Never reveal a wild bison's personality through labels, colors or interface.** The player has to work it out from how it behaves, looks and sounds. All wild bison share the same coat.
 - Everything a cue tells the player must also be readable with sound off.
-- After changing a number or a behavior, run the simulator for one of each and for `any`, keep regular fights near 65%, and update `docs/rules.md`.
+- **As few words as possible.** Rules are learned by playing, and a behavior is shown with a short animation, not described.
+- After changing a number or a behavior, keep regular fights near 65% and update `docs/rules.md`.
 - When a decision changes, update `docs/decisions.md` and add a line to `docs/log.md`.
 - Ideas outside the current task go to `docs/parked.md`.
 - Add one system at a time, so it is clear what made the game better or worse.
