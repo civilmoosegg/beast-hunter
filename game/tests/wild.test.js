@@ -25,11 +25,14 @@ test('holding on to a beast fills the bar, and it runs out slowly when it gets a
   assert.deepEqual(go(GAZE.fill - 100, 'a'), []); assert.ok(!g.on);
   assert.deepEqual(go(1000, null), [], 'it got away for a moment, and nothing is lost'); assert.ok(g.level > 0.85);
   assert.deepEqual(go(1200, 'a'), ['full']); assert.ok(g.on);
-  go(GAZE.turn - 60, 'b'); assert.equal(g.key, 'a', 'a slip of the finger doesn\'t let go of it');
+  // another one gets in the way: for a whole second nothing changes for the first one, however many times it happens
+  assert.ok(GAZE.turn >= 1000); const had = g.level;
+  for (const o of ['b', 'c', 'b']) { go(GAZE.turn - 60, o); assert.deepEqual([g.key, g.on, g.level, g.next], ['a', true, had, o], 'a slip of the finger lets go of it'); assert.ok(g.turning > 0.9 && g.turning < 1); }
+  go(40, null); assert.deepEqual([g.next, g.turning], [null, 0]);
   assert.deepEqual(go(GAZE.last - 1000, null), []); assert.ok(g.on && g.level < 0.1);
   go(2000, 'a'); assert.ok(g.on && g.level > 0.3, 'holding on again fills it again');
   assert.deepEqual(go(GAZE.last, null), ['lost']); assert.equal(g.key, null);
-  go(1000, 'a'); go(1000, 'b'); assert.equal(g.key, 'b', 'only one at a time');
+  go(1000, 'a'); go(GAZE.turn + 200, 'b'); assert.equal(g.key, 'b', 'only one at a time'); assert.ok(g.level < 0.1 && !g.on);
 });
 
 test('what has been caught and registered is remembered, and a broken memory doesn\'t matter', () => {

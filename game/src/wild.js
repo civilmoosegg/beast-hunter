@@ -252,6 +252,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
       if (mode === 'watch') { if (a) { visitor.over(a); visitor.shine(a, 0.35 + 0.65 * gaze.level); } else if (!visitor.job?.tazed) { visitor.shine(null, 0); visitor.over(null); } }
       if (!asked && mode === 'watch') { const m = signals.ask && field.has(signals.ask.key) ? signals.ask : world.get(middle()); signals.ask = gaze.key ? null : m; } else signals.ask = null;
       signals.hold = a ? { a, level: gaze.level, on: gaze.on } : null;
+      const to = gaze.next && world.get(gaze.next); signals.next = to ? { a: to, k: gaze.turning } : null;
       signals.mark = mark ? { a: world.get(mark.key), k: clamp(mark.t / MARK), hit: mark.hit } : null;
       signals.tokens = tokens; signals.aim = armed;
       world.update(dt, real); panel.level(gaze.level, gaze.on); panel.charge(field.charge, armed); stage.draw();

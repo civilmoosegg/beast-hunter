@@ -12,6 +12,7 @@ const eye = () => new Path2D('M-12 0Q0-13 12 0Q0 13-12 0z'); let lid;
 export function createSignals(world) {
   const s = {
     hold: null,       // { a, level, on }: how much of it the player has, and whether it is being observed
+    next: null,       // { a, k }: whoever is being held by mistake, or not, and how close it is to taking the other one's place
     mark: null,       // { a, k, hit }: closes as k goes to 1. hit: the moment it was tapped
     tokens: [],       // [{ a, spin, was }]: was is 'right' or 'wrong' once it has answered
     kind: null,       // what the tokens say they are
@@ -27,6 +28,12 @@ export function createSignals(world) {
     const f = a.foot(), k = readable(world.camera.scale, 46, 26), arc = (to, w, c) => { ctx.beginPath(); ctx.ellipse(0, 0, 56 * k, 25 * k, 0, -Math.PI / 2, -Math.PI / 2 + TAU * to); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); };
     ctx.save(); ctx.translate(f.x, f.y); ctx.lineCap = 'round';
     arc(1, 13, '#22124f99'); arc(Math.max(0.001, level), on ? 9 : 7, GLOW);
+    ctx.restore();
+  }
+  // thin, so it is never taken for the one the player has
+  function next(ctx, { a, k }) {
+    const f = a.foot(), big = readable(world.camera.scale, 46, 26); ctx.save(); ctx.translate(f.x, f.y); ctx.lineCap = 'round';
+    for (const [w, c] of [[8, '#22124f99'], [4, '#fff']]) { ctx.beginPath(); ctx.ellipse(0, 0, 50 * big, 22 * big, 0, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.001, k)); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); }
     ctx.restore();
   }
   function mark(ctx, { a, k, hit }) {
@@ -67,13 +74,14 @@ export function createSignals(world) {
   }
 
   return Object.assign(s, {
-    clear() { Object.assign(s, { hold: null, mark: null, tokens: [], kind: null, aim: false, rising: [], ask: null, cross: false }); },
+    clear() { Object.assign(s, { hold: null, next: null, mark: null, tokens: [], kind: null, aim: false, rising: [], ask: null, cross: false }); },
     // whether a point of the ground is on the mark
     near(p) { if (!s.mark || s.mark.hit) return false; const at = place(s.mark.a); return Math.hypot(p.x - at.x, p.y - at.y) < R * size() * 1.9; },
     draw(ctx) {
       s.rising.forEach(a => column(ctx, a));
       if (s.ask) ask(ctx, s.ask);
       if (s.hold) hold(ctx, s.hold);
+      if (s.next) next(ctx, s.next);
       if (s.aim) for (const a of world.actors.values()) if (world.camera.sees(a.x, a.y, 60)) { const f = a.foot(); ctx.save(); ctx.translate(f.x, f.y); reticle(ctx, performance.now()); ctx.restore(); }
       s.tokens.forEach(t => token(ctx, t));
       if (s.mark) mark(ctx, s.mark);
