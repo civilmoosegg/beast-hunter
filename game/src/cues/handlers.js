@@ -5,6 +5,7 @@ import { clamp, hump, mix } from '../core/math.js';
 import { bodyOf } from '../body/index.js';
 import { TUNE } from '../rules/index.js';
 import { text } from '../text/index.js';
+import { GLOW, WRONG } from '../view/visitor.js';
 
 export const QUIET = new Set(['walk', 'run', 'back', 'fly', 'wait', 'watch', 'chatter', 'tunnel', 'rise', 'land']);
 
@@ -436,20 +437,21 @@ async function scan(w, e, hud, tally) {
   await w.clock.tween(980, k => visitor.shine(t, 1, { sweep: 0.5 - 0.5 * Math.cos(k * 4 * Math.PI) }));
   t.label = text.SHORT[e.kind]; t.sure = true; t.flash = 1; t.as = e.kind;
   if (!e.right) number(w);
-  visitor.feel(e.right ? 1 : -1); w.play(e.right ? 'eureka' : 'puzzled', t);
-  const f = t.foot(); w.fx.ring(f.x, f.y, { size: 84, color: '#74f1ff', width: 9, life: 620 });
+  visitor.feel(e.right ? 1 : -1); w.play(e.right ? 'eureka' : 'puzzled', t); hud.judge(e);
+  const f = t.foot(), wrong = !e.right; w.fx.ring(f.x, f.y, { size: 84, color: wrong ? WRONG : GLOW, width: 9, life: 620 });
   w.say(t, text.SHORT[e.kind], 'sure');
   hud.tell();
   if (e.gain) {
     const mine = w.side(0), at = { x: mean(mine, 'x'), y: mean(mine, 'y') + 16 };
-    for (const a of mine) w.fx.motes(f, a, { n: 3, color: '#74f1ff' });
+    for (const a of mine) w.fx.motes(f, a, { n: 3, color: GLOW });
     tally.gain(0, at, e.pool[0], { delay: 430, size: 1 });
     for (const a of mine) w.perform(a, 'recover', { wait: false });
   }
-  await w.clock.tween(240, k => visitor.shine(t, 1 - k));
+  // a mistake makes the light stutter before it goes out
+  await w.clock.tween(wrong ? 620 : 240, k => visitor.shine(t, (1 - k) * (wrong && Math.floor(k * 9) % 2 ? 0.25 : 1), { wrong }));
   visitor.shine(t, 0);
-  await w.clock.wait(e.gain ? 900 : 700);
-  visitor.go();
+  await w.clock.wait(wrong ? 1000 : 900);
+  hud.judge(); visitor.go();
 }
 
 // Lightning, and it is out. It stays dazed, with sparks on it, until the round ends.

@@ -89,7 +89,17 @@ button:disabled{cursor:default}
 #tools button::after{content:"";position:absolute;inset:0;background:linear-gradient(#74f1ff00 42%,#74f1ff3d 50%,#74f1ff00 58%);animation:sweep 2.6s linear infinite}@keyframes sweep{from{transform:translateY(-70%)}to{transform:translateY(70%)}}
 #tools button:hover:not(:disabled){transform:translateY(-3px)}#tools button[aria-pressed=true]{background:var(--glow);color:var(--deep);box-shadow:inset 0 0 0 3px #fff,0 0 0 4px var(--deep),0 0 26px 6px #74f1ff9e}#tools button[aria-pressed=true] b{color:var(--deep)}#tools button[aria-pressed=true] .icon{filter:none}
 #tools button:disabled{opacity:.5;filter:saturate(.35)}#tools button:disabled::after{display:none}
-#guess .sure{background:var(--deep);color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow);border-radius:23px}#guess .sure canvas{filter:drop-shadow(0 0 3px #74f1ff)}#guess .nudge{animation:hit .34s}
+#guess .sure{background:var(--deep);color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow);border-radius:23px}#guess .sure canvas{filter:drop-shadow(0 0 3px #74f1ff)}
+/* what could it be: a picture of each kind, lit from inside, with a sign of what it does */
+#bet{position:absolute;left:0;top:0;z-index:3;display:flex;gap:20px;pointer-events:auto;padding:8px;--bad:#ff5fa8}
+#bet button{position:relative;width:72px;height:72px;min-height:0;padding:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#b9f3fb 75%);box-shadow:0 0 0 4px var(--glow),0 0 0 8px var(--deep),0 0 22px 8px #74f1ff80;display:grid;place-items:center;animation:pop .26s backwards ease-out;transition:transform .14s,opacity .2s,filter .2s}#bet button:nth-child(2){animation-delay:.05s}#bet button:nth-child(3){animation-delay:.1s}
+@keyframes pop{from{transform:scale(.2);opacity:0}70%{transform:scale(1.12)}}
+#bet canvas{width:62px;height:48px}#bet i{position:absolute;right:-7px;bottom:-5px;width:32px;height:32px;border-radius:50%;background:var(--deep);color:var(--glow);box-shadow:0 0 0 2.5px var(--glow);display:grid;place-items:center}#bet i .icon{width:20px;height:20px}
+#bet button:hover:not(:disabled){transform:translateY(-3px) scale(1.06)}#bet .was::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:3px dashed var(--deep)}
+#bet.laid button:not(.mine):not(.true){opacity:.28;transform:scale(.8)}#bet.laid .mine{animation:wait .5s infinite alternate ease-in-out}@keyframes wait{to{transform:scale(1.09)}}#bet.laid .was::before{display:none}
+#bet.judged .mine{animation:none}#bet.judged .true{opacity:1;transform:scale(1.16);animation:true .4s ease-out}@keyframes true{40%{transform:scale(1.4)}}#bet .true i{background:var(--glow);color:var(--deep)}
+#bet .false{background:#a99fb8;box-shadow:0 0 0 4px var(--bad),0 0 0 8px var(--deep);opacity:1;transform:scale(.94);animation:hit .4s!important}#bet .false canvas{filter:grayscale(1);opacity:.55}#bet .false i{inset:0;margin:auto;width:58px;height:58px;background:none;box-shadow:none;color:var(--bad)}#bet .false i .icon{width:58px;height:58px;filter:drop-shadow(0 0 0 var(--deep)) drop-shadow(0 2px 0 var(--deep)) drop-shadow(0 -2px 0 var(--deep))}
+#bet em{position:absolute;left:50%;top:calc(100% + 8px);translate:-50% 0;font:400 22px/1 var(--head);display:flex;gap:10px;align-items:center;white-space:nowrap;padding:8px 16px;border-radius:22px;background:var(--deep);color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow);animation:pop .3s ease-out}#bet.wrong em{color:var(--bad);box-shadow:inset 0 0 0 3px var(--bad)}#bet s{color:#b7a9d6;text-decoration-color:var(--bad);text-decoration-thickness:4px}
 .stride{font:800 12px/1 Archivo,system-ui,sans-serif;color:var(--glow);background:var(--deep);border-radius:9px;padding:3px 6px;margin-left:5px;box-shadow:inset 0 0 0 1.5px var(--glow);white-space:nowrap;vertical-align:1px}
 #recaplist .ship{color:var(--glow);background:var(--deep);border-radius:16px;width:32px;justify-self:center}#recaplist .ship .icon{width:22px;height:22px}
 #alien{display:block;pointer-events:none}
@@ -118,6 +128,7 @@ button:disabled{cursor:default}
 #roster .now{box-shadow:0 0 0 4px var(--ink)}
 #ready{grid-area:ready}#start{width:100%;font:400 23px/1 var(--head);display:flex;align-items:center;justify-content:center;gap:14px;min-height:58px}#start .slots u{width:13px;height:13px}
 
+@media(max-width:760px),(max-height:500px){#bet{gap:17px}#bet button{width:54px;height:54px;box-shadow:0 0 0 3px var(--glow),0 0 0 6px var(--deep),0 0 18px 6px #74f1ff80}#bet canvas{width:48px;height:37px}#bet i{width:26px;height:26px;right:-8px}#bet i .icon{width:17px;height:17px}#bet .false{box-shadow:0 0 0 3px var(--bad),0 0 0 6px var(--deep)}#bet .false i,#bet .false i .icon{width:44px;height:44px}#bet em{font-size:18px;padding:7px 14px}}
 @media(max-width:1180px){#top{padding-top:62px;padding-inline:14px}#corner{left:14px;right:14px;justify-content:flex-end}#hint{top:150px}}
 @media(max-width:760px){
 #controls{grid-template-columns:1fr;padding-inline:10px;gap:7px}#squad{grid-template-columns:repeat(3,1fr);gap:6px}#go{min-height:54px;display:flex;align-items:center;justify-content:center;gap:14px}

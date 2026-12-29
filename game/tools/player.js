@@ -35,7 +35,8 @@ export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, 
     if (first.s.now) {
       turn.names = first.s.names = { ...spotted(first.events, all), ...s.names };
       if (tools) {
-        const after = act => { const c = structuredClone(s); playRound(c, mine, { ...turn, act }); return value(c); }, things = Object.keys(TOOLS).flatMap(t => acts(first.s, t));
+        const after = act => { const c = structuredClone(s); playRound(c, mine, { ...turn, act }); return value(c); }, // it investigates whoever it has a name for, and says that name
+          things = Object.keys(TOOLS).flatMap(t => acts(first.s, t)).filter(a => a.type !== 'scan' || (a.as ?? turn.names[a.target]) === turn.names[a.target] && turn.names[a.target]);
         let tv = after();
         for (const act of draw(things, Math.min(tools, things.length))) { const v = after(act); if (v > tv) { tv = v; turn.act = act; } }
       }

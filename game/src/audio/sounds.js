@@ -130,7 +130,11 @@ export const SOUNDS = {
     tone({ dur: 1.2, attack: 0.2, hold: 0.7, wave: 'triangle', hz: [115, 160, 170, 160, 90], gain: 0.2 * v, am: { rate: 21, depth: 0.75 } });
   } },
   eureka: { gap: 300, play({ tone }, v) { [880, 1175, 1480, 2217].forEach((hz, i) => tone({ at: i * 0.075, dur: i === 3 ? 0.7 : 0.16, attack: 0.005, hz: [hz, hz * 1.01], gain: 0.14 * v, vibrato: { rate: 14, depth: 22 } })); tone({ at: 0.225, dur: 0.7, attack: 0.01, wave: 'triangle', hz: [554, 560], gain: 0.12 * v, am: { rate: 28, depth: 0.6 } }); } },
-  puzzled: { gap: 300, play({ tone }, v) { [[0, 620, 470], [0.2, 520, 640]].forEach(([at, a, b]) => tone({ at, dur: 0.24, attack: 0.02, hold: 0.5, hz: [a, b], gain: 0.17 * v, vibrato: { rate: 17, depth: 38 } })); } },
+  // wrong: down, and down again, with the buzz louder than the tone
+  puzzled: { gap: 300, play({ tone }, v) { [[0, 415, 370, 0.24], [0.25, 294, 139, 0.62]].forEach(([at, a, b, dur]) => {
+    tone({ at, dur, attack: 0.01, hold: 0.6, hz: [a, b], gain: 0.17 * v, vibrato: { rate: 17, depth: 22 } });
+    tone({ at, dur, attack: 0.01, hold: 0.6, wave: 'square', hz: [a / 2, b / 2], gain: 0.07 * v, am: { rate: 44, depth: 1, wave: 'square' } });
+  }); } },
   leave: { gap: 300, play({ tone }, v) { tone({ dur: 0.5, attack: 0.05, hz: [560, 2300], gain: 0.1 * v, vibrato: { rate: 13, depth: 40 } }); tone({ dur: 0.45, attack: 0.05, wave: 'triangle', hz: [280, 1150], gain: 0.08 * v, am: { rate: 46, depth: 0.7 } }); } },
 
   // --- the screen ---

@@ -52,7 +52,9 @@ You, in person: a small alien in a saucer, above the plains, whenever it is your
 - **Sound:** pure tones that glide and wobble, with a buzz inside and never any noise. Everything on the plains has noise in it.
 - **The round stops:** the ship flies in, and everything but the beasts goes violet.
 - **Any tool:** what it can be used on is framed. The ship flies over to what you chose, and works from right above it.
-- **Investigating:** a cone of light, and a ring that goes over the beast twice. Its name comes up in a violet pill. The alien hops with its eyes closed if you were right, and tilts its head if you weren't.
+- **Investigating:** you press the tool, tap a beast, and a small picture of each kind appears beside it, in its own coat and with a sign of what it does: arrows for charging, waves for calling, a burst for striking. The one you press stays there under a cone of light while a ring goes over the beast twice. Then its name comes up in a violet pill.
+  - **Right:** your picture lights up with a tick, the alien hops with its eyes closed, and bravery flies to your side.
+  - **Wrong:** your picture goes gray under a pink cross, the light turns pink and stutters out, and the sound buzzes down twice. The right picture lights up, and the 3 bravery you didn't win are under them, crossed out. Pink is only for this.
 - **Taze:** a whine that climbs, and lightning down a narrow light. The beast flashes and stays dazed, with sparks on it, until the round ends.
 - **Pull and lift:** the light takes it off the ground, humming, and carries it to where you said. While you choose, every place it could go has a small light, and a see-through copy shows it there. A tree loses leaves, and the boulder lands with a boom.
 - **Farther, or not as far:** a violet pill with arrows, »+1 or «−1, next to the name of the beast for the rest of the fight. It is on its card too.
@@ -106,7 +108,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 | `rise`, `drop`, `land` | Thrower vulture taking off, throwing, coming down | `from` (the tree or boulder), `target`, `dmg`, `slips`, `path` |
 | `fly`, `dive`, `grounded` | Vultures in the air, and the finisher | `path`, `target`, `slips`, `dmg` |
 | `dazed`, `wait` | Nothing to do | |
-| `scan` | You investigate, at the start of beat 3 (2, counting from 0) | `target`, `kind`, `right`, `gain`. It has no `key` |
+| `scan` | You investigate, at the start of beat 3 (2, counting from 0) | `target`, `as` (what the player said), `kind`, `right`, `gain`. It has no `key` |
 | `taze` | You daze a wild beast, at the same moment | `target`. A `land` comes right after if it was in the air |
 | `pull` | You move one of yours | `target`, `from`, `to` |
 | `haul` | You move a tree or the boulder | `target`: which one, in `s.solids`. `from`, `to`, `on` (`boulder` or `tree`) |

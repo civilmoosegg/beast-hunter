@@ -222,3 +222,8 @@ Newest at the bottom.
 **45. Charges as wide arrows.** The orange bars with an arrow inside felt bloated.
 - Each place on the way of a charge has a ">" pointing where it goes, red for the herd and white for your own beast in hand. A glint runs along them.
 - They are solid where it can hit somebody, and faint right beside the beast, where it can't.
+
+**46. Say it and find out, in one step.** Naming a beast and then investigating it were two separate things to press.
+- Press Investigate, tap a beast, and tap what you think it is: small pictures in each coat, with a sign of what each one does. It no longer needs a name from before.
+- A mistake can't be missed: a pink cross on your picture, the right one lit, and the bravery you didn't win crossed out.
+- Names can still be changed as before, because your own beasts act on them.

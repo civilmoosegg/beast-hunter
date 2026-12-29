@@ -81,7 +81,7 @@ export const UI = {
 };
 export const TOOL = { scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar' };
 export const USE = {
-  scan: 'Investigar: elige una bestia salvaje con nombre. Si el nombre es correcto ganas valentía, y en cualquier caso descubres qué es.',
+  scan: 'Investigar: elige una bestia salvaje, y después lo que dices que es. Si aciertas ganas valentía, y en cualquier caso descubres qué es.',
   taze: 'Paralizar: elige una bestia salvaje. Queda fuera el resto de la ronda, y desde entonces avanza un paso menos. Una vez por combate.',
   pull: 'Arrastrar: elige una de tus bestias y luego a dónde, atrás o adelante. Desde entonces avanza un paso más. Una vez por combate.',
   haul: 'Levantar: elige un árbol o la roca, y luego a dónde. Ahí se queda. Una vez por combate.',
@@ -111,7 +111,7 @@ const broken = side => (side ? ' ¡La manada queda doblegada!' : ' ¡Te doblegan
 const ON = { boulder: 'la roca', tree: 'el árbol' };
 export function sentence(e) {
   if (e.type === 'recover') return `${e.side ? 'La manada recupera el aliento' : 'Te recuperas'}: +${e.gain}.`;
-  if (e.type === 'scan') return `Investigas ${to(e.target)}: es ${SHORT[e.kind].toLowerCase()}. ${e.right ? `Acertaste: +${e.gain}.` : 'Te equivocaste.'}`;
+  if (e.type === 'scan') return `Investigas ${to(e.target)}: es ${SHORT[e.kind].toLowerCase()}. ${e.right ? `Acertaste: +${e.gain}.` : `Dijiste ${SHORT[e.as].toLowerCase()}, así que no ganas valentía.`}`;
   if (e.type === 'taze') return `Paralizas ${to(e.target)}. Queda fuera el resto de la ronda, y desde ahora es más lento.`;
   if (e.type === 'pull') return `Arrastras ${to(e.target)}. Desde ahora llega más lejos.`;
   if (e.type === 'haul') return `Mueves ${ON[e.on]}.`;

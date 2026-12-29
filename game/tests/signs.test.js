@@ -9,7 +9,7 @@ import { setup, run } from './stage.js';
 
 test('on the first beat your beasts wear the order they act in, and a wild one only the one of the name you gave it', async t => {
   t.mock.method(console, 'warn', m => assert.fail(m));
-  const rand = rng(9), { world, clock } = setup(true), silent = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {} }; let seen = 0, wild = 0;
+  const rand = rng(9), { world, clock } = setup(true), silent = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {}, judge() {} }; let seen = 0, wild = 0;
   for (let i = 0; i < 12; i++) {
     const s = newFight(HERDS[(i * 13) % HERDS.length], SQUADS[(i * 5) % SQUADS.length]), mine = randomChoice(s, rand), popped = [], turn = world.fx.turn, names = s.names = i % 3 ? randomNames(s, rand) : {}, said = a => KINDS[a.side ? names[a.key] : a.kind];
     world.clear();
@@ -36,7 +36,7 @@ test('on the first beat your beasts wear the order they act in, and a wild one o
 test('a break is said once for the whole side, and hitting harder never looks like bravery', async t => {
   t.mock.method(console, 'warn', m => assert.fail(m));
   const { world, clock } = setup(true), broke = [], words = [], plates = [], gains = [];
-  const hud = { beat() {}, tell() {}, broke: i => broke.push(i), bravery() {}, might() {} }, { word, power } = world.fx, { show } = world.dials;
+  const hud = { beat() {}, tell() {}, broke: i => broke.push(i), bravery() {}, might() {}, judge() {} }, { word, power } = world.fx, { show } = world.dials;
   world.fx.word = (x, y, text, o) => { words.push(text); return word.call(world.fx, x, y, text, o); }; world.fx.power = (x, y, text, o) => { plates.push(text); return power.call(world.fx, x, y, text, o); };
   world.dials.show = (side, at, o) => { gains.push([side, o.text]); return show.call(world.dials, side, at, o); };
   for (const [events, before] of [
@@ -69,7 +69,7 @@ test('breaking the herd climbs and bursts, being broken hits and fades, and both
     world.update = (dt, ms) => { real += ms; return update(dt, ms); };
     const perform = world.perform; world.perform = (a, clip, o) => { if (clip === 'stagger') burst ??= real; return perform(a, clip, o); };
     clock.wait = ms => { const mine = burst !== undefined && end === undefined; if (mine) end = null; return clock.tween(ms).then(() => { if (mine) end = real; }); };      // the first wait after the burst is the break's own
-    const hud = { beat() {}, tell() {}, bravery() {}, might() {}, broke: i => { assert.equal(i, 1 - side); sign = real; } };
+    const hud = { beat() {}, tell() {}, bravery() {}, might() {}, judge() {}, broke: i => { assert.equal(i, 1 - side); sign = real; } };
     await run(world, clock, playback(world, hud, [{ beat: 0, key, side, type: 'charge', path: [10, 11], slips: [], end: 'hit', target: foe, dmg: 4, gain: 1, broke: true, pool, breaks }], before));
     world.perform = perform; world.update = update; delete clock.wait;
     assert.ok(heard.has(name) && !heard.has(name === 'break' ? 'broken' : 'break'));

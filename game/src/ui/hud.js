@@ -2,6 +2,7 @@
 import { TUNE, TOOLS, boost, kindOf, roundsLeft, usable } from '../rules/index.js';
 import { text, letter } from '../text/index.js';
 import { icon } from './icons.js';
+import { createBet } from './bet.js';
 
 const $ = id => document.getElementById(id);
 
@@ -40,7 +41,10 @@ export function createHud({ settings, portraits, demo, on }) {
     $('guess').innerHTML = wild.map((w, i) => { const at = letter(w.key), as = names[w.key], sure = known[w.key]; return `<button data-guess="${i}" class="${sure ? 'sure' : as ? '' : 'open'}" ${sure ? 'disabled' : ''} aria-label="${sure ? text.KNOWN(at, as) : text.WILD(at, as)}" title="${text.SHORT[as] ?? text.UI.which}"><b>${at}</b><canvas></canvas>${stride(span[w.key])}</button>`; }).join('');
     [...$('guess').children].forEach((b, i) => { const as = names[wild[i].key]; portraits.show(b.querySelector('canvas'), as || 'restless', { wild: !as }); });
   }
+  const bet = createBet({ box: $('bet'), settings, portraits, say: on.say });
   const hud = {
+    // what the player says a wild one is, and whether that was right. Without an event it is over
+    bet, judge(e) { if (e) bet.judge(e); else bet.close(); },
     bravery(pool, breaks) {
       [0, 1].forEach(i => {
         const el = side(i), before = shown[i];
@@ -79,8 +83,6 @@ export function createHud({ settings, portraits, demo, on }) {
     // only spoken: the fight, the map and the cards show the same without words
     tell(e) { hud.message(text.sentence(e)); },
     message(t) { $('msg').textContent = t; },
-    // shakes the button with the name of a wild one: it needs one first
-    unnamed(i) { const b = $('guess').children[i]; b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); },
     // shakes a card, or all of them: that is where to look
     nudge(id) { for (const b of $('squad').children) if (!id || b.dataset.id === id) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); } },
     // what the beast in hand does, twice, and then it is gone

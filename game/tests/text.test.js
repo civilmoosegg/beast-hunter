@@ -3,9 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { KINDS, newFight, playRound } from '../src/rules/index.js';
+import { AREAS, KINDS, newFight, playRound } from '../src/rules/index.js';
 import { ALL, LANGUAGES, text, use, language, preferred } from '../src/text/index.js';
 import { SPEEDS } from '../src/core/settings.js';
+import { icon } from '../src/ui/icons.js';
 import { rng, randomChoice, randomTurn, HERDS, SQUADS } from './helpers.js';
 
 const SRC = fileURLToPath(new URL('../src/', import.meta.url)), PAGE = readFileSync(SRC + '../index.html', 'utf8');
@@ -69,4 +70,8 @@ test('it starts in the language of the browser, or else in English, and can chan
   assert.equal(preferred([]), 'en');
   for (const l of [...others, 'en']) { use(l); assert.equal(language(), l); assert.equal(text.UI, ALL[l].UI); assert.ok(LANGUAGES[l]); }
   use('es'); use('xx'); assert.equal(language(), 'en');
+});
+
+test('every kind that lives anywhere has a sign of what it does', () => {
+  for (const { wild } of Object.values(AREAS)) for (const k of wild) assert.ok(!icon(k).includes('undefined'), k);
 });

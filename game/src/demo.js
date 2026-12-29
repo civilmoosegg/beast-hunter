@@ -6,7 +6,7 @@ import { createWorld } from './view/world.js';
 import { createStage } from './view/stage.js';
 import { playback } from './cues/index.js';
 
-const QUIET = { play() {}, hush() {} }, HUD = { beat() {}, tell() {}, bravery() {}, broke() {}, might() {} };
+const QUIET = { play() {}, hush() {} }, HUD = { beat() {}, tell() {}, bravery() {}, broke() {}, might() {}, judge() {} };
 const PLAIN = { get: k => k === 'body', calm: () => true };       // body language on, words off, and the camera stays still
 
 export function createDemo(canvas) {

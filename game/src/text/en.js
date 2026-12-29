@@ -87,7 +87,7 @@ export const UI = {
 // what you do in person when a round stops: the name of each tool, and how to use it
 export const TOOL = { scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift' };
 export const USE = {
-  scan: 'Investigate: choose a wild beast with a name. If the name is right you win bravery, and either way you learn what it is.',
+  scan: 'Investigate: choose a wild beast, and then what you say it is. If you are right you win bravery, and either way you learn what it is.',
   taze: 'Taze: choose a wild beast. It is out for the rest of the round, and from then on it goes one step less. Once a fight.',
   pull: 'Pull: choose one of your beasts, and then where to, back or forward. From then on it goes one step more. Once a fight.',
   haul: 'Lift: choose a tree or the boulder, and then where to. It stays there. Once a fight.',
@@ -114,7 +114,7 @@ const broken = side => (side ? ' The herd breaks!' : ' You are broken!');
 // One sentence about an event.
 export function sentence(e) {
   if (e.type === 'recover') return `${e.side ? 'The herd catches its breath' : 'You recover'}: +${e.gain}.`;
-  if (e.type === 'scan') return `You investigate ${name(e.target)}: it is ${SHORT[e.kind].toLowerCase()}. ${e.right ? `You were right: +${e.gain}.` : 'You were wrong.'}`;
+  if (e.type === 'scan') return `You investigate ${name(e.target)}: it is ${SHORT[e.kind].toLowerCase()}. ${e.right ? `You were right: +${e.gain}.` : `You said ${SHORT[e.as].toLowerCase()}, so you win no bravery.`}`;
   if (e.type === 'taze') return `You taze ${name(e.target)}. It is out for the rest of the round, and slower from now on.`;
   if (e.type === 'pull') return `You pull ${name(e.target)}. It goes farther from now on.`;
   if (e.type === 'haul') return `You move the ${e.on}.`;

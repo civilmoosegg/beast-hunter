@@ -7,7 +7,7 @@
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
 // It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
 import { createDemo } from '../src/demo.js';
-import { KINDS, LEVELS, TOOLS, aims, usable } from '../src/rules/index.js';
+import { KINDS, LEVELS, TOOLS, aims, says, usable } from '../src/rules/index.js';
 
 const { world, fight, clock, speak, language } = globalThis.game, $ = id => document.getElementById(id);
 const pickOne = l => l[Math.floor(Math.random() * l.length)];
@@ -19,7 +19,7 @@ addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
 const warn = console.warn; console.warn = (...a) => { errors.push(a.join(' ')); warn(...a); };
 
 const hop = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
-export async function run(ms) { for (let t = 0; t < ms; t += 20) { world.update(clock.tick(20), 20); await hop(); } }
+export async function run(ms) { for (let t = 0; t < ms; t += 20) { world.update(clock.tick(20), 20); fight.follow(); await hop(); } }
 export const hex = (c, r) => r * world.map.cols + c;
 
 // places: [id, column, row]. level: 'regular', 'medium' or 'boss'
@@ -48,8 +48,7 @@ export async function grown(level) {
 // and the rest of it. tool: the one to use, on anything it can be used on
 export async function rest(tool) {
   const { s } = fight.state.visit;
-  if (tool) s.wild.forEach((w, i) => { if (!s.names[w.key]) fight.guess(i); });
-  if (tool && usable(s, tool)) { fight.tool(tool); while (stopped()) fight.choose(pickOne(aims(s, fight.state.visit.act)).hex); }
+  if (tool && usable(s, tool)) { fight.tool(tool); while (stopped()) { const { act } = fight.state.visit, kinds = says(s, act); if (kinds.length) fight.say(pickOne(kinds).as); else fight.choose(pickOne(aims(s, act)).hex); } }
   if (stopped()) $('go').click(); await until(() => (!$('controls').hidden && !stopped()) || !$('end').hidden);
 }
 export async function round(tool) { await half(); if (stopped()) await rest(tool); }
@@ -142,6 +141,7 @@ export async function look(id = language()) {
   out['one round'] = await heard(async () => {
     await half(); note('the round stops');
     fight.guess(0); fight.tool('scan'); await run(200); note('the round stops, a tool in hand');
+    fight.choose(aims(fight.state.visit.s, { type: 'scan' })[0].hex); await run(200); note('the round stops, what could it be');
     await rest('taze');
   });
   note('placing, second round');

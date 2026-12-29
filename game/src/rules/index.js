@@ -8,6 +8,6 @@ export { mapOf, groundOf } from './map.js';
 export { fairHerd } from './herds.js';
 export { newFight, resting, roundsLeft, canPlace, strolls, lanes, threatened } from './fight.js';
 export { playRound, opening } from './round.js';
-export { TOOLS, aims, acts, whole, usable } from './tools.js';
+export { TOOLS, aims, says, acts, whole, usable } from './tools.js';
 export { reach } from './reach.js';
 export { demo } from './demos.js';

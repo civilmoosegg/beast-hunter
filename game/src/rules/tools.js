@@ -1,18 +1,22 @@
 // What the player does in person: once a round, when it stops before beat 3 (TUNE.pause). It never gives a beast an order.
 // Each tool says what it can be used on, and what it does. An act is plain data, like { type: 'scan', target: 'e0' }.
-// A tool with two steps is asked twice: { type: 'pull' } for whom, and { type: 'pull', target: 'r' } for where to.
+// A tool with two steps is asked twice: { type: 'pull' } for whom, and { type: 'pull', target: 'r' } for where to. The second step of
+// investigating isn't a place but what the player says it is, see says().
 import { TUNE } from './tuning.js';
 import { KINDS } from './kinds.js';
+import { AREAS } from './areas.js';
 import { groundOf } from './map.js';
 
 export const TOOLS = {
-  // Says for certain what a wild beast is. It has to have a name first, so it is always a bet: being right wins bravery.
+  // Says for certain what a wild beast is. The player says it first, so it is always a bet: being right wins bravery.
   scan: {
-    aims: s => s.now.filter(u => u.side === 1 && s.names[u.key] && !s.known[u.key]).map(u => on(u)),
-    use({ target }, R) {
-      const { s } = R, { kind } = s.wild.find(w => w.key === target), right = s.names[target] === kind, gain = right ? R.gain(0, TUNE.prize) : 0;
+    steps: 2,
+    aims: s => s.now.filter(u => u.side === 1 && !s.known[u.key]).map(u => on(u)),
+    says: s => AREAS[s.area].wild,
+    use({ target, as }, R) {
+      const { s } = R, { kind } = s.wild.find(w => w.key === target), right = as === kind, gain = right ? R.gain(0, TUNE.prize) : 0;
       learn(s, target);
-      R.log(null, 'scan', { side: 0, target, kind, right, gain });
+      R.log(null, 'scan', { side: 0, target, as, kind, right, gain });
     },
   },
   // A wild beast is out for the rest of the round. From then on it moves and charges one hex less.
@@ -63,11 +67,12 @@ export function learn(s, key) { s.known[key] = true; s.names[key] = s.wild.find(
 // act: what has been decided so far, at least { type }
 export const aims = (s, act) => (s.used[act.type] ? [] : TOOLS[act.type].aims(s, act).map(a => ({ hex: a.hex, act: { ...act, ...a.act } })));
 // whether there is nothing left to decide about an act
-export const whole = act => !TOOLS[act.type].steps || act.to !== undefined;
+export const whole = act => !TOOLS[act.type].steps || act.to !== undefined || act.as !== undefined;
+// What can be said about whoever it is used on, as whole acts: one for each kind it could be. Only for investigating, once somebody has been chosen.
+export const says = (s, act) => (TOOLS[act.type].says && act.target !== undefined ? TOOLS[act.type].says(s).map(as => ({ ...act, as })) : []);
 // Everything a tool could do right now.
-export const acts = (s, type) => aims(s, { type }).flatMap(a => (whole(a.act) ? [a.act] : aims(s, a.act).map(b => b.act)));
-// Whether it is any good now, or will be once somebody has a name.
-export const usable = (s, type) => (type === 'scan' ? s.now.some(u => u.side === 1 && !s.known[u.key]) : aims(s, { type }).length > 0);
+export const acts = (s, type) => aims(s, { type }).flatMap(a => (whole(a.act) ? [a.act] : TOOLS[type].says ? says(s, a.act) : aims(s, a.act).map(b => b.act)));
+export const usable = (s, type) => aims(s, { type }).length > 0;
 
 export function use(act, R) { if (TOOLS[act.type].once) R.s.used[act.type] = true; TOOLS[act.type].use(act, R); }
 

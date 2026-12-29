@@ -14,6 +14,10 @@ const DRAW = {
   hit: solid(CLAWS),
   stampede: line('M9 5.500l6.500 6.500L9 18.500M15 5.500l6.500 6.500-6.500 6.500M2.500 9h5M2.500 15h5'),
   brace: solid('M12 2.500l8 3v6.200c0 4.700-3.200 8.200-8 9.800-4.800-1.600-8-5.100-8-9.800V5.500z'),
+  // what a wild one does, for each kind there could be: it charges, it calls, it strikes
+  restless: line('M9 5.500l6.500 6.500L9 18.500M15 5.500l6.500 6.500-6.500 6.500M2.500 9h5M2.500 15h5'),
+  wary: line('M4.500 10v4M9 8a7 7 0 010 8M13.500 5.500a11 11 0 010 13M18 3a15 15 0 010 18'),
+  dominant: solid('M12 1.500l2.500 5.800 5.300-3-1.700 5.900 5 1.800-5 2.300 2.200 5.800-5.900-2.300L12 22.500l-2.400-4.700-5.900 2.300 2.200-5.800-5-2.300 5-1.800-1.700-5.900 5.300 3z'),
   rest: solid('M20.5 14.8A9 9 0 019.2 3.5a9 9 0 1011.3 11.3z'),
   yes: line('M4.5 12.5l5 5L20 6.5'), no: line('M6 6l12 12M18 6L6 18'),
   // the ship's: thin, round, and lit from inside

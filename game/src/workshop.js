@@ -15,7 +15,7 @@ const $ = id => document.getElementById(id), at = (c, r) => r * mapOf('bench').c
 const memory = { getItem: () => localStorage.getItem('beast-hunter-workshop'), setItem: (k, v) => localStorage.setItem('beast-hunter-workshop', v) };
 const settings = createSettings(memory), clock = new Clock(), sound = createMixer(settings), world = createWorld({ clock, sound, settings, area: 'bench' }), stage = createStage($('stage'), world);
 settings.set('muted', false);
-const hud = { beat() {}, tell() {}, bravery() {}, broke() {}, might() {} };
+const hud = { beat() {}, tell() {}, bravery() {}, broke() {}, might() {}, judge() {} };
 let kind = 'restless';
 
 const HOME = at(1, 1), row = (...c) => c.map(x => at(x, 1));

@@ -62,7 +62,7 @@ const JOBS = {
   async seconds({ dir, herds, seed }, rules) {
     const [{ Clock }, { createSettings }, { createWorld }, { playback }] = await Promise.all(['core/clock.js', 'core/settings.js', 'view/world.js', 'cues/index.js'].map(f => load(dir, f)));
     const { TUNE, ROSTER, KINDS, kindOf, newFight, playRound } = rules, p = player(rules, seed), clock = new Clock(), times = [];
-    const world = createWorld({ clock, sound: { play() {}, hush() {} }, settings: createSettings(null) }), hud = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {} };
+    const world = createWorld({ clock, sound: { play() {}, hush() {} }, settings: createSettings(null) }), hud = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {}, judge() {} };
     for (const herd of [...herds, ...herds]) {
       const s = newFight(herd, p.draw(ROSTER.map(b => b.id), TUNE.bring));
       while (!s.over) {

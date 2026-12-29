@@ -6,7 +6,7 @@ import { Clock } from '../src/core/clock.js';
 import { createWorld } from '../src/view/world.js';
 import { playback } from '../src/cues/index.js';
 
-const map = mapOf('clearing'), settings = { get: k => k === 'body', calm: () => true }, sound = { play() {}, hush() {} }, hud = { beat() {}, tell() {}, bravery() {}, broke() {}, might() {} };
+const map = mapOf('clearing'), settings = { get: k => k === 'body', calm: () => true }, sound = { play() {}, hush() {} }, hud = { beat() {}, tell() {}, bravery() {}, broke() {}, might() {}, judge() {} };
 // what each one is brought for. A new beast needs its line here, and its board in rules/demos.js
 const THING = { restless: ['charge', 'run'], wary: ['watch', 'bellow'], dominant: ['horn', 'strike'], finisher: ['fly', 'dive'], scavenger: ['fly', 'peck'], thrower: ['rise', 'drop', 'land'], nimble: ['nip'], territorial: ['chatter', 'nip'], cheeky: ['taunt'] };
 

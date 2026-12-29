@@ -13,7 +13,7 @@ function acts(world, e) {
   a.turn = 0;
 }
 
-// hud: { beat(n), bravery(pool, breaks), might([yours, theirs]), tell(event), broke(side) }. Plain functions, so they can be handed around.
+// hud: { beat(n), bravery(pool, breaks), might([yours, theirs]), tell(event), broke(side), judge(event) }. Plain functions, so they can be handed around.
 // before: the bravery and breaks each side had when the round began
 // more: the round only stops here, and goes on later. Whoever is dazed or shaken stays that way
 export async function playback(world, hud, events, before, { more = false } = {}) {

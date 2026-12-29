@@ -30,7 +30,7 @@ for (const body of [true, false]) test(`what you see is what the rules decided (
       // the round stops half way, like it does for the player
       const bars = f => ({ pool: [...f.pool], breaks: [...f.breaks] }), turn = randomTurn(s, mine, rand), { events: first, s: half } = opening(s, mine), from = [bars(s), bars(half)], events = playRound(s, mine, turn);
       events.forEach(e => types.add(e.type));
-      const hud = { beat() {}, tell() {}, broke() {}, bravery(p, k) { shown = p; broken = k; }, might(m) { might = m; } };
+      const hud = { beat() {}, tell() {}, broke() {}, bravery(p, k) { shown = p; broken = k; }, might(m) { might = m; }, judge() {} };
       let took = await run(world, clock, playback(world, hud, first, from[0], { more: !!half.now }));
       if (half.now) {
         assert.deepEqual([shown, broken], [half.pool, half.breaks], 'the bars show other numbers when it stops');

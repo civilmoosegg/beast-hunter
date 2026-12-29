@@ -2,7 +2,7 @@
 // the beasts act. Everything it does comes in its own two colors, violet and a cold blue that nothing else in the game uses.
 import { TAU, mix, clamp, ease } from '../core/math.js';
 
-export const VIOLET = '#5a35d6', DEEP = '#22124f', GLOW = '#74f1ff', SKIN = '#c7f5e4';
+export const VIOLET = '#5a35d6', DEEP = '#22124f', GLOW = '#74f1ff', WRONG = '#ff5fa8', SKIN = '#c7f5e4';
 const SIZE = 150;      // how wide the ship is, in pixels, on a big screen
 
 // Drawn around 0, 0, the middle of the hull. look: -1 to 1, where its eyes go. mood: 0 calm, 1 happy, -1 puzzled. lit: how much its light shines
@@ -70,7 +70,8 @@ export function createVisitor({ camera }) {
     // follows a beast, or a place, with its eyes
     watch(at) { v.eye = at; },
     // Its light on something on the ground, for as long as `k` says: 0 is off, 1 is full. sweep: where a line crosses it, 0 to 1
-    shine(at, k, { sweep = null, wide = 58, tall = 96 } = {}) { v.beam = k > 0 ? { at, k, sweep, wide, tall } : null; },
+    // wrong: the player was, and so the light turns
+    shine(at, k, { sweep = null, wide = 58, tall = 96, wrong = false } = {}) { v.beam = k > 0 ? { at, k, sweep, wide, tall, color: wrong ? WRONG : GLOW } : null; },
     // lightning down its light
     spark(k) { v.zap = k; },
     clear() { v.zap = 0; v.here = 0; v.wants = v.stops = false; v.beam = v.eye = v.job = null; v.mood = 0; v.dusk = 0; },
@@ -96,11 +97,11 @@ export function createVisitor({ camera }) {
       if (v.here <= 0.02) return;
       const k = v.k / camera.scale;
       if (v.beam) {
-        const { at, k: on, sweep, wide, tall } = v.beam, f = at.foot ? at.foot() : { x: at.x, y: at.y + 16 }, z = at.z || 0, top = { x: v.at.x, y: v.at.y + 20 * k }, low = f.y - z * 0.5, side = wide * on;
-        const g = ctx.createLinearGradient(top.x, top.y, f.x, low); g.addColorStop(0, '#74f1ffd0'); g.addColorStop(1, '#74f1ff52');
+        const { at, k: on, sweep, wide, tall, color } = v.beam, f = at.foot ? at.foot() : { x: at.x, y: at.y + 16 }, z = at.z || 0, top = { x: v.at.x, y: v.at.y + 20 * k }, low = f.y - z * 0.5, side = wide * on;
+        const g = ctx.createLinearGradient(top.x, top.y, f.x, low); g.addColorStop(0, color + 'd0'); g.addColorStop(1, color + '52');
         ctx.save(); ctx.globalAlpha = on;
         ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(top.x - 17 * k, top.y); ctx.lineTo(top.x + 17 * k, top.y); ctx.lineTo(f.x + side, low); ctx.ellipse(f.x, low, side, side * 0.4, 0, 0, Math.PI); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = GLOW; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(f.x, low, side, side * 0.4, 0, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(f.x, low, side, side * 0.4, 0, 0, TAU); ctx.stroke();
         if (v.zap) for (let i = 0; i < 3; i++) {
           const n = 7, bolt = Array.from({ length: n + 1 }, (_, j) => { const q = j / n, loose = j && j < n ? 26 : 8; return [mix(top.x, f.x, q) + (Math.random() - 0.5) * loose * 2, mix(top.y, low - 26, q) + (Math.random() - 0.5) * loose]; });
           for (const [w, c] of [[13, VIOLET], [5, '#fff']]) { ctx.lineWidth = w * v.zap * (i ? 0.6 : 1); ctx.lineJoin = 'round'; ctx.strokeStyle = c; ctx.beginPath(); bolt.forEach(([a, b], j) => ctx[j ? 'lineTo' : 'moveTo'](a, b)); ctx.stroke(); }

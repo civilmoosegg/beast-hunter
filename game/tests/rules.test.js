@@ -1,7 +1,7 @@
 // Plays thousands of random rounds, with every kind of beast on both sides, and checks that no event breaks a rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNE, KINDS, AREAS, LEVELS, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, acts } from '../src/rules/index.js';
+import { TUNE, KINDS, AREAS, LEVELS, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, says, whole, acts } from '../src/rules/index.js';
 import { rng, randomChoice, randomNames, randomTurn, follow, HERDS, SQUADS } from './helpers.js';
 
 const map = mapOf('plains'), at = (c, r) => r * map.cols + c;
@@ -337,15 +337,15 @@ test('investigating says for certain what a wild one is, and only being right wi
     assert.equal(all.length, +(turn.act?.type === 'scan'));
     for (const e of all) {
       const i = events.indexOf(e), had = events[i - 1].pool[0];
-      assert.equal(e.beat, TUNE.pause); assert.equal(events[i - 1].beat, TUNE.pause - 1); assert.ok(!before.known[e.target] && turn.names[e.target]);
-      assert.equal(e.kind, kind[e.target]); assert.equal(e.right, turn.names[e.target] === e.kind);
+      assert.equal(e.beat, TUNE.pause); assert.equal(events[i - 1].beat, TUNE.pause - 1); assert.ok(!before.known[e.target]); assert.equal(e.as, turn.act.as);
+      assert.equal(e.kind, kind[e.target]); assert.equal(e.right, e.as === e.kind);
       assert.equal(e.pool[0], e.right ? Math.min(TUNE.max[0], had + TUNE.prize) : had); assert.equal(e.gain, e.pool[0] - had);
       assert.ok(after.known[e.target]); if (e.right) right++; else wrong++;
     }
     for (const w of after.wild) if (after.known[w.key]) assert.equal(after.names[w.key], w.kind);
-    // nobody can be investigated without a name, or twice
+    // anybody can be investigated, with a name or without, but not twice, and it can be taken for any kind that lives here
     const { s } = opening(before, mine);
-    if (s.now) { s.names = turn.names; for (const { act, hex } of aims(s, { type: 'scan' })) { assert.ok(turn.names[act.target] && !before.known[act.target]); assert.equal(s.now.find(u => u.key === act.target).pos, hex); } }
+    if (s.now) { const all = aims(s, { type: 'scan' }); assert.deepEqual(all.map(a => a.act.target).sort(), s.wild.map(w => w.key).filter(k => !s.known[k]).sort()); for (const { act, hex } of all) { assert.ok(!whole(act)); assert.equal(s.now.find(u => u.key === act.target).pos, hex); assert.deepEqual(says(s, act).map(a => a.as), AREAS.plains.wild); } }
   }
   often(right, 'being right'); often(wrong, 'being wrong');
 });
