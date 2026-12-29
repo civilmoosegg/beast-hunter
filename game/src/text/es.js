@@ -72,9 +72,23 @@ export const WHY = {
   full: `Solo pueden jugar ${word(TUNE.field)}. Toca la que quieras reemplazar.`, resting: 'Esa bestia descansa esta ronda.',
 };
 
+// --- the wild area: what each card shows, and the rest ---
+export const TRAIT = {
+  run: 'Corre', charge: 'Embiste', counter: 'Se defiende', watch: 'Solo mira', bellow: 'Brama', brace: 'En guardia', cower: 'Se encoge', horn: 'Cornea un árbol', strike: 'Golpea', enrage: 'Se enfurece',
+  bite: 'Muerde', dash: 'Corre y muerde', ambush: 'Sale y muerde', vanish: 'Desaparece', home: 'Vuelve a casa', chatter: 'Chilla', taunt: 'Se burla', sidestep: 'Se aparta', tunnel: 'Va bajo tierra',
+  circle: 'Da vueltas', dive: 'Se lanza', grounded: 'Queda abajo', hover: 'Acecha', still: 'No hace nada', peck: 'Da un picotazo', rise: 'Levanta algo', drop: 'Lo tira', land: 'Se posa',
+};
+export const WILDS = {
+  hold: 'Mantén presionado un animal', stay: 'No lo sueltes', tap: '¿Hace algo nuevo? ¡Tócalo!', same: '¿Cuáles más son iguales?',
+  reveal: 'Revelar', caught: '¡Atrapado!', escaped: '¡Escaparon!', unknown: 'Aún sin atrapar', roam: 'Zona salvaje',
+  placed: (n, all) => `${n} de ${all} fichas puestas. Presiona para recuperar la última`, taze: 'Paralizar: elige un animal. Se queda quieto un momento.',
+  need: (n, all) => `Atrapaste ${n} de ${all}. Para doblegar a una manada hacen falta ${all}`,
+};
+
 // --- the screen around the map ---
 export const UI = {
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
+  wilds: 'La zona salvaje. Mantén presionado un animal para observarlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Todas las bestias', 
   settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
   you: 'Tú', herd: 'Ellos',        // "Manada" leaves no room for the number on a phone
   last: 'Última ronda', result: 'Resultado', which: '¿Cuál es?',

@@ -146,6 +146,11 @@ export const SOUNDS = {
     tone({ at, dur, attack: 0.01, hold: 0.6, hz: [a, b], gain: 0.17 * v, vibrato: { rate: 17, depth: 22 } });
     tone({ at, dur, attack: 0.01, hold: 0.6, wave: 'square', hz: [a / 2, b / 2], gain: 0.07 * v, am: { rate: 44, depth: 1, wave: 'square' } });
   }); } },
+  // the wild area: something new has been registered, a token goes down or comes back, and what comes before each answer
+  note: { gap: 60, play({ tone }, v) { [[0, 740], [0.07, 1110], [0.14, 1660]].forEach(([at, hz]) => tone({ at, dur: 0.13, attack: 0.004, hz: [hz, hz * 1.03], gain: 0.13 * v, vibrato: { rate: 18, depth: 14 } })); } },
+  coin: { gap: 60, play({ tone }, v) { tone({ dur: 0.09, attack: 0.003, hz: [1320, 880], gain: 0.14 * v }); tone({ at: 0.05, dur: 0.3, attack: 0.004, wave: 'triangle', hz: [660, 654], gain: 0.13 * v, am: { rate: 30, depth: 0.5 } }); } },
+  back: { gap: 60, play({ tone }, v) { tone({ dur: 0.22, attack: 0.004, hz: [780, 330], gain: 0.12 * v, vibrato: { rate: 20, depth: 18 } }); } },
+  roll: { gap: 200, play({ tone }, v) { for (let i = 0, at = 0; at < 1.15; i++) { const k = at / 1.15; tone({ at, dur: 0.075, attack: 0.003, wave: 'triangle', hz: [150 + 210 * k, 95 + 120 * k], gain: (0.13 + 0.2 * k) * v }); tone({ at, dur: 0.04, attack: 0.002, hz: [900 + 700 * k, 700], gain: 0.035 * v }); at += 0.105 - 0.055 * k; } } },
   leave: { gap: 300, play({ tone }, v) { tone({ dur: 0.5, attack: 0.05, hz: [560, 2300], gain: 0.1 * v, vibrato: { rate: 13, depth: 40 } }); tone({ dur: 0.45, attack: 0.05, wave: 'triangle', hz: [280, 1150], gain: 0.08 * v, am: { rate: 46, depth: 0.7 } }); } },
 
   // --- the screen ---

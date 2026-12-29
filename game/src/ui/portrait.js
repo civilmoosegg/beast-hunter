@@ -1,5 +1,7 @@
 // A beast living in a small canvas, using the same rig and body language as on the map.
 import { Actor } from '../view/actor.js';
+import { bodyOf } from '../body/index.js';
+import { pose, room, surround } from './acts.js';
 
 const PLAIN = { get: () => false };       // no body language: a wild one in a picture may not say who it is
 
@@ -16,7 +18,16 @@ export function createPortraits(settings) {
     a.update(dt, how, () => {});
     if (a.air) { a.z = 14; a.ox *= 0.4; a.oy = 0; a.face = 1; }   // keep fliers inside the frame
   };
+  // the same, with whatever goes around it when it is doing something
+  const perform = (c, a, trait, t) => {
+    const ctx = c.getContext('2d'), k = Math.min(c.height / (room(trait) + 22), c.width / 170);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height);
+    ctx.setTransform(k, 0, 0, k, c.width / 2, c.height - 32 * k);
+    surround(ctx, a, trait, t, false); a.drawShadow(ctx); a.draw(ctx); surround(ctx, a, trait, t, true);
+  };
   return {
+    // Draws one of the things a kind does, over and over. It has been seen doing it, so it moves like itself, but in the coat all wild ones share
+    act(canvas, kind, trait) { list.set(canvas, { a: new Actor({ key: kind, kind, side: 1 }), trait, t: 0, body: bodyOf(kind, true) }); },
     // Draws `kind` into a canvas until the canvas leaves the page. wild: one of the herd, in the coat they all share
     show(canvas, kind, { zoom = 1, asleep = false, wild = false } = {}) {
       const a = new Actor({ key: kind, kind, side: wild ? 1 : 0 });
@@ -34,11 +45,13 @@ export function createPortraits(settings) {
     },
     update(dt) {
       const dpr = Math.min(2, devicePixelRatio || 1);
-      for (const [c, { a, zoom, asleep, how }] of list) {
+      for (const [c, one] of list) {
+        const { a, zoom, asleep, how, trait } = one;
         if (!c.isConnected) { list.delete(c); continue; }
         const w = c.clientWidth, h = c.clientHeight;
         if (!w) continue;
         if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+        if (trait) { pose(a, trait, dt, one.t, one.body); perform(c, a, trait, one.t); one.t += dt; continue; }
         step(a, asleep ? dt * 0.35 : dt, how);
         paint(c, a, zoom);
       }

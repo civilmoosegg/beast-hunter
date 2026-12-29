@@ -29,6 +29,7 @@ export const vulture = {
   pace: { walk: n => 180 + n * 200, charge: n => Math.max(300, n * 90) }, by: 'in',
   states: {
     dazed(p, t) { p.pitch = Math.sin(t * 5) * 0.1; p.head = 0.5; p.lid = 1; }, brace(p) { p.neck = -0.5; },
+    graze(p, t, a) { if (a.air) return vulture.idle(p, t, a); p.pitch = 0.2; p.neck = 0.2 + Math.sin(t * 1.3) * 0.25; p.head = 0.45 + Math.sin(t * 6) * 0.06; },
     // taunted: neck out, wings half open, until it gets to answer
     provoked(p, t) { p.neck = -0.7; p.head = 0.3; p.pitch = 0.12; p.spread = 0.35 + Math.sin(t * 12) * 0.08; p.flap = 0.5; p.jaw = 0.5; },
   },

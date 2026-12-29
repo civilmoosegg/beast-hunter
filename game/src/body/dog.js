@@ -16,6 +16,7 @@ export const dog = {
   pace: { walk: n => 90 + n * 130, charge: n => n * 90 }, by: 'line',
   states: {
     dazed(p, t) { p.stand = 0.6; p.pitch = Math.sin(t * 6) * 0.12; p.lid = 1; }, brace(p, t) { p.stand = 0.25; p.y = -3; p.head = 0.25; p.sq = 0.92; },
+    graze(p, t) { p.stand = 0.1; p.head = 0.3 + Math.sin(t * 9) * 0.05; p.sq = 0.97; p.tail = Math.sin(t * 2) * 0.15; },
     // taunted: down on all fours, stiff and shaking, until it gets to answer
     provoked(p, t) { p.stand = 0.12; p.pitch = 0.1; p.head = 0.2; p.x = Math.sin(t * 34) * 1.6; p.tail = 0.9; p.l0 = 7 * Math.max(0, Math.sin(t * 11)); },
   },

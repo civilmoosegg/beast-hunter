@@ -9,7 +9,8 @@ import { patch, shade } from './soft.js';
 import { createLanes } from './lanes.js';
 
 // ground: true for the whole landscape, 'clearing' for only where they fight, false for nothing
-export function createStage(canvas, world, { ground = true } = {}) {
+// rings: whether each beast stands on the color of its side    over: draws something else on top of everything
+export function createStage(canvas, world, { ground = true, rings = true, over: above = null } = {}) {
   const ctx = canvas.getContext('2d'), scene = ground === true && paintGround(world.map, world.layout), floor = ground === 'clearing' && clearing(world.map, world.layout, dice()), outlook = createOutlook(world);
   let dpr = 1, w = 1, h = 1;
   // What the screen wants shown on the board. Set by whoever runs the fight.
@@ -53,7 +54,7 @@ export function createStage(canvas, world, { ground = true } = {}) {
     if (board.cursor >= 0) { ctx.save(); patch(ctx, world.layout.spot(board.cursor), 1.06); shade(ctx); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.restore(); }
   }
   function ring(a) {
-    if (a.sink > 0.5) return;
+    if (!rings || a.sink > 0.5) return;
     const f = a.foot(), mine = a.side === 0, on = board.selected === a.key, pulse = on ? 2 * Math.sin(performance.now() / 180) : 0;
     ctx.save(); ctx.beginPath(); ctx.ellipse(f.x - a.ox, f.y - a.oy, (on ? 50 : 45) + pulse, (on ? 22 : 19) + pulse * 0.6, 0, 0, TAU);
     ctx.fillStyle = mine ? (on ? '#ffffffa6' : '#ffffff66') : '#a31f0838'; ctx.fill();
@@ -100,10 +101,10 @@ export function createStage(canvas, world, { ground = true } = {}) {
       ctx.fillStyle = SOIL; ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (scene) { ctx.fillStyle = SKY; ctx.fillRect(0, 0, canvas.width, Math.max(0, horizon)); }
       world.camera.apply(ctx, dpr);
-      if (scene) scene.draw(ctx);
+      if (scene) scene.draw(ctx, world.camera.toWorld(-60, 0).x, world.camera.toWorld(world.camera.view.w + 60, 0).x);      // with room for a shake
       if (floor) floor(ctx);
       drawBoard();
-      const actors = [...world.actors.values()], ghosts = [...world.ghosts.values()];
+      const all = [...world.actors.values()], actors = world.camera.roams ? all.filter(a => world.camera.sees(a.x, a.y, 190)) : all, ghosts = [...world.ghosts.values()];      // in a big field, only whoever is in view
       world.props.all.filter(flat).forEach(p => drawProp(ctx, p));
       ghosts.forEach(ghost);
       actors.forEach(a => { ring(a); a.drawShadow(ctx); });
@@ -129,7 +130,10 @@ export function createStage(canvas, world, { ground = true } = {}) {
       world.props.all.forEach(p => { if (aimed(p)) around(p.x, p.y + 20, p.hex, p.kind === 'tree' ? 136 : 92, 68); });
       world.visitor.draw(ctx);
       world.dials.draw(ctx);
+      above?.(ctx);
     },
+    // a point of the page, on the ground
+    at,
     // which hex is under a point of the page
     pick(e) { const p = at(e); return { hex: world.layout.hexAt(p.x, p.y), ...p }; },
     // the beast at a point of the page says its name: while the pointer is on it, or for a moment if it was tapped

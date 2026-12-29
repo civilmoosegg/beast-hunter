@@ -13,7 +13,7 @@ export function createOptions(settings, sound) {
     const off = settings.get('muted'), says = off ? text.MUTE.off : text.MUTE.on;
     $('mute').setAttribute('aria-pressed', off); $('mute').innerHTML = icon(off ? 'silent' : 'sound'); $('mute').setAttribute('aria-label', says); $('mute').title = says + ' (M)';
     $('volume').value = settings.get('volume');
-    $('o-body').checked = settings.get('body'); $('o-sound').checked = !settings.get('muted'); $('o-words').checked = settings.get('words');
+    $('o-body').checked = settings.get('body'); $('o-sound').checked = !settings.get('muted'); $('o-words').checked = settings.get('words'); $('o-all').checked = settings.get('all');
     [...$('speeds').children].forEach(b => { b.textContent = text.SPEED[b.dataset.speed]; b.setAttribute('aria-pressed', b.dataset.speed === settings.get('speed')); });
     [...$('languages').children].forEach(b => b.setAttribute('aria-pressed', b.lang === language()));
   };
@@ -28,6 +28,7 @@ export function createOptions(settings, sound) {
   $('o-body').onchange = e => settings.set('body', e.target.checked);
   $('o-sound').onchange = e => settings.set('muted', !e.target.checked);
   $('o-words').onchange = e => settings.set('words', e.target.checked);
+  $('o-all').onchange = e => settings.set('all', e.target.checked);
   open.innerHTML = icon('settings'); $('quit').innerHTML = icon('back');
   settings.listen(sync);
   return { write: sync };

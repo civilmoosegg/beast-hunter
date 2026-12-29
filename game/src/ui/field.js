@@ -1,0 +1,64 @@
+// The screen around the wild area: on top the kinds the player has caught, and below, where the squad goes in a fight, how long the one they are
+// observing will last, what has been registered of it, and the tokens. It shows what it is told and reports what is pressed.
+import { KINDS, ENOUGH, WILDS } from '../rules/index.js';
+import { text } from '../text/index.js';
+import { icon, sign } from './icons.js';
+
+const $ = id => document.getElementById(id), ALL = Object.keys(KINDS);
+
+export function createFieldPanel({ portraits, journal, on }) {
+  let full = false, ready = null;
+  const hint = t => { $('ask').textContent = t; $('ask').hidden = !t; };
+  const helps = () => !journal.caught.length;       // the words are only there until the first one is caught
+  const state = name => { $('watch').className = name; };
+  function nine(fresh) {
+    $('nine').innerHTML = ALL.map(k => { const has = journal.has(k); return `<i role="listitem" class="${has ? 'has' : ''}${k === fresh ? ' fresh' : ''}" aria-label="${has ? text.NAMES[k] : text.WILDS.unknown}" title="${has ? text.SHORT[k] : ''}">${icon(k)}</i>`; }).join('');
+  }
+  const slots = n => Array.from({ length: n }, (_, i) => `<li class="open${i ? '' : ' next'}"></li>`).join('');
+  const chips = (n, was = []) => { $('chips').innerHTML = Array.from({ length: WILDS.tokens }, (_, i) => `<i class="${was[i] ?? (i < n ? '' : 'out')}">${was[i] ? icon(was[i] === 'right' ? 'yes' : 'no') : ''}</i>`).join(''); };
+  let answers = [];
+
+  const panel = {
+    // nobody is being observed
+    look() { state('look'); panel.cards(null, []); hint(helps() ? text.WILDS.hold : ''); $('who').innerHTML = ''; },
+    // somebody is. kind: only once the bar is full, because its cards would give away which one it is
+    watch(kind, seen) { state(kind ? 'look on' : 'look'); panel.cards(kind, seen); hint(helps() ? (kind ? text.WILDS.tap : text.WILDS.stay) : ''); },
+    level(k, on) {
+      $('gaze').firstElementChild.style.width = k * 100 + '%';
+      if (on !== full) { full = on; $('gaze').classList.toggle('on', on); }
+      $('gaze').classList.toggle('low', on && k < 0.25);
+    },
+    // fresh: the one that has just been registered
+    cards(kind, seen, fresh) {
+      const last = seen.slice(-ENOUGH);
+      $('cards').innerHTML = last.map(t => `<li class="${t === fresh ? 'fresh' : ''}"><canvas></canvas><b>${text.TRAIT[t]}</b></li>`).join('') + slots(ENOUGH - last.length);
+      $('cards').querySelectorAll('canvas').forEach((c, i) => portraits.act(c, kind, last[i]));
+    },
+    // one more is certain: its own coat, its symbol and its name
+    named(kind, seen) { state('named'); panel.cards(kind, seen); hint(''); panel.who(kind); panel.say(text.NAMES[kind]); },
+    who(kind) { $('who').innerHTML = `<canvas></canvas>${sign(kind)}<b>${text.SHORT[kind]}</b>`; portraits.show($('who').firstChild, kind); },
+    // the kind had already been caught: nothing else to do
+    known(kind) { state('known'); panel.who(kind); hint(''); panel.say(text.NAMES[kind]); },
+    bet(kind, seen, n) { state('bet'); panel.cards(kind, seen); panel.who(kind); hint(helps() ? text.WILDS.same : ''); answers = []; panel.tokens(n); },
+    tokens(n) {
+      chips(n); $('reveal').disabled = n < WILDS.tokens; $('chips').setAttribute('aria-label', text.WILDS.placed(n, WILDS.tokens)); $('chips').disabled = !n;
+    },
+    judging() { state('judge'); hint(''); $('reveal').disabled = true; },
+    answer(i, ok) { answers[i] = ok ? 'right' : 'wrong'; chips(WILDS.tokens, answers); panel.say(ok ? text.CAME.right : text.CAME.wrong); },
+    caught(kind) { state('won'); nine(kind); panel.who(kind); $('who').insertAdjacentHTML('beforeend', `<em>${text.WILDS.caught}</em>`); panel.say(`${text.NAMES[kind]}. ${text.WILDS.caught}`); },
+    lost() { state('lost'); $('who').innerHTML = `<em>${text.WILDS.escaped}</em>`; panel.say(text.WILDS.escaped); },
+    // the taze: how long until it can be used again, and whether it is in hand
+    charge(k, armed) {
+      const b = $('zap'), now = `${k >= 1} ${armed}`; b.style.setProperty('--left', 1 - k);
+      if (now === ready) return;
+      ready = now; b.disabled = k < 1; b.setAttribute('aria-pressed', armed);
+    },
+    nudge() { const e = $('watch').classList.contains('bet') ? $('chips') : $('gaze'); e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); },
+    say(t) { $('said').textContent = t; },
+    show(v) { $('field').hidden = !v; if (v) { nine(); ready = null; $('zap').innerHTML = `${icon('taze')}`; $('zap').setAttribute('aria-label', text.WILDS.taze); $('zap').title = text.TOOL.taze; $('reveal').textContent = text.WILDS.reveal; } },
+    write() { if (!$('field').hidden) panel.show(true); },
+    insets() { return { top: $('nine').getBoundingClientRect().bottom + 4, bottom: innerHeight - $('watch').getBoundingClientRect().top + 6 }; },
+  };
+  $('zap').onclick = () => on.arm(); $('chips').onclick = () => on.undo(); $('reveal').onclick = () => on.judge();
+  return panel;
+}

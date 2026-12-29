@@ -50,10 +50,10 @@ export function paintGround(map, layout) {
     if (inside) { if (rnd() < 0.4) tuft(x, y, 0.55, '#dda02c'); } else tuft(x, y, 0.5 + Math.min(1, near) * 0.75, rnd() < 0.5 ? '#c98718' : '#b87612');
   }
   return {
-    // mirrored on both sides, for windows much wider than the map
-    draw(ctx) {
+    // mirrored on both sides, for windows much wider than the map. from, to: what can be seen of it, from left to right
+    draw(ctx, from = -Infinity, to = Infinity) {
       ctx.drawImage(c, AREA.x, AREA.y, AREA.w, AREA.h);
-      for (const edge of [AREA.x, AREA.x + AREA.w]) { ctx.save(); ctx.translate(edge, 0); ctx.scale(-1, 1); ctx.drawImage(c, edge === AREA.x ? 0 : -AREA.w, AREA.y, AREA.w, AREA.h); ctx.restore(); }
+      for (const edge of [AREA.x, AREA.x + AREA.w]) { if (edge === AREA.x ? from > edge : to < edge) continue; ctx.save(); ctx.translate(edge, 0); ctx.scale(-1, 1); ctx.drawImage(c, edge === AREA.x ? 0 : -AREA.w, AREA.y, AREA.w, AREA.h); ctx.restore(); }
     },
     HORIZON,
   };

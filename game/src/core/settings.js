@@ -7,6 +7,7 @@ const DEFAULTS = {
   muted: false,
   body: true,       // body language. Off means every bison stands and moves the same
   words: true,      // text on the map and in the message strip
+  all: false,       // play with every beast, also the ones that haven't been caught
 };
 export const SPEEDS = { slow: 0.6, normal: 1, fast: 2 };
 

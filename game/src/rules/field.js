@@ -49,7 +49,7 @@ export function missing(caught, have, rand) {
 export function createField(herd, { area = 'wilds', rand }) {
   const map = mapOf(area), { dist, next } = map, zeros = () => Array(WILDS.groups).fill(0), cells = [...Array(map.cells).keys()];
   const s = { area, open: true, pool: zeros().map(() => TUNE.start[0]), breaks: zeros(), roar: zeros(), worked: {}, raging: {}, names: {}, known: {}, span: {}, solids: [...map.solids] };
-  let here = [], t = null, beat = 0, up = new Set(), out = new Map(), ready = 0;
+  let here = [], t = null, beat = 0, up = new Set(), close = new Set(), out = new Map(), ready = 0;
   const nerve = new Map(), spared = new Map();      // times each one has been hurt, and until when those that ran away are left alone
   const any = list => list[Math.floor(rand() * list.length)], open = p => p >= 0 && !map.solid(p) && !map.burrows.includes(p) && !here.some(h => h.pos === p);
   const alone = p => Math.min(9, ...here.map(h => dist(h.pos, p)));
@@ -88,7 +88,12 @@ export function createField(herd, { area = 'wilds', rand }) {
     if (!path) return;
     const from = u.pos; u.pos = path.at(-1); t.R.log(u, 'flee', { from, path });
   }
-  const tire = key => nerve.set(key, (nerve.get(key) || 0) + 1);
+  // Whoever has been hurt enough is left alone from that moment, and runs off in its next turn. Whoever hurts somebody is fair game again
+  const worn = key => nerve.get(key) >= WILDS.nerve;
+  function tire(key) { nerve.set(key, (nerve.get(key) || 0) + 1); if (worn(key)) t.R.get(key).spared = true; }
+  function mind(e) {
+    if (e.dmg) { tire(e.target); if (!worn(e.key)) { spared.delete(e.key); t.R.get(e.key).spared = false; } } else if (e.guard === 'held') tire(e.key);
+  }
 
   const field = {
     s, map,
@@ -96,25 +101,25 @@ export function createField(herd, { area = 'wilds', rand }) {
     get here() { return here; },
     has: key => here.some(h => h.key === key),
     air: key => t ? t.R.get(key).air : !!KINDS[here.find(h => h.key === key).kind].flies,
-    worked: key => s.worked[key] || 0, raging: key => !!s.raging[key],
-    // One beat, and what happened in it. watched: who the player is observing, if anybody
-    step(watched) {
+    // how one stands between beats, as the name of a state in its body language, or null
+    stance(key) { const u = t?.R.get(key); return !u || u.air && !u.loaded ? null : u.out || u.dazed ? 'dazed' : u.taunted ? 'provoked' : u.quiet ? 'shaken' : u.grazed && !up.has(key) && !close.has(key) ? 'graze' : null; },
+    raging: key => !!s.raging[key],
+    // One beat, and what happened in it. watched: whoever the player is looking at, as keys. They and the ones around them are up to something
+    step(...watched) {
       if (!t || t.R.beat >= TUNE.beats) begin();
-      const { R, events, queue } = t, all = new Set([...up, ...around(watched)]);
+      const { R, events, queue } = t, all = new Set([...up, ...close = new Set(watched.flatMap(around))]);
+      let minded = events.length; const catchUp = () => { while (minded < events.length) mind(events[minded++]); };
       for (const u of [...queue]) {
         if (out.get(u.key) > beat) { u.out = true; u.grazed = true; continue; }
         if (u.out) { u.out = u.dazed = false; out.delete(u.key); }
         if (u.spared && spared.get(u.key) <= beat) u.spared = false;
-        if (nerve.get(u.key) >= WILDS.nerve && !u.air) flee(u);
+        if (worn(u.key) && !u.air) flee(u);
         else if (all.has(u.key) || u.taunted || u.dazed || u.loaded) t.act(u); else graze(u);
+        catchUp();
       }
       R.beat++; beat++;
       if (R.beat >= TUNE.beats) { t.close(); for (let i = 0; i < s.pool.length; i++) R.gain(i, TUNE.breath[0]); }
-      sync();
-      for (const e of events) {
-        if (e.dmg) { tire(e.target); spared.delete(e.key); t.R.get(e.key).spared = false; }      // whoever starts it again is fair game
-        else if (e.guard === 'held') tire(e.key);
-      }
+      catchUp(); sync();
       return events.splice(0).map(e => (e.type === 'walk' ? { ...e, home: map.burrows.includes(e.path.at(-1)) } : e));
     },
     // The ship keeps one still for a while. Returns what happened, or nothing if it isn't ready

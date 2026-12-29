@@ -15,11 +15,12 @@ import { Actor } from './actor.js';
 const SLOW = 0.07, SOUNDS_SLOW = 2.6;
 
 // small: a stage in a corner of the screen. Only their dial is shown on it, and nothing gets much bigger to be readable
-export function createWorld({ clock, sound, settings, area = 'plains', small = false }) {
+// heeds: only in the wild area, where all of them are wild and nothing may show who is with whom. How much of one is heard and felt, 0 to 1
+export function createWorld({ clock, sound, settings, area = 'plains', small = false, heeds = null }) {
   const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout);
   camera.bounds = layout.bounds;
   const dials = createDials({ camera, max: TUNE.max, breaks: TUNE.breaks, ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
-  const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera });
+  const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera, corner: !!heeds });
   let pace = 1, waited = false;
   const paceOf = a => (a === visitor.job ? 1 : pace);       // whoever the ship is working on is awake
 
@@ -77,7 +78,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
     // A sound, an effect or a turn at one moment of a movement.
     mark(a, m) {
       if (m.sound) w.play(m.sound, a, paceOf(a) < 0.5 ? { power: (m.power ?? 1) * 0.6, slow: SOUNDS_SLOW } : { power: m.power });
-      if (m.shake) camera.shake(m.shake);
+      if (m.shake && (!heeds || heeds(a) === 1)) camera.shake(m.shake);
       if (m.turn) a.face = m.turn === 'flip' ? -a.face : (m.turn === 'ally' ? w.allies(a)[0]?.x : a.threat) > a.x ? 1 : -1;
       if (m.fx) {
         const f = a.foot(), o = { n: m.n, power: m.puff ?? m.power, dir: a.face }, h = a.mouth();
@@ -87,7 +88,11 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
         else fx[m.fx](f.x + (m.dx || 0) * a.face, f.y, o);
       }
     },
-    play(name, at, o = {}) { sound.play(name, { ...o, x: at ? clamp((at.x - layout.width / 2) / (layout.width / 2), -1, 1) : 0 }); },
+    play(name, at, o = {}) {
+      const near = heeds && at ? heeds(at) : 1; if (near < 0.05) return;
+      const x = !at ? 0 : heeds ? camera.toScreen(at.x, at.y).x / camera.view.w * 2 - 1 : (at.x - layout.width / 2) / (layout.width / 2);
+      sound.play(name, { ...o, power: (o.power ?? 1) * near, x: clamp(x, -1, 1) });
+    },
     // it hits harder from now on. A wild one doesn't say how much
     power(a, n, known = true) { const f = a.foot(); fx.power(f.x, f.y, known ? '+' + n : '', { z: a.rig.tall + 34 + a.z }); fx.ring(f.x, f.y, { size: 64, color: '#c81f12', width: 8 }); },
     // it has worked itself up this many times
@@ -99,7 +104,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
       if (waits !== waited) { waited = waits; w.play(waits ? 'slowing' : 'leave'); }
       pace = SLOW ** visitor.dusk;       // time goes by slower as everything turns violet
       for (const a of actors.values()) {
-        const near = w.side(1 - a.side).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
+        const near = (heeds ? w.allies(a) : w.side(1 - a.side)).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
         a.threat = near ? near.x : a.x + a.face;
         if (waits && a.rest > 160) a.rest = rand(0, 160);      // always in the middle of something, so it shows that time still goes by
         a.update(dt * paceOf(a), settings, w.mark, dt);

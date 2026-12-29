@@ -1,11 +1,21 @@
 import { mix, clamp } from '../core/math.js';
 
 // Fits the map in the free part of the window, leans toward the action, and shakes on impact.
+// In a field too big for that the player moves it, once roam() has said where it starts: pan(), zoom(), go().
+const CLOSEST = 1.5;
 export function createCamera(settings) {
   const view = { w: 1, h: 1, top: 0, bottom: 0 }, now = { x: 0, y: 0, scale: 1 }, inset = { top: 0, bottom: 0 };
   let bounds = { left: 0, right: 1, top: 0, bottom: 1 }, focus = null, trauma = 0, fresh = true, sx = 0, sy = 0, time = 0;
 
+  let hand = null;      // where the player has left it, { x, y, scale }, if it is theirs to move
+  const room = () => view.h - inset.top - inset.bottom, fits = () => Math.min(view.w / (bounds.right - bounds.left), room() / (bounds.bottom - bounds.top), CLOSEST);
+  // up to the edge of the field, and no farther
+  const keep = (v, a, b, half) => (b - a < half * 2 ? (a + b) / 2 : clamp(v, a + half, b - half));
+  const within = ({ x, y, scale }) => { const s = clamp(scale, fits(), CLOSEST); return { x: keep(x, bounds.left, bounds.right, view.w / 2 / s), y: keep(y, bounds.top, bounds.bottom, room() / 2 / s), scale: s }; };
+  const place = to => { hand = within(to); focus = null; Object.assign(now, hand); };
+
   const goal = () => {
+    if (hand) { const h = within(hand); return focus ? within({ x: mix(h.x, focus.x, focus.pull), y: mix(h.y, focus.y, focus.pull), scale: settings.calm() ? h.scale : h.scale * focus.zoom }) : h; }
     const w = bounds.right - bounds.left, h = bounds.bottom - bounds.top;
     const base = Math.min(view.w / w, (view.h - inset.top - inset.bottom) / h, 1.5);
     const cx = (bounds.left + bounds.right) / 2, cy = (bounds.top + bounds.bottom) / 2;
@@ -22,6 +32,14 @@ export function createCamera(settings) {
     set insets(i) { if (i.top !== inset.top || i.bottom !== inset.bottom) Object.assign(inset, i); },
     look(x, y, zoom = 1.08, pull = 0.22) { focus = { x, y, zoom, pull }; },
     relax() { focus = null; },
+    // --- moved by the player ---
+    get roams() { return !!hand; },
+    roam(to) { hand = to; fresh = true; },
+    go(x, y) { hand = within({ ...hand, x, y }); },                             // on its own, and smoothly
+    pan(dx, dy) { place({ ...hand, x: now.x - dx / now.scale, y: now.y - dy / now.scale }); },       // in pixels
+    // closer or farther, and what is under a point of the window stays under it
+    zoom(by, px, py) { const at = this.toWorld(px, py), scale = clamp(now.scale * by, fits(), CLOSEST); place({ scale, x: at.x - (px - view.w / 2) / scale, y: at.y - (py - now.mid) / scale }); },
+    sees: (x, y, spare = 0) => Math.abs(x - now.x) < view.w / 2 / now.scale + spare && Math.abs(y - now.y) < view.h / 2 / now.scale + spare,
     shake(n) { if (!settings.calm()) trauma = clamp(trauma + n); },
     update(real) {
       const g = goal(), k = fresh ? 1 : 1 - Math.exp(-real / 170);

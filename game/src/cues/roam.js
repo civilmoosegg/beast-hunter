@@ -1,0 +1,72 @@
+// The performance of the wild area. In a fight anything that matters gets the stage to itself. Here everything in a beat happens at once, and each
+// beast waits only for whoever it is dealing with. The cues are the same, in a world that says nothing of what the player shouldn't know:
+// no bravery, no breaks, no plates, and nothing that tells who is with whom.
+import { CUES } from './handlers.js';
+import { rand } from '../core/math.js';
+import { TUNE, KINDS } from '../rules/index.js';
+import { bodyOf } from '../body/index.js';
+import { text } from '../text/index.js';
+
+const SPREAD = 420, OUTSIDE = 230;      // how far apart things begin in a beat, and how far outside the field they come from
+const nothing = () => {};
+
+const along = async (w, a, points, ms, gait) => { a.state = null; await w.travel(a, points, ms, { gait, by: 'line' }); };
+// it flies off, or bolts
+const bolt = (w, a, n) => { const gait = KINDS[a.kind].species === 'vulture' ? 'walk' : 'charge'; return { gait, ms: bodyOf(a.kind, w.settings.get('body')).shown.pace[gait](n) }; };
+
+const WILD = {
+  ...CUES,
+  // who it encourages is nobody's business
+  async bellow(w, e) { const a = w.get(e.key); if (a.state === 'brace') a.state = null; w.say(a, text.SAY.bellow); await w.perform(a, 'bellow'); },
+  async up(w, e) { const a = w.get(e.key); a.state = null; a.air = true; w.play('flap', a, { power: 0.7 }); await w.perform(a, 'rise'); },
+  async graze(w, e) { const a = w.get(e.key); await along(w, a, e.path.map(w.spot), 900 * e.path.length, 'walk'); w.put(a, e.path.at(-1)); a.state = 'graze'; },
+  async flee(w, e) { const a = w.get(e.key), { gait, ms } = bolt(w, a, e.path.length); await along(w, a, e.path.map(w.spot), ms, gait); w.put(a, e.path.at(-1)); },
+  // in from outside, and out for good
+  async enter(w, e) { const a = w.get(e.key), to = w.spot(e.path[0]); Object.assign(a, outside(w, to)); a.px = a.x; a.py = a.y; a.alpha = 1; const { gait, ms } = bolt(w, a, 3); await along(w, a, [to], ms, gait); w.put(a, e.path[0]); },
+  async exit(w, e) {
+    const a = w.get(e.key), to = outside(w, a), { gait, ms } = bolt(w, a, 1 + Math.hypot(to.x - a.x, to.y - a.y) / 100);
+    a.air = a.air && !a.load; a.load = null;
+    await along(w, a, [to], Math.min(2600, ms), gait); w.remove(e.key);
+  },
+};
+// the nearest place outside the field
+function outside({ layout }, { x, y }) {
+  const { width, height } = layout, ways = [{ x: -OUTSIDE, y }, { x: width + OUTSIDE, y }, { x, y: height + OUTSIDE }];      // not over the horizon
+  return ways.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+}
+
+// watched(): the key of the one the player is looking at. Only that one says what it does
+export function createRoam(world, { watched }) {
+  const { clock } = world, busy = new Map(), hud = { tell: nothing, judge: nothing }, tally = { now: () => 1000, lose: nothing, gain: nothing, burst: nothing, sync: nothing };
+  const w = Object.create(world, Object.fromEntries(Object.entries({
+    clock: { wait: ms => clock.wait(ms), tween: (ms, f) => clock.tween(ms, f), freeze: nothing, slow: nothing, get speed() { return clock.speed; } },
+    camera: { look: nothing, relax: nothing, shake: nothing }, power: nothing, fury: nothing,
+    say: (at, ...o) => { if (at.key === watched()) world.say(at, ...o); },
+  }).map(([k, value]) => [k, { value }])));
+  // the same event, without what it says about its group
+  const plain = e => ({ ...e, side: 1, pool: [...TUNE.max], breaks: [0, 0], might: null, broke: false, gain: 0, shows: undefined });
+  const who = e => [e.key, e.target, ...(e.slips || []).map(x => x.key)].filter(Boolean);
+
+  return {
+    // everything that was going on is forgotten, with the world it was going on in
+    clear() { busy.clear(); },
+    // whether it has nothing left to do
+    free: key => !busy.has(key),
+    // Everything in a beat. Whoever is still busy with the one before starts when it ends. began(e): something starts to be seen
+    async play(events, began = nothing) {
+      await Promise.all(events.map(e => {
+        const all = who(e), before = all.map(k => busy.get(k)).filter(Boolean);
+        const going = (async () => {
+          if (before.length) await Promise.all(before); else await clock.wait(rand(0, SPREAD));
+          if (!all.every(k => world.get(k))) return;
+          began(e);
+          await (WILD[e.type] || nothing)(w, plain(e), hud, tally);
+          if (e.worked !== undefined && world.get(e.key)) world.get(e.key).worked = e.worked;
+        })();
+        for (const k of all) busy.set(k, going);
+        going.then(() => { for (const k of all) if (busy.get(k) === going) busy.delete(k); });
+        return going;
+      }));
+    },
+  };
+}

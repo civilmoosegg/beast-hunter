@@ -79,9 +79,23 @@ export const WHY = {
   full: `Only ${word(TUNE.field)} can play. Tap the one it should replace.`, resting: 'That beast is resting this round.',
 };
 
+// --- the wild area: what each card shows, and the rest ---
+export const TRAIT = {
+  run: 'Runs', charge: 'Charges', counter: 'Hits back', watch: 'Stands still', bellow: 'Bellows', brace: 'Braces', cower: 'Cowers', horn: 'Horns a tree', strike: 'Strikes', enrage: 'Rages',
+  bite: 'Bites', dash: 'Runs and bites', ambush: 'Pops up and bites', vanish: 'Vanishes', home: 'Goes home', chatter: 'Calls', taunt: 'Mocks', sidestep: 'Steps aside', tunnel: 'Goes under',
+  circle: 'Circles', dive: 'Dives', grounded: 'Stays down', hover: 'Hovers', still: 'Does nothing', peck: 'Snatches', rise: 'Picks up', drop: 'Throws', land: 'Comes down',
+};
+export const WILDS = {
+  hold: 'Press an animal, and hold', stay: 'Stay on it', tap: 'Something new? Tap it!', same: 'Which others are the same?',
+  reveal: 'Reveal', caught: 'Caught!', escaped: 'They ran away!', unknown: 'Not caught yet', roam: 'Wild area',
+  placed: (n, all) => `${n} of ${all} tokens placed. Press to take the last one back`, taze: 'Taze: choose an animal. It stays still for a moment.',
+  need: (n, all) => `Caught ${n} of ${all}. Breaking a herd takes ${all}`,
+};
+
 // --- the screen around the map. index.html asks for some of these by name ---
 export const UI = {
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
+  wilds: 'The wild area. Hold on to an animal to observe it. Arrow keys move the map, plus and minus zoom, and the space bar presses in the middle.', caught: 'Caught', all: 'All beasts unlocked', 
   settings: 'Settings', language: 'Language', speed: 'Speed', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
   you: 'You', herd: 'Herd', last: 'Last round', result: 'Result', which: 'Which one?',
   pick: 'Pick', fight: 'Fight', begin: 'Start the fight', start: 'Start', round: 'Start round', again: 'Again', squad: 'Change squad', broken: 'Broken!', on: 'Go on', tools: 'What you can do',

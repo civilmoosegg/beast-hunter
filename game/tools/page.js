@@ -3,18 +3,20 @@
 //   await t.look()            every screen: how much there is to read, and what doesn't fit
 //   await t.look('es')        the same in another language, and then back to the one there was
 //   await t.fights(3)         whole fights with random choices, and any error
+//   await t.cards()          every behavior card of the wild area as a row of pictures. A click takes them away
 //   await t.demos()           every three-step demo as a row of pictures, at the size of a phone. A click takes them away
+//   await t.wild()           the wild area played with the pointer, from the first animal to the answers. t.wild({ right: 0 }) loses the bet
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
 // It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
 import { createDemo } from '../src/demo.js';
-import { KINDS, LEVELS, OFFERED, TOOLS, aims, says, usable } from '../src/rules/index.js';
+import { KINDS, LEVELS, OFFERED, TOOLS, TRAITS, aims, says, usable } from '../src/rules/index.js';
 
 const { world, fight, clock, speak, language } = globalThis.game, $ = id => document.getElementById(id);
 const pickOne = l => l[Math.floor(Math.random() * l.length)];
 const count = s => (s.match(/[\p{L}\p{N}+−]+/gu) || []).length;
 
 export const errors = [];
-addEventListener('error', e => errors.push(e.message));
+addEventListener('error', e => { if (!/^ResizeObserver loop/.test(e.message)) errors.push(e.message); });      // that one only says a canvas changed size
 addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
 const warn = console.warn; console.warn = (...a) => { errors.push(a.join(' ')); warn(...a); };
 
@@ -27,7 +29,7 @@ export const hex = (c, r) => r * world.map.cols + c;
 
 // places: [id, column, row]. level: 'regular', 'medium' or 'boss'
 export async function start(herd, squad = ['r', 'd', 'p2', 'w', 't', 's'], places = [], level = 'regular') {
-  fight.leave(); $('setup').hidden = true; $('quit').hidden = false;
+  leave(); fight.leave(); $('setup').hidden = true; $('quit').hidden = false;
   fight.start({ herd, squad, level });
   for (const [id, c, r] of places) { fight.pick(id); fight.choose(hex(c, r)); }
   await run(700);
@@ -66,6 +68,43 @@ export async function fights(n = 3) {
   return { out, errors: await drawn() };
 }
 
+// --- the wild area, played as a person would: with a pointer, and only on what can be seen ---
+const area = () => globalThis.game.wild, pointer = (type, at, id = 1) => $('wilds').dispatchEvent(new PointerEvent('pointer' + type, { clientX: at.x, clientY: at.y, pointerId: id, pointerType: 'touch', bubbles: true, cancelable: true }));
+export async function live(ms, until, each) { let t = 0; for (; t < ms && !until?.(); t += 20) { each?.(); area().update(20); await hop(); } return t; }
+// where one is on the screen, and whether nothing covers it
+export function spotOf(key) { const w = area().world, a = w.get(key); if (!a) return null; const f = a.foot(), p = w.camera.toScreen(f.x, f.y - a.z - a.rig.tall * 0.45); return { ...p, clear: document.elementFromPoint(p.x, p.y) === $('wilds') }; }
+const middle = key => { const a = area().world.get(key); area().world.camera.go(a.x, a.y); };
+export async function press(key) { middle(key); await live(700); const at = spotOf(key); pointer('down', at); pointer('up', at); await live(60); return at; }
+// holds on to one until it is observed, and then until `enough` things of it are known. Returns how long each part took, in seconds
+export async function observe(key, enough = 3) {
+  const w = area(), out = { kind: globalThis.game.journal.who(key).kind, full: 0, marks: [] }; let down = false, t = 0;
+  middle(key); await live(500);
+  const each = () => {
+    t += 20; const at = spotOf(key); if (!at) return;
+    const { mark } = w.state;
+    if (mark && !mark.hit && mark.t > 500) { if (down) pointer('up', at); pointer('down', at); pointer('up', at); down = false; out.marks.push([mark.trait, Math.round(t / 1000)]); return; }
+    if (w.mode !== 'watch') return;
+    if (!at.clear && !down) middle(key); else if (!down) { pointer('down', at); down = true; } else pointer('move', at);
+  };
+  const seen = () => globalThis.game.journal.who(key)?.seen.length ?? 0;
+  out.full = await live(60000, () => w.gaze.on || w.mode !== 'watch', each) / 1000;
+  if (enough) await live(240000, () => w.mode !== 'watch' || seen() >= enough, each);
+  if (down) pointer('up', spotOf(key)); await live(100);
+  return { ...out, seconds: Math.round(t / 1000), mode: w.mode };
+}
+// right: how many of the three tokens go where they should
+export async function wild({ kind, right = 3 } = {}) {
+  const { journal, roam } = globalThis.game; if (!area()?.active) roam(); await live(300);
+  const here = () => area().field.here, one = here().find(x => (kind ? x.kind === kind : !journal.has(x.kind)));
+  const seen = await observe(one.key); await live(3000, () => area().mode === 'bet');
+  if (area().mode !== 'bet') return { ...seen, stopped: area().mode };
+  const same = here().filter(x => x.kind === one.kind && x.key !== one.key), other = here().filter(x => x.kind !== one.kind && !area().world.get(x.key).sure);
+  for (const x of [...same.slice(0, right), ...other.slice(0, 3 - right)]) for (let i = 0; i < 6 && !area().state.tokens.includes(x.key); i++) await press(x.key);
+  const placed = area().state.tokens.length; $('reveal').click();
+  const took = await live(40000, () => area().mode === 'watch'); await live(3000);
+  return { ...seen, placed, answers: took / 1000, caught: journal.caught, left: here().length, errors };
+}
+
 // Returns how long each demo takes, in seconds.
 export async function demos(kinds = Object.keys(KINDS), shots = 6, w = 206, h = 85) {
   const sheet = document.createElement('div'), took = {}, box = c => { c.style.cssText = `width:${w}px;height:${h}px;background:#dd9b20`; return c; };
@@ -85,8 +124,19 @@ export async function demos(kinds = Object.keys(KINDS), shots = 6, w = 206, h = 
   return took;
 }
 
+// Every behavior card of the wild area, as rows of pictures over time. A click takes them away
+export async function cards(shots = 5, w = 112, h = 62) {
+  const { portraits } = globalThis.game, sheet = document.createElement('div'); sheet.onclick = () => sheet.remove();
+  sheet.style.cssText = `position:fixed;inset:0;z-index:99;background:#fff;display:grid;grid-template-columns:${`64px ${`${w}px `.repeat(shots)}`.repeat(2)};gap:2px;align-content:start;overflow:auto;font:11px sans-serif`; document.body.append(sheet);
+  const box = () => { const c = document.createElement('canvas'); c.style.cssText = `width:${w}px;height:${h}px;background:#d9f7fb`; return c; };
+  const all = Object.keys(KINDS).flatMap(k => Object.keys(TRAITS[k]).map(t => { const c = box(), row = [c]; c.style.position = 'fixed'; c.style.left = '-999px'; sheet.append(c); portraits.act(c, k, t); return { k, t, c, row, shots: [] }; }));
+  for (let i = 0; i < shots * 14; i++) { portraits.update(20); if (i % 14 === 13) for (const o of all) { const s = box(); s.width = o.c.width; s.height = o.c.height; s.getContext('2d').drawImage(o.c, 0, 0); o.shots.push(s); } }
+  for (const o of all) { const name = document.createElement('span'); name.textContent = `${o.k} ${o.t}`; o.c.remove(); sheet.append(name, ...o.shots); }
+}
+
 // --- how much there is to read ---
 // .spoken is only for whoever can't see the screen
+const leave = () => { if (area()?.active) globalThis.game.home(); };
 const seen = e => !e.closest('.spoken') && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getClientRects().length > 0;
 // every piece of text on the page now, one for each innermost element
 export function words() {
@@ -110,7 +160,7 @@ export function fits() {
   const out = [], box = e => e.getBoundingClientRect(), name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = innerWidth, H = innerHeight;
   const over = $('options'), o = box(over);
   if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
-  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#hint,#guess button,#recap summary,#squad button,#go,#end')].filter(seen);
+  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,#watch')].filter(seen);
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
     if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || a.id === 'end' || b.id === 'end') return;      // tabs that hang from a bar, and the result on top of everything
@@ -135,7 +185,7 @@ export async function look(id = language()) {
   const was = language(), out = { size: `${innerWidth} by ${innerHeight}`, language: id }, note = k => { out[k] = { ...words(), fits: fits() }; };
   // the map learns the size of the window a moment later
   for (let i = 0; i < 40 && world.camera.view.w !== innerWidth; i++) await new Promise(r => setTimeout(r, 50));
-  speak(id);
+  speak(id); leave();
   fight.leave(); $('setup').hidden = false; $('quit').hidden = true; await run(100); note('choosing the squad');
   $('gear').click(); note('settings'); $('gear').click();
   await start(['restless', 'wary', 'dominant']); note('placing, nothing in hand');
@@ -152,6 +202,10 @@ export async function look(id = language()) {
   if (OFFERED.includes('medium')) { await grown('medium'); note('placing, against four'); }
   while (!fight.state.fight.over) { placeAnywhere(); await round(); }
   note('the end');
+  // the wild area: only its panel is filled in, so nothing that is remembered changes
+  const { roam, home, panel } = globalThis.game, three = k => Object.keys(TRAITS[k]).slice(0, 3); roam(); await live(300); note('wild, nobody observed');
+  for (const k of Object.keys(KINDS)) { panel.watch(k, three(k)); await hop(); note('wild, observing ' + k); panel.bet(k, three(k), 3); await hop(); note('wild, betting on ' + k); }
+  panel.caught('territorial'); await hop(); note('wild, caught'); panel.lost(); await hop(); note('wild, lost'); home();
   fight.leave(); $('setup').hidden = false; $('quit').hidden = true; speak(was);
   return { ...out, errors: await drawn() };
 }

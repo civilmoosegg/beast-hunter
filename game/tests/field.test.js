@@ -98,3 +98,10 @@ test('a tazed one does nothing for a few beats, comes down if it was flying, and
 });
 
 test('it takes as many kinds to break a herd as beasts go into a squad', () => assert.equal(WILDS.squad, TUNE.bring));
+
+test('whoever has been hurt twice is left alone at once, not at the end of the beat', () => {
+  for (const [seed, caught] of [[1, []], [2, kindsOf('bison')], [3, kindsOf('dog')], [4, []]]) {
+    const rand = rng(seed), field = createField(missing(caught, [], rand).map((h, i) => ({ ...h, key: 'e' + i })), { rand });
+    for (let b = 0; b < 60; b++) { const hurt = {}; for (const e of field.step('e' + b % 20)) if (e.dmg && ['strike', 'nip', 'dive', 'drop'].includes(e.type)) hurt[e.target] = (hurt[e.target] || 0) + 1; for (const k in hurt) assert.ok(hurt[k] <= WILDS.nerve, `${k} was hurt ${hurt[k]} times in a beat`); }
+  }
+});
