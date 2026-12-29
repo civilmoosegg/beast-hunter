@@ -1,5 +1,5 @@
 // The screen around the wild area: on top the kinds the player has caught, and below, where the squad goes in a fight, how long the one they are
-// observing will last, what has been registered of it, and the tokens. Across the middle, the name of each step when it begins. It shows what it is told and reports what is pressed.
+// observing will last, what has been registered of it, and the tokens. On a phone held sideways, what they observe is at the left and the tokens at the right. Across the middle, the name of each step when it begins. It shows what it is told and reports what is pressed.
 import { KINDS, ENOUGH, WILDS } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { icon, sign } from './icons.js';
@@ -94,7 +94,7 @@ export function createFieldPanel({ portraits, journal, calm, on }) {
     say(t) { $('said').textContent = t; },
     show(v) { $('field').hidden = !v; settle(); if (v) { nine(); ready = null; $('zap').innerHTML = `${icon('taze')}`; $('zap').setAttribute('aria-label', text.WILDS.taze); $('zap').title = text.TOOL.taze; $('reveal').textContent = text.WILDS.reveal; } },
     write() { if (!$('field').hidden) panel.show(true); },
-    insets() { return { top: screen.box($('nine')).bottom + 4, bottom: screen.h - screen.box($('watch')).top + 6 }; },
+    insets() { return screen.columns ?? { top: screen.box($('nine')).bottom + 4, bottom: screen.h - screen.box($('watch')).top + 6 }; },
   };
   $('zap').onclick = () => on.arm(); $('chips').onclick = () => on.undo(); $('reveal').onclick = () => on.judge(); $('step').onpointerdown = () => on.skip();
   return panel;

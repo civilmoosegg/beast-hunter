@@ -101,7 +101,7 @@ It keeps an animal still for a while, to observe it or to put a token on it, and
 
 ## On the screen
 
-The panel at the bottom is the one from the fights, with other things in it: the bar, the cards, the tokens and the taze. On the map there is only the ship and its light over the animal, the mark that closes, the tokens, the arrows, and the violet shadow of the one that ran out. On top, the nine symbols, lit as they are caught.
+The panel at the bottom is the one from the fights, with other things in it: the bar, the cards, the tokens and the taze. On a phone held sideways it comes apart, so the field has the whole height: the bar and the cards at the left, the tokens and the taze at the right. On the map there is only the ship and its light over the animal, the mark that closes, the tokens, the arrows, and the violet shadow of the one that ran out. On top, the nine symbols, lit as they are caught.
 
 **Each step is announced when it begins,** as a card game announces its phases: a band flies across the middle of the screen from left to right, with its name, huge.
 
@@ -115,7 +115,7 @@ The panel at the bottom is the one from the fights, with other things in it: the
 - **Time almost stops while the name is there,** for the animals, the bar and the mark, so nothing can be missed behind it.
 - It lasts a second and a half. Until the first kind is caught it lasts two and a half, with what to do under the name. A tap takes it away.
 - Turning to another animal goes back to the first step without a band, because the player is already doing it.
-- **Then it stays above the panel,** small: three dots with the current one lit, its name, and what to do until the first kind is caught.
+- **Then it stays above the panel,** or on top when the phone is sideways, small: three dots with the current one lit, its name, and what to do until the first kind is caught.
 
 Until the first time you observe one, an animal shows the gesture: press, and stay.
 

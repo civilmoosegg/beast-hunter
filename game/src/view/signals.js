@@ -40,10 +40,10 @@ export function createSignals(world) {
     const g = ctx.createRadialGradient(0, 0, wide * 0.12, 0, 0, wide); g.addColorStop(0, VIOLET + 'f2'); g.addColorStop(0.58, VIOLET + 'd0'); g.addColorStop(1, VIOLET + '00');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, wide, 0, TAU); ctx.fill(); ctx.restore();
   }
-  // Whatever is out of the window gets an arrow at its edge. Where it goes, in pixels, and where it points
+  // Whatever is out of the free part of the window gets an arrow at its edge. Where it goes, in pixels, and where it points
   function edge({ x, y }) {
-    const { camera } = world, { view } = camera, p = camera.toScreen(x, y), side = 34, box = { left: side, right: view.w - side, top: view.top + side, bottom: view.h - view.bottom - side };
-    const at = { x: clamp(p.x, box.left, box.right), y: clamp(p.y, box.top, box.bottom) }, far = Math.max(-p.x, p.x - view.w, view.top - p.y, p.y - view.h + view.bottom);
+    const { camera } = world, { view } = camera, p = camera.toScreen(x, y), side = 34, box = { left: view.left + side, right: view.w - view.right - side, top: view.top + side, bottom: view.h - view.bottom - side };
+    const at = { x: clamp(p.x, box.left, box.right), y: clamp(p.y, box.top, box.bottom) }, far = Math.max(view.left - p.x, p.x - view.w + view.right, view.top - p.y, p.y - view.h + view.bottom);
     return { ...at, out: far > 6, turn: Math.atan2(p.y - at.y, p.x - at.x) };
   }
   // big: how much of it is there, 0 to 1
@@ -127,7 +127,7 @@ export function createSignals(world) {
       s.spots?.all.forEach(a => spot(ctx, a, s.spots.k));
       s.tokens.forEach(t => token(ctx, t));
       if (s.mark) mark(ctx, s.mark);
-      if (s.cross) { const { view } = world.camera, at = world.camera.toWorld(view.w / 2, view.top + (view.h - view.top - view.bottom) / 2), k = 1 / world.camera.scale; ctx.save(); ctx.translate(at.x, at.y); ctx.scale(k, k); shade(ctx, { ink: NIGHT }); ctx.lineWidth = 4; ctx.strokeStyle = GLOW; ctx.beginPath(); ctx.arc(0, 0, 20, 0, TAU); ctx.moveTo(-30, 0); ctx.lineTo(-10, 0); ctx.moveTo(10, 0); ctx.lineTo(30, 0); ctx.stroke(); ctx.restore(); }
+      if (s.cross) { const { view } = world.camera, at = world.camera.toWorld(view.left + (view.w - view.left - view.right) / 2, view.top + (view.h - view.top - view.bottom) / 2), k = 1 / world.camera.scale; ctx.save(); ctx.translate(at.x, at.y); ctx.scale(k, k); shade(ctx, { ink: NIGHT }); ctx.lineWidth = 4; ctx.strokeStyle = GLOW; ctx.beginPath(); ctx.arc(0, 0, 20, 0, TAU); ctx.moveTo(-30, 0); ctx.lineTo(-10, 0); ctx.moveTo(10, 0); ctx.lineTo(30, 0); ctx.stroke(); ctx.restore(); }
     },
   });
 }

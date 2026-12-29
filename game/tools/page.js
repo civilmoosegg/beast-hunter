@@ -163,10 +163,10 @@ export function fits() {
   const out = [], box = screen.box, name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = screen.w, H = screen.h;
   const over = $('options'), o = box(over);
   if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
-  const panels = [...document.querySelectorAll('#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,#watch,#step div,#band div,#aim,#menu h1,#doors button,#roster button')].filter(seen);
+  const panels = [...document.querySelectorAll(`#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,${screen.wide ? '#watch>*' : '#watch'},#step div,#band div,#aim,#menu h1,#doors button,#roster button`)].filter(seen);
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
-    if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || [a.id, b.id].some(id => id === 'end' || id === 'aim')) return;      // tabs that hang from a bar, and the result and the goal on top of everything
+    if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || [a.id, b.id].some(id => id === 'end' || id === 'aim') || screen.wide && [a, b].some(e => e.closest('#step:not(.near),#band'))) return;      // tabs that hang from a bar, the result and the goal on top of everything, and the name of a step over the columns
     const p = box(a), q = box(b); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) out.push(`${name(a)} covers ${name(b)}`);
   }));
   // the portraits of the order stick out of their circles

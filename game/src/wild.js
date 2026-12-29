@@ -85,7 +85,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
 
   // --- time goes by ---
   // whoever is closest to the middle of the window
-  const middle = () => { const { view } = camera, c = camera.toWorld(view.w / 2, view.top + (view.h - view.top - view.bottom) / 2); return [...world.actors.values()].sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]?.key; };
+  const middle = () => { const p = centre(), c = camera.toWorld(p.x, p.y); return [...world.actors.values()].sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]?.key; };
   async function live(mine) {
     let before = null;
     while (mine === turn) {
@@ -227,8 +227,8 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   canvas.onpointerup = canvas.onpointercancel = e => { if (!points.delete(e.pointerId)) return; pinch = null; if (e.type === 'pointerup') up(); else press = null; };
   canvas.onwheel = e => { if (busy()) return; e.preventDefault(); const at = spot(e); camera.zoom(Math.exp(-clamp(e.deltaY, -120, 120) / 420), at.x, at.y); };
   canvas.oncontextmenu = e => e.preventDefault();
-  // with the keyboard, the player points at the middle of the window
-  const centre = () => { const { view } = camera; return { x: view.w / 2, y: view.top + (view.h - view.top - view.bottom) / 2 }; };
+  // with the keyboard, the player points at the middle of what is free of the window
+  const centre = () => { const { view } = camera; return { x: view.left + (view.w - view.left - view.right) / 2, y: view.top + (view.h - view.top - view.bottom) / 2 }; };
   const STEP = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
   canvas.onkeydown = e => {
     if (busy()) return;
@@ -244,7 +244,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     if (mode === 'watch' && press?.hold) {
       if (signals.cross) Object.assign(press, centre());
       const a = under(press), { view } = camera; held = a && !known(a) ? a.key : null;
-      const x = press.x < EDGE ? 1 : press.x > view.w - EDGE ? -1 : 0, y = press.y < view.top + EDGE ? 1 : press.y > view.h - view.bottom - EDGE ? -1 : 0;
+      const x = press.x < view.left + EDGE ? 1 : press.x > view.w - view.right - EDGE ? -1 : 0, y = press.y < view.top + EDGE ? 1 : press.y > view.h - view.bottom - EDGE ? -1 : 0;
       if (!signals.cross && (x || y)) camera.pan(x * real * 0.42, y * real * 0.42);
     }
     const was = gaze.key, had = gaze.on, news = mode === 'watch' ? gaze.update(real, held) : null;
@@ -280,7 +280,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     refit(fresh = false) {
       if (mode === 'off') return;
       camera.insets = panel.insets(); const { view } = camera;
-      if (fresh) camera.roam({ x: world.layout.width / 2, y: world.layout.height / 2, scale: clamp(Math.min(view.w / 620, (view.h - view.top - view.bottom) / 520), 0.55, 1) });
+      if (fresh) camera.roam({ x: world.layout.width / 2, y: world.layout.height / 2, scale: clamp(Math.min((view.w - view.left - view.right) / 620, (view.h - view.top - view.bottom) / 520), 0.55, 1) });
     },
     arm() { if ((mode === 'watch' || mode === 'bet') && field.charge >= 1) { armed = !armed; beep('blip', 0.6); } },
     undo, judge, skip,

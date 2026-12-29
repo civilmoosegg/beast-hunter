@@ -54,7 +54,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | A beast's symbol | `SIGNS` in `core/shapes.js`, once for the map and the interface. `emblem` in `view/badges.js` puts it at its feet |
 | The herd's glow | `body` in `view/stage.js` |
 | The bravery dial | Its look in `view/dials.js`. When and how much it moves in `cues/tally.js` |
-| Where everything goes on a phone, upright or sideways | The end of `css/style.css`. How much of the window the map gets is `insets()` in `ui/hud.js`, and what counts as sideways, `core/screen.js` |
+| Where everything goes on a phone, upright or sideways | The end of `css/style.css`. How much of the window the map gets is `insets()` in `ui/hud.js` and `ui/field.js`. What counts as sideways, and how wide its two columns are, `core/screen.js` |
 | Which way the game is held | `core/screen.js` turns the page. Nothing else may ask the window how big it is or where something is: it uses `screen.w`, `screen.h`, `screen.at()` and `screen.box()`, and the styles use `@container`, `cqw` and `cqh` |
 | A map, and which herds aren't fair there | `rules/areas.js` |
 | What a beast's demo shows | Its board in `rules/demos.js`: who stands where, when the others start to act, and the event it stops after |

@@ -10,6 +10,8 @@ export const screen = {
   get h() { return !page ? 800 : way ? page.innerWidth : page.innerHeight; },
   // a phone held sideways. The same one as in css/style.css
   get wide() { return screen.h <= 500 && screen.w >= 640; },
+  // what the two columns take of it then, in the fight and in the wild area. As wide as --col in css/style.css, and the same whether they are there or not, so the map never moves
+  get columns() { const side = Math.max(128, Math.min(176, screen.w * 0.2)) + 16; return screen.wide ? { top: 4, bottom: 4, left: side, right: side } : null; },
   // whether it can be held another way at all
   get held() { return !!page?.matchMedia('(pointer: coarse)').matches; },
   // want: one of WAYS. It only turns when the window is the other way

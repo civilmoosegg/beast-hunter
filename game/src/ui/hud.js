@@ -139,8 +139,7 @@ export function createHud({ settings, portraits, demo, on }) {
     show(v) { $('hud').hidden = !v; if (!v) { hud.hint(); shown[0] = shown[1] = null; planned = 0; hud.calm(); hud.might([0, 0], []); $('end').hidden = true; } },
     // how much of the window the controls cover, so the map can fit in the rest. They slide in, and what counts is where they end up
     insets() {
-      // sideways there is a column on each side, as wide as --col in css/style.css and the same whether they are there or not, so the map never moves
-      if (screen.wide) { const side = Math.max(128, Math.min(176, screen.w * 0.2)) + 16; return { top: 4, bottom: 4, left: side, right: side }; }
+      if (screen.columns) return screen.columns;
       const top = screen.box($('order')).bottom + 6, c = $('controls');
       const bottom = c.hidden ? 24 : screen.h - c.offsetTop;
       return { top, bottom };

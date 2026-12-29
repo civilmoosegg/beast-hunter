@@ -395,3 +395,9 @@ Newest at the bottom.
 - "Round over" covers the bars for a moment there, and that is fine.
 
 **77. The game can turn itself.** A phone's own rotation can be locked or fail, and a web page can only ask for it on some phones, never on an iPhone. So the setting doesn't ask: it turns the whole page inside the window, and touches are turned with it. Turning the phone the same way undoes it.
+
+**78. The wild area gets the height too.** Sideways, its panel below and the kinds on top left half of the phone for the animals. The designer asked for the sides, as in the fight.
+
+- The behavior cards are a column at the left, and an empty one lets the field through. The tokens, the reveal and the taze are at the right, and the taze never changes place.
+- The nine kinds are three by three, one row for each species.
+- The arrows that point at whoever is out of sight stay out of the columns.
