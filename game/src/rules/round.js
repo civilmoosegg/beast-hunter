@@ -40,8 +40,10 @@ export function table(s, cast, tricks = []) {
   const units = cast.map(unit), first = (a, b) => KINDS[a.kind].order - KINDS[b.kind].order || a.side - b.side, queue = [...units].sort(first);
 
   // --- looking around ---
-  const unitAt = p => units.find(u => !u.air && u.pos === p);
-  const free = p => p >= 0 && !solid(p) && !unitAt(p);
+  // on the ground: whoever can be hit, and is in the way of a charge
+  const unitAt = p => units.find(u => !u.air && u.pos === p), passes = p => p >= 0 && !solid(p) && !unitAt(p);
+  // Two of them never share a place, not even when one is in the air. me: whoever asks, when it may be there already
+  const alone = (p, me) => !units.some(u => u !== me && u.pos === p), free = (p, me) => p >= 0 && !solid(p) && alone(p, me);
   const foes = u => units.filter(x => x.side !== u.side && !x.air && !x.spared && (!u.after || u.after === x.key));      // in an open field, whoever ran away is left alone for a while, and one can be after somebody
   // what its side takes a foe for. A brace that has been seen breaking is no reason to go for it, or to stay away
   const seems = (u, f) => taken(s, u, f), braced = (u, f) => (!!seems(u, f)?.braces || u.side === 0 && tricks.includes('brace')) && !f.quiet;
@@ -53,15 +55,15 @@ export function table(s, cast, tricks = []) {
   // a straight way to run at `t` from a hex, with enough room for a run-up
   const clearLine = (u, from, t, far = TUNE.reach) => {
     const l = map.line(from, t.pos);
-    return l && l.path.length >= TUNE.runup && l.path.length <= far + u.span && l.path.every(p => p === t.pos || p === u.pos || free(p)) ? l : null;
+    return l && l.path.length >= TUNE.runup && l.path.length <= far + u.span && l.path.every(p => p === t.pos || p === u.pos || passes(p)) ? l : null;
   };
-  const wreck = (f, p, u) => wreckAt(map, unitAt, f, p, u, f.hears);
+  const wreck = (f, p, u) => wreckAt(map, unitAt, f, p, u, f.hears, q => free(q, u));
   // how far a hex is from the nearest free place beside a tree or the boulder, 0 when it is one
   let shelter = shelters(map);
   const cover = p => Math.min(...shelter.filter(q => q === p || free(q)).map(q => dist(p, q)));
   const haul = (i, to) => { s.solids[i] = to; map = groundOf(s); solid = map.solid; shelter = shelters(map); };
   const steps = (u, n) => Math.max(1, n + u.span);      // how far it really goes when its habit says n
-  const landing = (u, t) => next[t.pos].filter(free).sort((a, b) => dist(a, u.pos) - dist(b, u.pos))[0] ?? -1;
+  const landing = (u, t) => next[t.pos].filter(p => free(p, u)).sort((a, b) => dist(a, u.pos) - dist(b, u.pos))[0] ?? -1;
 
   let fell = s.breaks[0];
   const log = (u, type, o = {}) => { events.push({ beat: R.beat, key: u ? u.key : null, side: u ? u.side : o.side, type, pool: [...s.pool], breaks: [...s.breaks], might: might(s), ...o, ...(!s.open && s.breaks[0] > fell && !done() && lesson(u)) }); };
@@ -143,6 +145,12 @@ export function table(s, cast, tricks = []) {
     if (e.dmg) { scraps(t); answer(t, u); }
   }
 
+  // A charge goes under whoever is in the air. One that would end up right above somebody gets out of the way
+  const giveWay = () => units.filter(v => v.air && !alone(v.pos, v)).map(v => {
+    const from = v.pos, to = [...Array(map.cells).keys()].filter(p => alone(p)).sort((a, b) => dist(a, from) - dist(b, from) || solid(a) - solid(b))[0];
+    v.pos = to; return { key: v.key, from, to };
+  });
+
   const what = p => (p === map.boulder ? 'boulder' : 'tree');
   // In a line: runs straight until something stops it. Trees and the boulder hurt.
   function charge(u, d, base) {
@@ -166,14 +174,15 @@ export function table(s, cast, tricks = []) {
         else {
           end = own ? 'clash' : 'hit'; bled = t; extra = { target: t.key, ...hit(u, t, base, { line: true }) };
           const b = next[t.pos][d];
-          if (free(b)) { extra.push = b; t.pos = b; }
+          if (passes(b)) { extra.push = b; t.pos = b; }
           else if (b >= 0 && solid(b) && !done()) { extra.slam = TUNE.slam; extra.against = b; if (lose(t.side, TUNE.slam)) extra.broke = true; }
           break;
         }
       }
       u.pos = p; path.push(p);
     }
-    log(u, 'charge', { from, path, slips, end, ...extra });
+    const aside = giveWay();
+    log(u, 'charge', { from, path, slips, end, ...extra, ...(aside.length && { aside }) });
     if (bled) { scraps(bled); if (bled !== u) answer(bled, u); }
   }
 
@@ -189,7 +198,7 @@ export function table(s, cast, tricks = []) {
   // In a line too, but from the air. It ends on the ground.
   function dive(u, t, base, land) {
     const from = u.pos, sl = slip(t, 0);
-    if (!free(land)) land = sl.from;      // it stepped aside to right there, and left its own place empty
+    if (!free(land, u)) land = sl.from;      // it stepped aside to right there, and left its own place empty
     u.air = false; u.pos = land;
     log(u, 'dive', { from, path: [land], target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
     if (!sl) { scraps(t); answer(t, u); }
@@ -216,7 +225,7 @@ export function table(s, cast, tricks = []) {
   function tunnel(u, out) { const from = u.pos; u.pos = out; log(u, 'tunnel', { from, out }); }
   // Down from the air, beside the nearest tree or boulder.
   function settle(u) {
-    const land = shelter.filter(free).sort((a, b) => dist(a, u.pos) - dist(b, u.pos) || gap(u, b) - gap(u, a))[0], from = u.pos;
+    const land = shelter.filter(p => free(p, u)).sort((a, b) => dist(a, u.pos) - dist(b, u.pos) || gap(u, b) - gap(u, a))[0], from = u.pos;
     u.air = u.loaded = false; u.pos = land;
     log(u, 'land', { from, path: [land] });
   }
@@ -237,7 +246,7 @@ export function table(s, cast, tricks = []) {
       edge = more;
     }
     let best = stay ? u.pos : -1, bs = stay ? score(u.pos) : 1e9;
-    for (const p of prev.keys()) if (p !== u.pos && (u.air || free(p))) { const v = score(p); if (v < bs - 1e-9) { bs = v; best = p; } }
+    for (const p of prev.keys()) if (p !== u.pos && (u.air ? alone(p) : free(p))) { const v = score(p); if (v < bs - 1e-9) { bs = v; best = p; } }
     if (best < 0 || best === u.pos) return log(u, 'wait');
     const path = [], from = u.pos;
     for (let p = best; p !== u.pos; p = prev.get(p)) path.unshift(p);
@@ -262,7 +271,7 @@ export function table(s, cast, tricks = []) {
     if (u.taunted) {
       const l = map.line(u.pos, u.taunted.pos);
       u.taunted = null;
-      if (l && l.path.length >= TUNE.runup && free(l.path[0])) return charge(u, l.d, TUNE.charge);
+      if (l && l.path.length >= TUNE.runup && passes(l.path[0])) return charge(u, l.d, TUNE.charge);
     }
     if (R.beat === 0 && u.side === 1 && tricks.includes('stampede')) {
       const l = foes(u).map(f => clearLine(u, u.pos, f)).filter(Boolean).sort((a, b) => a.path.length - b.path.length)[0];

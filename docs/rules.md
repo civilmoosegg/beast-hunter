@@ -29,7 +29,7 @@ You are an alien studying Earth's animals, and you know nothing about them. **Th
 |---|---|---|
 | **Investigate** | A wild beast, and what you say it is | Says for certain what it is. If you were right, you win 3 bravery. If you weren't, you lose nothing. As many times in a fight as you want |
 | **Taze** | A wild beast | It is out for the rest of the round. If it was in the air, it falls. From then on it moves and charges **one hex less**, and never less than one. Once a fight |
-| **Pull** | One of yours, and then where to | Goes one or two hexes straight back or forward, along its row. On the ground it can't go through anything. From then on it moves and charges **one hex more**. Once a fight |
+| **Pull** | One of yours, and then where to | Goes one or two hexes straight back or forward, along its row. On the ground it can't go through anything, and it never stops where another beast is. From then on it moves and charges **one hex more**. Once a fight |
 | **Lift** | A tree or the boulder, and then where to | Goes to any free hex up to 3 away, and stays there for the rest of the fight. Whatever used it, for good or bad, uses it there. Once a fight |
 
 What a name changes:
@@ -58,6 +58,8 @@ A brace you have already seen breaking counts for nothing. **A named beast also 
 - Your beasts know what all of them have learned. They leave a boss that braces for last, like a wary one, and once you are certain of one, the map shows its charges whatever it is.
 
 ## Order within a beat
+
+**Two beasts are never in the same place, not even with one of them in the air.** A bird over a burrow plugs it, and nobody stops, digs up or gets pulled to where somebody is. The only thing that goes on under a bird is a charge, because nothing on the ground reaches it. If somebody ends up right below it, it flaps to the closest free place, and that doesn't use up its beat.
 
 In each beat every beast does one thing: it moves or it acts, never both. Nobody gives it orders. It follows its own habit, on your side as in the wild.
 

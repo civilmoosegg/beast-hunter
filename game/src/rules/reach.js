@@ -35,15 +35,15 @@ export const REACH = {
   nimble: o => { const lines = straight(o, TUNE.dash); return { lines, rings: o.ring(1), bars: lines }; },
   // a burrow with something on it is plugged
   territorial: ({ map, pos, free }) => ({ spots: map.burrows, rings: map.burrows.filter(b => b === pos || free(b)).map(at => ({ at, n: 1 })) }),
-  cheeky: ({ map, s, unitAt, me, ring }) => ({ spots: map.next.flatMap((_, p) => (s.wild.some(w => wreck(map, unitAt, { pos: w.pos, side: 1, span: s.span[w.key] }, p, me, TUNE.tease)) ? [p] : [])), rings: ring(TUNE.tease) }),
+  cheeky: ({ map, s, unitAt, me, ring, free }) => ({ spots: map.next.flatMap((_, p) => (s.wild.some(w => wreck(map, unitAt, { pos: w.pos, side: 1, span: s.span[w.key] }, p, me, TUNE.tease, free)) ? [p] : [])), rings: ring(TUNE.tease) }),
 };
 
 // mine: the beasts placed so far, [{ id, pos }]. pos: the hex to ask about, or nothing for a beast that isn't on the map yet.
 export function reach(s, id, mine, pos) {
-  const map = groundOf(s), span = s.span[id] || 0, me = { side: 0 }, grounded = mine.filter(m => m.id !== id && !KINDS[kindOf(m.id)].flies);
+  const map = groundOf(s), span = s.span[id] || 0, me = { side: 0 }, others = mine.filter(m => m.id !== id), grounded = others.filter(m => !KINDS[kindOf(m.id)].flies);
   const mineAt = p => grounded.some(m => m.pos === p), wildAt = p => s.wild.some(w => w.pos === p);
-  const unitAt = p => (wildAt(p) ? { side: 1 } : mineAt(p) ? { side: 0 } : null), free = p => p >= 0 && !map.solid(p) && !unitAt(p);
+  const unitAt = p => (wildAt(p) ? { side: 1 } : mineAt(p) ? { side: 0 } : null), taken = p => others.some(m => m.pos === p), free = p => p >= 0 && !map.solid(p) && !unitAt(p) && !taken(p);
   const ring = n => (pos === undefined ? [] : [{ at: pos, n }]);
   const { lines = [], bars = [], rings = [], spots = [] } = REACH[kindOf(id)]({ s, map, pos, span, raging: s.raging[id], me, mineAt, wildAt, unitAt, free, ring });
-  return { lines, bars, rings, range: map.next.flatMap((_, p) => (rings.some(r => map.dist(p, r.at) <= r.n) || bars.some(l => l.includes(p)) ? [p] : [])), spots: spots.filter(p => canPlace(s, p) && !mineAt(p)) };
+  return { lines, bars, rings, range: map.next.flatMap((_, p) => (rings.some(r => map.dist(p, r.at) <= r.n) || bars.some(l => l.includes(p)) ? [p] : [])), spots: spots.filter(p => canPlace(s, p) && !taken(p)) };
 }

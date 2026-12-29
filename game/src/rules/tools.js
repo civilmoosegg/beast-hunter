@@ -34,10 +34,10 @@ export const TOOLS = {
   pull: {
     once: true, steps: 2,
     aims(s, { target }) {
-      const { next, solid } = groundOf(s), taken = p => s.now.some(u => !u.air && u.pos === p);
+      const { next, solid } = groundOf(s), below = p => solid(p) || s.now.some(u => !u.air && u.pos === p);
       if (!target) return s.now.filter(u => u.side === 0 && TOOLS.pull.aims(s, { target: u.key }).length).map(u => on(u));
       const u = s.now.find(x => x.key === target), out = [];
-      for (const d of [0, 3]) for (let p = next[u.pos][d], n = 0; p >= 0 && n < TUNE.pull && (u.air || !solid(p) && !taken(p)); p = next[p][d], n++) out.push({ hex: p, act: { target, to: p } });
+      for (const d of [0, 3]) for (let p = next[u.pos][d], n = 0; p >= 0 && n < TUNE.pull && (u.air || !below(p)); p = next[p][d], n++) if (!s.now.some(x => x.pos === p)) out.push({ hex: p, act: { target, to: p } });
       return out;
     },
     use({ target, to }, R) {

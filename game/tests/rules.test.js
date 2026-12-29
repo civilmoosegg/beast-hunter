@@ -127,7 +127,7 @@ test('once a round, a nimble prairie dog comes up beside whoever you take for on
   for (const r of ROUNDS) {
     const used = new Set();
     follow(r, (e, { pos, air, side, map }) => {
-      const mine = r.kind[e.key] === 'nimble', beside = (b, f) => map.dist(b, pos[f]) === 1, far = f => map.dist(pos[e.key], pos[f]), free = b => !map.solid(b) && !Object.keys(pos).some(k => !air.has(k) && pos[k] === b);
+      const mine = r.kind[e.key] === 'nimble', beside = (b, f) => map.dist(b, pos[f]) === 1, far = f => map.dist(pos[e.key], pos[f]), free = b => !map.solid(b) && !Object.values(pos).includes(b);
       const foes = mine ? Object.keys(r.kind).filter(k => side(k) !== side(e.key) && !air.has(k) && map.burrows.some(b => free(b) && beside(b, k))) : [], calm = foes.filter(f => !side(e.key) && takes(r, e, f)?.supports), list = calm.length ? calm : foes;
       if (mine && e.out !== undefined) {
         up++; assert.ok(e.type === 'nip' && e.beat + 1 >= TUNE.dig && !used.has(e.key), 'too early, or twice'); used.add(e.key);
@@ -196,7 +196,7 @@ test('a territorial prairie dog bites whoever stands next to a burrow, and works
       if (e.type === 'chatter') {
         alone++; worked[e.key] = Math.min(TUNE.worked, (worked[e.key] || 0) + 1);
         assert.ok(map.burrows.includes(pos[e.key]) && !next(pos[e.key]));
-        for (const b of map.burrows) if (!map.solid(b) && !Object.keys(kind).some(k => !air.has(k) && pos[k] === b)) assert.ok(!next(b), 'it let someone stand next to a burrow');
+        for (const b of map.burrows) if (!map.solid(b) && !Object.values(pos).includes(b)) assert.ok(!next(b), 'it let someone stand next to a burrow');
       }
       if (e.type === 'nip') {
         bites++;
@@ -255,6 +255,21 @@ test('whoever is provoked charges next, even if it never does by nature, unless 
     });
   }
   often(charged, 'a provoked charge'); often(calm, 'a beast that could not answer');
+});
+
+test('two of them are never in one place, not even when one is in the air', () => {
+  let under = 0, aside = 0, over = 0;
+  for (const r of ROUNDS) {
+    let last; const apart = pos => { const all = Object.values(pos); assert.equal(new Set(all).size, all.length, `two in one place after ${JSON.stringify(last)}`); };
+    follow(r, (e, { pos, air, map }) => {
+      apart(pos); last = e;
+      if (e.type === 'charge') under += e.path.slice(0, -1).some(p => Object.keys(pos).some(k => air.has(k) && pos[k] === p));
+      for (const x of e.aside ?? []) { aside++; assert.ok(e.type === 'charge' && air.has(x.key) && pos[x.key] === x.from && [e.path.at(-1), e.push].includes(x.from) && map.dist(x.from, x.to) <= 2, 'it got out of the way for nothing'); }
+      if (e.type === 'pull' && air.has(e.target)) over++;
+    });
+    apart(Object.fromEntries([...r.after.mine.map(m => [m.id, m.pos]), ...r.after.wild.map(w => [w.key, w.pos])]));
+  }
+  often(under, 'a charge under somebody in the air'); often(aside, 'a bird that gets out of the way'); often(over, 'pulling one that flies');
 });
 
 test('running into one of its own hurts its own side, and nobody wins bravery for it', () => {

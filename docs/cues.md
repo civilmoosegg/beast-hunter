@@ -120,7 +120,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 
 | Event | When | Useful fields |
 |---|---|---|
-| `charge` | Any straight-line attack on the ground. Any beast that attacks can do it when it is provoked | `path`, `end` (`hit`, `clash`, `crash`, `edge`, `open`, `blocked`), `slips`, `target`, `dmg`, `push`, `slam`, `against` (what it was slammed into), `into` |
+| `charge` | Any straight-line attack on the ground. Any beast that attacks can do it when it is provoked | `path`, `end` (`hit`, `clash`, `crash`, `edge`, `open`, `blocked`), `slips`, `target`, `dmg`, `push`, `slam`, `against` (what it was slammed into), `into`, `aside` (who was in the air right above where somebody ends up, and flaps out of the way meanwhile) |
 | `run` | Restless running | `from`, `path` |
 | `walk`, `back` | Walking. Bolting back to its own | `from`, `path` |
 | `watch`, `bellow` | Wary | `heal`, or `roar`: how much stronger its side hits now |

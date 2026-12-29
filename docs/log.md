@@ -310,3 +310,8 @@ Newest at the bottom.
 
 - The rings go around all of that species, whatever they are, so they don't give anybody away.
 - The panel used to light up a chip for each one that was placed. Now it has the ones that are left to place, because that is what the player has just been given.
+
+**65. One beast in each place.** The designer saw two of them in the same spot. It was always a bird: the rules took one in the air as if it weren't there, so others walked, dug up or were pulled to right under it. In the wild area it was so at the end of 4 beats in 100.
+
+- Now a place has one beast, in the air or not. A charge still goes under birds, because if they stopped it, or it stopped short of them, they would be a shield nobody can touch. If it ends below one, the bird flaps aside.
+- Regular fights stay the same, 63% against 64%.

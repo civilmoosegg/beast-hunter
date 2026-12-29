@@ -5,7 +5,7 @@ import { TUNE } from '../tuning.js';
 // The rest of the time it bites twice. In a straight line it dashes up to whoever it bites in the same beat, and otherwise it
 // runs closer first. The dash only brings it there: those bites are still an attack in place.
 export function nimble(u, R) {
-  const { map } = R, foes = R.foes(u), t = R.nearest(u, R.softer(u, foes)), line = (from, f) => R.clearLine(u, from, f, TUNE.dash);
+  const { map } = R, foes = R.foes(u), t = R.nearest(u, R.softer(u, foes)), line = (from, f) => { const l = R.clearLine(u, from, f, TUNE.dash); return l && R.free(l.path.at(-2), u) ? l : null; };      // and room to stop
   const bite = (f, also) => R.strike(u, f, TUNE.bite, 'nip', { hits: 2 }, also);
 
   if (u.evade && R.beat + 1 >= TUNE.dig) {

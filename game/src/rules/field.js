@@ -101,7 +101,7 @@ export function createField(herd, { area = 'wilds', rand }) {
   }
   // The birds come down to where there is room
   function perch(u) {
-    const from = u.pos, to = cells.filter(p => (t.R.free(p) || p === from && !u.air) && !map.burrows.includes(p)).sort((a, b) => dist(a, from) - dist(b, from))[0];
+    const from = u.pos, to = cells.filter(p => t.R.free(p, u) && !map.burrows.includes(p)).sort((a, b) => dist(a, from) - dist(b, from))[0];
     u.air = false; u.pos = to; down.add(u.key); t.R.log(u, 'perch', { from, path: to === from ? [] : [to] });
   }
   function idle(u) {

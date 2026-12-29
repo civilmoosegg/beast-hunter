@@ -24,7 +24,7 @@ export const might = s => s.open ? [...s.roar] : [s.roar[0], s.roar[1] + LEVELS[
 // The new one comes in from the side the herd started on, as far as it can from everybody.
 export function join(s, map) {
   if (!s.spare || s.breaks[1] < LEVELS[s.level].joins) return;
-  const edge = [...Array(map.cells).keys()].filter(p => p % map.cols >= map.cols - 2 && !map.solid(p) && !map.burrows.includes(p)), room = p => Math.min(...s.wild.map(w => map.dist(w.pos, p)));
+  const edge = [...Array(map.cells).keys()].filter(p => p % map.cols >= map.cols - 2 && !map.solid(p) && !map.burrows.includes(p)), room = p => Math.min(...[...s.wild, ...s.mine].map(u => map.dist(u.pos, p)));
   s.wild.push({ key: 'e' + s.wild.length, kind: s.spare, pos: edge.sort((a, b) => room(b) - room(a))[0] });
   s.spare = null;
 }

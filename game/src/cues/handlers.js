@@ -155,6 +155,12 @@ async function dodge(w, x) {
   w.say(t, text.SAY.dodged);
 }
 
+// One in the air leaves room for whoever ends up right below it
+async function giveWay(w, { key, to }) {
+  const t = w.get(key); w.play('flap', t, { power: 0.5 });
+  await w.travel(t, [w.spot(to)], 420, { gait: 'walk', by: 'both' }); w.put(t, to);
+}
+
 // --- attacks ---
 async function charge(w, e, hud, tally) {
   const a = w.get(e.key), t = e.target && w.get(e.target), { by } = bodyOf(a.kind, w.settings.get('body')).shown;
@@ -168,7 +174,7 @@ async function charge(w, e, hud, tally) {
   await w.perform(a, 'windup');
 
   // straight through every beast that slipped aside
-  const hexes = e.path, going = [];
+  const hexes = e.path, going = (e.aside ?? []).map(x => giveWay(w, x));
   const leg = (points, n, how) => w.travel(a, points, pace(w, a, 'charge', Math.max(n, 0.6)), { gait: 'charge', by: how });
   let done = 0;
   for (const x of e.slips) {

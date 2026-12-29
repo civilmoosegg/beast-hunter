@@ -38,7 +38,7 @@ export function follow({ before, mine, events, kind }, see) {
     see(e, { pos, air, side, i, map, span, out });
     if (e.path?.length) pos[e.key] = e.path.at(-1);
     if (e.out !== undefined) pos[e.key] = e.out;
-    for (const x of e.slips || []) pos[x.key] = x.to;
+    for (const x of [...e.slips || [], ...e.aside || []]) pos[x.key] = x.to;
     if (e.push !== undefined) pos[e.target] = e.push;
     if (e.type === 'pull') { pos[e.target] = e.to; far[e.target] = span(e.target) + 1; }
     if (e.type === 'taze') { out.add(e.target); far[e.target] = span(e.target) - 1; }

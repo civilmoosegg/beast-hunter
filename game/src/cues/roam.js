@@ -61,7 +61,7 @@ export function createRoam(world, { watched }) {
   }).map(([k, value]) => [k, { value }])));
   // the same event, without what it says about its group
   const plain = e => ({ ...e, side: 1, pool: [...TUNE.max], breaks: [0, 0], might: null, broke: false, gain: 0, shows: undefined });
-  const who = e => [e.key, e.target, ...(e.slips || []).map(x => x.key)].filter(Boolean);
+  const who = e => [e.key, e.target, ...(e.slips || []).map(x => x.key), ...(e.aside || []).map(x => x.key)].filter(Boolean);
 
   return {
     // everything that was going on is forgotten, with the world it was going on in
