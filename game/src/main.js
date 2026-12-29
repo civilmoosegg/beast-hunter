@@ -69,7 +69,7 @@ addEventListener('keydown', e => {
   if (e.key === 'm' || e.key === 'M') settings.set('muted', !settings.get('muted'));
   if ((e.key === 'r' || e.key === 'R') && fight.state) fight.begin();
 });
-addEventListener('resize', () => { fight.refit(); wild?.refit(); });
+addEventListener('resize', () => { options.fit(); fight.refit(); wild?.refit(); });
 settings.listen((k, v) => { if (k === 'words') fight.words(); if (k === 'language') speak(v); if (k === 'all') { menu.write(); setup.write(); } });
 document.addEventListener('visibilitychange', () => (document.hidden ? sound.pause() : sound.resume()));
 

@@ -388,3 +388,8 @@ Newest at the bottom.
 
 - "Round over" stops in the middle and the cards of your beasts drop out from under it. They were at the bottom of the screen at first, and the eyes had to run there.
 - The herd has a red glow. A tint was tried next to it, and the glow won: a tint changes the coat, and the coat means something.
+
+**76. Sideways, the map gets the height.** With a row on top and another one below, the map on a phone held sideways was a thin strip. The designer drew it with two columns instead, and that is how it is now.
+
+- The three buttons on the corner are one: the way back and the sound are inside the settings.
+- "Round over" covers the bars for a moment there, and that is fine.

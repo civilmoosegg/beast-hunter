@@ -168,7 +168,8 @@ export function fits() {
     if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || [a.id, b.id].some(id => id === 'end' || id === 'aim')) return;      // tabs that hang from a bar, and the result and the goal on top of everything
     const p = box(a), q = box(b); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) out.push(`${name(a)} covers ${name(b)}`);
   }));
-  for (const e of [...document.querySelectorAll('button,summary,p,h1,h2,b,small,span,em')].filter(seen)) {
+  // the portraits of the order stick out of their circles
+  for (const e of [...document.querySelectorAll('button,summary,p,h1,h2,b,small,span,em')].filter(e => seen(e) && !e.closest('#order'))) {
     if (e.innerText?.trim() && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push(`"${e.innerText.slice(0, 24)}" is cut off`);
     if (e.innerText?.trim() && parseFloat(getComputedStyle(e).fontSize) < 11) out.push(`"${e.innerText.slice(0, 24)}" is smaller than 11 px`);
   }

@@ -1,5 +1,6 @@
 // The settings panel: language, speed, volume, and a switch for each layer of cues.
 import { SPEEDS } from '../core/settings.js';
+import { screen } from '../core/screen.js';
 import { text, language, LANGUAGES } from '../text/index.js';
 import { icon } from './icons.js';
 const $ = id => document.getElementById(id);
@@ -31,5 +32,8 @@ export function createOptions(settings, sound) {
   $('o-all').onchange = e => settings.set('all', e.target.checked);
   open.innerHTML = icon('settings'); $('quit').innerHTML = icon('back');
   settings.listen(sync);
-  return { write: sync };
+  // Sideways on a phone there is only room for one button, so the way back and the sound go inside the panel
+  function fit() { const inside = screen.wide; $('ways').hidden = !inside; $(inside ? 'ways' : 'corner').prepend($('quit'), $('mute')); }
+  fit(); $('quit').addEventListener('click', () => toggle(false));
+  return { write: sync, fit };
 }

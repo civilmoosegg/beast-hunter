@@ -54,6 +54,7 @@ export function createVisitor({ camera, corner = false }) {
   // Beside the board if there is room, and otherwise above it, away from the plate that hangs from the herd's bar. In pixels, because it isn't on the ground.
   function perch() {
     const { w, h, top } = camera.view, b = camera.bounds, k = clamp(Math.min(w / 700, h / 640), 0.6, 1), edge = camera.toScreen(b.right, b.top), half = SIZE * k / 2;
+    if (camera.view.right) return { x: w - camera.view.right + (camera.view.right - 48) / 2, y: 148 * k / 0.6, k };      // in the column beside the map
     if (corner) return { x: w - half - 8, y: top + 60 * k, k };
     if (w - edge.x > SIZE * k * 0.92) return { x: Math.min((edge.x + w) / 2, w - half - 6), y: Math.max(top + 74 * k, 66 + 62 * k), k };
     const gap = edge.y - top;

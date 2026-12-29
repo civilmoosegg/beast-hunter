@@ -67,7 +67,7 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
     if (!rings || !a.side || a.sink > 0.9) return a.draw(c);
     const m = c.getTransform(), k = m.a, wide = Math.ceil(300 * k), high = Math.ceil(260 * k), f = a.foot(), low = Math.round(high * 0.8), x = f.x * k + m.e - wide / 2, y = f.y * k + m.f - low;
     sheet ??= document.createElement('canvas'); if (sheet.width < wide || sheet.height < high) { sheet.width = wide; sheet.height = high; }
-    const s = sheet.getContext('2d'); s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(0, 0, wide, high); s.setTransform(k, 0, 0, k, wide / 2 - f.x * k, low - f.y * k); a.draw(s);
+    const s = sheet.getContext('2d'); s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(0, 0, sheet.width, sheet.height); s.setTransform(k, 0, 0, k, wide / 2 - f.x * k, low - f.y * k); a.draw(s);
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.shadowColor = '#ff2208';
     for (const far of [15, 7, 4]) { c.shadowBlur = far * k; c.drawImage(sheet, 0, 0, wide, high, x, y, wide, high); }
     c.restore();
