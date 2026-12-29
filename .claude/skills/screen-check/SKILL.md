@@ -50,7 +50,7 @@ The game has to be running (see `CLAUDE.md`). Work in your own browser tab, not 
 2. Do it at three sizes: **1280 by 800, 390 by 844 and 844 by 390.** Reload after changing the size. If a word changed, also in Spanish, with `t.look('es')`: its words are longer, and that is where things stop fitting.
 3. Take a screenshot of each screen that changed, at each size, and look at it. `t.start(herd, squad, places)` sets a board up. The numbers can't see whether something is ugly, confusing or in the wrong place.
 4. `await t.demos()` draws every demo as a row of six pictures at the size of a phone. Look at each row and say what the beast does. If you need to know the rules to understand it, the scene is wrong.
-5. `await t.fights(3)` plays whole fights. There should be no errors.
+5. `await t.fights(3)` plays whole fights. There should be no errors. It also says so when nothing is being drawn any more.
 6. Answer the questions below, with the screenshots in front of you.
 
 | Limits | Words |

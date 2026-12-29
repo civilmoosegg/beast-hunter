@@ -19,7 +19,8 @@ addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
 const warn = console.warn; console.warn = (...a) => { errors.push(a.join(' ')); warn(...a); };
 
 // An error while drawing stops it for good, and it could have happened before this file was here to see it.
-async function drawn() { const was = game.frames; await new Promise(r => setTimeout(r, 400)); if (!document.hidden && game.frames === was) errors.push('nothing is being drawn any more: see the console'); return [...errors]; }
+// It counts the page's own frames, because a tab nobody looks at has very few.
+async function drawn() { const was = game.frames; for (let i = 0; i < 3; i++) await Promise.race([new Promise(requestAnimationFrame), new Promise(r => setTimeout(r, 4000))]); if (!document.hidden && game.frames === was) errors.push('nothing is being drawn any more: see the console'); return [...errors]; }
 const hop = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
 export async function run(ms) { for (let t = 0; t < ms; t += 20) { world.update(clock.tick(20), 20); fight.follow(); await hop(); } }
 export const hex = (c, r) => r * world.map.cols + c;

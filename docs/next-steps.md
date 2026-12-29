@@ -10,11 +10,15 @@ Playtests felt like an autochess, and the guess changed nothing. Five changes, a
 4. **Done. A herd that roams** until you press go.
 5. **Done. A herd that grows each time you break it.** Plain numbers in a regular fight, a fourth beast in a medium one, and new behaviors in a boss. When they break you, you learn what one of them is.
 
+**Also done, from the first playtest:** beasts can be placed anywhere, charges are wide arrows, investigating asks what the beast is and answers at once, time almost stops while you choose, and only the chosen one keeps its colors.
+
 Then play it, and even better, watch somebody who has never seen it:
 
 - Do they name anybody before being told to? Do they notice that their beasts listen?
 - Is stopping once a round the right rhythm, or does it cut the fight?
 - Do they understand that the ship is them?
+- Do they know what the three signs mean when they investigate (arrows, waves and a burst), or do they go by the color of the coat?
+- Do they place beasts right beside the herd, and learn why that can go wrong?
 - Do they wait for a good moment to press go, or do they not care that the herd moves? Does it annoy them?
 - Do they notice that the herd changes after a break, and that being broken taught them something?
 - **How often do they win using the tools?** The simulated player wins 84%, but it sees the future.
