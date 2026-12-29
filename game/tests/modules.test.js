@@ -50,6 +50,11 @@ test('every kind of beast has a rig, a body and every movement it needs', () => 
   }
 });
 
+test('no two sounds share a name: the last one would replace the other everywhere', () => {
+  const names = [...readFileSync(join(SRC, 'audio/sounds.js'), 'utf8').matchAll(/^  (\w+): /gm)].map(m => m[1]);
+  assert.deepEqual([...new Set(names)].sort(), Object.keys(SOUNDS).sort()); assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+});
+
 test('poses only move joints the rig has, and marks only name sounds and effects that exist', () => {
   const fx = createFx();
   for (const [kind, K] of Object.entries(KINDS)) for (const on of [true, false]) {

@@ -41,7 +41,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   function begin(n, { quietly = false, a = null } = {}) {
     if (n === step) return;
     step = n; if (quietly) return skip();
-    undealt = n === 3; hush = journal.caught.length ? NAME : LEARN; world.hush = true; beep('step'); panel.step(n, hush, a && above(a));
+    undealt = n === 3; hush = journal.caught.length ? NAME : LEARN; world.hush = true; beep('turn'); panel.step(n, hush, a && above(a));
   }
   function above(a) { const f = a.foot(), p = camera.toScreen(f.x, f.y - a.z - a.rig.tall); return { x: p.x, y: Math.min(p.y - 10, (press?.y ?? p.y) - FINGER) }; }
   // Its tokens go down to the panel, and then a ring says who they can go on: all that look like the one that has been identified, whatever they are

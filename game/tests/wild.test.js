@@ -148,7 +148,7 @@ test('the one that ran out is easy to find again: it has a shadow, and an arrow 
 
 test('each step says its name when it begins, and nothing is missed meanwhile', async () => {
   const v = visit({ seed: 5 }), steps = () => v.told.filter(x => x[0] === 'step' && x[2] > 0).map(x => x[1]), { state } = { get state() { return v.wild.state; } }, now = () => v.wild.state, one = v.here('restless')[0].key;
-  assert.equal(state.step, 1); assert.deepEqual(steps(), [1]); assert.ok(v.heard.includes('step'));
+  assert.equal(state.step, 1); assert.deepEqual(steps(), [1]); assert.ok(v.heard.includes('turn'));
   // time almost stops for everybody, and goes on by itself
   await v.live(300); let was = v.world.clock.now; const left = now().hush; await v.live(1000); assert.ok(now().hush > 0 && v.world.clock.now - was < 150, 'time goes by behind it');
   await v.live(left); assert.equal(now().hush, 0); was = v.world.clock.now; await v.live(1000); assert.ok(v.world.clock.now - was > 800, 'time doesn\'t go on'); assert.deepEqual(v.told.filter(x => x[0] === 'step').at(-1), ['step', 1, 0], 'it stays there');

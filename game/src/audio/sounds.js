@@ -3,8 +3,6 @@
 //   thud: { gap, files: ['sounds/thud-1.ogg', ...] }       recorded. One is picked at random each time
 // Replacing a sound means replacing its entry. Nothing else has to know.
 // gap: shortest time between two of the same, in milliseconds. over: heard while everything else is hushed.
-// a step of the ship begins: it flies in, and two notes say here it is
-const STEP = { gap: 300, play({ tone, noise }, v) { noise({ dur: 0.36, attack: 0.13, hold: 0.4, gain: 0.5 * v, filter: { type: 'bandpass', hz: [420, 3000, 800], q: 1.3 } }); tone({ dur: 0.2, attack: 0.08, hz: [220, 1100], gain: 0.13 * v, vibrato: { rate: 30, depth: 40 } }); [[0.15, 740, 0.14], [0.27, 1110, 0.55]].forEach(([at, hz, dur]) => { tone({ at, dur, attack: 0.006, hz: [hz, hz * 1.005], gain: 0.15 * v, vibrato: { rate: 13, depth: 16 } }); tone({ at, dur, attack: 0.006, wave: 'triangle', hz: [hz / 2, hz / 2], gain: 0.14 * v, am: { rate: 28, depth: 0.4 } }); }); } };
 
 export const SOUNDS = {
   // --- feet ---
@@ -150,9 +148,8 @@ export const SOUNDS = {
   }); } },
   // the wild area: something new has been registered, a token goes down or comes back, and what comes before each answer
   note: { gap: 60, play({ tone }, v) { [[0, 740], [0.07, 1110], [0.14, 1660]].forEach(([at, hz]) => tone({ at, dur: 0.13, attack: 0.004, hz: [hz, hz * 1.03], gain: 0.13 * v, vibrato: { rate: 18, depth: 14 } })); } },
-  // a step begins
-  step: STEP,
-  turn: STEP,        // and in a fight, that the round waits for the player
+  // a step of the wild area begins, or in a fight the round waits for the player: it flies in, and two notes say here it is
+  turn: { gap: 300, play({ tone, noise }, v) { noise({ dur: 0.36, attack: 0.13, hold: 0.4, gain: 0.5 * v, filter: { type: 'bandpass', hz: [420, 3000, 800], q: 1.3 } }); tone({ dur: 0.2, attack: 0.08, hz: [220, 1100], gain: 0.13 * v, vibrato: { rate: 30, depth: 40 } }); [[0.15, 740, 0.14], [0.27, 1110, 0.55]].forEach(([at, hz, dur]) => { tone({ at, dur, attack: 0.006, hz: [hz, hz * 1.005], gain: 0.15 * v, vibrato: { rate: 13, depth: 16 } }); tone({ at, dur, attack: 0.006, wave: 'triangle', hz: [hz / 2, hz / 2], gain: 0.14 * v, am: { rate: 28, depth: 0.4 } }); }); } },
   coin: { gap: 60, play({ tone }, v) { tone({ dur: 0.09, attack: 0.003, hz: [1320, 880], gain: 0.14 * v }); tone({ at: 0.05, dur: 0.3, attack: 0.004, wave: 'triangle', hz: [660, 654], gain: 0.13 * v, am: { rate: 30, depth: 0.5 } }); } },
   back: { gap: 60, play({ tone }, v) { tone({ dur: 0.22, attack: 0.004, hz: [780, 330], gain: 0.12 * v, vibrato: { rate: 20, depth: 18 } }); } },
   roll: { gap: 200, play({ tone }, v) { for (let i = 0, at = 0; at < 1.15; i++) { const k = at / 1.15; tone({ at, dur: 0.075, attack: 0.003, wave: 'triangle', hz: [150 + 210 * k, 95 + 120 * k], gain: (0.13 + 0.2 * k) * v }); tone({ at, dur: 0.04, attack: 0.002, hz: [900 + 700 * k, 700], gain: 0.035 * v }); at += 0.105 - 0.055 * k; } } },
