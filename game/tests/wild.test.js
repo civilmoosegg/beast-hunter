@@ -168,6 +168,20 @@ test('each step says its name when it begins, and nothing is missed meanwhile', 
   v.wild.leave(); assert.deepEqual([now().step, now().hush, v.world.hush], [0, 0, false]);
 });
 
+test('the tokens go from the name of the step to the panel, and then a ring says which animals they can go on', async () => {
+  for (const [kind, seed] of [['cheeky', 8], ['finisher', 14]]) {
+    const v = visit({ seed, caught: kind === 'cheeky' ? [] : ['thrower'] }), one = v.here(kind)[0].key, { signals } = v.wild, { species } = KINDS[kind], deals = () => v.told.filter(x => x[0] === 'deal').length;
+    await v.identify(one); assert.equal(v.wild.state.step, 3); assert.equal(deals(), 0); assert.equal(signals.spots, null);
+    let ringed = 0, all = null, left = null; await v.live(6000, null, () => { if (deals() && left === null) left = v.wild.state.hush; if (signals.spots) { ringed += 20; all = signals.spots.all; } });
+    assert.equal(deals(), 1); assert.ok(left > 200, 'the name had gone before its tokens left it'); assert.ok(ringed >= 1000 && ringed <= 1500, `the rings last ${ringed} ms`); assert.equal(signals.spots, null);
+    // all that look like it and nobody else, so a ring never says what anybody is
+    assert.deepEqual(all.map(a => a.key).sort(), v.here().filter(h => KINDS[h.kind].species === species && h.key !== one && !v.world.get(h.key).sure).map(h => h.key).sort()); assert.ok(new Set(all.map(a => a.kind)).size > 1);
+  }
+  // a tap that takes the name away doesn't take the tokens with it
+  const v = visit({ seed: 8 }), one = v.here('cheeky')[0].key; await v.identify(one); await v.live(200); v.wild.skip(); assert.equal(v.told.filter(x => x[0] === 'deal').length, 1); await v.live(1000); assert.ok(v.wild.signals.spots);
+  v.wild.leave(); assert.equal(v.wild.signals.spots, null); assert.equal(v.told.filter(x => x[0] === 'deal').length, 1);
+});
+
 test('the answers come at once, wherever everybody is, and then whatever they were doing goes on', async () => {
   for (const [seed, wait] of [[21, 300], [22, 900], [23, 1500]]) {
     const v = visit({ seed }), one = v.here('dominant')[0].key; await v.identify(one);

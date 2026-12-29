@@ -16,6 +16,7 @@ export function createSignals(world) {
     last: null,       // the one that ran out, so the player finds it again
     coming: [],       // [{ x, y, turn, from }]: where somebody comes in, which way, and since when
     mark: null,       // { a, k, hit }: closes as k goes to 1. hit: the moment it was tapped
+    spots: null,      // { all, k }: those a token can go on, shown while k goes to 1
     tokens: [],       // [{ a, spin, was }]: was is 'right' or 'wrong' once it has answered
     kind: null,       // what the tokens say they are
     aim: false,       // the taze is in hand
@@ -76,6 +77,13 @@ export function createSignals(world) {
     }
     ctx.restore();
   }
+  // a token can go here: a dotted ring around it, that turns
+  function spot(ctx, a, k) {
+    const f = a.foot(), r = Math.max(a.rig.tall * 0.45 + 28, 30 / world.camera.scale), dots = 16, each = TAU * r / dots, w = Math.min(each * 0.5, Math.max(11, 7 / world.camera.scale));
+    ctx.save(); ctx.translate(f.x, f.y - a.z - a.rig.tall * 0.45); ctx.rotate(performance.now() / 1100); const big = mix(1.55, 1, ease.out(clamp(k * 6))); ctx.scale(big, big);
+    ctx.globalAlpha = Math.min(1, k * 9, (1 - k) * 5); ctx.lineCap = 'round'; ctx.setLineDash([0.01, each - 0.01]); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU);
+    ctx.lineWidth = w * 1.65; ctx.strokeStyle = DEEP; ctx.stroke(); ctx.lineWidth = w; ctx.strokeStyle = GLOW; ctx.stroke(); ctx.restore();
+  }
   // a token, like a casino chip, spinning while it makes up its mind
   function token(ctx, { a, spin = 0, was }) {
     const at = place(a), big = size() * (was === 'right' ? 1.2 : 1), turn = Math.cos(spin * TAU), wide = Math.max(0.12, Math.abs(turn)), bob = was || spin ? 0 : Math.sin(performance.now() / 300 + a.x) * 2;
@@ -102,7 +110,7 @@ export function createSignals(world) {
   }
 
   return Object.assign(s, {
-    clear() { Object.assign(s, { hold: null, next: null, last: null, coming: [], mark: null, tokens: [], kind: null, aim: false, rising: [], ask: null, cross: false }); },
+    clear() { Object.assign(s, { hold: null, next: null, last: null, coming: [], mark: null, spots: null, tokens: [], kind: null, aim: false, rising: [], ask: null, cross: false }); },
     // where the arrow at a point of the window points to, if there is one
     arrowAt({ x, y }) { return [s.last, ...s.coming].filter(Boolean).find(o => { const at = edge(o); return at.out && Math.hypot(at.x - x, at.y - y) < 34; }) ?? null; },
     ground(ctx) { if (s.last) trace(ctx, s.last); },
@@ -116,6 +124,7 @@ export function createSignals(world) {
       if (s.aim) for (const a of world.actors.values()) if (world.camera.sees(a.x, a.y, 60)) { const f = a.foot(); ctx.save(); ctx.translate(f.x, f.y); reticle(ctx, performance.now()); ctx.restore(); }
       s.coming.forEach(c => way(ctx, c));
       if (s.last) { const at = edge(s.last); if (at.out) arrow(ctx, at, { fill: VIOLET, line: '#fff' }); }
+      s.spots?.all.forEach(a => spot(ctx, a, s.spots.k));
       s.tokens.forEach(t => token(ctx, t));
       if (s.mark) mark(ctx, s.mark);
       if (s.cross) { const { view } = world.camera, at = world.camera.toWorld(view.w / 2, view.top + (view.h - view.top - view.bottom) / 2), k = 1 / world.camera.scale; ctx.save(); ctx.translate(at.x, at.y); ctx.scale(k, k); shade(ctx, { ink: NIGHT }); ctx.lineWidth = 4; ctx.strokeStyle = GLOW; ctx.beginPath(); ctx.arc(0, 0, 20, 0, TAU); ctx.moveTo(-30, 0); ctx.lineTo(-10, 0); ctx.moveTo(10, 0); ctx.lineTo(30, 0); ctx.stroke(); ctx.restore(); }

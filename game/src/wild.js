@@ -11,6 +11,7 @@ import { text } from './text/index.js';
 
 const BEAT = 2100, LONG = 4200;      // the shortest a beat takes, and how long the others wait for something that lasts longer
 const MARK = 2300;            // how long the player has to tap something new
+const DEAL = 420, RING = 1400;        // how long before the name of the last step goes its tokens leave it, and how long it is shown who they can go on
 const FINGER = 46;            // how far above where it touches a finger still covers
 const TAP = 300, SLIP = 10;   // a tap is shorter than this, and moves less than this many pixels
 const EDGE = 46;              // holding on to one this close to the edge moves the map
@@ -25,6 +26,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   let found = null;           // the key of the one that has just been identified
   let last = null;            // the one that was being observed until it ran out, until another one is
   let step = 0, hush = 0;     // 1 observe, 2 identify, 3 recognize, and how long its name will still be on the screen
+  let undealt = false, spots = null;      // the tokens are still in the name of the step, and who they can go on while that is shown
   let tokens = [], mark = null, armed = false, coming = [], going = [], shift = 0, extra = [], shown = null, asked = false;
   const absent = new Map();   // since when those that went away have
   const kindOf = key => journal.who(key).kind, known = a => a.sure, subject = () => gaze.key ?? found;
@@ -38,10 +40,12 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   function begin(n, { quietly = false, a = null } = {}) {
     if (n === step) return;
     step = n; if (quietly) return skip();
-    hush = journal.caught.length ? NAME : LEARN; world.hush = true; beep('step'); panel.step(n, hush, a && above(a));
+    undealt = n === 3; hush = journal.caught.length ? NAME : LEARN; world.hush = true; beep('step'); panel.step(n, hush, a && above(a));
   }
   function above(a) { const f = a.foot(), p = camera.toScreen(f.x, f.y - a.z - a.rig.tall); return { x: p.x, y: Math.min(p.y - 10, (press?.y ?? p.y) - FINGER) }; }
-  function skip() { hush = 0; world.hush = false; panel.step(step, 0); }
+  // Its tokens go down to the panel, and then a ring says who they can go on: all that look like the one that has been identified, whatever they are
+  function deal() { undealt = false; panel.deal(() => beep('coin', 0.7)); spots = { t: -700, all: looks() }; }
+  function skip() { if (undealt) deal(); hush = 0; world.hush = false; panel.step(step, 0); }
 
   // --- who lives there ---
   const join = o => world.add({ key: o.key, kind: o.kind, side: 1, hex: o.pos });      // the side is the same for all of them, so nothing on the stage can tell their groups
@@ -64,7 +68,8 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     if (key) { going = going.filter(k => k !== key); expel([key], true); }
   }
   // Those it could be alike, close to where the player is looking. While the player bets they are up to something, so there is something to compare
-  const alike = () => { const c = middle(true), { species } = KINDS[kindOf(found)]; return [...world.actors.values()].filter(a => a.key !== found && !a.sure && field.has(a.key) && KINDS[a.kind].species === species).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)).slice(0, 4).map(a => a.key); };
+  const looks = () => { const { species } = KINDS[kindOf(found)]; return [...world.actors.values()].filter(a => a.key !== found && !a.sure && field.has(a.key) && KINDS[a.kind].species === species); };
+  const alike = () => { const c = middle(true); return looks().sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)).slice(0, 4).map(a => a.key); };
   // An arrow says where somebody comes in, from before it does until it is there
   function announce(pos) {
     const to = world.spot(pos), from = outside(world, to), far = Math.hypot(to.x - from.x, to.y - from.y), life = COMES.lead + COMES.walk + 500;
@@ -267,7 +272,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     },
     leave() {
       if (mode === 'off') return;
-      turn++; mode = 'off'; world.clear(); show.reset(); roam.clear(); signals.clear(); gaze.drop(); points.clear(); press = pinch = mark = found = shown = last = null; tokens = []; coming = []; going = []; extra = []; absent.clear(); armed = false; step = 0; skip(); panel.show(false);
+      turn++; mode = 'off'; world.clear(); show.reset(); roam.clear(); signals.clear(); gaze.drop(); points.clear(); press = pinch = mark = found = shown = last = null; tokens = []; coming = []; going = []; extra = []; absent.clear(); armed = undealt = false; spots = null; step = 0; skip(); panel.show(false);
     },
     // starts close enough to tell what they are doing, over the middle of the field
     refit(fresh = false) {
@@ -281,7 +286,8 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     update(real) {
       const { pace } = world, dt = clock.tick(real * pace) / pace; show.tick(real); if (mode === 'off') return;
       camera.insets = panel.insets();
-      if (hush && (hush -= real) <= 0) skip();
+      if (hush && (hush -= real) <= 0) skip(); else if (undealt && hush <= DEAL) deal();
+      if (spots && ((spots.t += real) > RING || mode !== 'bet')) spots = null;
       hold(real);
       if (mark) { if (!hush) mark.t += real; if (mark.hit ? performance.now() - mark.hit > 320 : mark.t >= MARK) mark = null; }
       const a = gaze.key && world.get(gaze.key);
@@ -291,6 +297,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
       const to = gaze.next && world.get(gaze.next); signals.next = to ? { a: to, k: gaze.turning } : null;
       signals.last = last !== gaze.key && mode === 'watch' && world.get(last) || null;
       signals.mark = mark ? { a: world.get(mark.key), k: clamp(mark.t / MARK), hit: mark.hit } : null;
+      signals.spots = spots?.t > 0 ? { all: spots.all, k: spots.t / RING } : null;
       signals.tokens = tokens; signals.aim = armed;
       world.update(dt, real); panel.level(gaze.level, gaze.on); panel.charge(field.charge, armed); stage.draw();
     },

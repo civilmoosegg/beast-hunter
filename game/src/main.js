@@ -28,7 +28,7 @@ const fight = createFight({ world, stage, sound, settings });
 // The wild area is another map, with its own clock and its own canvas. It isn't made until somebody goes there
 const journal = createJournal(), owns = kind => settings.get('all') || journal.has(kind);
 let wild = null;
-const panel = createFieldPanel({ portraits, journal, on: { arm: () => wild.arm(), undo: () => wild.undo(), judge: () => wild.judge(), skip: () => wild.skip() } });
+const panel = createFieldPanel({ portraits, journal, calm: settings.calm, on: { arm: () => wild.arm(), undo: () => wild.undo(), judge: () => wild.judge(), skip: () => wild.skip() } });
 function makeWild() {
   const on = $('wilds'), time = new Clock(), place = createWorld({ clock: time, sound, settings, area: 'wilds', heeds: at => wild?.heeds(at) ?? 0 }), signals = createSignals(place);
   return createWild({ canvas: on, world: place, stage: createStage(on, place, { rings: false, over: signals.draw, under: signals.ground }), signals, sound, settings, journal, panel });

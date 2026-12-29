@@ -305,3 +305,8 @@ Newest at the bottom.
 
 - The banners fly in from the left and leave to the right, so they are seen coming.
 - They seemed to appear out of nowhere because the designer's Windows has its animation effects switched off, and the game obeys that everywhere: no slides, no shaking, no zooming. The banners still cross the screen then, without the rest.
+
+**64. The tokens are handed over.** "Recognize" didn't say that three tokens had to be placed. Now its banner has them in it, they fly down to the panel, and a dotted ring shows for a second which animals they can go on.
+
+- The rings go around all of that species, whatever they are, so they don't give anybody away.
+- The panel used to light up a chip for each one that was placed. Now it has the ones that are left to place, because that is what the player has just been given.

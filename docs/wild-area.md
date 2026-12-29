@@ -67,6 +67,7 @@ Time never stops, except for the drumroll at the end.
 
 - **Doing nothing counts when it is part of who it is.** A scavenger that hovers and stares is telling you something.
 - Some are shared, like charging. It is the three together that name an animal.
+- **A wary bison's bellow and an angry dominant one's look and sound the same** until you have caught that kind, as in a fight. The card says which one it was.
 - **How long it takes:** half of them show three within 3 to 10 beats of about 2.5 seconds, depending on the kind, and nine in ten within 20.
 - The restless bison needed a third one, so it now hits back. That is a rule of the whole game, see [Rules](rules.md).
 
@@ -74,6 +75,8 @@ Time never stops, except for the drumroll at the end.
 
 You have three tokens. Place each one on an animal you think is the same as the one you have just identified.
 
+- **They are handed to you.** The name of the step has the three chips in it, and they fly from there to the panel. Then a dotted ring shows for a second who they can go on: every animal of that species, so it says nothing about any of them.
+- The panel has the ones that are left to place.
 - **It is a bet, so nothing answers until the end.** Tap an animal to put a token on it, and tap it again to take the token back.
 - The identified animal stays there with its cards, to compare with.
 - With the three placed, you call it. It is answered right then, whatever everybody is in the middle of: time almost stops, all turns violet in a second, half of what it takes in a fight, and the three are revealed one after another with a drumroll. Then they go on with what they were doing.
@@ -123,7 +126,7 @@ Until the first time you observe one, an animal shows the gesture: press, and st
 | What the idle ones do, how often and for how long | `IDLE` in `game/src/rules/field.js`. How it looks: `graze`, `calm` and `asleep` in the body of each species |
 | Which behaviors give a kind away | `game/src/rules/traits.js`. Each needs its words in `TRAIT`, and its picture in `game/src/ui/acts.js` |
 | How long to hold, how fast the bar goes down, and how long before another one takes its place | `game/src/core/gaze.js` |
-| How long the mark waits, the drumroll, and how long the name of a step stays | The top of `game/src/wild.js`. When each step begins: `begin()`, there too |
+| How long the mark waits, the drumroll, how long the name of a step stays, and the rings around whoever can get a token | The top of `game/src/wild.js`. When each step begins: `begin()`, there too |
 | What everything in a beat looks like at once | `game/src/cues/roam.js` |
 | The mark, the tokens, the arrows, the shadow, the lights | `game/src/view/signals.js` |
 | What is remembered between visits | `game/src/core/journal.js` |

@@ -79,7 +79,8 @@ The ship's part, all in its colors:
 - **Somebody comes in:** a blue arrow on the border that points into the field. Out of the window, it is at its edge and points there.
 - **Something new:** a disc with an eye, and a circle that closes on it. Tapped, it bursts with three rising notes.
 - **Identified:** its own coat, its symbol and its name.
-- **A token:** a chip with that symbol, over its head.
+- **The tokens arrive:** the name of the last step has three chips in it. They jump out of it, spin down to the panel one after another, and land with a clink. Then a dotted ring turns around every animal they can go on, for a second.
+- **A token:** a chip with that symbol, over its head, and one less in the panel.
 - **The answers:** dusk falls at once, in one second instead of two. The ship has its own clock, so whoever was in the middle of something stays there, almost still, and goes on afterwards. For each one the camera goes there, the chip spins with a drumroll that climbs, and the last takes longer. Right, and it shows its coat. Wrong, a pink cross and nothing else.
 - **Caught:** a light takes each of them up at once.
 
