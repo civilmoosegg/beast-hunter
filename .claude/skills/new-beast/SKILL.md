@@ -18,6 +18,7 @@ Fill this in before writing code. Whatever the user already said counts, and the
 - **Actions:** which of the shared ones it uses (`docs/combat.md`): move, attack in a line, attack in place, evade, brace, buff, heal. A new action needs its own decision, because every beast has to answer to it.
 - **How to recognize it** within a round or two, by its body and its rhythm.
 - **What beats it.** From the actions, never "beats bison".
+- **Whom it goes for.** The closest, unless the player has named somebody it would rather attack or avoid. It can only ask `R.braced` or `R.seems`, never what a wild beast really is.
 - **What it adds to a trio** that no other beast does. If the answer is "the same but stronger", it isn't a new beast.
 - **Where it wants to stand,** and why that is a decision and not a fixed answer.
 - **What the real animal does.** The best habits so far came from there: prairie dogs guard burrows and jump when they call.
@@ -40,7 +41,7 @@ Rules first, and play them in the simulator before drawing anything: half of the
 | Its three-step demo | Its board in `game/src/rules/demos.js`, and its line in `game/tests/demos.test.js`. This is how the player meets it, see the screen-check skill |
 | Wild somewhere | `game/src/rules/areas.js` |
 
-If it can be wild: it shares the coat of its species, its name appears nowhere, and what it builds up shows only in its body.
+If it can be wild: what gives it away goes in `SIGNS` in `game/tools/player.js`, so the simulated player can name it. It shares the coat of its species, its name appears nowhere, and what it builds up shows only in its body.
 
 ## 3. Test it
 

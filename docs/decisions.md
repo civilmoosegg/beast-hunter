@@ -8,6 +8,14 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **Originality comes from behavior,** not from creature art. Familiar animals with a twist.
 - **The feeling:** survival the first time, recognition later, power once it is yours.
 
+## You
+
+- **You are an alien,** and that is why you know nothing about these animals. You are seen in your ship, above the plains, whenever it is your turn.
+- **The round stops once, before beat 3,** and you do one thing in person. It never gives a beast an order. Before this the game played itself after placing, like an autochess.
+- **Naming a wild beast is free, and your beasts believe you, right or wrong.** Without a name they go for the closest. So a guess matters before it is confirmed.
+- **Investigating says for certain what a named beast is.** It is a bet with nothing to lose: being right wins bravery, and being wrong still teaches you.
+- **Everything of yours looks and sounds alien:** violet and a cold blue light, round shapes, pure tones that wobble. Nothing that belongs to the animals looks or sounds like that.
+
 ## Beasts
 
 - **A behavior is a personality:** a set of consistent habits, not a single move. ([Beasts](beasts/README.md))
@@ -22,8 +30,8 @@ What is settled, on one page. Details live in the linked documents. Anything can
 | Dominant bison | Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on |
 | [Finisher vulture](beasts/vulture.md) | Dives when that breaks the other side, and softly on the last beat if it never did |
 | Scavenger vulture | Hovers low and adds a hit whenever something near it is hurt |
-| Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later at whoever is bracing, or else the closest |
-| [Nimble prairie dog](beasts/prairie-dog.md) | Dashes in short straight lines, and comes up from a burrow to bite whoever fights the least. A charge makes it use that to escape instead |
+| Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later at one you call wary, or else the closest |
+| [Nimble prairie dog](beasts/prairie-dog.md) | Dashes in short straight lines, and comes up from a burrow to bite the closest, or one you call wary. A charge makes it use that to escape instead |
 | Territorial prairie dog | Guards the burrows and bites whoever stands next to one |
 | Cheeky prairie dog | Provokes any beast that attacks into charging, so it runs into things or into its own. Beasts that never attack ignore it |
 
@@ -73,7 +81,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **A break is shown on that side's bar,** because it happens to the whole side and not to the beast that was hit.
 - **A break stops everything.** It is the only step towards winning or losing, so for two seconds it is the only thing with color: green when you break them, red when they break you. Nothing else in a round may be as big or as loud.
 - **Hitting harder never looks like bravery.** It has its own sign everywhere, a red plate with claw marks: over the beast, at its feet, on its card and under the bar.
-- **On the first beat your beasts wear the order they act in.** Wild ones don't, because the order comes from what a beast is and would name it.
+- **On the first beat your beasts wear the order they act in.** A wild one only does once you have named it, and it is the turn of that name. If it acts out of turn, the name is wrong.
 
 ## Working assumptions
 
@@ -89,7 +97,5 @@ Used in the game, and not yet confirmed by play:
 ## Not decided
 
 - The final engine and platform. The browser version is for feedback, not a commitment.
-- Whether guessing a wild bison's personality should also show how far that kind reaches.
-- Whether you get one whistle per round to call a beast back.
 - How catching, the journal and traps work in detail.
 - The name.

@@ -32,4 +32,4 @@
 
 - **Finisher:** a bet that this is the round the herd breaks, with a small hit if it isn't. Bring it with beasts that wear the herd down, or with a wary bison.
 - **Scavenger:** needs a partner that hits often. It adds nothing next to a wary bison, which never attacks.
-- **Thrower:** the first one that hits from far away, and it opens braces. It is at its best against herds with a wary bison, and what it aims at tells you which one that is. Beside a tree or the boulder it throws twice, but the herd gets there too.
+- **Thrower:** the first one that hits from far away, and it opens braces. It is at its best against herds with a wary bison, once you have named it. Beside a tree or the boulder it throws twice, but the herd gets there too.

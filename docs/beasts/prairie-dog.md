@@ -9,12 +9,12 @@ All of them are fragile: when something does catch them, it hurts more.
 ## Behaviors
 
 ### A. Nimble
-- **It uses a burrow once a round, for one of two things.** When it is charged first, it drops into one and gets away. When it isn't, from beat 2 on, it comes up beside whoever has fought the least and bites from below. A brace doesn't help against that.
+- **It uses a burrow once a round, for one of two things.** When it is charged first, it drops into one and gets away. When it isn't, from beat 2 on, it comes up beside the closest one, or one you call wary, and bites from below. A brace doesn't help against that.
 - It needs a free burrow next to them. Without one, it goes on dashing.
 - It dashes up to 3 hexes in a straight line and bites twice when it gets there. Each bite is weak, but it wins its side a little bravery.
 - The dash only takes it there. That bite is in place, so it can't be dodged, and a brace stops it.
 - **Tell:** never still, always looking for the way out.
-- **Answer:** keep whoever attacks the least away from burrows, or stand on one to plug it. Charge it early, and it spends its burrow on getting away. A brace stops the bites after a dash, and it can't evade anything that attacks in place.
+- **Answer:** keep whoever you care about away from burrows, or stand on one to plug it. Charge it early, and it spends its burrow on getting away. A brace stops the bites after a dash, and it can't evade anything that attacks in place.
 
 ### B. Territorial
 - When someone stands next to a burrow, any burrow, it comes out of it and bites.

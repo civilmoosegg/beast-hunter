@@ -81,15 +81,26 @@ button:disabled{cursor:default}
 #squad .nudge{animation:hit .34s!important}
 #squad button[aria-pressed=true]{background:#fff;opacity:1}#squad .on{box-shadow:inset 0 0 0 4px var(--ink)}#squad button:disabled{opacity:.72}
 #go{align-self:stretch;min-width:170px;font:400 23px/1.1 var(--head);padding:0 24px;display:grid;place-content:center;justify-items:center;gap:9px;transition:transform .1s}#go:hover{transform:translateY(-3px)}#go:active{transform:translateY(1px)}
+/* The ship's: violet, a cold blue light and round shapes, for the tools and for whatever they have made certain. Nothing else looks like this */
+:root{--deep:#22124f;--violet:#5a35d6;--glow:#74f1ff}
+#tools{display:none;gap:9px}.visit #tools{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.visit #squad{display:none}
+#tools button{position:relative;overflow:hidden;min-height:78px;border-radius:39px;background:radial-gradient(120% 130% at 50% 120%,var(--violet),var(--deep) 62%);color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow),inset 0 0 20px #74f1ff59,0 0 0 4px var(--deep);display:flex;align-items:center;justify-content:center;gap:12px;padding:0 18px;font-size:18px;transition:transform .1s}
+#tools .icon{width:38px;height:38px;filter:drop-shadow(0 0 5px #74f1ffb0)}#tools b{font-weight:600;color:#e9fdff}
+#tools button::after{content:"";position:absolute;inset:0;background:linear-gradient(#74f1ff00 42%,#74f1ff3d 50%,#74f1ff00 58%);animation:sweep 2.6s linear infinite}@keyframes sweep{from{transform:translateY(-70%)}to{transform:translateY(70%)}}
+#tools button:hover:not(:disabled){transform:translateY(-3px)}#tools button[aria-pressed=true]{background:var(--glow);color:var(--deep);box-shadow:inset 0 0 0 3px #fff,0 0 0 4px var(--deep),0 0 26px 6px #74f1ff9e}#tools button[aria-pressed=true] b{color:var(--deep)}#tools button[aria-pressed=true] .icon{filter:none}
+#tools button:disabled{opacity:.5;filter:saturate(.35)}#tools button:disabled::after{display:none}
+#guess .sure{background:var(--deep);color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow);border-radius:23px}#guess .sure canvas{filter:drop-shadow(0 0 3px #74f1ff)}#guess .nudge{animation:hit .34s}
+#recaplist .ship{color:var(--glow);background:var(--deep);border-radius:16px;width:32px;justify-self:center}#recaplist .ship .icon{width:22px;height:22px}
+#alien{display:block;pointer-events:none}
 #end{pointer-events:auto;position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--cream);border-radius:16px;padding:20px 24px;display:grid;gap:10px;width:min(480px,calc(100% - 24px));box-shadow:0 8px 0 #2a150b40;animation:rise .3s ease-out}
 @keyframes rise{from{transform:translate(-50%,40px);opacity:0}}
 #end h2{font-size:27px;text-align:center}#end div{display:flex;gap:8px;justify-content:center}#end button{display:flex;align-items:center;gap:8px;min-height:52px}#end div button:not(.go){background:#fff;font-weight:800;font-size:17px;padding:0 20px}
 #end ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#end li{position:relative;background:#fff;border-radius:12px;padding:4px 4px 8px;display:grid;justify-items:center;font-weight:800;line-height:1.2;border:4px solid #fff}#end li canvas{width:100%;max-width:104px;height:76px}#end li>b{position:absolute;left:8px;top:3px;font:400 19px/1.3 var(--head);color:#a92409}
-#end li .icon{position:absolute;right:5px;top:5px}#end .right{border-color:#127a72}#end .right .icon{color:#127a72}#end .wrong{border-color:#2a150b40}#end .wrong .icon{color:#a92409}
+#end li .icon{position:absolute;right:5px;top:5px}#end .right{border-color:#127a72}#end .right .icon{color:#127a72}#end .sure{border-color:var(--violet)}#end .sure .icon{color:var(--glow);background:var(--deep);border-radius:50%;padding:3px;width:26px;height:26px}#end .wrong{border-color:#2a150b40}#end .wrong .icon{color:#a92409}
 
 /* choosing the squad: the stage on one side, the beasts on the other */
 #setup{position:fixed;inset:0;overflow:auto;padding:62px 16px 14px;display:grid;justify-items:center;align-items:start}
-.sheet{width:100%;max-width:1010px;background:var(--gold);border-radius:20px;padding:16px 20px 18px;box-shadow:0 8px 0 #2a150b33;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:"title title" "herds roster" "demo roster" "demo ready";grid-template-rows:auto auto 1fr auto;gap:12px 16px}
+#alien{position:absolute;right:18px;top:-46px;width:150px;height:122px}.sheet{position:relative;width:100%;max-width:1010px;background:var(--gold);border-radius:20px;padding:16px 20px 18px;box-shadow:0 8px 0 #2a150b33;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:"title title" "herds roster" "demo roster" "demo ready";grid-template-rows:auto auto 1fr auto;gap:12px 16px}
 .sheet h1{grid-area:title;font-size:30px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.sheet h1 .pips i{width:18px;height:18px;background:var(--hot)}
 #herds{grid-area:herds;display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #herds button{padding:3px 8px 8px;display:grid;justify-items:center;border-radius:14px;border:4px solid var(--cream);line-height:1.2}#herds span{display:flex;justify-content:center}#herds canvas{width:70px;height:54px;margin:0 -5px}#herds b{font-weight:800}

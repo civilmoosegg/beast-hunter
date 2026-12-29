@@ -7,6 +7,7 @@ import { createLayout } from './layout.js';
 import { createCamera } from './camera.js';
 import { createFx } from './fx.js';
 import { createDials } from './dials.js';
+import { createVisitor } from './visitor.js';
 import { createProps } from './scenery.js';
 import { Actor } from './actor.js';
 
@@ -15,10 +16,10 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
   const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout);
   camera.bounds = layout.bounds;
   const dials = createDials({ camera, max: TUNE.max, breaks: TUNE.breaks, ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
-  const actors = new Map(), ghosts = new Map();
+  const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera });
 
   const w = {
-    clock, sound, settings, map, layout, camera, fx, dials, props, actors, ghosts,
+    clock, sound, settings, map, layout, camera, fx, dials, props, actors, ghosts, visitor,
     add(o) { const a = new Actor({ ...o, ...layout.spot(o.hex) }); actors.set(o.key, a); return a; },
     get: key => actors.get(key),
     remove(key) { actors.delete(key); },
@@ -35,7 +36,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
       }
       a.alpha = o.alpha; a.label = o.label || ''; w.put(a, o.hex);
     },
-    clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); camera.relax(); clock.reset(); },
+    clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); visitor.clear(); camera.relax(); clock.reset(); },
     side: side => [...actors.values()].filter(a => a.side === side),
     allies: a => w.side(a.side).filter(x => x !== a).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)),     // closest first
     spot: hex => layout.spot(hex),
@@ -93,7 +94,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
         a.threat = near ? near.x : a.x + a.face;
         a.update(dt, settings, w.mark);
       }
-      props.update(dt, [...actors.values(), ...ghosts.values()]); fx.update(dt); dials.update(dt); camera.update(real);
+      props.update(dt, [...actors.values(), ...ghosts.values()]); fx.update(dt); dials.update(dt); camera.update(real); visitor.update(real);
     },
   };
   return w;

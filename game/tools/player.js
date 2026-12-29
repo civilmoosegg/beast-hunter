@@ -1,9 +1,18 @@
 // The simulated player behind every measurement, so all of them mean the same thing by "a casual player":
-// each round it thinks of K random squads and places, sees how each would end, and takes the best.
+// each round it thinks of K random squads and places, sees how each would end, and takes the best. It names a wild beast
+// once that has done something only its kind does. When the round stops it thinks of `tools` things to do the same way, or does nothing.
 import { rng } from '../tests/helpers.js';
 
+// What gives each kind away. A charge does too, unless somebody provoked it.
+const SIGNS = { run: 'restless', watch: 'wary', bellow: 'wary', back: 'wary', horn: 'dominant', strike: 'dominant', charge: 'restless' };
+function spotted(events) {
+  const names = {}, taunted = new Set();
+  for (const e of events) { if (e.type === 'taunt') taunted.add(e.target); if (e.key?.[0] === 'e' && SIGNS[e.type] && !(e.type === 'charge' && taunted.has(e.key))) names[e.key] ??= SIGNS[e.type]; }
+  return names;
+}
+
 // rules: everything rules/index.js exports, from this version of the game or an older one
-export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, resting, playRound }, seed, K = 6) {
+export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, resting, playRound, opening, aims, TOOLS }, seed, K = 6) {
   const rand = rng(seed);
   const draw = (list, n) => { list = [...list]; return Array.from({ length: n }, () => list.splice(Math.floor(rand() * list.length), 1)[0]); };
   const free = s => [...Array(mapOf(s.area).cells).keys()].filter(p => canPlace(s, p));
@@ -13,7 +22,23 @@ export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, resting, playRound
   const value = s => (s.over === 'won' ? 500 : s.over ? -500 : 0) + life(s, 0) - life(s, 1) + 10 * (s.breaks[1] - s.breaks[0]);
   const best = (s, options) => { let top, tv = -Infinity; for (const o of options) { const c = structuredClone(s); playRound(c, o); const v = value(c); if (v > tv) { tv = v; top = o; } } return top; };
   const choose = (s, k = K) => (k ? best(s, Array.from({ length: k }, () => option(s))) : option(s));
-  return { rand, draw, free, option, life, value, best, choose };
+  // Plays a round, names included. Versions from before the round stopped have neither names nor tools.
+  function round(s, mine, tools = 0) {
+    if (!opening) return playRound(s, mine);
+    const first = opening(s, mine), turn = {};
+    if (first.s.now) {
+      turn.names = first.s.names = { ...spotted(first.events), ...s.names };
+      if (tools) {
+        const after = act => { const c = structuredClone(s); playRound(c, mine, { ...turn, act }); return value(c); }, all = Object.keys(TOOLS).flatMap(t => aims(first.s, t)).map(a => a.act);
+        let tv = after();
+        for (const act of draw(all, Math.min(tools, all.length))) { const v = after(act); if (v > tv) { tv = v; turn.act = act; } }
+      }
+    }
+    const events = playRound(s, mine, turn);
+    s.names = { ...spotted(events), ...s.names };
+    return events;
+  }
+  return { rand, draw, free, option, life, value, best, choose, round };
 }
 
 // Every herd that could be made in an area, and its share of the random fights: 0 for one that is left out.

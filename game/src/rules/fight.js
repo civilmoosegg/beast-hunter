@@ -1,6 +1,7 @@
 // The state of a fight, and the questions the player's side can ask before a round.
 import { TUNE } from './tuning.js';
 import { mapOf } from './map.js';
+import { KINDS } from './kinds.js';
 
 // The state is plain data, so it can be copied, saved and simulated.
 export function newFight(wild, squad, { area = 'plains', goal = 'break' } = {}) {
@@ -11,6 +12,8 @@ export function newFight(wild, squad, { area = 'plains', goal = 'break' } = {}) 
     breaks: [0, 0],
     roar: [0, 0],                     // what bellows have added to every hit
     worked: {},                       // what the boulder has added, per beast
+    names: {},                        // what the player takes each wild beast for, right or wrong: { e0: 'wary' }
+    known: {},                        // the ones that have been investigated, so their name is certain
     streak: Object.fromEntries(squad.map(id => [id, 0])),
     wild: wild.map((kind, i) => ({ key: 'e' + i, kind, pos: map.wildStart[i] })),
   };
@@ -25,11 +28,11 @@ export function canPlace(s, p) {
   return !map.solid(p) && s.wild.every(w => map.dist(w.pos, p) >= 2);
 }
 
-// Hexes any wild beast could charge along right now. The same for every personality, so it gives nothing away.
-// A neighbor is too close to charge.
+// Hexes any wild beast could charge along right now. It is the same for every personality, so it gives nothing away.
+// Once it has a name the map believes it, right or wrong: whoever never charges leaves nothing to fear. A neighbor is too close to charge.
 export function threatened(s) {
   const map = mapOf(s.area), out = new Set();
-  for (const w of s.wild) for (let d = 0; d < 6; d++) {
+  for (const w of s.wild) if (!s.names[w.key] || KINDS[s.names[w.key]].charges) for (let d = 0; d < 6; d++) {
     let p = map.next[w.pos][d];
     for (let n = 0; p >= 0 && n < TUNE.reach && !map.solid(p) && !s.wild.some(x => x.pos === p); n++) { if (n + 1 >= TUNE.runup) out.add(p); p = map.next[p][d]; }
   }

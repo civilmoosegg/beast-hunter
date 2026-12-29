@@ -16,11 +16,11 @@ const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
   restless: 'No para de correr. Embiste todo lo que tenga en línea recta, y luego necesita correr antes de la siguiente.',
   wary: 'Nunca ataca. Brama para curarte cuando te queda poca valentía, y para reforzar cada ataque cuando no. Sabe ponerse en guardia.',
-  dominant: 'Va por lo que tenga más cerca: un enemigo para golpearlo, o un árbol o la roca para enfurecerse, y así su próximo golpe es mucho más fuerte. Enfurecido dos veces, va por quien menos ha peleado.',
+  dominant: 'Va por lo que tenga más cerca: un enemigo para golpearlo, o un árbol o la roca para enfurecerse, y así su próximo golpe es mucho más fuerte. Enfurecido dos veces, va por el enemigo más cercano. Evita al que tú llames cauteloso.',
   finisher: `Vuela en círculos, fuera de alcance. Desde el tiempo ${TUNE.hunt} se lanza en picada en cuanto eso doblegue a la manada, y quita hasta ${TUNE.dive}. Si nunca pudo, se lanza en el último tiempo, y quita ${TUNE.graze}.`,
   scavenger: 'Nunca empieza nada. Vuela bajo, al alcance, y cada vez que algo cerca sale herido le da un picotazo. Tú ganas la valentía que quita.',
-  thrower: 'Despega junto a un árbol o a la roca, un tiempo después le lanza algo a quien esté en guardia o, si no, al más cercano, y vuelve a posarse junto a uno de ellos. Si empieza junto a uno, lanza dos veces.',
-  nimble: 'Una vez por ronda sale de una madriguera junto a quien menos ha peleado y lo muerde, y ninguna guardia lo frena. O se mete en una para esquivar una embestida. Si no, corre un tramo corto en línea recta y muerde. Frágil.',
+  thrower: 'Despega junto a un árbol o a la roca, un tiempo después le lanza algo al que tú llames cauteloso o, si no, al más cercano, y vuelve a posarse junto a uno de ellos. Si empieza junto a uno, lanza dos veces.',
+  nimble: 'Una vez por ronda sale de una madriguera junto al que tú llames cauteloso o, si no, al más cercano, y lo muerde, y ninguna guardia lo frena. O se mete en una para esquivar una embestida. Si no, corre un tramo corto en línea recta y muerde. Frágil.',
   territorial: 'Muerde a quien se ponga junto a cualquier madriguera. Mientras nadie lo haga, su próxima mordida crece. Frágil.',
   cheeky: 'Nunca ataca. Provoca a otros para que lo embistan, incluso a los que nunca embisten, y se aparta para que choquen contra un árbol, la roca o su propia manada. Las bestias que nunca atacan lo ignoran.',
 };
@@ -42,6 +42,7 @@ export const LEFT = n => (n === 0 ? 'Descansa' : `${n} ${n === 1 ? 'ronda' : 'ro
 // --- wild ones: a letter, and what the player thinks it is ---
 export const GUESS = kind => `¿${SHORT[kind].toLowerCase()}?`;
 export const WILD = (at, kind) => `Bisonte ${at}: ${kind ? SHORT[kind].toLowerCase() : '¿cuál es?'}`;
+export const KNOWN = (at, kind) => `El bisonte ${at} es ${SHORT[kind].toLowerCase()}`;
 export const WAS = (at, kind, said) => `El bisonte ${at} era ${SHORT[kind].toLowerCase()}.${said ? ` Dijiste ${SHORT[said].toLowerCase()}.` : ''}`;
 
 // --- the goal, and choosing the squad ---
@@ -69,8 +70,13 @@ export const UI = {
   settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
   you: 'Tú', herd: 'Ellos',        // "Manada" leaves no room for the number on a phone
   last: 'Última ronda', result: 'Resultado', which: '¿Cuál es?',
-  pick: 'Elige', fight: 'Luchar', begin: 'Empezar la pelea', start: 'Empezar', round: 'Empezar la ronda', again: 'Otra vez', squad: 'Cambiar de equipo', broken: '¡Doblegados!',
+  pick: 'Elige', fight: 'Luchar', begin: 'Empezar la pelea', start: 'Empezar', round: 'Empezar la ronda', again: 'Otra vez', squad: 'Cambiar de equipo', broken: '¡Doblegados!', on: 'Seguir', tools: 'Lo que puedes hacer',
 };
+export const TOOL = { scan: 'Investigar' };
+export const USE = {
+  scan: 'Investigar: elige una bestia salvaje con nombre. Si el nombre es correcto ganas valentía, y en cualquier caso descubres qué es.',
+};
+export const VISIT = 'La ronda se detiene. Cambia los nombres si quieres, y usa una herramienta o sigue.';
 export const SPEED = { slow: 'Lenta', normal: 'Normal', fast: 'Rápida' };
 export const MUTE = { on: 'Con sonido', off: 'Sin sonido' };
 export const MORE = { pick: n => `Elige ${n} más`, place: n => `Pon ${n} más` };
@@ -83,8 +89,8 @@ export const SAY = {
   charge: '¡Embestida!', dive: '¡Picada!', drop: '¡Tiro!', strike: '¡Golpe!', peck: '¡Picotazo!', bellow: '¡Bramido!', taunt: '¡Burla!',
   dodged: 'Esquivó', blocked: '¡Bloqueado!', open: 'Sin guardia', provoked: 'Provocado', dazed: 'Aturdido', clash: '¡A los suyos!',
 };
-export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', bellow: 'Bramido', horn: 'Furia', chatter: 'Furia', recover: 'Respiro' };
-export const CAME = { dodged: 'Esquivado', blocked: 'Bloqueado', crash: 'Choque', clash: 'A los suyos' };
+export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', bellow: 'Bramido', horn: 'Furia', chatter: 'Furia', recover: 'Respiro', scan: 'Investigar' };
+export const CAME = { right: 'Acierto', wrong: 'Error', dodged: 'Esquivado', blocked: 'Bloqueado', crash: 'Choque', clash: 'A los suyos' };
 
 const name = key => (wild(key) ? `el bisonte ${letter(key)}` : `tu ${NAMES[kindOf(key)].toLowerCase()}`);
 const to = key => (wild(key) ? `al bisonte ${letter(key)}` : `a ${name(key)}`);
@@ -94,6 +100,7 @@ const broken = side => (side ? ' ¡La manada queda doblegada!' : ' ¡Te doblegan
 // One sentence about an event.
 export function sentence(e, area = 'plains') {
   if (e.type === 'recover') return `${e.side ? 'La manada recupera el aliento' : 'Te recuperas'}: +${e.gain}.`;
+  if (e.type === 'scan') return `Investigas ${to(e.target)}: es ${SHORT[e.kind].toLowerCase()}. ${e.right ? `Acertaste: +${e.gain}.` : 'Te equivocaste.'}`;
   const who = first(name(e.key)), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' desaparece en una madriguera' : ' se aparta')).join(', ');
   const at = e.target && name(e.target), whom = e.target && to(e.target), foe = 1 - e.side, end = e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '';
   const hit = `${e.guard === 'broken' ? ' y rompe su guardia' : ''}: −${e.dmg}.`, slam = e.slam ? ` El choque le quita ${e.slam} más.` : '';

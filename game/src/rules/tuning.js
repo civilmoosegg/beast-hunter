@@ -40,4 +40,8 @@ export const TUNE = {
   low: 0.5,         // with this share of its bravery or less, a bellow heals
   worked: 3,        // most a beast can work itself up
   rouse: 2,         // worked up this much, it goes hunting on its own
+
+  // the player in person
+  pause: 2,         // the round stops before this beat, counting from 0
+  prize: 3,         // bravery for being right about a wild beast
 };

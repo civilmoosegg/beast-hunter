@@ -14,7 +14,7 @@ If layer 1 is already enough, the others are there for feel and don't need to ca
 
 ## Principles
 
-- **Every cue comes from the personality.** It is never a color, an icon or a name.
+- **Every cue comes from the personality.** It is never a color, an icon or a name. Only the ship says a name, once you have investigated.
 - **Announce before acting.** A cue is useful if it comes early enough to change your next placement.
 - **One strong signature each.** Three clear ideas beat ten subtle ones.
 - **Sound is never the only source.** The game must be readable while muted.
@@ -44,6 +44,15 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 - **Territorial prairie dog.** Stands tall and still on its burrow, stamps and stares. Works itself up with a jump-yip, like real ones do: head back, paws up, off the ground. Its yip is lower than a chirp.
 - **Nimble prairie dog.** Pops up and looks around, dirt flies when it enters a burrow, quick chirps. The burrow it will come out of rustles first.
 
+## The ship
+
+You, in person: a small alien in a saucer, above the plains, whenever it is your turn. It leaves while the beasts act.
+
+- **Look:** violet and a cold blue light, rounded, glowing. It is used for the ship, its tools, the frames around what they can be used on, and the names that are certain. Nothing else in the game may use it.
+- **Sound:** pure tones that glide and wobble, with a buzz inside and never any noise. Everything on the plains has noise in it.
+- **The round stops:** the ship flies in, and everything but the beasts goes violet.
+- **Investigating:** a cone of light, and a ring that goes over the beast twice. Its name comes up in a violet pill. The alien hops with its eyes closed if you were right, and tilts its head if you weren't.
+
 ## Shared moments
 
 | Moment | Look | Sound |
@@ -62,7 +71,7 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 | Bravery won | Particles from loser to winner, then the same dial over the winner. The part just won is white before it fills up | Soft rising tone |
 | You break them | **It happens to the side, so it is said on its bar, and it stops everything.** The screen loses most of its color, except for a green sign that grows out of their bar with the breaks they have left. The picture holds still while the sound climbs. Then the sign bursts and all of them reel at once, with the whole map in view | A roll that gets louder and faster for half a second, and a bright, sharp burst |
 | They break you | The same in red, over your bar, with no wait: it falls at its biggest and slowly sinks | The sharp hit comes first, and three echoes sink and fade |
-| First beat | Each of your beasts wears its place in the order, and the number goes off when it acts. Yours never move at the same time on that beat | |
+| First beat, and when the round stops | Each of your beasts wears its place in the order, and the number goes off when it acts. Yours never move at the same time then. A wild one wears the turn of the name you gave it, on a red ring | |
 
 The two breaks can be told apart without color: green is dark on light and red is light on dark, each one is on its own side of the screen, and one grows while the other sinks. They last the same at every game speed, because the sound does. With **reduced motion** on in the player's system the sign only fades in and out, already at full size, and the color still goes away.
 
@@ -87,11 +96,14 @@ Bravery belongs to the whole side, so each side has one dial. It jumps to whoeve
 | `rise`, `drop`, `land` | Thrower vulture taking off, throwing, coming down | `from` (the tree or boulder), `target`, `dmg`, `slips`, `path` |
 | `fly`, `dive`, `grounded` | Vultures in the air, and the finisher | `path`, `target`, `slips`, `dmg` |
 | `dazed`, `wait` | Nothing to do | |
+| `scan` | You investigate, at the start of beat 3 (2, counting from 0) | `target`, `kind`, `right`, `gain`. It has no `key` |
 | `recover` | End of round, beat 5 counting from 0 | `side`, `gain` |
 
 `guard` says what a brace did: `held` or `broken`. A bite with `out` goes under it, so it never has one. `might` says how much bellows add to each side's hits after the event.
 
 `broke: true` means a side broke. On a crash or a clash it is the side that charged, otherwise the side that was hit.
+
+The round is played in two halves, because it stops for the player: `opening()` gives the first one, and `playRound()` with what the player decided gives all of it. The first half is always the same in both.
 
 The kind of beast isn't in the event. Get it from the squad or the herd using `key`.
 

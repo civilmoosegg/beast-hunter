@@ -24,7 +24,9 @@ export class Actor {
     this.load = null;                // what it carries: a name from loads.js
     this.threat = null; this.missing = 0; this.tight = 0; this.worked = 0;
     this.spends = false;             // it is using up what it had built up
-    this.turn = 0;                   // its place in the order, worn as a number until it acts. Never on a wild one
+    this.turn = 0;                   // its place in the order, worn as a number until it acts. A wild one only has it once it has a name
+    this.as = null;                  // the kind that place comes from: what the player takes it for
+    this.sure = false;               // it has been investigated, so its label is certain
   }
   get dir() { return this.face; }
   mouth() { const m = this.rig.mouth; return { x: this.x + this.ox + m.x * this.face, y: this.y + this.oy + FOOT, z: m.z + this.z }; }

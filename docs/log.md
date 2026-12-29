@@ -182,3 +182,10 @@ Newest at the bottom.
 - The two feel opposite. Breaking them climbs and bursts, and the picture holds still for half a second until it does. Being broken hits first and sinks.
 - They were the same length only at normal speed: on fast, the fight went on before the sound was over. Now they last the same at any speed.
 - The designer's computer has animations switched off in Windows, and the game respects that, so the first version of the sign never moved there. It has to be clear standing still too.
+
+**39. The player is in the round.** Playtests felt like an autochess: place, watch, repeat. The guess changed nothing, and nobody was anywhere on the map except through their beasts. Five changes, one at a time. This is the first.
+- **The round stops before beat 3.** You are an alien in a ship, which is why you know nothing about these animals, and you do one thing in person.
+- **A name is believed.** Your beasts used to know who was wary without anybody telling them: the thrower aimed at the brace, and that gave the answer away. Now they go for the closest until you name somebody, and then they trust you even when you are wrong.
+- **Investigating is a bet:** it only works on a named beast, being right wins 3 bravery, and being wrong costs nothing and tells you what it is.
+- **The dominant one and the nimble one no longer look for whoever has fought the least.** Nobody could see who that was. Now it is the closest, or one you call wary for the nimble one.
+- A regular fight is won 62% of the time without investigating and 75% with it.

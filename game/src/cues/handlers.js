@@ -1,5 +1,6 @@
 // One cue per event type. The event fields are listed in docs/cues.md.
 // A cue says what happens and when. How a beast looks doing it lives in body/, how it sounds in audio/sounds.js.
+import { number } from './order.js';
 import { clamp, hump, mix } from '../core/math.js';
 import { bodyOf } from '../body/index.js';
 import { TUNE } from '../rules/index.js';
@@ -406,10 +407,37 @@ async function recover(w, e, hud, tally) {
   await w.clock.wait(160);
 }
 
+// --- the player in person ---
+// The ship's light goes over it from the ground up, twice, and then its name is certain.
+async function scan(w, e, hud, tally) {
+  const t = w.get(e.target), { visitor } = w;
+  visitor.come(true); visitor.watch(t);
+  w.play('scan', t);
+  await w.clock.tween(260, k => visitor.shine(t, k, { sweep: 0 }));
+  await w.clock.tween(980, k => visitor.shine(t, 1, { sweep: 0.5 - 0.5 * Math.cos(k * 4 * Math.PI) }));
+  t.label = text.SHORT[e.kind]; t.sure = true; t.flash = 1; t.as = e.kind;
+  if (!e.right) number(w);
+  visitor.feel(e.right ? 1 : -1); w.play(e.right ? 'eureka' : 'puzzled', t);
+  const f = t.foot(); w.fx.ring(f.x, f.y, { size: 84, color: '#74f1ff', width: 9, life: 620 });
+  w.say(t, text.SHORT[e.kind], 'sure');
+  hud.tell();
+  if (e.gain) {
+    const mine = w.side(0), at = { x: mean(mine, 'x'), y: mean(mine, 'y') + 16 };
+    for (const a of mine) w.fx.motes(f, a, { n: 3, color: '#74f1ff' });
+    tally.gain(0, at, e.pool[0], { delay: 430, size: 1 });
+    for (const a of mine) w.perform(a, 'recover', { wait: false });
+  }
+  await w.clock.tween(240, k => visitor.shine(t, 1 - k));
+  visitor.shine(t, 0);
+  await w.clock.wait(e.gain ? 900 : 700);
+  visitor.go();
+}
+
 export const CUES = {
   walk: stroll, run: stroll, back: stroll, fly,
   wait: async () => {}, watch,
   charge, dive, drop, strike, nip, peck,
   rise, land, tunnel: dig,
   taunt, horn, chatter, bellow, dazed, grounded, recover,
+  scan,
 };

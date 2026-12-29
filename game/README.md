@@ -49,6 +49,8 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | The bravery dial | Its look in `view/dials.js`. When and how much it moves in `cues/tally.js` |
 | A map, and which herds never come up at random there | `rules/areas.js` |
 | What a beast's demo shows | Its board in `rules/demos.js`: who stands where, when the others start to act, and the event it stops after |
+| What the player can do when the round stops | `rules/tools.js`: what a tool can be used on, and what it does. Its cue, its icon, its words and its sound |
+| The ship and the alien | `view/visitor.js` |
 | What the map shows about a beast while you place it | `rules/reach.js`. How that is drawn, `view/outlook.js`. What tapping a hex does, `intent` in `fight.js` |
 
 **Adding a beast:** a line in `rules/kinds.js`, its habit, what it reaches in `rules/reach.js`, its demo in `rules/demos.js`, its body, its texts in every file of `text/`, and a rig if the species is new. The tests say what is missing.
@@ -58,7 +60,8 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 - No round breaks a rule: thousands of random rounds, with every kind of beast on both sides, are checked event by event.
 - Whole fights are performed without a screen: every beast ends where the rules left it, and the bars and the dial show the rules' numbers, with body language on and off.
 - Breaking them climbs and bursts with its sound, being broken hits at once, and both last the same at any speed.
-- A break is said once and for the whole side, hitting harder never uses the bravery dial, and only your beasts wear a number on the first beat.
+- A break is said once and for the whole side, hitting harder never uses the bravery dial, and a wild beast only wears the number of the name it was given.
+- What the player does when the round stops can't change what came before, your beasts believe any name, and the wild ones never hear one.
 - What the map shows while placing is true, and it is the same whatever the wild beasts are.
 - Every kind has all the movements and sounds it needs, and a demo in which it does what it is brought for.
 - The rules don't import anything from outside, and only `fight.js` plays rounds.

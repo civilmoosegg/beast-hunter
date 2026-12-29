@@ -15,6 +15,7 @@ export function createCamera(settings) {
 
   return {
     get bounds() { return bounds; },
+    get view() { return { w: view.w, h: view.h, top: inset.top, bottom: inset.bottom }; },       // the window, and what the bars cover of it
     set bounds(b) { bounds = b; fresh = true; },
     get scale() { return now.scale; },
     resize(w, h) { view.w = w; view.h = h; fresh = true; },

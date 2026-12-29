@@ -1,23 +1,26 @@
 # Next steps
 
-## Now: play it without reading
+## Now: put the player in the round
 
-The sentences are gone from every screen. Three-step demos show what a beast does, and symbols do the rest. The finisher, the cheeky and the nimble one also changed. To find out by playing, and even better by watching somebody who has never seen it:
+Playtests felt like an autochess, and the guess changed nothing. Five changes, agreed with the designer, one at a time:
 
-- **Is each demo clear without a word?** Which beast is misunderstood after watching it once?
-- **What did they tap first,** and did they get stuck before the first round started?
-- Does the finisher's last dive feel like something, or like a consolation prize?
-- Is placing three beasts every round engaging, or a chore? With nothing to change, it is three taps.
-- **Did the signs from the first playtest work?** Ask what the red plate means, what the moon is, and who broke. Nobody should need to be told. Is the sign of a break clear every time, and does it still feel good the fifth time in a fight?
-- How often does a person win? The simulated player doesn't look at any of this.
+1. **Done. The round stops before beat 3,** and you do one thing in person. Naming, and investigating.
+2. **Three tools, once a fight each:** taze a wild beast for the rest of the round, and it is slower from then on. Pull or push one of yours, and it moves farther from then on. Move an obstacle.
+3. **A bigger map without a grid:** 11 by 9, two more trees, and soft shapes instead of hexes.
+4. **A herd that roams** until you press go.
+5. **A herd that grows each time you break it.** Plain numbers in a regular fight, one strange thing in a medium one, and new behaviors in a boss. When they break you, you learn something about them.
 
-Possible next part, not decided: **the guess.** Once the player guesses that bison A is wary, the map shows how far a wary bison reaches. It works for wrong guesses too, so it never gives the answer away.
+Then play it, and even better, watch somebody who has never seen it:
 
-Then, one at a time:
+- Do they name anybody before being told to? Do they notice that their beasts listen?
+- Is stopping once a round the right rhythm, or does it cut the fight?
+- Do they understand that the ship is them?
+- Is each demo clear without a word, and what did they tap first?
 
-1. **Wild prairie dogs and vultures.** The rules, movements and tests already cover them, so it is a line in `game/src/rules/areas.js`. The texts and the guesses still say "bison" for every wild beast.
+After that, one at a time:
+
+1. **Wild prairie dogs and vultures.** The rules, movements and tests already cover them, so it is a line in `game/src/rules/areas.js`. The texts and the names still say "bison" for every wild beast.
 2. **More behaviors and actions,** then balance all of them together.
-3. **Boosts,** once per event. The rules now leave room for them: a regular fight without one is won about 65% of the time.
 
 ## Also now: let people in
 
@@ -27,7 +30,7 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 A regular fight is won 64% of the time. What stays outside its limits, and waits for a decision:
 
-- **The dominant bison is still the weakest choice,** at 53%, but closer to the average than before: 8 points under it instead of 11. Its marked places, now beside any tree too, went from 1.5 bravery worse to no difference. A wild dominant one hunts whoever has fought the least, and a beast working itself up is exactly that. Hunting the closest instead, a third time working itself up, and other strengths were tried again with the new rule. Going hunting after working itself up once gave 2 points, not enough to be sure, and would take away what its demo shows.
+- **The dominant bison is still the weakest choice,** at 53%, but closer to the average than before: 8 points under it instead of 11. Its marked places, now beside any tree too, went from 1.5 bravery worse to no difference. A third time working itself up, and other strengths were tried again with the new rule. Going hunting after working itself up once gave 2 points, not enough to be sure, and would take away what its demo shows.
 - **Two dominant bison and a wary one** are no longer a problem, at 67%. Only a wary one of yours still wins too much there, 90%, because every attack in place stops at its brace.
 - **The finisher has no good or bad herd:** it never moves more than 3 points from the average squad. The thrower was like that until it aimed at braces.
 - **Two restless bison and a dominant one** are won 20% of the time, so they never come up at random. That could be the first "slightly unfair" fight that asks for a boost. If restless bison ran twice between charges it would be about 50%, but regular fights would get much easier too.
@@ -72,9 +75,7 @@ The squad and the beasts on both sides feel fresh and distinctive. In simulation
 
 ## Open questions
 
-- Is placing three beasts engaging enough, or does it need one whistle per round to call a beast back?
 - Is eight rounds the right limit for breaking the herd four times? It was added so that slow, safe squads aren't the answer to everything.
-- What does the hunter do personally, besides choosing the squad and placing it?
 - How many beasts should you own?
 - What happens when you lose a survive fight?
 - Does winning always allow the catch, or is there a last step?

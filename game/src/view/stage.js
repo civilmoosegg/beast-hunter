@@ -2,7 +2,8 @@
 import { TAU } from '../core/math.js';
 import { readable } from './layout.js';
 import { createOutlook } from './outlook.js';
-import { plate, turn } from './badges.js';
+import { plate, turn, reticle, frame } from './badges.js';
+import { DEEP, GLOW } from './visitor.js';
 import { boost } from '../rules/index.js';
 import { paintGround, tiles, drawProp, flat, trace, SKY, SOIL } from './scenery.js';
 
@@ -13,7 +14,8 @@ export function createStage(canvas, world, { ground = true } = {}) {
   // What the screen wants shown on the board. Set by whoever runs the fight.
   // danger: hexes in the path of a possible charge    outlook: what the beast in hand reaches, and where it does best
   // open: choosing the hex under the pointer would do something    no: hexes nothing can be put on, since the moment `at`
-  const board = { no: null, danger: null, open: false, hover: -1, cursor: -1, selected: null, outlook: null };
+  // aims: hexes the ship can be pointed at
+  const board = { aims: null, no: null, danger: null, open: false, hover: -1, cursor: -1, selected: null, outlook: null };
 
   const fit = () => {
     dpr = Math.min(2, globalThis.devicePixelRatio || 1); w = canvas.clientWidth; h = canvas.clientHeight;
@@ -51,7 +53,7 @@ export function createStage(canvas, world, { ground = true } = {}) {
     let end = null;
     if (text) {
       ctx.font = `800 ${size}px Archivo, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-      ctx.lineWidth = size * 0.3; ctx.strokeStyle = '#2a150b'; ctx.globalAlpha = Math.min(1, a.alpha * 1.8); ctx.strokeText(text, x, y); ctx.fillStyle = '#fff'; ctx.fillText(text, x, y); ctx.globalAlpha = 1;
+      ctx.lineWidth = size * (a.sure ? 0.42 : 0.3); ctx.strokeStyle = a.sure ? DEEP : '#2a150b'; ctx.globalAlpha = Math.min(1, a.alpha * 1.8); ctx.strokeText(text, x, y); ctx.fillStyle = a.sure ? GLOW : '#fff'; ctx.fillText(text, x, y); ctx.globalAlpha = 1;
       end = x + ctx.measureText(text).width / 2;
     }
     // how much harder it hits next. Only yours: on a wild one it would say who it is
@@ -60,11 +62,11 @@ export function createStage(canvas, world, { ground = true } = {}) {
       ctx.save(); ctx.translate(end === null ? x : end + 30 * k + 10, y); ctx.scale(k, k); plate(ctx, '+' + boost(a.kind, a.worked)); ctx.restore();
     }
   }
-  // the order yours act in, on the first beat
+  // the order they act in, on the first beat and when the round stops
   function number(a) {
     if (!a.turn) return;
     const f = a.foot(), k = readable(world.camera.scale, 17, 13);
-    ctx.save(); ctx.translate(f.x, f.y - a.z - a.rig.tall - 8 - 20 * k); ctx.scale(k, k); turn(ctx, a.turn); ctx.restore();
+    ctx.save(); ctx.translate(f.x, f.y - a.z - a.rig.tall - 8 - 20 * k); ctx.scale(k, k); turn(ctx, a.turn, a.side === 1); ctx.restore();
   }
 
   return {
@@ -81,13 +83,17 @@ export function createStage(canvas, world, { ground = true } = {}) {
       const actors = [...world.actors.values()], ghosts = [...world.ghosts.values()];
       world.props.all.filter(flat).forEach(p => drawProp(ctx, p));
       ghosts.forEach(ghost);
+      if (world.visitor.dusk) { ctx.setTransform(1, 0, 0, 1, 0, 0); world.visitor.drawDusk(ctx, canvas.width, canvas.height); world.camera.apply(ctx, dpr); }
       actors.forEach(a => { ring(a); a.drawShadow(ctx); });
+      board.aims?.forEach(p => { const at = world.layout.spot(p); ctx.save(); ctx.translate(at.x, at.y + 14); reticle(ctx, performance.now(), p === board.hover || p === board.cursor); ctx.restore(); });
       world.fx.draw(ctx, true);
       const things = [...world.props.all.filter(p => !flat(p)).map(p => ({ y: p.y + 14, draw: () => drawProp(ctx, p) })), ...[...ghosts, ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: () => a.draw(ctx) }))];
       things.sort((a, b) => a.y - b.y).forEach(t => t.draw());
       [...ghosts, ...actors].forEach(label);
       actors.forEach(number);
       world.fx.draw(ctx, false, readable(world.camera.scale, 20, 13), { left: world.camera.toWorld(0, 0).x, right: world.camera.toWorld(w, 0).x });
+      if (board.aims) actors.forEach(a => { if (!board.aims.includes(a.hex)) return; const f = a.foot(); ctx.save(); ctx.translate(f.x, f.y); frame(ctx, performance.now(), a.rig.tall, a.hex === board.hover || a.hex === board.cursor); ctx.restore(); });
+      world.visitor.draw(ctx);
       world.dials.draw(ctx);
     },
     // which hex is under a point of the page

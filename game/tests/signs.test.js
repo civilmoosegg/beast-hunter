@@ -4,28 +4,33 @@ import assert from 'node:assert/strict';
 import { newFight, playRound, kindOf, KINDS } from '../src/rules/index.js';
 import { playback, lineUp } from '../src/cues/index.js';
 import { SOUNDS } from '../src/audio/sounds.js';
-import { rng, randomChoice, HERDS, SQUADS } from './helpers.js';
+import { rng, randomChoice, randomNames, HERDS, SQUADS } from './helpers.js';
 import { setup, run } from './stage.js';
 
-test('on the first beat your beasts wear the order they act in, and a wild one never does', async t => {
+test('on the first beat your beasts wear the order they act in, and a wild one only the one of the name you gave it', async t => {
   t.mock.method(console, 'warn', m => assert.fail(m));
-  const rand = rng(9), { world, clock } = setup(true), silent = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {} }; let seen = 0;
+  const rand = rng(9), { world, clock } = setup(true), silent = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {} }; let seen = 0, wild = 0;
   for (let i = 0; i < 12; i++) {
-    const s = newFight(HERDS[(i * 13) % HERDS.length], SQUADS[(i * 5) % SQUADS.length]), mine = randomChoice(s, rand), popped = [], turn = world.fx.turn;
+    const s = newFight(HERDS[(i * 13) % HERDS.length], SQUADS[(i * 5) % SQUADS.length]), mine = randomChoice(s, rand), popped = [], turn = world.fx.turn, names = s.names = i % 3 ? randomNames(s, rand) : {}, said = a => KINDS[a.side ? names[a.key] : a.kind];
     world.clear();
     mine.forEach(m => world.add({ key: m.id, kind: kindOf(m.id), side: 0, hex: m.pos })); s.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
-    const before = { pool: [...s.pool], breaks: [...s.breaks] }, events = playRound(s, mine), acted = events.filter(e => e.beat === 0 && e.side === 0 && e.type !== 'peck').map(e => e.key);
-    lineUp(world);
+    const before = { pool: [...s.pool], breaks: [...s.breaks] }, events = playRound(s, mine);
+    lineUp(world, names);
+    const worn = Object.fromEntries([...world.actors.values()].map(a => [a.key, a.turn])), acted = events.filter(e => e.beat === 0 && worn[e.key] && e.type !== 'peck').map(e => worn[e.key]);
     assert.deepEqual(world.side(0).filter(a => a.turn).sort((a, b) => a.turn - b.turn).map(a => a.key), [...mine.map(m => m.id)].sort((a, b) => KINDS[kindOf(a)].order - KINDS[kindOf(b)].order));
-    assert.ok(world.side(1).every(a => !a.turn));
-    world.fx.turn = (x, y, n, o) => { popped.push(n); assert.ok(world.side(1).every(a => !a.turn)); return turn(x, y, n, o); };
+    // all of them, by what the player takes them for. One without a name wears nothing, and a wrong name wears the wrong number
+    const order = [...world.actors.values()].filter(said).sort((a, b) => said(a).order - said(b).order || a.side - b.side).map(a => a.key);
+    assert.deepEqual(order.map(k => worn[k]), order.map((_, n) => n + 1)); wild += world.side(1).filter(a => a.turn).length;
+    assert.ok(world.side(1).every(a => !!a.turn === !!names[a.key]));
+    world.fx.turn = (x, y, n, o) => { popped.push(n); return turn(x, y, n, o); };
     await run(world, clock, playback(world, silent, events, before));
     world.fx.turn = turn;
-    // the numbers go in order, and they are the order the rules really followed
-    assert.deepEqual(popped, acted.map((_, n) => n + 1)); seen += popped.length;
+    // each one loses its number when it really acts. They only go in order if every name was right
+    assert.deepEqual(popped, acted); seen += popped.length;
+    if (s.wild.every(w => !names[w.key] || names[w.key] === w.kind)) assert.deepEqual(popped, popped.map((_, n) => n + 1));
     assert.ok([...world.actors.values()].every(a => !a.turn && !a.spends));
   }
-  assert.ok(seen > 30);
+  assert.ok(seen > 30 && wild > 8);
 });
 
 test('a break is said once for the whole side, and hitting harder never looks like bravery', async t => {

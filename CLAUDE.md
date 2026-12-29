@@ -40,7 +40,8 @@ They hold what has to be true before delivering. Use them without being asked:
 
 ## Rules for changes
 
-- **Never reveal a wild bison's personality through labels, colors or interface.** The player has to work it out from how it behaves, looks and sounds. All wild bison share the same coat.
+- **Never reveal a wild bison's personality through labels, colors or interface.** The player has to work it out from how it behaves, looks and sounds. All wild bison share the same coat. Only investigating it says for certain. Until then the game, and the player's own beasts, only know the name the player gave it, right or wrong.
+- **Whatever the player does in person looks and sounds alien,** and nothing else does. See "The ship" in `docs/cues.md`.
 - Everything a cue tells the player must also be readable with sound off.
 - **As few words as possible.** Rules are learned by playing, and a behavior is shown with a short animation, not described.
 - After changing a number or a behavior, keep regular fights near 65% and update `docs/rules.md`.

@@ -24,7 +24,7 @@ Every bison shares the same body. What changes is the behavior driving it.
 ### C. Dominant
 - When a tree or the boulder is closer than any enemy, it goes there and works itself up. It can't do that anywhere else.
 - When an enemy is as close or closer, it goes for them and strikes in place.
-- When it has worked itself up twice, it hunts whoever has fought the least.
+- When it has worked itself up twice, it goes for the closest enemy, wherever they are.
 - **Tell:** horning a tree or the boulder.
 - **Answer:** a brace. Or get close to it early: it strikes at once, but for much less than when it is left alone.
 

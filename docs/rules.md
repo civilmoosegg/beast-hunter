@@ -17,6 +17,28 @@ Exactly what `game/src/rules/` does today. If this and the code disagree, the co
 | Placement | Every round starts with none of your beasts on the map. Any free hex at least two away from every wild beast |
 | What lasts between rounds | Bravery, what bellows have added, and how worked up each beast is, also while it rests |
 
+## You, in person
+
+You are an alien studying Earth's animals, and you know nothing about them. **The round stops before beat 3, once a round,** and it is your turn. Everybody stays where they are, dazed or shaken as they were.
+
+- **Naming is free,** at that moment or while placing. You say what you take a wild beast for, and **your beasts believe you, right or wrong.** The wild ones have no names for yours, so they are never told anything.
+- **One tool a round,** or none.
+
+| Tool | On | Does |
+|---|---|---|
+| **Investigate** | A wild beast with a name | Says for certain what it is. If the name was right, you win 3 bravery. If it wasn't, you lose nothing. As many times in a fight as you want |
+
+What a name changes:
+
+| Whoever you take for | Your beasts |
+|---|---|
+| Nobody yet | Go for the closest |
+| One that braces | The thrower goes for it first, and so does the restless one if it is in a clear line. The dominant, nimble and territorial ones leave it for last, unless they come from below. The finisher counts on the brace to know whether its dive is enough |
+| One that never attacks | The nimble one comes up beside it before anybody else |
+| One that never charges | Its lines go away from the map |
+
+A brace you have already seen breaking counts for nothing. **A named beast also wears its turn,** which comes from the name and not from what it is. If it acts out of turn, the name is wrong.
+
 ## Order within a beat
 
 In each beat every beast does one thing: it moves or it acts, never both. Nobody gives it orders. It follows its own habit, on your side as in the wild.
@@ -70,10 +92,10 @@ Each hit that lands gives its side 1 bravery. A prairie dog's two bites give 2, 
 
 - **Restless bison.** Charges the nearest target in a clear line. After a charge it must run before the next one. It runs up to 4 hexes in a straight line and prefers to end lined up with a target.
 - **Wary bison.** Never attacks. It stays within 3 hexes of the closest of its own, watches on beat 1, then bellows every beat. A bellow heals 2 when its side has half of its bravery or less, and strengthens its hits by 1 otherwise. It has a brace. Once that breaks, it runs back to the closest of its own and stays quiet for the rest of the round.
-- **Dominant bison.** **Goes for whatever is closer: an enemy, or a tree or the boulder. On a tie, the enemy.** Beside something solid it works itself up, one time each beat, and nowhere else. Whoever stands next to it gets struck, worked up or not. After working itself up twice there is nothing left to gain there, so it goes after whoever has fought the least, wherever they are, and strikes the first one within reach. The strike spends what it had built up.
+- **Dominant bison.** **Goes for whatever is closer: an enemy, or a tree or the boulder. On a tie, the enemy.** Beside something solid it works itself up, one time each beat, and nowhere else. Whoever stands next to it gets struck, worked up or not. After working itself up twice there is nothing left to gain there, so it goes after the closest enemy, wherever they are, and strikes the first one within reach. The strike spends what it had built up.
 - **Finisher vulture.** Circles. From beat 3 on, it dives as soon as that would break the other side. If the last beat comes and it never could, it dives anyway, for much less. After a dive it is on the ground, within reach. Against a beast without a brace, yours breaks the herd at **8 bravery or less**, and one more for each bellow. A wild one breaks you at 11.
 - **Scavenger vulture.** Hovers just off the ground, so it can be hit, and passes over everything. **Whenever a beast on the other side is hurt within 4 hexes of it, it darts in and snatches 2 bravery for its own side**, then goes back to where it was. A crash counts too. In its own beat it moves up to 3 hexes to stay about 4 away from every foe.
-- **Nimble prairie dog.** **Dashes up to 3 hexes in a clear straight line and bites twice, in the same beat.** That is half of what a bison charges. Without a line it runs 2 hexes closer, and prefers to end lined up. That bite is still an attack in place, so a brace stops it. **Once a round it uses a burrow, for one of two things.** If it is charged first, it drops into one and gets away. If not, from beat 2 on it comes up beside whoever has attacked the least this round and bites, and no brace stops that. It needs a free burrow next to them, and between equals it goes for the closest.
+- **Nimble prairie dog.** **Dashes up to 3 hexes in a clear straight line and bites twice, in the same beat.** That is half of what a bison charges. Without a line it runs 2 hexes closer, and prefers to end lined up. That bite is still an attack in place, so a brace stops it. **Once a round it uses a burrow, for one of two things.** If it is charged first, it drops into one and gets away. If not, from beat 2 on it comes up beside the closest one and bites, and no brace stops that. It needs a free burrow next to them, and prefers one you call wary.
 - **Territorial prairie dog.** Goes to the nearest burrow, and treats all of them as its own. **When a foe stands next to one, it comes out of that burrow and bites twice, in the same beat.** When nobody does, it works itself up, and the next bite spends that. It doesn't evade. Something standing on a burrow plugs it, and a charge pushes it out of its own.
 - **Cheeky prairie dog.** Never attacks. It provokes others into charging it. It looks for a place within 2 steps, in line with one of them, where **stepping aside sends that charge into one of the herd, a tree or the boulder**, and prefers one of the herd. It goes there and taunts in the same beat.
   - **Whoever is provoked charges it next, whatever kind of beast it is.** It forgets its habits for that beat. It only stays put without room to run, or if somebody was pushed out of the line in between.
@@ -81,17 +103,19 @@ Each hit that lands gives its side 1 bravery. A prairie dog's two bites give 2, 
   - **Beasts that never attack can't be provoked:** the wary bison, the scavenger and another cheeky one. Neither can a vulture in the air.
   - Nobody falls for it twice in a round.
   - Without a good place within reach, it goes down a burrow if that takes it to one, or walks towards the closest. If beat 4 comes and it has provoked nobody, it does it anyway, only to waste somebody's beat. On the last beat it doesn't, because nobody would answer.
-- **Thrower vulture.** Lives on the ground. Beside a tree or the boulder, it takes off with something heavy. On the next beat it throws it at a foe within 3 hexes, or flies closer if there is none. **It prefers whoever still has a brace,** because a throw breaks it, and otherwise the closest. Then it comes down beside a tree or the boulder. In the air it is out of reach, and on the ground it isn't. **Placed beside a tree or the boulder, it throws twice, on beats 2 and 5.** Anywhere else it has to walk first and throws once. It never ends a round in the air.
+- **Thrower vulture.** Lives on the ground. Beside a tree or the boulder, it takes off with something heavy. On the next beat it throws it at a foe within 3 hexes, or flies closer if there is none. **It prefers one you call wary,** because a throw breaks its brace, and otherwise the closest. Then it comes down beside a tree or the boulder. In the air it is out of reach, and on the ground it isn't. **Placed beside a tree or the boulder, it throws twice, on beats 2 and 5.** Anywhere else it has to walk first and throws once. It never ends a round in the air.
 
 A taunt at a beast that charges and a throw reach 3 hexes, which covers about 21 hexes around a beast. That is the same amount of ground the territorial prairie dog guards: 20 hexes are next to a burrow.
 
-While a round starts, each of your beasts wears its place in the order, 1 to 3, until it acts for the first time. Wild ones never do: the order comes from what a beast is, so a number would name it.
+On the first beat and when the round stops, each of your beasts wears its place in the order until it acts. Wild ones only do once you have named them, by that name.
 
 At the end of a round your side recovers 1 bravery and the herd 3.
 
 ## Simulated win rates
 
-**The target is about 65% for a regular fight without boosts.** 800 fights for each herd, with random squads of six, for a player who weighs six options each round and sees how each would end.
+**The target is about 65% for a regular fight without using any tool, and 80% using them.** Today it is 62% and 75%. The simulated player names a beast once it has seen it do something only its kind does.
+
+ 800 fights for each herd, with random squads of six, for a player who weighs six options each round and sees how each would end.
 
 | Herd | Wins | Ran out of rounds |
 |---|---|---|

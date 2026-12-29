@@ -1,14 +1,14 @@
 // Plays many fights with random squads, using the game's own rules, and says how often a casual player wins.
 //   node game/tools/simulate.js [fights] [herd]
 // The herd is three wild kinds separated by commas, or `any` for a random one each time.
-// K sets how many options the player weighs each round, seeing how each would end. V=1 prints how often each beast does each thing.
+// K sets how many options the player weighs each round, seeing how each would end. TOOLS=6 lets it do something when the round stops, out of as many. V=1 prints how often each beast does each thing.
 // TUNE='{"crash":5}' tries other numbers without editing them.
 import * as rules from '../src/rules/index.js';
 import { player, pc } from './player.js';
 
-const { TUNE, ROSTER, AREAS, fairHerd, kindOf, newFight, playRound } = rules, N = +process.argv[2] || 600, HERD = process.argv[3] || 'restless,wary,dominant', K = +process.env.K || 6;
+const { TUNE, ROSTER, AREAS, fairHerd, kindOf, newFight, playRound } = rules, N = +process.argv[2] || 600, HERD = process.argv[3] || 'restless,wary,dominant', K = +process.env.K || 6, TOOLS = +process.env.TOOLS || 0;
 Object.assign(TUNE, JSON.parse(process.env.TUNE || '{}'));
-const { draw, choose, option } = player(rules, Date.now() | 0, K), kinds = AREAS.plains.wild;
+const { draw, choose, option, round } = player(rules, Date.now() | 0, K), kinds = AREAS.plains.wild;
 const herd = () => { if (HERD !== 'any') return draw(HERD.split(','), 3); let h; do h = Array.from({ length: 3 }, () => draw(kinds, 1)[0]); while (!fairHerd(h, 'plains')); return h; };
 
 const did = {}, beasts = {}, herds = {}, add = (o, k, won) => { (o[k] ??= [0, 0, 0])[0] += won; o[k][1]++; };
@@ -16,7 +16,7 @@ let won = 0, luck = 0, late = 0, rounds = 0;
 for (let i = 0; i < N; i++) {
   const wild = herd(), squad = draw(ROSTER.map(b => b.id), TUNE.bring), s = newFight(wild, squad), r = newFight(wild, squad);
   while (!s.over) {
-    const mine = choose(s), events = playRound(s, mine);
+    const mine = choose(s), events = round(s, mine, TOOLS);
     rounds++;
     for (const m of mine) (beasts[m.id] ??= [0, 0, 0])[2]++;
     for (const e of events) if (e.key) { const t = `${e.side ? 'wild' : 'yours'} ${e.side ? wild[+e.key[1]] : kindOf(e.key)}: ${e.type}${e.end ? '/' + e.end : ''}`; did[t] = (did[t] || 0) + 1; }

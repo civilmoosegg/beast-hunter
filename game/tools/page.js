@@ -7,9 +7,10 @@
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
 // It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
 import { createDemo } from '../src/demo.js';
-import { KINDS } from '../src/rules/index.js';
+import { KINDS, TOOLS, aims, usable } from '../src/rules/index.js';
 
 const { world, fight, clock, speak, language } = globalThis.game, $ = id => document.getElementById(id);
+const pickOne = l => l[Math.floor(Math.random() * l.length)];
 const count = s => (s.match(/[\p{L}\p{N}+−]+/gu) || []).length;
 
 export const errors = [];
@@ -35,16 +36,23 @@ export function placeAnywhere() {
     fight.choose(Math.floor(Math.random() * world.map.cells));
   }
 }
-export async function round() {
-  $('go').click();
-  for (let i = 0; i < 5000 && $('controls').hidden && $('end').hidden; i++) { world.update(clock.tick(20), 20); await hop(); }
-  await run(400);
+const until = async there => { for (let i = 0; i < 5000 && !there(); i++) { world.update(clock.tick(20), 20); await hop(); } await run(400); };
+export const stopped = () => !$('controls').hidden && $('controls').classList.contains('visit');
+// plays up to where the round stops, or to its end if the fight ends before
+export async function half() { $('go').click(); await until(() => !$('controls').hidden || !$('end').hidden); }
+// and the rest of it. tool: the one to use, on the first thing it can be used on
+export async function rest(tool) {
+  const { s } = fight.state.visit;
+  if (tool && !s.names.e0) fight.guess(0);
+  if (tool && usable(s, tool)) { fight.tool(tool); fight.choose(pickOne(aims(s, tool)).hex); }
+  if (stopped()) $('go').click(); await until(() => (!$('controls').hidden && !stopped()) || !$('end').hidden);
 }
+export async function round(tool) { await half(); if (stopped()) await rest(tool); }
 export async function fights(n = 3) {
   const out = [], ids = ['r', 'w', 'd', 'v', 's', 't', 'p1', 'p2', 'p3'];
   for (let i = 0; i < n; i++) {
     await start(null, [...ids].sort(() => Math.random() - 0.5).slice(0, 6));
-    while (!fight.state.fight.over) { placeAnywhere(); await round(); }
+    while (!fight.state.fight.over) { placeAnywhere(); await round(pickOne([null, ...Object.keys(TOOLS)])); }
     out.push(`${fight.state.fight.over} in ${fight.state.fight.round}`);
   }
   return { out, errors: [...errors] };
@@ -117,13 +125,20 @@ export function fits() {
 // Goes through every screen at the current size.
 export async function look(id = language()) {
   const was = language(), out = { size: `${innerWidth} by ${innerHeight}`, language: id }, note = k => { out[k] = { ...words(), fits: fits() }; };
+  // the map learns the size of the window a moment later
+  for (let i = 0; i < 40 && world.camera.view.w !== innerWidth; i++) await new Promise(r => setTimeout(r, 50));
   speak(id);
   fight.leave(); $('setup').hidden = false; $('quit').hidden = true; await run(100); note('choosing the squad');
   $('gear').click(); note('settings'); $('gear').click();
   await start(['restless', 'wary', 'dominant']); note('placing, nothing in hand');
   fight.pick('d'); fight.choose(hex(3, 3)); await run(300); note('placing, a beast in hand');
   fight.pick('p2'); fight.choose(hex(1, 2)); fight.pick('r'); fight.choose(hex(2, 4));
-  out['one round'] = await heard(round); note('placing, second round');
+  out['one round'] = await heard(async () => {
+    await half(); note('the round stops');
+    fight.guess(0); fight.tool('scan'); await run(200); note('the round stops, a tool in hand');
+    fight.tool('scan'); await rest('scan');
+  });
+  note('placing, second round');
   while (!fight.state.fight.over) { placeAnywhere(); await round(); }
   note('the end');
   fight.leave(); $('setup').hidden = false; $('quit').hidden = true; speak(was);

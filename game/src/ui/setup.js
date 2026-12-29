@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const SQUAD = TUNE.bring;
 const HERDS = [{ id: 'each', of: ['restless', 'wary', 'dominant'] }, { id: 'unknown', of: null }];       // null: at random
 
-export function createSetup({ portraits, sound, demo, calm, onStart }) {
+export function createSetup({ portraits, visitor, sound, demo, calm, onStart }) {
   let herd = 0, squad = [], waiting = 0;
   const cards = () => [...$('roster').children];
   const sync = () => {
@@ -54,5 +54,5 @@ export function createSetup({ portraits, sound, demo, calm, onStart }) {
   $('roster').onpointerover = point; $('roster').onpointerleave = () => clearTimeout(waiting);
   $('roster').onfocusin = e => { if (e.target.matches(':focus-visible')) watch(ROSTER.find(x => x.id === e.target.dataset.id).kind); };
   $('start').onclick = () => onStart({ herd: HERDS[herd].of, squad: [...squad] });
-  return { write, show(v) { $('setup').hidden = !v; clearTimeout(waiting); demo.stop(); if (v) { if (calm()) watch(ROSTER[0].kind, { times: 1 }); else tour(0); } } };
+  return { write, update: visitor.update, show(v) { $('setup').hidden = !v; clearTimeout(waiting); demo.stop(); if (v) { if (calm()) watch(ROSTER[0].kind, { times: 1 }); else tour(0); } } };
 }

@@ -11,9 +11,15 @@ import { KINDS, kindOf, boost } from './kinds.js';
 import { mapOf } from './map.js';
 import { GOALS } from './goals.js';
 import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
+import { TOOLS, taken } from './tools.js';
+
+// The first beats of a round, up to where it stops for the player: { events, s }. s.now says where everybody is by then,
+// and it isn't there if the fight ended before. The fight it is asked about stays as it was.
+export function opening(s, mine) { const c = structuredClone(s), events = playRound(c, mine, { stop: true }); return { events, s: c }; }
 
 // mine: [{ id, pos }, ...], as many as TUNE.field says. In a demo, `still` keeps a beast from acting until that beat.
-export function playRound(s, mine) {
+// names and act: what the player says and does when the round stops. The beats before it are the same without them.
+export function playRound(s, mine, { names, act: does, stop } = {}) {
   const map = mapOf(s.area), { next, dist, solid } = map, events = [];
 
   const unit = (key, kind, side, pos, w, still = 0) => ({
@@ -23,7 +29,6 @@ export function playRound(s, mine) {
     dazed: false, turned: false, quiet: false, loaded: false,
     taunted: null,    // whoever taunted it, until it answers
     fooled: false, mocked: false,      // it has been taunted, or has taunted somebody, this round
-    strikes: 0,       // how often it has attacked this round
   });
   const units = [...mine.map(m => unit(m.id, kindOf(m.id), 0, m.pos, undefined, m.still)), ...s.wild.map(w => unit(w.key, w.kind, 1, w.pos, w, w.still))];
   const queue = [...units].sort((a, b) => KINDS[a.kind].order - KINDS[b.kind].order || a.side - b.side);
@@ -32,6 +37,10 @@ export function playRound(s, mine) {
   const unitAt = p => units.find(u => !u.air && u.pos === p);
   const free = p => p >= 0 && !solid(p) && !unitAt(p);
   const foes = u => units.filter(x => x.side !== u.side && !x.air);
+  // what its side takes a foe for. A brace that has been seen breaking is no reason to go for it, or to stay away
+  const seems = (u, f) => taken(s, u, f), braced = (u, f) => !!seems(u, f)?.braces && !f.quiet;
+  // whoever a brace won't stop, unless that is everybody
+  const softer = (u, list) => { const l = list.filter(f => !braced(u, f)); return l.length ? l : list; };
   const nearest = (u, list) => [...list].sort((a, b) => dist(u.pos, a.pos) - dist(u.pos, b.pos))[0];
   const ally = u => nearest(u, units.filter(x => x.side === u.side && x !== u));
   const gap = (u, p) => Math.min(...units.filter(x => x.side !== u.side).map(x => dist(p, x.pos)));
@@ -63,8 +72,9 @@ export function playRound(s, mine) {
   }
 
   // --- attacks meet defenses ---
-  const damage = (u, t, base, line) =>
-    base + s.roar[u.side] + (u.side === 1 ? TUNE.wild : 0) + (KINDS[t.kind].frail ? TUNE.frail : 0) + (line && t.brace ? TUNE.shatter : 0);
+  const damage = (u, t, base, line, brace = t.brace) =>
+    base + s.roar[u.side] + (u.side === 1 ? TUNE.wild : 0) + (KINDS[t.kind].frail ? TUNE.frail : 0) + (line && brace ? TUNE.shatter : 0);
+  const expect = (u, t, base) => damage(u, t, base, true, braced(u, t));      // what it thinks an attack in a line will take
 
   // An attack reaches its target. Returns what the event should tell.
   // Running into one of its own counts just the same, and wins nothing.
@@ -93,7 +103,6 @@ export function playRound(s, mine) {
   function scraps(t) {
     for (const u of queue) {
       if (done() || u.side === t.side || !KINDS[u.kind].snatches || u.dazed || dist(u.pos, t.pos) > TUNE.scraps) continue;
-      u.strikes++;
       log(u, 'peck', { target: t.key, ...hit(u, t, TUNE.peck, { steals: true }) });
     }
   }
@@ -101,7 +110,6 @@ export function playRound(s, mine) {
   // In place: at a neighbor, and nothing slips it. `also` is anything else the event should tell.
   // With `out`, it has just come out of that burrow, and a brace doesn't see it coming.
   function strike(u, t, base, type, o, also) {
-    u.strikes++;
     const e = hit(u, t, base, { ...o, below: also?.out !== undefined });
     log(u, type, { target: t.key, ...e, ...also });
     if (e.dmg) scraps(t);
@@ -111,7 +119,7 @@ export function playRound(s, mine) {
   function charge(u, d, base) {
     const from = u.pos, path = [], slips = [];
     let left = TUNE.reach, end = 'open', extra = {}, bled = null;
-    u.turned = true; u.strikes++;
+    u.turned = true;
     while (left-- > 0) {
       const p = next[u.pos][d];
       if (p < 0) { end = 'edge'; break; }
@@ -143,7 +151,7 @@ export function playRound(s, mine) {
   // In a line too, but from the air. It ends on the ground.
   function dive(u, t, base, land) {
     const from = u.pos, sl = slip(t, 0);
-    u.air = false; u.pos = land; u.strikes++;
+    u.air = false; u.pos = land;
     log(u, 'dive', { from, path: [land], target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
     if (!sl) scraps(t);
   }
@@ -151,7 +159,7 @@ export function playRound(s, mine) {
   // Something heavy, dropped from the air. It flies, so it can be slipped, and it breaks a brace.
   function drop(u, t, base) {
     const sl = slip(t, 0);
-    u.loaded = false; u.strikes++;
+    u.loaded = false;
     log(u, 'drop', { target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
     if (!sl) scraps(t);
   }
@@ -204,7 +212,7 @@ export function playRound(s, mine) {
   }
 
   // Everything a habit may use. Habits only talk to the round through this.
-  const R = { s, map, beat: 0, free, solid, within, wreck, cover, taunt, tunnel, drop, settle, foes, ally, nearest, gap, clearLine, landing, boost, log, gain, damage, strike, charge, dive, walk, circle };
+  const R = { s, map, beat: 0, free, solid, within, wreck, cover, taunt, tunnel, drop, settle, foes, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, braced, softer, strike, charge, dive, walk, circle };
 
   function act(u) {
     if (R.beat < u.still) return;
@@ -219,7 +227,14 @@ export function playRound(s, mine) {
     }
     KINDS[u.kind].habit(u, R);
   }
-  for (; R.beat < TUNE.beats && !done(); R.beat++) for (const u of queue) { if (done()) break; act(u); }
+  for (; R.beat < TUNE.beats && !done(); R.beat++) {
+    if (R.beat === TUNE.pause) {
+      if (stop) { s.now = units.map(({ key, side, pos, air }) => ({ key, side, pos, air })); return events; }
+      if (names) s.names = { ...names };
+      if (does) TOOLS[does.type].use(does, R);
+    }
+    for (const u of queue) { if (done()) break; act(u); }
+  }
 
   if (!done()) {
     R.beat = TUNE.beats;

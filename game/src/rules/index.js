@@ -6,6 +6,7 @@ export { AREAS } from './areas.js';
 export { mapOf } from './map.js';
 export { fairHerd } from './herds.js';
 export { newFight, resting, roundsLeft, canPlace, threatened } from './fight.js';
-export { playRound } from './round.js';
+export { playRound, opening } from './round.js';
+export { TOOLS, aims, usable } from './tools.js';
 export { reach } from './reach.js';
 export { demo } from './demos.js';

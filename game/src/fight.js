@@ -1,22 +1,26 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, playRound, canPlace, resting, threatened, reach, kindOf, mapOf, fairHerd, AREAS, KINDS, TUNE } from './rules/index.js';
+import { newFight, playRound, opening, aims, canPlace, resting, threatened, reach, kindOf, mapOf, fairHerd, AREAS, KINDS, TUNE } from './rules/index.js';
 import { playback, lineUp } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { text, letter } from './text/index.js';
 
-const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'bellow', 'horn', 'chatter', 'recover']);   // worth a line in the recap
+const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'bellow', 'horn', 'chatter', 'recover', 'scan']);   // worth a line in the recap
 
 export function createFight({ world, stage, sound, settings, area = 'plains' }) {
   const map = mapOf(area), { board } = stage;
   let hud, st = null, busy = false, turn = 0;
 
   const planning = () => st && !busy && !st.fight.over;
+  // While a round is stopped st.visit is { s: the fight as it is now, tool: the one in hand, done: goes on with what was decided }.
+  // The names belong to it then, because the beats before have already been played with the old ones.
+  const visiting = () => st?.visit, now = () => visiting()?.s ?? st.fight;
   const placed = id => st.mine.find(m => m.id === id);
   const ready = () => st.mine.length === TUNE.field;
 
   function label() {
-    st.fight.wild.forEach((w, i) => { world.get(w.key).label = st.fight.over && !busy ? text.SHORT[w.kind] : st.guess[i] ? text.GUESS(st.guess[i]) : letter(w.key); });
+    const { wild, names, known } = now(), end = st.fight.over && !busy;
+    for (const w of wild) { const a = world.get(w.key), as = names[w.key]; a.sure = !!known[w.key] && !end; a.label = end ? text.SHORT[w.kind] : known[w.key] ? text.SHORT[as] : as ? text.GUESS(as) : letter(w.key); }
     world.side(0).forEach(a => { a.label = text.SHORT[a.kind]; });
   }
   const shuffle = list => { const l = [...list]; return list.map(() => l.splice(Math.floor(Math.random() * l.length), 1)[0]); };
@@ -28,9 +32,10 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
 
   // --- placing: every round starts with none of your beasts on the map ---
   // What choosing a hex would do right now: { id } puts that beast there, `instead` takes that one's place,
-  // `select` only selects it, and `why` says why nothing would happen. The pointer shows it before it is done.
+  // `select` only selects it, `name` is a wild one that gets the next name, and `why` says why nothing would happen. The pointer shows it before it is done.
   function intent(hex) {
-    const here = st.mine.find(m => m.pos === hex), me = st.selected, on = !!placed(me);
+    const here = st.mine.find(m => m.pos === hex), me = st.selected, on = !!placed(me), wild = st.fight.wild.findIndex(w => w.pos === hex);
+    if (wild >= 0) return { name: wild };
     if (here) return me && !on ? { id: me, instead: here.id } : { id: here.id, select: true };
     const last = st.before.find(g => g.pos === hex && !placed(g.id)), tired = last && resting(st.fight, last.id), back = last && !tired && !ready() && (!me || on);
     if (!back && !me) return { why: tired ? 'resting' : 'pick' };
@@ -56,14 +61,20 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     world.clock.speed = 1;
     for (const a of world.actors.values()) { a.air = !!(KINDS[a.kind].flies || KINDS[a.kind].hovers); a.missing = 1 - st.fight.pool[1 - a.side] / TUNE.max[1 - a.side]; a.worked = st.fight.worked[a.key] || 0; }
     hud.round(st.fight.round); hud.bravery(st.fight.pool, st.fight.breaks); hud.might(st.fight.roar);
+    world.visitor.come(); if (st.fight.round === 1) sound.play('arrive');
     refresh();
   }
   // why: the player just tried something that isn't possible
   function refresh(why) {
-    const on = planning();
-    if (on) { hud.plan(st); hud.hint(st.selected && !placed(st.selected) ? kindOf(st.selected) : null); hud.message(why ? text.WHY[why] : st.selected ? text.PLACE[kindOf(st.selected)] : st.before.some(b => !placed(b.id) && !resting(st.fight, b.id) && canPlace(st.fight, b.pos)) ? text.GOAL.again : text.GOAL.place); }
+    const on = planning(), v = visiting();
+    if (v) { hud.visit(v.s, v.tool); hud.message(v.tool ? text.USE[v.tool] : text.VISIT); board.cursor = board.hover = -1; }
+    else if (on) { hud.plan(st); hud.hint(st.selected && !placed(st.selected) ? kindOf(st.selected) : null); hud.message(why ? text.WHY[why] : st.selected ? text.PLACE[kindOf(st.selected)] : st.before.some(b => !placed(b.id) && !resting(st.fight, b.id) && canPlace(st.fight, b.pos)) ? text.GOAL.again : text.GOAL.place); }
     else board.cursor = board.hover = -1;
+    // whose turn it is when, as soon as there is somebody to compare with
+    if (v || on) lineUp(world, now().names);
+    if (!v && on && !Object.keys(st.fight.names).length) for (const a of world.actors.values()) a.turn = 0;
     board.danger = on ? threatened(st.fight) : null;
+    board.aims = v?.tool ? aims(v.s, v.tool).map(a => a.hex) : null;
     board.selected = on ? st.selected : null;
     look();
     world.camera.insets = hud.insets();
@@ -78,6 +89,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   }
   // What the beast in hand reaches from the hex under the pointer, or from where it stands.
   function look() {
+    if (visiting()) { const hex = board.hover >= 0 ? board.hover : board.cursor; board.open = hex >= 0 && !board.aims?.includes(hex) && wildAt(hex) >= 0 && !visiting().tool; return; }
     const on = planning(), hex = board.hover >= 0 ? board.hover : board.cursor, o = on && hex >= 0 ? intent(hex) : {}, trying = o.id && !o.select;
     const id = on ? o.id ?? st.selected : null, mine = trying ? after(o, hex) : st?.mine, from = id ? mine.find(m => m.id === id)?.pos : undefined;
     board.open = !!o.id;
@@ -92,23 +104,46 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   }
 
   async function begin() {
+    if (visiting()) return decide(null);
     if (!planning() || !ready()) return;
-    const me = ++turn;
+    const me = ++turn, mine = st.mine.map(m => ({ ...m })), bars = s => ({ pool: [...s.pool], breaks: [...s.breaks] }), go = () => { world.clock.speed = SPEEDS[settings.get('speed')]; hud.hidePlan(); hud.message(''); refresh(); };
     sound.play('plan'); busy = true;
-    const before = { pool: [...st.fight.pool], breaks: [...st.fight.breaks] };
     st.before = st.mine.map(m => ({ ...m }));
-    const events = playRound(st.fight, st.mine.map(m => ({ ...m })));
+    world.visitor.go(); go();
+    lineUp(world, st.fight.names);
+    await world.clock.wait(1000);      // enough to read the numbers
+    // up to where it stops, which is the same whatever the player does then
+    const { events: first, s } = opening(st.fight, mine), stops = !!s.now;
+    await playback(world, hud, first, bars(st.fight), { more: stops });
+    if (me !== turn) return;
+    let does = {};
+    if (stops) { does = await visit(s); if (me !== turn) return; go(); if (!does.act) world.visitor.go(); }
+    const events = playRound(st.fight, mine, does);
     st.last = events.filter(e => TOLD.has(e.type));
-    world.clock.speed = SPEEDS[settings.get('speed')];
-    hud.hidePlan(); hud.message(''); refresh();
-    lineUp(world);
-    await world.clock.wait(1000);      // enough to read three numbers
-    await playback(world, hud, events, before);
+    if (stops) await playback(world, hud, events.slice(first.length), bars(s));
     await world.clock.wait(250);
     if (me !== turn) return;
     busy = false;
     if (st.fight.over) finish(); else plan();
   }
+  // --- the round stops, and it is the player's turn in person ---
+  const wildAt = hex => now().now.findIndex(u => u.side === 1 && u.pos === hex) - st.mine.length;
+  function visit(s) {
+    world.clock.speed = 1; world.visitor.come(true); sound.play('arrive');
+    return new Promise(done => { st.visit = { s, tool: null, done }; label(); refresh(); });
+  }
+  function decide(act) {
+    const { s, done } = st.visit;
+    sound.play(act ? 'blip' : 'tap'); st.visit = null; st.fight.names = { ...st.fight.names };
+    done({ names: { ...s.names }, ...(act && { act }) });
+  }
+  function point(hex) {
+    const { s, tool } = st.visit, aim = tool && aims(s, tool).find(a => a.hex === hex), i = wildAt(hex);
+    if (aim) return decide(aim.act);
+    if (i < 0) return;
+    if (tool === 'scan') { if (!s.names[s.wild[i].key]) hud.unnamed(i); } else if (!tool) fight.guess(i);
+  }
+
   function finish() {
     world.clock.speed = 1; label(); refresh(); hud.message('');
     sound.play(st.fight.over === 'won' ? 'won' : 'lost', { power: 0.8 });
@@ -122,13 +157,13 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
       turn++; busy = false; world.clear();
       const wild = herd ? shuffle(herd) : anyHerd();
       // mine: where the player has placed beasts this round. before: where they were placed last round
-      st = { chosen: { herd, squad }, squad, fight: newFight(wild, squad, { area }), mine: [], before: [], selected: null, guess: wild.map(() => ''), last: [] };
+      st = { chosen: { herd, squad }, squad, fight: newFight(wild, squad, { area }), mine: [], before: [], selected: null, visit: null, last: [] };
       st.fight.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
       hud.show(true); hud.hideEnd();
       plan();
     },
     again() { fight.start(st.chosen); },
-    leave() { turn++; busy = false; st = null; world.clear(); board.danger = board.outlook = board.selected = null; hud.show(false); },
+    leave() { turn++; busy = false; st = null; world.clear(); board.danger = board.outlook = board.selected = board.aims = null; hud.show(false); },
     begin,
     // a card was tapped: takes that beast in hand, or puts it back if it already was
     pick(id) {
@@ -136,24 +171,35 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
       if (st.selected !== id) st.selected = id; else if (placed(id)) take(id); else st.selected = null;
       sound.play('tap'); refresh();
     },
-    guess(i) { const g = ['', ...AREAS[area].wild]; st.guess[i] = g[(g.indexOf(st.guess[i]) + 1) % g.length]; sound.play('tap'); label(); refresh(); },
+    // the next name for a wild one, until it is certain
+    guess(i) {
+      const { wild, names, known } = now(), { key } = wild[i], all = ['', ...AREAS[area].wild];
+      if (!planning() && !visiting() || known[key]) return;
+      names[key] = all[(all.indexOf(names[key] ?? '') + 1) % all.length]; if (!names[key]) delete names[key];
+      sound.play('tap'); label(); refresh();
+    },
+    // takes a tool in hand, or puts it back
+    tool(t) { const v = visiting(); if (!v) return; v.tool = v.tool === t ? null : t; sound.play('blip'); refresh(); },
     // a hex was clicked, or chosen with the keyboard
     choose(hex) {
-      if (!planning() || hex < 0) return;
+      if (hex < 0) return;
+      if (visiting()) return point(hex);
+      if (!planning()) return;
       const o = intent(hex);
+      if (o.name !== undefined) return fight.guess(o.name);
       if (o.select) { if (o.id !== st.selected) sound.play('tap'); st.selected = o.id; } else if (o.id) put(o, hex);
       refresh(o.why);
       if (o.why) refuse(o.why, hex);
     },
     hover(hex) {
-      const p = planning() ? hex : -1;
+      const p = planning() || visiting() ? hex : -1;
       if (p >= 0) board.cursor = -1;
       if (p !== board.hover) { board.hover = p; if (st) look(); }
-      return p >= 0 && board.open;
+      return p >= 0 && (board.open || !!board.aims?.includes(p));
     },
     // arrow keys walk a cursor over the map
     steer(key) {
-      if (!planning()) return false;
+      if (!planning() && !visiting()) return false;
       const { cols, rows } = map; let p = board.cursor < 0 ? placed(st.selected)?.pos ?? Math.floor(rows / 2) * cols + 2 : board.cursor, c = p % cols, r = Math.floor(p / cols);
       if (key === 'ArrowLeft') c--; else if (key === 'ArrowRight') c++; else if (key === 'ArrowUp') r--; else if (key === 'ArrowDown') r++; else if (key === 'Enter' || key === ' ') { fight.choose(p); return true; } else return false;
       if (c >= 0 && c < cols && r >= 0 && r < rows) { board.cursor = r * cols + c; board.hover = -1; look(); }
@@ -164,7 +210,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     words() {
       if (!st) return;
       label();
-      if (busy) return;       // the bars say it again when the round ends
+      if (busy) return visiting() && refresh();       // the bars say it again when the round ends
       hud.round(st.fight.round); hud.bravery(st.fight.pool, st.fight.breaks); hud.might(st.fight.roar);
       if (st.fight.over) hud.end(st); else refresh();
     },

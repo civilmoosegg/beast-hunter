@@ -1,11 +1,11 @@
 // Plays whole fights without a screen and checks that what the player sees is what the rules decided.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newFight, playRound, kindOf } from '../src/rules/index.js';
+import { newFight, playRound, opening, kindOf } from '../src/rules/index.js';
 import { playback } from '../src/cues/index.js';
 import { CUES } from '../src/cues/handlers.js';
 import { SOUNDS } from '../src/audio/sounds.js';
-import { rng, randomChoice, HERDS, SQUADS } from './helpers.js';
+import { rng, randomChoice, randomTurn, HERDS, SQUADS } from './helpers.js';
 import { setup, run } from './stage.js';
 
 for (const body of [true, false]) test(`what you see is what the rules decided (body language ${body ? 'on' : 'off'})`, async t => {
@@ -23,10 +23,18 @@ for (const body of [true, false]) test(`what you see is what the rules decided (
       s.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
       for (const [k, n] of Object.entries(s.worked)) if (world.get(k)) world.get(k).worked = n;
       let shown = [...s.pool], broken = [...s.breaks], might = [...s.roar];
-      const before = { pool: [...s.pool], breaks: [...s.breaks] }, events = playRound(s, mine);
+      // the round stops half way, like it does for the player
+      const bars = f => ({ pool: [...f.pool], breaks: [...f.breaks] }), turn = randomTurn(s, mine, rand), { events: first, s: half } = opening(s, mine), from = [bars(s), bars(half)], events = playRound(s, mine, turn);
       events.forEach(e => types.add(e.type));
       const hud = { beat() {}, tell() {}, broke() {}, bravery(p, k) { shown = p; broken = k; }, might(m) { might = m; } };
-      times.push(await run(world, clock, playback(world, hud, events, before)));
+      let took = await run(world, clock, playback(world, hud, first, from[0], { more: !!half.now }));
+      if (half.now) {
+        assert.deepEqual([shown, broken], [half.pool, half.breaks], 'the bars show other numbers when it stops');
+        for (const u of half.now) assert.equal(world.get(u.key).hex, u.pos, `${world.get(u.key).kind} is somewhere else when it stops`);
+        took += await run(world, clock, playback(world, hud, events.slice(first.length), from[1]));
+      }
+      times.push(took);
+      assert.ok(!world.visitor.waits, 'the ship was left waiting');
       assert.deepEqual([shown, broken, might], [s.pool, s.breaks, s.roar], 'the bars show other numbers than the rules');
       for (const u of [...s.mine.map(m => [m.id, m.pos]), ...s.wild.map(w => [w.key, w.pos])]) {
         const a = world.get(u[0]), at = world.spot(u[1]);

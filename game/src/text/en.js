@@ -15,11 +15,11 @@ const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
   restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one.',
   wary: 'Never attacks. Bellows to heal you when you are low, and to strengthen every hit when you are not. Has a brace.',
-  dominant: 'Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on, which makes its next strike much harder. Worked up twice, it hunts whoever has fought the least.',
+  dominant: 'Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on, which makes its next strike much harder. Worked up twice, it goes for the closest enemy. It stays away from one you call wary.',
   finisher: `Circles out of reach. From beat ${TUNE.hunt} on it dives as soon as that breaks the herd, for up to ${TUNE.dive}. If it never could, it dives on the last beat, for ${TUNE.graze}.`,
   scavenger: 'Never starts anything. Hovers low, within reach, and whenever something near it gets hurt it adds a hit. You win the bravery it takes.',
-  thrower: 'Takes off beside a tree or the boulder, throws a beat later at whoever is bracing or else the closest, and lands beside one again. Placed beside one, it throws twice.',
-  nimble: 'Once a round, it comes up from a burrow beside whoever has fought the least and bites, which no brace stops. Or it drops into one to dodge a charge. Otherwise it dashes in a short straight line and bites. Fragile.',
+  thrower: 'Takes off beside a tree or the boulder, throws a beat later at whoever you call wary or else the closest, and lands beside one again. Placed beside one, it throws twice.',
+  nimble: 'Once a round, it comes up from a burrow beside one you call wary, or else the closest, and bites, which no brace stops. Or it drops into one to dodge a charge. Otherwise it dashes in a short straight line and bites. Fragile.',
   territorial: 'Bites whoever stands next to any burrow. While nobody does, its next bite grows. Fragile.',
   cheeky: 'Never attacks. Taunts others into charging it, even those that never charge, and steps aside so they run into a tree, the boulder or their own herd. Beasts that never attack ignore it.',
 };
@@ -43,6 +43,8 @@ export const LEFT = n => (n === 0 ? 'Resting' : `${n} more ${n === 1 ? 'round' :
 // --- wild ones: a letter, and what the player thinks it is ---
 export const GUESS = kind => `${SHORT[kind].toLowerCase()}?`;
 export const WILD = (at, kind) => `Bison ${at}: ${kind ? SHORT[kind].toLowerCase() : 'which one?'}`;
+// certain, because it has been investigated
+export const KNOWN = (at, kind) => `Bison ${at} is ${SHORT[kind].toLowerCase()}`;
 export const WAS = (at, kind, said) => `Bison ${at} was ${SHORT[kind].toLowerCase()}.${said ? ` You said ${SHORT[said].toLowerCase()}.` : ''}`;
 
 // --- the goal, and choosing the squad ---
@@ -71,8 +73,14 @@ export const UI = {
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
   settings: 'Settings', language: 'Language', speed: 'Speed', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
   you: 'You', herd: 'Herd', last: 'Last round', result: 'Result', which: 'Which one?',
-  pick: 'Pick', fight: 'Fight', begin: 'Start the fight', start: 'Start', round: 'Start round', again: 'Again', squad: 'Change squad', broken: 'Broken!',
+  pick: 'Pick', fight: 'Fight', begin: 'Start the fight', start: 'Start', round: 'Start round', again: 'Again', squad: 'Change squad', broken: 'Broken!', on: 'Go on', tools: 'What you can do',
 };
+// what you do in person when a round stops: the name of each tool, and how to use it
+export const TOOL = { scan: 'Investigate' };
+export const USE = {
+  scan: 'Investigate: choose a wild beast with a name. If the name is right you win bravery, and either way you learn what it is.',
+};
+export const VISIT = 'The round stops. Change the names if you want, and use one tool or go on.';
 export const SPEED = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
 export const MUTE = { on: 'Sound on', off: 'Sound off' };
 export const MORE = { pick: n => `Pick ${n} more`, place: n => `Place ${n} more` };
@@ -85,8 +93,8 @@ export const SAY = {
   charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', bellow: 'Bellow!', taunt: 'Taunt!',
   dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!',
 };
-export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', recover: 'Recover' };
-export const CAME = { dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
+export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', recover: 'Recover', scan: 'Investigate' };
+export const CAME = { right: 'Right', wrong: 'Wrong', dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
 
 const name = (key, first) => { const t = wild(key) ? `bison ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
 const broken = side => (side ? ' The herd breaks!' : ' You are broken!');
@@ -94,6 +102,7 @@ const broken = side => (side ? ' The herd breaks!' : ' You are broken!');
 // One sentence about an event.
 export function sentence(e, area = 'plains') {
   if (e.type === 'recover') return `${e.side ? 'The herd catches its breath' : 'You recover'}: +${e.gain}.`;
+  if (e.type === 'scan') return `You investigate ${name(e.target)}: it is ${SHORT[e.kind].toLowerCase()}. ${e.right ? `You were right: +${e.gain}.` : 'You were wrong.'}`;
   const who = name(e.key, true), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' vanishes into a burrow' : ' slips aside')).join(', ');
   const at = e.target && name(e.target), foe = 1 - e.side, end = e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '';
   const hit = `${e.guard === 'broken' ? ' and breaks its brace' : ''}: −${e.dmg}.`;

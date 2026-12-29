@@ -2,6 +2,7 @@
 import { CLAWS } from '../core/shapes.js';
 
 const line = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`, solid = d => `<path d="${d}" fill="currentColor"/>`;
+const ship = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`;
 const speaker = solid('M3.5 9v6H8l6 5V4L8 9z');
 const DRAW = {
   back: line('M10 5l-7 7 7 7M3.5 12H21'),
@@ -13,6 +14,8 @@ const DRAW = {
   hit: solid(CLAWS),
   rest: solid('M20.5 14.8A9 9 0 019.2 3.5a9 9 0 1011.3 11.3z'),
   yes: line('M4.5 12.5l5 5L20 6.5'), no: line('M6 6l12 12M18 6L6 18'),
+  // the ship's: thin, round, and lit from inside
+  scan: ship('M4 8V5.5A1.5 1.5 0 015.5 4H8M16 4h2.500A1.500 1.500 0 0120 5.500V8M20 16v2.500a1.500 1.500 0 01-1.500 1.500H16M8 20H5.500A1.500 1.500 0 014 18.500V16') + ship('M6.500 12c3-4.700 8-4.700 11 0-3 4.700-8 4.700-11 0z') + solid('M12 9.900a2.100 2.100 0 100 4.200 2.100 2.100 0 000-4.200z'),
   to: line('M4 12h15M13.5 6.5L19 12l-5.5 5.5'),
 };
 export const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${DRAW[name]}</svg>`;

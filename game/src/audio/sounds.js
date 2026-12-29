@@ -106,6 +106,22 @@ export const SOUNDS = {
   brave: { gap: 80, play({ tone }, v) { tone({ at: 0.18, dur: 0.3, attack: 0.04, wave: 'triangle', hz: [440, 660], gain: 0.2 * v }); tone({ at: 0.28, dur: 0.34, attack: 0.04, hz: [660, 990], gain: 0.13 * v }); } },
   recover: { gap: 80, play({ tone }, v) { [330, 440, 554].forEach((hz, i) => tone({ at: i * 0.09, dur: 0.4, attack: 0.05, wave: 'triangle', hz: [hz, hz * 1.02], gain: 0.15 * v })); } },
 
+  // --- the ship ---
+  // Nothing on the plains sounds like this: pure tones that wobble and glide, with a buzz inside, and never any noise.
+  arrive: { gap: 300, play({ tone }, v) {
+    tone({ dur: 0.95, attack: 0.25, hold: 0.5, hz: [1500, 520, 700], gain: 0.13 * v, vibrato: { rate: 11, depth: 34 } });
+    tone({ dur: 0.95, attack: 0.3, hold: 0.5, wave: 'triangle', hz: [750, 262, 350], gain: 0.13 * v, vibrato: { rate: 11, depth: 14 }, am: { rate: 46, depth: 0.7 } });
+  } },
+  blip: { gap: 40, play({ tone }, v) { tone({ dur: 0.09, attack: 0.004, hz: [1320, 1980], gain: 0.13 * v }); tone({ at: 0.07, dur: 0.12, attack: 0.004, hz: [1980, 1760], gain: 0.1 * v, vibrato: { rate: 30, depth: 60 } }); } },
+  // up and down twice, like its light
+  scan: { gap: 300, play({ tone }, v) {
+    tone({ dur: 1.3, attack: 0.12, hold: 0.85, hz: [420, 1260, 420, 1260, 420], gain: 0.13 * v, vibrato: { rate: 24, depth: 30 } });
+    tone({ dur: 1.3, attack: 0.2, hold: 0.85, wave: 'triangle', hz: [105, 210, 105, 210, 105], gain: 0.2 * v, am: { rate: 38, depth: 0.8 } });
+  } },
+  eureka: { gap: 300, play({ tone }, v) { [880, 1175, 1480, 2217].forEach((hz, i) => tone({ at: i * 0.075, dur: i === 3 ? 0.7 : 0.16, attack: 0.005, hz: [hz, hz * 1.01], gain: 0.14 * v, vibrato: { rate: 14, depth: 22 } })); tone({ at: 0.225, dur: 0.7, attack: 0.01, wave: 'triangle', hz: [554, 560], gain: 0.12 * v, am: { rate: 28, depth: 0.6 } }); } },
+  puzzled: { gap: 300, play({ tone }, v) { [[0, 620, 470], [0.2, 520, 640]].forEach(([at, a, b]) => tone({ at, dur: 0.24, attack: 0.02, hold: 0.5, hz: [a, b], gain: 0.17 * v, vibrato: { rate: 17, depth: 38 } })); } },
+  leave: { gap: 300, play({ tone }, v) { tone({ dur: 0.5, attack: 0.05, hz: [560, 2300], gain: 0.1 * v, vibrato: { rate: 13, depth: 40 } }); tone({ dur: 0.45, attack: 0.05, wave: 'triangle', hz: [280, 1150], gain: 0.08 * v, am: { rate: 46, depth: 0.7 } }); } },
+
   // --- the screen ---
   tap: { gap: 30, play({ tone }, v) { tone({ dur: 0.05, wave: 'triangle', hz: [620, 480], gain: 0.2 * v }); } },
   plan: { gap: 80, play({ tone, noise }, v) { for (const at of [0, 0.15]) { tone({ at, dur: 0.2, hz: [150, 64], gain: 0.6 * v }); noise({ at, dur: 0.05, gain: 0.14 * v, filter: { hz: 1200 } }); } } },
