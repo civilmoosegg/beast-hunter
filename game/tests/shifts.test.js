@@ -3,14 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newFight, playRound, opening, deals, differences, told, unread, gives, aims, whole, usable, KINDS, STATS, TUNE } from '../src/rules/index.js';
 import { text, use, language, LANGUAGES } from '../src/text/index.js';
-import { rng, randomChoice, randomTurn, HERDS, SQUADS } from './helpers.js';
+import { rng, randomChoice, randomTurn, HERDS, SQUADS, ENOUGH } from './helpers.js';
 
 const often = (n, what, least = 40) => assert.ok(n >= least, `${what} was only seen ${n} times, so this test proves little`);
 const kindIn = (s, key) => s.wild.find(w => w.key === key).kind;
 // every round of many fights where the herd differs
 const ROUNDS = [], rand = rng(77);
 for (let i = 0; i < 600; i++) {
-  const herd = HERDS[(i * 7) % HERDS.length], all = deals(herd), s = newFight(herd, SQUADS[(i * 5) % SQUADS.length], { shifts: all[Math.floor(rand() * all.length)] });
+  const herd = HERDS[(i * 7) % HERDS.length], all = deals(herd), s = newFight(herd, SQUADS[(i * 5) % SQUADS.length], { limit: ENOUGH, shifts: all[Math.floor(rand() * all.length)] });
   while (!s.over) { const mine = randomChoice(s, rand), turn = randomTurn(s, mine, rand), before = structuredClone(s), events = playRound(s, mine, turn); ROUNDS.push({ before, mine, turn, events, after: structuredClone(s) }); }
 }
 
@@ -33,7 +33,7 @@ test('the kinds of a herd differ in every way that adds up, and one with no valu
 test('one that differs takes or gives just that much more or less, a little or a lot, and nobody else does anything else first', () => {
   const seen = {}; let hits = 0, calls = 0, turn = 0;
   for (const { before, mine } of ROUNDS) for (const kind in before.shifts) {
-    const plain = structuredClone(before), other = structuredClone(before); plain.shifts = {}; other.shifts = { [kind]: [1, -1, 12][turn++ % 3] };
+    const plain = structuredClone(before), other = structuredClone(before); plain.used = {}; other.used = {}; plain.shifts = {}; other.shifts = { [kind]: [1, -1, 12][turn++ % 3] };
     const n = other.shifts[kind], quiet = l => l.map(({ shows, ...e }) => e), a = quiet(playRound(plain, mine)), b = quiet(playRound(other, mine)), i = b.findIndex((e, k) => JSON.stringify(e) !== JSON.stringify(a[k]));
     if (i < 0) continue;
     const e = b[i], was = a[i]; assert.ok(e.side === 1 && kindIn(before, e.key) === kind, `${kind} differs, and a ${e.key} did something else`); assert.notEqual(e.type, 'counter');

@@ -1,6 +1,7 @@
 // Every number that shapes a fight, except what each animal does by default, in stats.js, and how hard it is, in levels.js. Explained in docs/rules.md.
 export const TUNE = {
-  beats: 5, limit: 8,
+  beats: 5,
+  limit: 30,                      // rounds in a random battle. If the herd isn't broken by then, it is lost
   field: 3, bring: 6,             // beasts on the map, and in the team
   stay: 2,                        // rounds in a row before a beast must rest for one
 
@@ -33,6 +34,7 @@ export const TUNE = {
   // the player in person
   pause: 2,         // the round stops before this beat, counting from 0
   prize: 3,         // bravery for being right about what a wild beast is
+  cheer: 1,         // bravery for yours when there is nothing left to use, and so the round doesn't stop
   pull: 2,          // how far one of yours can be pulled or pushed
   haul: 3,          // how far a tree or the boulder can be moved
 

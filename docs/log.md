@@ -373,3 +373,10 @@ Newest at the bottom.
 - It replaces the rule that hard, easy and slow herds never come up at random. All seven come up now, and an unknown herd goes from 63% to 49% won.
 - The averages the beasts are balanced with still count only the fair herds, so they can be compared with the older ones.
 - What it frees: changes of any size in a random battle, and no more beasts changed to rescue one herd.
+
+**74. Thirty rounds, and nothing drags forever.** The designer took the limit of eight rounds off random battles, and then set it at 30, with running out of them as a loss. A test that plays random fights had already shown why: without a limit it never finished.
+
+- Taze, pull and lift coming back three rounds after they are used was tried: 94% won with tools. The designer had said to leave them at once a fight if it got too easy, so they stay.
+- Instead, when nothing is left to use, the round doesn't stop: the ship cheers your beasts on, for 1 bravery. It hardly changes who wins.
+- The 30 rounds alone make it too easy: from 62% to 70%, and from 84% to 92% with tools. The herds with two wary bison went from half won to nearly always.
+- More bravery for the herd hardly helps against somebody with tools, and makes fights longer. Harder hits do help, and make them shorter. Which one waits for the designer.

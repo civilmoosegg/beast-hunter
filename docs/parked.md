@@ -50,7 +50,7 @@ To decide, all of it in `stats.js`, `shifts.js` and `tuning.js`:
 5. **Whether being broken should teach what somebody is before how the one that did it differs.** Today the one that did it always comes first.
 6. **Whether it should also change how much bravery the herd has,** or how it recovers.
 
-Measured with the numbers there are now, 800 fights for each herd:
+Measured when fights had eight rounds, 800 for each herd:
 
 | | Nobody differs | Up to 1, adding up to 0 | Limit |
 |---|---|---|---|

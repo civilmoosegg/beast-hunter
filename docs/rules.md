@@ -12,7 +12,7 @@ Exactly what `game/src/rules/` does today. If this and the code disagree, the co
 | Your bravery | Starts at 20, maximum 25, back to 15 after a break |
 | The herd's bravery | Starts at 24, maximum 28, back to 21 after a break |
 | You win | Break the herd four times |
-| You lose | Broken three times, or eight rounds pass |
+| You lose | Broken three times, or 30 rounds pass. A fight of the campaign can have its own number of rounds |
 | Resting | After two rounds in a row on the map, a beast rests for one |
 | Placement | Every round starts with none of your beasts on the map. Any free hex, also right beside a wild beast |
 | The herd while you place | It wanders: one step at a time, never more than 2 hexes from where it was, onto a burrow, or next to a beast you have placed. It stops when you press go |
@@ -32,6 +32,8 @@ You are an alien studying Earth's animals, and you know nothing about them. **Th
 | **Taze** | A wild beast | It is out for the rest of the round. If it was in the air, it falls. From then on it moves and charges **one hex less**, and never less than one. Once a fight |
 | **Pull** | One of yours, and then where to | Goes one or two hexes straight back or forward, along its row. On the ground it can't go through anything, and it never stops where another beast is. From then on it moves and charges **one hex more**. Once a fight |
 | **Lift** | A tree or the boulder, and then where to | Goes to any free hex up to 3 away, and stays there for the rest of the fight. Whatever used it, for good or bad, uses it there. Once a fight |
+
+**When nothing is left to use, the round doesn't stop.** You cheer your beasts on instead, and they win 1 bravery (`cheer`). That takes the three tools used, and nothing left to find out about the herd.
 
 What a name changes:
 
@@ -146,35 +148,49 @@ A taunt at a beast that charges and a throw reach 3 hexes, which covers about 21
 
 On the first beat and when the round stops, each of your beasts wears its place in the order until it acts. Wild ones only do once you have named them, by that name.
 
-Nobody recovers bravery at the end of a round. It comes from hits that land, from a wary bison's bellows, and yours also from being right about a wild beast.
+Nobody recovers bravery at the end of a round. It comes from hits that land, from a wary bison's bellows, and yours also from being right about a wild beast, or from being cheered on once you have nothing left to use.
 
 ## Simulated win rates
 
-**These are with nobody differing from the default values** (`TUNE='{"vary":0}'`), so they can be compared with the older ones. With the differences there are now, a regular fight is won 62% of the time, 84% with tools, and 12% run out of rounds. See [what is left to decide](parked.md#balance-that-follows-the-round).
+**These are with nobody differing from the default values** (`TUNE='{"vary":0}'`), so they can be compared with the older ones. With the differences there are now, a regular fight is won 70% of the time, 92% with tools, and 11% take more than eight rounds. See [what is left to decide](parked.md#balance-that-follows-the-round).
 
 | Fight | Without tools | Target | With tools | Target |
 |---|---|---|---|---|
-| **Regular** | 64% | 65% | 85% | 80% |
+| **Regular** | 72% | 65% | 92% | 80% |
+
+**It is too easy since fights have 30 rounds instead of 8.** It was 64%, and 85% with tools. Most fights that used to run out of rounds are won now. What was tried to make up for it, with the differences there are now, 400 fights for each herd:
+
+| | Without tools | With tools | More than 8 rounds |
+|---|---|---|---|
+| As it is | 70% | 92% | 11% |
+| The herd goes back to 24 bravery instead of 21 | 60% | 89% | 15% |
+| And also starts with 27 instead of 24 | 60% | 87% | 19% |
+| You go back to 13 instead of 15 | 62% | 91% | 9% |
+| **The herd hits 1 harder from the start** | 53% | 84% | 8% |
+| It gets 2 harder with each break instead of 1 | 48% | 82% | 10% |
+| Limits | 60% to 70% | 75% to 85% | 10% |
+
+The three tools coming back three rounds after they are used gave 94% with tools, so they stay at once a fight.
 
 The medium and boss fights are hidden, and balanced again when they come back. The last time they were measured they were won 54% and 38% of the time, and 75% and 65% with tools.
 
 **With tools it is won a little too often, and the size of what they do isn't why.** Measured when a regular fight with tools was at 89%: less bravery for being right, shorter pulls and shorter lifts, all at once, only took 4 points off. What counts is how well a tool is chosen, and the simulated player sees exactly how each use it weighs would end: 71% weighing one, 82% weighing three, 89% weighing six. No person sees that, so this waits for people playing it.
 
-The simulated player names a beast once it has seen it do something only its kind does. A bellow isn't one of those things. A regular fight without tools, 600 for each herd (300 for those that aren't fair), with random squads of six, for a player who weighs six options each round and sees how each would end:
+The simulated player names a beast once it has seen it do something only its kind does. A bellow isn't one of those things. A regular fight without tools, 800 for each herd (400 for those that aren't fair), with random squads of six, for a player who weighs six options each round and sees how each would end:
 
-| Herd | Wins | Ran out of rounds |
+| Herd | Wins | More than eight rounds |
 |---|---|---|
-| **One of each** | **63%** | 8% |
-| Two restless, one wary | 85% | 5% |
-| Two dominant, one wary | 52% | 14% |
-| *Two wary, one dominant* | *53%* | *47%* |
-| *Two wary, one restless* | *54%* | *46%* |
+| **One of each** | **71%** | 9% |
+| Two restless, one wary | 87% | 6% |
+| Two dominant, one wary | 63% | 13% |
+| *Two wary, one dominant* | *97%* | |
+| *Two wary, one restless* | *98%* | |
 | *Two dominant, one restless* | *14%* | |
 | *Two restless, one dominant* | *15%* | |
 
-**The ones in italics aren't fair:** won less than 40% or more than 85% of the time, or out of rounds in more than one fight in four. Random battles send them anyway, [as was decided](decisions.md), but they stay out of the campaign and of every average here. Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one becomes fair.
+**The ones in italics aren't fair:** won less than 40% or more than 85% of the time, or more than eight rounds in more than one fight in four. The two with two wary ones used to run out of rounds in almost half of the fights, and now they are nearly always won, slowly. Random battles send them anyway, [as was decided](decisions.md), but they stay out of the campaign and of every average here. Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one becomes fair.
 
-The three fair herds that aren't known average 66%, and with one of each that gives the 64%. **What the player gets by choosing an unknown herd is won 50% of the time,** 49% with the differences there are now, because it can be any of the seven. One of each comes up in one of every four, and the others in one of every eight. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
+The three fair herds that aren't known average 74%, and with one of each that gives the 72%. **What the player gets by choosing an unknown herd is won 64% of the time,** 63% with the differences there are now, because it can be any of the seven. One of each comes up in one of every four, and the others in one of every eight. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
 
 Why the herd has more bravery, a fourth break and harder hits, and not only one of them:
 
@@ -197,7 +213,7 @@ Why the herd has more bravery, a fourth break and harder hits, and not only one 
 
 - **Hitting back takes 1 and nothing adds to it.** With what the herd adds to every other hit, and 1 bravery won, it alone took a regular fight from 66% to 48%.
 
-By beast, wins with it in the squad go from 59% (territorial and wary) to 72% (restless). The restless and the cheeky one, at 71%, are a little over the limit of 70%. **No trio of beasts gets nowhere** against any herd.
+By beast, wins with it in the squad go from 66% (dominant) to 77% (scavenger), and most are over the limit of 70%, because the whole fight is easier. No single one stands out. **No trio of beasts gets nowhere** against any herd.
 
 ## The wild area
 

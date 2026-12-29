@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AREAS, KINDS, charges, TUNE, ROSTER, canPlace, kindOf, mapOf, lanes, newFight, playRound, reach, threatened } from '../src/rules/index.js';
 import { REACH } from '../src/rules/reach.js';
-import { rng, randomChoice, HERDS, SQUADS } from './helpers.js';
+import { rng, randomChoice, HERDS, SQUADS, ENOUGH } from './helpers.js';
 
 const map = mapOf('plains'), cells = [...Array(map.cells).keys()], wild = AREAS.plains.wild;
 const herds = HERDS.filter(h => h.every(k => wild.includes(k)));
@@ -13,7 +13,7 @@ const BOARDS = [];
 {
   const rand = rng(23);
   for (let i = 0; i < 300; i++) {
-    const s = newFight(herds[i % herds.length], SQUADS[(i * 5) % SQUADS.length]);
+    const s = newFight(herds[i % herds.length], SQUADS[(i * 5) % SQUADS.length], { limit: ENOUGH });
     while (!s.over) { const mine = randomChoice(s, rand); BOARDS.push({ before: structuredClone(s), mine }); playRound(s, mine); }
   }
 }

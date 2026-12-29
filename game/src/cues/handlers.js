@@ -481,6 +481,17 @@ async function scan(w, e, hud, tally) {
   hud.judge(); visitor.go();
 }
 
+// Nothing is left to use, so nothing goes dark and nobody waits: it only flies over yours and cheers them on.
+async function cheer(w, e, hud, tally) {
+  const { visitor } = w, mine = w.side(0), at = { x: mean(mine, 'x'), y: mean(mine, 'y') + 16 };
+  visitor.come(); visitor.over(at); await w.clock.wait(620);
+  visitor.feel(1); w.play('eureka', at, { power: 0.6 }); hud.tell();
+  for (const a of mine) w.fx.motes(visitor.foot(), a, { n: 3, color: GLOW });
+  tally.gain(0, at, e.pool[0], { delay: 430, size: 1 });
+  await Promise.all(mine.map(a => w.perform(a, 'recover')));
+  await w.clock.wait(500); visitor.go();
+}
+
 // Lightning, and it is out. It stays dazed, with sparks on it, until the round ends.
 async function taze(w, e, hud) {
   const t = w.get(e.target), { visitor } = w, f = t.foot();
@@ -540,5 +551,5 @@ export const CUES = {
   charge, dive, drop, strike, nip, peck, counter,
   rise, land, tunnel: dig,
   taunt, horn, chatter, enrage, bellow, dazed, grounded,
-  scan, taze, pull, haul,
+  scan, taze, pull, haul, cheer,
 };

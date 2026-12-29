@@ -5,7 +5,7 @@ import { playback, lineUp } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { text, letter } from './text/index.js';
 
-const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'counter', 'bellow', 'horn', 'chatter', 'enrage', 'scan', 'taze', 'pull', 'haul']);   // worth a line in the recap
+const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'counter', 'bellow', 'horn', 'chatter', 'enrage', 'scan', 'taze', 'pull', 'haul', 'cheer']);   // worth a line in the recap
 
 export function createFight({ world, stage, sound, settings, area = 'plains' }) {
   const map = mapOf(area), { board } = stage;
@@ -24,7 +24,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     world.side(0).forEach(a => { a.sign = a.kind; a.name = text.SHORT[a.kind]; });
   }
   const any = l => l[Math.floor(Math.random() * l.length)];
-  const bars = s => { hud.round(s.round); hud.bravery(s.pool, s.breaks); hud.might(might(s), learned(s)); };
+  const bars = s => { hud.round(s.round, s.limit); hud.bravery(s.pool, s.breaks); hud.might(might(s), learned(s)); };
   const shuffle = list => { const l = [...list]; return list.map(() => l.splice(Math.floor(Math.random() * l.length), 1)[0]); };
   function anyHerd() {
     const kinds = AREAS[area].wild; let h;

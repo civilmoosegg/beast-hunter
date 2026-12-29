@@ -7,7 +7,7 @@ import { AREAS, KINDS, newFight, playRound } from '../src/rules/index.js';
 import { ALL, LANGUAGES, text, use, language, preferred } from '../src/text/index.js';
 import { SPEEDS } from '../src/core/settings.js';
 import { icon } from '../src/ui/icons.js';
-import { rng, randomChoice, randomTurn, HERDS, SQUADS } from './helpers.js';
+import { rng, randomChoice, randomTurn, HERDS, SQUADS, ENOUGH } from './helpers.js';
 
 const SRC = fileURLToPath(new URL('../src/', import.meta.url)), PAGE = readFileSync(SRC + '../index.html', 'utf8');
 const code = readdirSync(SRC, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.js') && !f.startsWith('text/') && f !== 'workshop.js').map(f => [f, readFileSync(SRC + f, 'utf8')]);
@@ -33,7 +33,7 @@ test('every kind of beast and every speed has its words', () => {
 test('everything that happens in a round can be said in every language', () => {
   const rand = rng(11), seen = new Set(), told = new Set(code.find(([f]) => f === 'fight.js')[1].match(/TOLD = new Set\(\[([^\]]+)/)[1].match(/\w+/g));
   for (let i = 0; i < HERDS.length; i += 2) {
-    const s = newFight(HERDS[i], SQUADS[(i * 4) % SQUADS.length]);
+    const s = newFight(HERDS[i], SQUADS[(i * 4) % SQUADS.length], { limit: ENOUGH });
     const next = () => { const mine = randomChoice(s, rand); return playRound(s, mine, randomTurn(s, mine, rand)); };
     while (!s.over) for (const e of next()) {
       const said = Object.keys(ALL).map(l => ALL[l].sentence(e, true));
