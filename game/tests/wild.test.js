@@ -125,6 +125,19 @@ test('a beast is observed, identified with three behaviors, bet on, and caught f
   const again = v.here('restless')[0]; if (again) { await v.go(again.key); await v.live(30000, () => v.world.get(again.key).sure, v.hold(again.key)); v.free(again.key); assert.ok(v.world.get(again.key).sure); await v.live(500); assert.equal(v.wild.mode, 'watch'); }
 });
 
+test('the one that ran out is easy to find again: it has a shadow, and an arrow when it is out of the window', async () => {
+  const v = visit({ seed: 12 }), one = v.here('wary')[0].key, { signals } = v.wild, { camera, layout } = v.world;
+  await v.go(one); await v.live(30000, () => v.wild.gaze.on, v.hold(one)); assert.equal(signals.last, null); v.free(one);
+  await v.live(GAZE.last + 2000, () => !v.wild.gaze.key); await v.live(40);
+  assert.equal(v.wild.state.last, one); assert.equal(signals.last, v.world.get(one)); assert.ok(!v.world.get(one).sure && !v.world.get(one).sign, 'it said what it is');
+  // from the other side of the field, its arrow takes the player there
+  const a = v.world.get(one); camera.zoom(3, 450, 300); camera.go(a.x > layout.width / 2 ? 0 : layout.width, a.y > layout.height / 2 ? 0 : layout.height); await v.live(1500);
+  let at = null; for (let y = 60; y < 550 && !at; y += 12) for (let x = 6; x < 900 && !at; x += 12) if (signals.arrowAt({ x, y })) at = { x, y };
+  assert.ok(at, 'it has no arrow'); v.send('down', at); v.send('up', at); await v.live(1500); assert.ok(camera.sees(a.x, a.y, 60), 'the arrow doesn\'t take there');
+  // holding it hides the shadow, and observing another one forgets it
+  const two = v.here('wary')[1].key; await v.go(two); await v.live(60000, () => v.wild.gaze.on, v.hold(two)); v.free(two); assert.equal(v.wild.state.last, null);
+});
+
 test('a lost bet sends all four away, and they come back like any other with their cards kept', async () => {
   const v = visit({ seed: 9 }), one = v.here('wary')[0].key; await v.identify(one);
   const three = v.here().filter(h => h.kind !== 'wary').slice(0, 3).map(h => h.key); for (const k of three) await v.token(k);

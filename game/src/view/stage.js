@@ -9,8 +9,8 @@ import { patch, shade } from './soft.js';
 import { createLanes } from './lanes.js';
 
 // ground: true for the whole landscape, 'clearing' for only where they fight, false for nothing
-// rings: whether each beast stands on the color of its side    over: draws something else on top of everything
-export function createStage(canvas, world, { ground = true, rings = true, over: above = null } = {}) {
+// rings: whether each beast stands on the color of its side    over: draws something else on top of everything    under: and on the ground, at the feet of the beasts
+export function createStage(canvas, world, { ground = true, rings = true, over: above = null, under: below = null } = {}) {
   const ctx = canvas.getContext('2d'), scene = ground === true && paintGround(world.map, world.layout), floor = ground === 'clearing' && clearing(world.map, world.layout, dice()), outlook = createOutlook(world);
   let dpr = 1, w = 1, h = 1;
   // What the screen wants shown on the board. Set by whoever runs the fight.
@@ -108,6 +108,7 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
       world.props.all.filter(flat).forEach(p => drawProp(ctx, p));
       ghosts.forEach(ghost);
       actors.forEach(a => { ring(a); a.drawShadow(ctx); });
+      below?.(ctx);
       if (world.visitor.dusk) { ctx.setTransform(1, 0, 0, 1, 0, 0); world.visitor.drawDusk(ctx, canvas.width, canvas.height); world.camera.apply(ctx, dpr); }
       if (board.lift) drawProp(ctx, { ...world.props.all.find(x => x.kind === board.lift.kind), ...world.layout.spot(board.lift.hex), jolt: 0, z: 0, fade: 0.6 });      // where it would go
       board.aims?.forEach(p => { const at = world.layout.spot(p); ctx.save(); ctx.translate(at.x, at.y + 14); reticle(ctx, performance.now(), p === board.hover || p === board.cursor, board.held !== null); ctx.restore(); });

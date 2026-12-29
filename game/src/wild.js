@@ -20,6 +20,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   let field = null, turn = 0, playing = Promise.resolve();
   let mode = 'off';           // 'watch', 'named' for the moment after identifying one, 'bet', and 'judge' while the answers come
   let found = null;           // the key of the one that has just been identified
+  let last = null;            // the one that was being observed until it ran out, until another one is
   let tokens = [], mark = null, armed = false, away = [], extra = [], shown = null, asked = false;
   const kindOf = key => journal.who(key).kind, known = a => a.sure, subject = () => gaze.key ?? found;
   const roam = createRoam(world, { watched: subject });
@@ -38,6 +39,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   function expel(keys, forget = true) {
     const here = keys.filter(k => field.has(k));
     field.leave(here); extra.push(...here.map(key => ({ type: 'exit', key }))); away = away.filter(x => !keys.includes(x.key));
+    if (keys.includes(last)) last = null;
     if (forget) journal.leave(keys); else away.push(...keys.map((key, i) => ({ key, at: field.beat + WILDS.away + i * 2 })));
   }
   function arrivals() {
@@ -70,7 +72,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   // --- observing, and identifying ---
   function observed(key) {
     const a = world.get(key), { kind, seen } = journal.who(key);
-    beep('scan', 0.7); a.flash = 1; ring(a); asked = true;
+    beep('scan', 0.7); a.flash = 1; ring(a); asked = true; last = null;
     if (journal.has(kind)) { a.reveal(text.SHORT[kind]); beep('eureka', 0.7); gaze.drop(); panel.known(kind); shown = null; rest(2600); return; }
     if (seen.length >= ENOUGH) name(key);
   }
@@ -154,7 +156,8 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   }
   const onMark = at => mark && !mark.hit && (signals.near(camera.toWorld(at.x, at.y)) || under(at)?.key === mark.key);
   function down(at) {
-    const a = under(at);
+    const a = under(at), far = mode === 'watch' && signals.arrowAt(at);
+    if (far) { camera.go(far.x, far.y); press = { ...at, spent: true, far: 0, t: performance.now() }; return; }      // an arrow takes there
     if (onMark(at)) { register(); press = { ...at, hold: true, spent: true, far: 0, t: performance.now() }; return; }
     press = { ...at, a, far: 0, t: performance.now(), hold: mode === 'watch' && !armed && a && !known(a) };      // otherwise it drags the map
   }
@@ -204,8 +207,9 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
       const x = press.x < EDGE ? 1 : press.x > view.w - EDGE ? -1 : 0, y = press.y < view.top + EDGE ? 1 : press.y > view.h - view.bottom - EDGE ? -1 : 0;
       if (!signals.cross && (x || y)) camera.pan(x * real * 0.42, y * real * 0.42);
     }
-    const was = gaze.key, news = mode === 'watch' ? gaze.update(real, held) : null;
+    const was = gaze.key, had = gaze.on, news = mode === 'watch' ? gaze.update(real, held) : null;
     if (news === 'full') observed(gaze.key);
+    if (had && gaze.key !== was) last = was;
     if (news === 'lost') { panel.look(); shown = null; }
     // its cards, as soon as it is being observed and not before: they would say which one it is
     const now = gaze.key && `${gaze.key} ${gaze.on}`; if (mode === 'watch' && now && now !== shown) { shown = now; panel.watch(gaze.on ? kindOf(gaze.key) : null, gaze.on ? journal.who(gaze.key).seen : []); }
@@ -215,7 +219,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
 
   const wild = {
     get active() { return mode !== 'off'; }, get mode() { return mode; }, get field() { return field; }, gaze, world, signals,
-    get state() { return { mode, found, mark, tokens: tokens.map(t => t.key), away: [...away] }; },      // for checking it, see tools/page.js
+    get state() { return { mode, found, mark, last, tokens: tokens.map(t => t.key), away: [...away] }; },      // for checking it, see tools/page.js
     // how much of a beast, or of a place, is heard: all of the one being observed, and little of the rest
     heeds: at => (at.key !== undefined && at.key === subject() ? 1 : !camera.sees(at.x, at.y) ? 0 : subject() ? 0.16 : 0.3),
     enter() {
@@ -232,7 +236,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     },
     leave() {
       if (mode === 'off') return;
-      turn++; mode = 'off'; world.clear(); roam.clear(); signals.clear(); gaze.drop(); points.clear(); press = pinch = mark = found = shown = null; tokens = []; away = []; extra = []; armed = false; panel.show(false);
+      turn++; mode = 'off'; world.clear(); roam.clear(); signals.clear(); gaze.drop(); points.clear(); press = pinch = mark = found = shown = last = null; tokens = []; away = []; extra = []; armed = false; panel.show(false);
     },
     // starts close enough to tell what they are doing, over the middle of the field
     refit(fresh = false) {
@@ -253,6 +257,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
       if (!asked && mode === 'watch') { const m = signals.ask && field.has(signals.ask.key) ? signals.ask : world.get(middle()); signals.ask = gaze.key ? null : m; } else signals.ask = null;
       signals.hold = a ? { a, level: gaze.level, on: gaze.on } : null;
       const to = gaze.next && world.get(gaze.next); signals.next = to ? { a: to, k: gaze.turning } : null;
+      signals.last = last !== gaze.key && mode === 'watch' && world.get(last) || null;
       signals.mark = mark ? { a: world.get(mark.key), k: clamp(mark.t / MARK), hit: mark.hit } : null;
       signals.tokens = tokens; signals.aim = armed;
       world.update(dt, real); panel.level(gaze.level, gaze.on); panel.charge(field.charge, armed); stage.draw();

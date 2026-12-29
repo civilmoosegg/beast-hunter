@@ -31,7 +31,7 @@ let wild = null;
 const panel = createFieldPanel({ portraits, journal, on: { arm: () => wild.arm(), undo: () => wild.undo(), judge: () => wild.judge() } });
 function makeWild() {
   const on = $('wilds'), time = new Clock(), place = createWorld({ clock: time, sound, settings, area: 'wilds', heeds: at => wild?.heeds(at) ?? 0 }), signals = createSignals(place);
-  return createWild({ canvas: on, world: place, stage: createStage(on, place, { rings: false, over: signals.draw }), signals, sound, settings, journal, panel });
+  return createWild({ canvas: on, world: place, stage: createStage(on, place, { rings: false, over: signals.draw, under: signals.ground }), signals, sound, settings, journal, panel });
 }
 function roam() { fight.leave(); setup.show(false); $('stage').hidden = true; $('wilds').hidden = false; wild ??= makeWild(); wild.enter(); $('quit').hidden = false; }
 const home = () => { wild?.leave(); $('wilds').hidden = true; $('stage').hidden = false; stage.fit(); fight.leave(); setup.show(true); $('quit').hidden = true; };

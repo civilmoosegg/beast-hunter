@@ -13,6 +13,7 @@ export function createSignals(world) {
   const s = {
     hold: null,       // { a, level, on }: how much of it the player has, and whether it is being observed
     next: null,       // { a, k }: whoever is being held by mistake, or not, and how close it is to taking the other one's place
+    last: null,       // the one that ran out, so the player finds it again
     mark: null,       // { a, k, hit }: closes as k goes to 1. hit: the moment it was tapped
     tokens: [],       // [{ a, spin, was }]: was is 'right' or 'wrong' once it has answered
     kind: null,       // what the tokens say they are
@@ -29,6 +30,25 @@ export function createSignals(world) {
     ctx.save(); ctx.translate(f.x, f.y); ctx.lineCap = 'round';
     arc(1, 13, '#22124f99'); arc(Math.max(0.001, level), on ? 9 : 7, GLOW);
     ctx.restore();
+  }
+  // The one that ran out: a violet shadow at its feet, that breathes
+  function trace(ctx, a) {
+    const f = a.foot(), k = readable(world.camera.scale, 46, 26), t = 0.5 + 0.5 * Math.sin(performance.now() / 420), wide = (74 + 7 * t) * k;
+    ctx.save(); ctx.translate(f.x, f.y); ctx.scale(1, 0.46);
+    const g = ctx.createRadialGradient(0, 0, wide * 0.12, 0, 0, wide); g.addColorStop(0, VIOLET + 'f2'); g.addColorStop(0.58, VIOLET + 'd0'); g.addColorStop(1, VIOLET + '00');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, wide, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  // Whatever is out of the window gets an arrow at its edge. Where it goes, in pixels, and where it points
+  function edge({ x, y }) {
+    const { camera } = world, { view } = camera, p = camera.toScreen(x, y), side = 34, box = { left: side, right: view.w - side, top: view.top + side, bottom: view.h - view.bottom - side };
+    const at = { x: clamp(p.x, box.left, box.right), y: clamp(p.y, box.top, box.bottom) }, out = Math.hypot(p.x - at.x, p.y - at.y);
+    return { ...at, out: out > 12, turn: Math.atan2(p.y - at.y, p.x - at.x) };
+  }
+  function arrow(ctx, at, { fill, line }) {
+    const p = world.camera.toWorld(at.x, at.y), k = 1 / world.camera.scale, nudge = 3 * Math.sin(performance.now() / 210);
+    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(k, k); ctx.rotate(at.turn); ctx.translate(nudge, 0); ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(-10, -19); ctx.lineTo(-3, 0); ctx.lineTo(-10, 19); ctx.closePath();
+    shade(ctx, { ink: NIGHT }); ctx.lineWidth = 8; ctx.strokeStyle = line; ctx.stroke(); bare(ctx); ctx.fillStyle = fill; ctx.fill(); ctx.restore();
   }
   // thin, so it is never taken for the one the player has
   function next(ctx, { a, k }) {
@@ -74,7 +94,10 @@ export function createSignals(world) {
   }
 
   return Object.assign(s, {
-    clear() { Object.assign(s, { hold: null, next: null, mark: null, tokens: [], kind: null, aim: false, rising: [], ask: null, cross: false }); },
+    clear() { Object.assign(s, { hold: null, next: null, last: null, mark: null, tokens: [], kind: null, aim: false, rising: [], ask: null, cross: false }); },
+    // the one whose arrow is at a point of the window, if there is one
+    arrowAt({ x, y }) { if (!s.last) return null; const at = edge(s.last); return at.out && Math.hypot(at.x - x, at.y - y) < 34 ? s.last : null; },
+    ground(ctx) { if (s.last) trace(ctx, s.last); },
     // whether a point of the ground is on the mark
     near(p) { if (!s.mark || s.mark.hit) return false; const at = place(s.mark.a); return Math.hypot(p.x - at.x, p.y - at.y) < R * size() * 1.9; },
     draw(ctx) {
@@ -83,6 +106,7 @@ export function createSignals(world) {
       if (s.hold) hold(ctx, s.hold);
       if (s.next) next(ctx, s.next);
       if (s.aim) for (const a of world.actors.values()) if (world.camera.sees(a.x, a.y, 60)) { const f = a.foot(); ctx.save(); ctx.translate(f.x, f.y); reticle(ctx, performance.now()); ctx.restore(); }
+      if (s.last) { const at = edge(s.last); if (at.out) arrow(ctx, at, { fill: VIOLET, line: '#fff' }); }
       s.tokens.forEach(t => token(ctx, t));
       if (s.mark) mark(ctx, s.mark);
       if (s.cross) { const { view } = world.camera, at = world.camera.toWorld(view.w / 2, view.top + (view.h - view.top - view.bottom) / 2), k = 1 / world.camera.scale; ctx.save(); ctx.translate(at.x, at.y); ctx.scale(k, k); shade(ctx, { ink: NIGHT }); ctx.lineWidth = 4; ctx.strokeStyle = GLOW; ctx.beginPath(); ctx.arc(0, 0, 20, 0, TAU); ctx.moveTo(-30, 0); ctx.lineTo(-10, 0); ctx.moveTo(10, 0); ctx.lineTo(30, 0); ctx.stroke(); ctx.restore(); }
