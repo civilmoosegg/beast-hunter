@@ -28,6 +28,10 @@ export const bison = {
     provoked(p, t) { const paw = Math.max(0, Math.sin(t * 9)); p.head = 0.5; p.ear = -0.6; p.y = -3; p.pitch = 0.03; p.f1 = 10 - 22 * paw; p.l1 = 9 * paw; p.tail = 0.8; p.br = Math.sin(t * 9) * 0.018; },
     // in the wild area: eating, the same whatever it is, so it says nothing
     graze(p, t) { p.head = 0.64 + Math.sin(t * 5) * 0.035; p.y = -2; p.f1 = 7; p.f2 = -5; p.tail = Math.sin(t * 1.7) * 0.3; p.ear = Math.sin(t * 2.3) * 0.12; p.br = Math.sin(t * 2) * 0.01; },
+    // nothing going on: it stands there, and looks around
+    calm(p, t) { p.br = Math.sin(t * 2) * 0.012; p.head = 0.1 + Math.sin(t * 0.7) * 0.09; p.ear = Math.max(0, Math.sin(t * 1.3) - 0.8) * 1.6; p.tail = Math.sin(t * 1.1) * 0.25; },
+    // lying down, with its legs under it
+    asleep(p, t) { p.y = -34; p.head = 0.42; p.hy = 7; p.lid = 1; p.ear = -0.35; p.tail = -0.3; p.br = Math.sin(t * 1.5) * 0.028; p.f0 = 16; p.f1 = 24; p.f2 = -4; p.f3 = 4; },
     brace(p, t) { p.y = -8; p.head = 0.42; p.f0 = -12; p.f1 = 13; p.f2 = -7; p.f3 = 8; p.br = Math.sin(t * 3) * 0.01; p.ear = 0.3; },
   },
 

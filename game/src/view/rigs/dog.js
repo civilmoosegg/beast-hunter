@@ -39,7 +39,7 @@ export const dog = {
       ctx.fillStyle = '#fff'; ctx.fillRect(12, 9, 6, 6);
       ctx.fillStyle = '#1a0c06'; ctx.beginPath(); ctx.arc(21, 2, 3.6, 0, TAU); ctx.fill();
       ctx.beginPath(); ctx.ellipse(4, -4, 3.8, 4.2 * (1 - p.lid) + 0.6, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(5.2, -5.6, 1.3, 0, TAU); ctx.fill();
+      if (p.lid < 0.8) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(5.2, -5.6, 1.3, 0, TAU); ctx.fill(); }
     }
     ctx.restore();
   },

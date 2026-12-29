@@ -42,7 +42,7 @@ export function table(s, cast, tricks = []) {
   // --- looking around ---
   const unitAt = p => units.find(u => !u.air && u.pos === p);
   const free = p => p >= 0 && !solid(p) && !unitAt(p);
-  const foes = u => units.filter(x => x.side !== u.side && !x.air && !x.spared);      // in an open field, whoever ran away is left alone for a while
+  const foes = u => units.filter(x => x.side !== u.side && !x.air && !x.spared && (!u.after || u.after === x.key));      // in an open field, whoever ran away is left alone for a while, and one can be after somebody
   // what its side takes a foe for. A brace that has been seen breaking is no reason to go for it, or to stay away
   const seems = (u, f) => taken(s, u, f), braced = (u, f) => (!!seems(u, f)?.braces || u.side === 0 && tricks.includes('brace')) && !f.quiet;
   // whoever a brace won't stop, unless that is everybody

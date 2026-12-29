@@ -17,6 +17,10 @@ export const dog = {
   states: {
     dazed(p, t) { p.stand = 0.6; p.pitch = Math.sin(t * 6) * 0.12; p.lid = 1; }, brace(p, t) { p.stand = 0.25; p.y = -3; p.head = 0.25; p.sq = 0.92; },
     graze(p, t) { p.stand = 0.1; p.head = 0.3 + Math.sin(t * 9) * 0.05; p.sq = 0.97; p.tail = Math.sin(t * 2) * 0.15; },
+    // nothing going on: upright, and looking around
+    calm(p, t) { p.stand = 1; p.sq = 1 + Math.sin(t * 3) * 0.012; p.head = Math.sin(t * 0.9) * 0.12; p.paws = 0.25; p.tail = Math.sin(t * 2.2) * 0.12; },
+    // flat on the ground, with its tail around it
+    asleep(p, t) { p.stand = 0; p.y = -5; p.sq = 0.8 + Math.sin(t * 1.9) * 0.022; p.head = 0.5; p.lid = 1; p.tail = -0.5; p.f0 = 13; p.f1 = 19; },
     // taunted: down on all fours, stiff and shaking, until it gets to answer
     provoked(p, t) { p.stand = 0.12; p.pitch = 0.1; p.head = 0.2; p.x = Math.sin(t * 34) * 1.6; p.tail = 0.9; p.l0 = 7 * Math.max(0, Math.sin(t * 11)); },
   },

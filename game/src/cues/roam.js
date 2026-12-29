@@ -7,6 +7,7 @@ import { TUNE, KINDS } from '../rules/index.js';
 import { bodyOf } from '../body/index.js';
 import { text } from '../text/index.js';
 
+const PEEK = 0.5;      // how much of one in a burrow is still inside while it looks out
 const SPREAD = 420, OUTSIDE = 230;      // how far apart things begin in a beat, and how far outside the field they come from
 const nothing = () => {};
 
@@ -19,7 +20,17 @@ const WILD = {
   // who it encourages is nobody's business
   async bellow(w, e) { const a = w.get(e.key); if (a.state === 'brace') a.state = null; w.say(a, text.SAY.bellow); await w.perform(a, 'bellow'); },
   async up(w, e) { const a = w.get(e.key); a.state = null; a.air = true; w.play('flap', a, { power: 0.7 }); await w.perform(a, 'rise'); },
-  async graze(w, e) { const a = w.get(e.key); await along(w, a, e.path.map(w.spot), 900 * e.path.length, 'walk'); w.put(a, e.path.at(-1)); a.state = 'graze'; },
+  // --- what the idle ones do, the same whatever they are ---
+  async stroll(w, e) { const a = w.get(e.key); await along(w, a, e.path.map(w.spot), 900 * e.path.length, 'walk'); w.put(a, e.path.at(-1)); a.state = 'calm'; },
+  // down a burrow, and then only its head is seen
+  async hide(w, e) { const a = w.get(e.key); a.state = 'calm'; dig(w, a); await sink(w, a, 1, 170); await w.clock.wait(500); await sink(w, a, PEEK, 260); },
+  async emerge(w, e) {
+    const a = w.get(e.key); a.state = null;
+    if (e.out !== e.from) { await sink(w, a, 1, 150); w.put(a, e.out); w.props.at(e.out).stir = 420; w.play('rustle', a, { power: 0.5 }); await w.clock.wait(300); }
+    dig(w, a); w.perform(a, 'pop', { wait: false }); await sink(w, a, 0, 170);
+  },
+  // the birds come down
+  async perch(w, e) { const a = w.get(e.key); a.state = null; if (e.path.length) await along(w, a, e.path.map(w.spot), 700, 'walk'); w.put(a, e.path.at(-1) ?? e.from); a.air = false; await w.perform(a, 'settle'); a.state = 'calm'; },
   async flee(w, e) { const a = w.get(e.key), { gait, ms } = bolt(w, a, e.path.length); await along(w, a, e.path.map(w.spot), ms, gait); w.put(a, e.path.at(-1)); },
   // in from outside, and out for good
   async enter(w, e) { const a = w.get(e.key), to = w.spot(e.path[0]); Object.assign(a, outside(w, to)); a.px = a.x; a.py = a.y; a.alpha = 1; const { gait, ms } = bolt(w, a, 3); await along(w, a, [to], ms, gait); w.put(a, e.path[0]); },
@@ -29,6 +40,8 @@ const WILD = {
     await along(w, a, [to], Math.min(2600, ms), gait); w.remove(e.key);
   },
 };
+const sink = (w, a, to, ms) => { const from = a.sink; return w.clock.tween(ms, k => { a.sink = from + (to - from) * k; }); };
+const dig = (w, a) => { const f = a.foot(); w.fx.dirt(f.x, f.y, { n: 7, power: 0.5, z: 4 }); w.play('dig', a, { power: 0.4 }); };
 // the nearest place outside the field
 function outside({ layout }, { x, y }) {
   const { width, height } = layout, ways = [{ x: -OUTSIDE, y }, { x: width + OUTSIDE, y }, { x, y: height + OUTSIDE }];      // not over the horizon
@@ -60,6 +73,7 @@ export function createRoam(world, { watched }) {
           if (before.length) await Promise.all(before); else await clock.wait(rand(0, SPREAD));
           if (!all.every(k => world.get(k))) return;
           const cast = new Map(all.map(k => [k, world.get(k)]));      // even if the ship takes one of them away in the middle of it
+          if (e.type !== 'emerge') await Promise.all([...cast.values()].filter(a => a.sink > 0).map(a => sink(world, a, 0, 110)));      // nothing else happens to one that is in a burrow
           began(e);
           await (WILD[e.type] || nothing)(Object.create(w, { get: { value: k => world.get(k) ?? cast.get(k) } }), plain(e), hud, tally);
           if (e.worked !== undefined && world.get(e.key)) world.get(e.key).worked = e.worked;

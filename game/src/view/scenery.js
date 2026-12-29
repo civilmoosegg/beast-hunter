@@ -2,7 +2,9 @@
 import { TAU, rand } from '../core/math.js';
 import { area } from './soft.js';
 
-const AREA = { x: -700, y: -360, w: 2450, h: 1420 }, DETAIL = 1.4, HORIZON = -170;
+// What is painted, for a map of this size, with plenty around it
+const around = ({ width, height }) => ({ x: -700, y: -360, w: Math.max(2450, width + 1000), h: Math.max(1420, height + 470) }), TUFTS = 420 / (2450 * 1420);
+const DETAIL = 1.4, HORIZON = -170;
 export const SKY = '#8ccbc9', SOIL = '#dd9b20';
 
 // The ground they fight on: a clearing, with no hexes to be seen. It wears off at the edge, and has lighter and darker patches.
@@ -20,7 +22,7 @@ export function clearing(map, layout, rnd) {
 export const dice = (seed = 11) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // the same plains every time
 
 export function paintGround(map, layout) {
-  const c = document.createElement('canvas');
+  const c = document.createElement('canvas'), AREA = around(layout);
   c.width = AREA.w * DETAIL; c.height = AREA.h * DETAIL;
   const g = c.getContext('2d');
   g.scale(DETAIL, DETAIL); g.translate(-AREA.x, -AREA.y);
@@ -44,7 +46,7 @@ export function paintGround(map, layout) {
     for (const a of [-0.55, -0.15, 0.25, 0.6]) { g.beginPath(); g.moveTo(x + a * 6 * s, y); g.quadraticCurveTo(x + a * 9 * s, y - 9 * s, x + a * 19 * s, y - 15 * s); g.stroke(); }
   };
   const spots = [];
-  for (let i = 0; i < 420; i++) { const y = HORIZON + 16 + rnd() ** 1.3 * (AREA.y + AREA.h - HORIZON); spots.push([AREA.x + rnd() * AREA.w, y]); }
+  for (let i = 0; i < Math.round(TUFTS * AREA.w * AREA.h); i++) { const y = HORIZON + 16 + rnd() ** 1.3 * (AREA.y + AREA.h - HORIZON); spots.push([AREA.x + rnd() * AREA.w, y]); }
   for (const [x, y] of spots.sort((a, b) => a[1] - b[1])) {
     const inside = layout.hexAt(x, y) >= 0, near = (y - HORIZON) / 420;
     if (inside) { if (rnd() < 0.4) tuft(x, y, 0.55, '#dda02c'); } else tuft(x, y, 0.5 + Math.min(1, near) * 0.75, rnd() < 0.5 ? '#c98718' : '#b87612');

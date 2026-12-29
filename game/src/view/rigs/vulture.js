@@ -31,7 +31,8 @@ export const vulture = {
     ctx.fillStyle = k || look.beak;
     ctx.beginPath(); ctx.moveTo(9, -6); ctx.quadraticCurveTo(25, -7, 24, 7); ctx.quadraticCurveTo(18, 1, 9, 2); ctx.fill();
     if (p.jaw > 0.05) { ctx.beginPath(); ctx.moveTo(9, 2 + 2 * p.jaw); ctx.lineTo(19, 5 + 8 * p.jaw); ctx.lineTo(7, 7 + 3 * p.jaw); ctx.fill(); }
-    if (!k) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(5, -3, 3.3, 0, TAU); ctx.fill(); ctx.fillStyle = '#1a0c06'; ctx.beginPath(); ctx.arc(6, -3, 1.7, 0, TAU); ctx.fill(); }
+    if (!k && p.lid > 0.8) { ctx.strokeStyle = '#1a0c06'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(2, -3); ctx.lineTo(8, -2); ctx.stroke(); }
+    else if (!k) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(5, -3, 3.3, 0, TAU); ctx.fill(); ctx.fillStyle = '#1a0c06'; ctx.beginPath(); ctx.arc(6, -3, 1.7, 0, TAU); ctx.fill(); }
     ctx.restore();
     if (p.spread > 0.4) this.wing(ctx, 0, p.flap, p.spread, look.dark, k ? null : look.light, k || look.tips);
     else { ctx.fillStyle = k || look.light; ctx.beginPath(); ctx.moveTo(18, -9); ctx.quadraticCurveTo(-8, -22, -50, 4); ctx.quadraticCurveTo(-14, 16, 14, 7); ctx.fill(); if (!k && look.tips) { ctx.fillStyle = look.tips; ctx.beginPath(); ctx.moveTo(-19, -8); ctx.quadraticCurveTo(-34, -4, -54, 5); ctx.quadraticCurveTo(-34, 11, -20, 9); ctx.fill(); } }

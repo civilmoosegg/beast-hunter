@@ -30,6 +30,9 @@ export const vulture = {
   states: {
     dazed(p, t) { p.pitch = Math.sin(t * 5) * 0.1; p.head = 0.5; p.lid = 1; }, brace(p) { p.neck = -0.5; },
     graze(p, t, a) { if (a.air) return vulture.idle(p, t, a); p.pitch = 0.2; p.neck = 0.2 + Math.sin(t * 1.3) * 0.25; p.head = 0.45 + Math.sin(t * 6) * 0.06; },
+    calm(p, t, a) { if (a.air) return vulture.idle(p, t, a); p.neck = 0.1 + Math.sin(t * 0.8) * 0.35; p.head = Math.sin(t * 1.1) * 0.14; p.pitch = -0.08; },
+    // low, with its head sunk between its shoulders
+    asleep(p, t, a) { if (a.air) return vulture.idle(p, t, a); p.y = -15; p.legs = 0.4; p.neck = -1.5; p.head = 0.62; p.pitch = -0.05; p.lid = 1; p.sq = 1 + Math.sin(t * 1.6) * 0.025; },
     // taunted: neck out, wings half open, until it gets to answer
     provoked(p, t) { p.neck = -0.7; p.head = 0.3; p.pitch = 0.12; p.spread = 0.35 + Math.sin(t * 12) * 0.08; p.flap = 0.5; p.jaw = 0.5; },
   },

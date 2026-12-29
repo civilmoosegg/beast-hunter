@@ -52,7 +52,8 @@ test('every behavior has a card: a name in each language, and a picture made of 
     if (act.clip) assert.ok(shown.clips[act.clip], `a ${kind} has no movement ${act.clip}`); if (act.gait) assert.ok(shown.gaits[act.gait], `a ${kind} has no gait ${act.gait}`); if (act.state) assert.ok(shown.states[act.state], `a ${kind} has no state ${act.state}`);
   }
   for (const l in ALL) for (const kind in TRAITS) { const names = Object.keys(TRAITS[kind]).map(t => ALL[l].TRAIT[t]); assert.equal(new Set(names).size, names.length, `${l}: two cards of a ${kind} say the same`); }
-  for (const species in RIGS) assert.ok(kindsOf(species).every(k => bodyOf(k, true).shown.states.graze), `a ${species} that does nothing says what it is`);
+  // what the idle ones do is the same for every kind of a species, and with body language switched off
+  for (const species in RIGS) for (const s of ['graze', 'asleep', 'calm']) assert.equal(new Set(kindsOf(species).flatMap(k => [true, false].map(on => bodyOf(k, on).shown.states[s]))).size, 1, `a ${species} that does nothing says what it is`);
 });
 
 // A field with these species in it, watched for a while.
@@ -67,7 +68,7 @@ async function roaming(caught, seed, beats, body) {
     const events = field.step(watched); let began = 0;
     const took = await run(world, clock, roam.play(events, e => { began++; if (shows(herd.find(h => h.key === watched).kind, watched, e)) seen.add(e.type); }));
     assert.equal(began, events.length, 'something was never seen'); assert.ok(took < 12000, `a beat took ${took} ms`);
-    for (const h of field.here) { const a = world.get(h.key), to = world.spot(h.pos); assert.ok(Math.hypot(a.x - to.x, a.y - to.y) < 32, `the ${h.kind} isn't where the rules say`); assert.equal(a.air, field.air(h.key) || !!KINDS[h.kind].hovers, `the ${h.kind} is${a.air ? '' : ' not'} in the air`); }
+    for (const h of field.here) { const a = world.get(h.key), to = world.spot(h.pos); assert.ok(Math.hypot(a.x - to.x, a.y - to.y) < 32, `the ${h.kind} isn't where the rules say`); assert.equal(a.air, field.air(h.key), `the ${h.kind} is${a.air ? '' : ' not'} in the air`); assert.equal(a.sink > 0.1, field.under(h.key), `the ${h.kind} is${a.sink ? '' : ' not'} in a burrow`); }
   }
   // nothing on the stage may tell what they are, or who is with whom
   for (const a of world.actors.values()) assert.ok(a.look === a.rig.looks.wild && a.side === 1 && !a.sure && !a.name);

@@ -83,6 +83,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
       if (m.fx) {
         const f = a.foot(), o = { n: m.n, power: m.puff ?? m.power, dir: a.face }, h = a.mouth();
         if (m.fx === 'steam') fx.steam(h.x, h.y, { ...o, z: h.z });
+        else if (m.fx === 'doze') fx.doze(h.x, h.y, { dir: a.face, z: a.rig.tall * 0.62 });
         else if (m.fx === 'waves') fx.waves(h.x, h.y, { ...o, z: h.z });
         else if (m.fx === 'ring') fx.ring(f.x, f.y, { size: m.size });
         else fx[m.fx](f.x + (m.dx || 0) * a.face, f.y, o);

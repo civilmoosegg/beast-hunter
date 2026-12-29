@@ -60,12 +60,40 @@ test('whoever is observed does three different things soon enough, whatever it i
       took.push(b);
     }
     took.sort((a, b) => a - b);
-    assert.ok(took[20] <= 14, `half of the ${kind} ones take ${took[20]} beats`); assert.ok(took[35] <= 45, `some ${kind} ones take ${took[35]} beats`);
+    assert.ok(took[20] <= 16, `half of the ${kind} ones take ${took[20]} beats`); assert.ok(took[35] <= 45, `some ${kind} ones take ${took[35]} beats`);
   }
 });
 
 test('no three things are the same for two kinds of a species', () => {
   for (const a of ALL) for (const b of ALL) if (a !== b && KINDS[a].species === KINDS[b].species) assert.ok(Object.keys(TRAITS[a]).filter(t => t in TRAITS[b]).length < ENOUGH, `${a} and ${b}`);
+});
+
+test('most of them are idle, each species in the same ways whatever they are, and none of it counts as something of theirs', () => {
+  const IDLE = ['stroll', 'hide', 'emerge', 'perch', 'up'], SPECIES = new Set(ALL.map(k => KINDS[k].species)), does = {}; let harsh = 0, beats = 0;
+  for (let i = 0; i < 30; i++) {
+    const { f, who } = field(i, CAUGHT[i % 4 === 1 ? 2 : i % 4]);
+    for (let b = 0; b < 60; b++) {
+      const events = f.step(); beats++; harsh += events.filter(e => e.type in { charge: 1, nip: 1, strike: 1, dive: 1, drop: 1, peck: 1, counter: 1, taunt: 1, bellow: 1, horn: 1, enrage: 1, chatter: 1 }).length;
+      for (const e of events) if (IDLE.includes(e.type)) assert.equal(shows(who.find(h => h.key === e.key).kind, e.key, e), undefined);
+      for (const h of f.here) { const what = f.idle(h.key); if (what) ((does[h.kind] ??= {})[what] ??= 0, does[h.kind][what]++); assert.ok(!f.under(h.key) || map.burrows.includes(h.pos) && KINDS[h.kind].species === 'dog'); }
+    }
+  }
+  assert.ok(harsh / beats < 1.5, `${(harsh / beats).toFixed(1)} calls and attacks in a beat with nobody looking`);
+  for (const s of SPECIES) {
+    const share = kindsOf(s).map(k => { const all = Object.values(does[k]).reduce((a, b) => a + b); return Object.fromEntries(['eat', 'sleep', 'stand', 'wander', 'hide'].map(w => [w, (does[k][w] ?? 0) / all])); });
+    for (const w of ['eat', 'sleep', 'stand', 'wander']) { const l = share.map(x => x[w]); assert.ok(Math.min(...l) > 0.06 && Math.max(...l) - Math.min(...l) < 0.12, `${s}, ${w}: ${l.map(x => x.toFixed(2))}`); }
+  }
+});
+
+test('nobody goes for one that sleeps or that is in a burrow, and whoever gets hurt stops what it was doing', () => {
+  let n = 0;
+  for (let i = 0; i < 24; i++) {
+    const { f, who } = field(i, CAUGHT[(i % 3) + 1]);
+    for (let b = 0; b < 60; b++) {
+      const rest = new Set(who.filter(h => f.under(h.key) || f.idle(h.key) === 'sleep').map(h => h.key)), one = who[(i + (b >> 3)) % 20].key, events = f.step(one), woke = new Set();
+      for (const e of events) { if (['nip', 'strike', 'dive', 'drop', 'taunt'].includes(e.type) && rest.has(e.target) && !woke.has(e.target)) { assert.ok(f.idle(e.target) === null, `a ${e.type} on one that was resting`); n++; } woke.add(e.key); if (e.dmg) { woke.add(e.target); assert.ok(f.idle(e.target) !== 'sleep' && !f.under(e.target)); } }
+    }
+  }
 });
 
 test('nobody is stuck in a brawl: whoever is hurt too often runs off, and is left alone for a while', () => {

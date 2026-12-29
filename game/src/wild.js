@@ -56,7 +56,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     let before = null;
     while (mine === turn) {
       if (mode === 'judge') { await clock.wait(40); continue; }
-      const come = arrivals(), events = [...extra.splice(0), ...come, ...field.step(...[subject(), middle()].filter(Boolean))];
+      const come = arrivals(), events = [...extra.splice(0), ...come, ...field.step(...[subject()].filter(Boolean))];
       const now = roam.play(events, began);
       await Promise.all([before, clock.wait(BEAT), Promise.race([now, clock.wait(LONG)])]); before = now;
       for (const a of world.actors.values()) if (field.has(a.key) && roam.free(a.key)) { a.raging = field.raging(a.key); a.tazed = field.out(a.key); a.state = field.stance(a.key); }

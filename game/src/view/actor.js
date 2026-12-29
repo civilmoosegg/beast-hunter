@@ -6,6 +6,7 @@ import { LOADS } from './loads.js';
 import { bodyOf } from '../body/index.js';
 import { KINDS } from '../rules/index.js';
 
+const NAP = 1700;  // how often one that is asleep says so
 const FOOT = 16;   // beasts stand a little below the middle of their hex
 
 export class Actor {
@@ -21,6 +22,7 @@ export class Actor {
     this.t = rand(0, 20); this.phase = Math.random(); this.beat = 0;
     this.gait = null; this.clip = null; this.state = null;
     this.rest = rand(300, 1400);     // until the next fidget
+    this.doze = rand(0, NAP);        // until the next sign that it is asleep
     this.load = null;                // what it carries: a name from loads.js
     this.threat = null; this.missing = 0; this.tight = 0; this.worked = 0;
     this.raging = false;             // it is enraged, so it charges too
@@ -52,7 +54,7 @@ export class Actor {
     const p = { ...this.rig.rest };
     const moved = Math.hypot(this.x - this.px, (this.y - this.py) / SLANT);
     this.px = this.x; this.py = this.y;
-    let rate = 13;
+    let rate = this.state === 'asleep' ? 5 : 13;      // it lies down slowly
 
     if (this.gait) {
       const before = this.phase;
@@ -62,6 +64,7 @@ export class Actor {
       for (const b of this.gait.beats) if (Math.floor(this.phase - b) > Math.floor(before - b)) mark(this, { ...this.gait.step, ...(this.steps && { sound: this.steps.sound, power: this.steps.power }) });
     } else {
       (this.state && shown.states[this.state] || shown.idle)(p, this.t, this);
+      if (this.state === 'asleep' && (this.doze -= dt) < 0) { this.doze = NAP; mark(this, { fx: 'doze' }); }
       if (!this.clip && !this.state) this.fidget(dt, shown, voice, mark);
     }
     if (this.clip) {

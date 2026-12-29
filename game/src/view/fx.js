@@ -7,7 +7,7 @@ import { DEEP, GLOW } from './visitor.js';
 import { shade } from './soft.js';
 
 const DUST = ['#e9c477', '#d9a94f', '#f3d899'], DIRT = ['#8a5a26', '#6b431b', '#b07a37'], STONE = ['#a8968a', '#7d6a5c', '#5c4a3f'], LEAF = ['#7aa63d', '#4f7d2b', '#94bf52'];
-const DRIFTS = new Set(['puff', 'shard', 'leaf']);
+const DRIFTS = new Set(['puff', 'shard', 'leaf', 'doze']);
 const any = list => list[Math.floor(Math.random() * list.length)];
 
 export function createFx() {
@@ -26,6 +26,8 @@ export function createFx() {
     steam(x, y, { n = 3, dir = 1, z = 40, power = 0.5 } = {}) {
       for (let i = 0; i < n; i++) add('puff', { x, y, z: z + rand(-3, 3), vx: dir * rand(40, 110) * (0.5 + power), vz: rand(-22, 6), drag: 2.6, size: rand(4, 7), grow: 24, life: rand(420, 760), color: '#fff7e4', alpha: 0.75 });
     },
+    // one more breath of somebody asleep
+    doze(x, y, { dir = 1, z = 40 } = {}) { add('doze', { x, y, z, vx: dir * rand(5, 11), vz: rand(20, 26), size: 5, grow: 4.5, life: 2300, rot: dir * 0.2, sway: true }); },
     ring(x, y, { color = '#fff', size = 62, life = 420, width = 6 } = {}) { add('ring', { x, y, size, life, color, width, ground: true }); },
     // drawn sound: arcs leaving a mouth, so a call can be read with the volume off
     waves(x, y, { dir = 1, z = 60, n = 3, color = '#fff' } = {}) { for (let i = 0; i < n; i++) add('wave', { x, y, z, dir, color, t: -i * 170, life: 620, size: 78 }); },
@@ -77,6 +79,7 @@ export function createFx() {
         if (p.kind === 'puff') { ctx.globalAlpha = (1 - k) * (p.alpha ?? 0.85); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, y, p.size, 0, TAU); ctx.fill(); }
         else if (p.kind === 'shard') { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.translate(p.x, y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(-p.size, p.size * 0.6); ctx.lineTo(0, -p.size); ctx.lineTo(p.size, p.size * 0.4); ctx.fill(); }
         else if (p.kind === 'leaf') { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.translate(p.x, y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.45, 0, 0, TAU); ctx.fill(); }
+        else if (p.kind === 'doze') { ctx.globalAlpha = clamp((1 - k) * 2.4, 0, 0.95) * clamp(k * 8); ctx.translate(p.x, y); ctx.rotate(Math.sin(p.rot) * 0.2); ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-p.size, -p.size); ctx.lineTo(p.size, -p.size); ctx.lineTo(-p.size, p.size); ctx.lineTo(p.size, p.size); ctx.lineWidth = 7; ctx.strokeStyle = '#2a150b70'; ctx.stroke(); ctx.lineWidth = 3.6; ctx.strokeStyle = '#fff'; ctx.stroke(); }
         else if (p.kind === 'mote') { ctx.globalAlpha = Math.min(1, (1 - k) * 4); ctx.fillStyle = p.color; shade(ctx, { blur: 4, down: 2 }); ctx.beginPath(); ctx.arc(p.x, y, p.size + 1, 0, TAU); ctx.fill(); }
         else if (p.kind === 'load') { ctx.translate(p.x, y); ctx.rotate(p.rot); LOADS[p.what](ctx); }
         else if (p.kind === 'ring') { const r = p.size * (0.3 + 0.9 * ease.out(k)); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = p.width; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * SLANT * 0.8, 0, 0, TAU); ctx.stroke(); }
