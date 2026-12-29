@@ -1,13 +1,6 @@
-import { TUNE } from '../tuning.js';
-
-// Charges the nearest target in a clear line, or whoever it takes for one that braces, because a charge breaks that.
-// After a charge it must run before the next one.
+// Charges whenever it has a clear line, see rush() in round.js. After a charge it must run before the next one.
 export function restless(u, R) {
-  if (!u.turned) {
-    const l = R.foes(u).map(t => ({ ...R.clearLine(u, u.pos, t), t })).filter(x => x.path).sort((a, b) => R.braced(u, b.t) - R.braced(u, a.t) || a.path.length - b.path.length)[0];
-    if (l) return R.charge(u, l.d, TUNE.charge);
-  }
-  u.turned = false;
+  if (R.rush(u)) return;
   // the longest straight run, and better if it ends lined up with a target
   let best = null, bs = -1e9;
   for (let d = 0; d < 6; d++) {

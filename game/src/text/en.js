@@ -15,7 +15,7 @@ const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
   restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one.',
   wary: 'Never attacks. Bellows to heal you when you are low, and to strengthen every hit when you are not. Has a brace.',
-  dominant: 'Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on, which makes its next strike much harder. Worked up twice, it goes for the closest enemy. It stays away from one you call wary.',
+  dominant: 'Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on, which makes its next strike much harder. Worked up twice, it goes for the closest enemy. If a whole round goes by and it hurts nobody, it is enraged: the next time it plays, it also charges in a straight line. It stays away from one you call wary.',
   finisher: `Circles out of reach. From beat ${TUNE.hunt} on it dives as soon as that breaks the herd, for up to ${TUNE.dive}. If it never could, it dives on the last beat, for ${TUNE.graze}.`,
   scavenger: 'Never starts anything. Hovers low, within reach, and whenever something near it gets hurt it adds a hit. You win the bravery it takes.',
   thrower: 'Takes off beside a tree or the boulder, throws a beat later at whoever you call wary or else the closest, and lands beside one again. Placed beside one, it throws twice.',
@@ -27,7 +27,7 @@ export const ABOUT = {
 export const PLACE = {
   restless: 'Restless: charges in a line at the closest target inside the border.',
   wary: 'Wary: it bellows while a friend is inside the border. Otherwise it spends its first beats walking there.',
-  dominant: 'Dominant: best on a marked spot, beside a tree or the boulder, where it works itself up. It strikes inside the border.',
+  dominant: 'Dominant: best on a marked spot, beside a tree or the boulder, where it works itself up. It strikes inside the border, and charges along it when it is enraged.',
   finisher: 'Finisher: circles above the herd, and can dive on any of them. It has no best place.',
   scavenger: 'Scavenger: adds a hit whenever something is hurt inside the border.',
   nimble: 'Nimble: bites anyone inside the border right away. Farther than that, it runs closer first.',
@@ -36,6 +36,8 @@ export const PLACE = {
   thrower: 'Thrower: best on a marked spot, where it throws twice. It throws inside the border.',
 };
 export const NEXT = { territorial: n => `Next bite +${n}`, dominant: n => `Next strike +${n}` };
+// it ended its last round without hurting anybody
+export const RAGING = 'Enraged: it charges this round.';
 export const MIGHT = n => `Every hit +${n}`;
 // how many more rounds in a row a beast can play
 export const LEFT = n => (n === 0 ? 'Resting' : `${n} more ${n === 1 ? 'round' : 'rounds'}, then rests`);
@@ -102,10 +104,10 @@ export const RESULT = { won: 'Herd broken!', lost: 'You were broken', left: 'Out
 
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
-  charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', bellow: 'Bellow!', taunt: 'Taunt!',
+  charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', bellow: 'Bellow!', taunt: 'Taunt!', enrage: 'Enraged!',
   dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', braces: 'Brace!', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!',
 };
-export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', recover: 'Recover', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift' };
+export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', bellow: 'Bellow', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', recover: 'Recover', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift' };
 export const CAME = { right: 'Right', wrong: 'Wrong', dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
 
 const name = (key, first) => { const t = wild(key) ? `bison ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
@@ -134,6 +136,6 @@ export function sentence(e) {
   const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at' }[e.type];
   if (verb) return e.guard === 'held' ? `${who} ${verb}, but ${at} braces and stops it.` : `${who} ${verb} ${at}${hit}${e.type === 'peck' ? ` It keeps ${e.gain}.` : ''}${end}`;
   if (e.type === 'bellow') return e.heal === undefined ? `${who} bellows. Its side hits ${e.roar} harder.` : `${who} bellows and heals its side: +${e.heal}.`;
-  const does = { horn: `horns the ${e.on} and gets worked up`, chatter: 'calls out and gets worked up', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];
+  const does = { horn: `horns the ${e.on} and gets worked up`, chatter: 'calls out and gets worked up', enrage: e.side ? 'bellows at nobody and stamps the ground' : 'hurt nobody and is enraged. It will charge', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];
   return does ? `${who} ${does}.` : '';
 }

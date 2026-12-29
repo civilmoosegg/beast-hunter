@@ -1,7 +1,7 @@
 // Español. The same names as in en.js, and written as a person would say it, not word by word.
 // The player is "tú". The game's own words are always the same ones:
 //   beast bestia · herd manada · side bando · squad equipo · round ronda · beat tiempo · spot sitio · bravery valentía
-//   break doblegar · brace guardia · charge embestida · bellow bramido · burrow madriguera · boulder roca · worked up furia
+//   break doblegar · brace guardia · charge embestida · bellow bramido · burrow madriguera · boulder roca · worked up furia · enraged con rabia
 import { KINDS, kindOf, TUNE } from '../rules/index.js';
 import { letter, wild } from './letter.js';
 
@@ -16,7 +16,7 @@ const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
   restless: 'No para de correr. Embiste todo lo que tenga en línea recta, y luego necesita correr antes de la siguiente.',
   wary: 'Nunca ataca. Brama para curarte cuando te queda poca valentía, y para reforzar cada ataque cuando no. Sabe ponerse en guardia.',
-  dominant: 'Va por lo que tenga más cerca: un enemigo para golpearlo, o un árbol o la roca para enfurecerse, y así su próximo golpe es mucho más fuerte. Enfurecido dos veces, va por el enemigo más cercano. Evita al que tú llames cauteloso.',
+  dominant: 'Va por lo que tenga más cerca: un enemigo para golpearlo, o un árbol o la roca para enfurecerse, y así su próximo golpe es mucho más fuerte. Enfurecido dos veces, va por el enemigo más cercano. Si pasa una ronda entera sin herir a nadie, se llena de rabia: la próxima vez que juegue, también embiste en línea recta. Evita al que tú llames cauteloso.',
   finisher: `Vuela en círculos, fuera de alcance. Desde el tiempo ${TUNE.hunt} se lanza en picada en cuanto eso doblegue a la manada, y quita hasta ${TUNE.dive}. Si nunca pudo, se lanza en el último tiempo, y quita ${TUNE.graze}.`,
   scavenger: 'Nunca empieza nada. Vuela bajo, al alcance, y cada vez que algo cerca sale herido le da un picotazo. Tú ganas la valentía que quita.',
   thrower: 'Despega junto a un árbol o a la roca, un tiempo después le lanza algo al que tú llames cauteloso o, si no, al más cercano, y vuelve a posarse junto a uno de ellos. Si empieza junto a uno, lanza dos veces.',
@@ -27,7 +27,7 @@ export const ABOUT = {
 export const PLACE = {
   restless: 'Inquieto: embiste en línea recta al más cercano dentro del borde.',
   wary: 'Cauteloso: brama mientras haya un compañero dentro del borde. Si no, pasará los primeros tiempos caminando hacia él.',
-  dominant: 'Dominante: mejor en un sitio marcado, junto a un árbol o a la roca, donde se enfurece. Golpea dentro del borde.',
+  dominant: 'Dominante: mejor en un sitio marcado, junto a un árbol o a la roca, donde se enfurece. Golpea dentro del borde, y con rabia también embiste a lo largo de él.',
   finisher: 'Rematador: vuela en círculos sobre la manada, y puede lanzarse sobre cualquiera. No tiene un lugar mejor que otro.',
   scavenger: 'Carroñero: da un picotazo cada vez que algo sale herido dentro del borde.',
   nimble: 'Ágil: muerde enseguida a cualquiera dentro del borde. Si está más lejos, primero se acerca corriendo.',
@@ -36,6 +36,7 @@ export const PLACE = {
   thrower: 'Lanzador: mejor en un sitio marcado, donde lanza dos veces. Lanza dentro del borde.',
 };
 export const NEXT = { territorial: n => `Próxima mordida +${n}`, dominant: n => `Próximo golpe +${n}` };
+export const RAGING = 'Con rabia: esta ronda embiste.';
 export const MIGHT = n => `Cada ataque +${n}`;
 export const LEFT = n => (n === 0 ? 'Descansa' : `${n} ${n === 1 ? 'ronda' : 'rondas'} más, y descansa`);
 
@@ -96,10 +97,10 @@ export const RESULT = { won: '¡Manada doblegada!', lost: 'Te doblegaron', left:
 
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
-  charge: '¡Embestida!', dive: '¡Picada!', drop: '¡Tiro!', strike: '¡Golpe!', peck: '¡Picotazo!', bellow: '¡Bramido!', taunt: '¡Burla!',
+  charge: '¡Embestida!', dive: '¡Picada!', drop: '¡Tiro!', strike: '¡Golpe!', peck: '¡Picotazo!', bellow: '¡Bramido!', taunt: '¡Burla!', enrage: '¡Rabia!',
   dodged: 'Esquivó', blocked: '¡Bloqueado!', open: 'Sin guardia', braces: '¡En guardia!', provoked: 'Provocado', dazed: 'Aturdido', clash: '¡A los suyos!',
 };
-export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', bellow: 'Bramido', horn: 'Furia', chatter: 'Furia', recover: 'Respiro', scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar' };
+export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', bellow: 'Bramido', horn: 'Furia', chatter: 'Furia', enrage: 'Rabia', recover: 'Respiro', scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar' };
 export const CAME = { right: 'Acierto', wrong: 'Error', dodged: 'Esquivado', blocked: 'Bloqueado', crash: 'Choque', clash: 'A los suyos' };
 
 const name = key => (wild(key) ? `el bisonte ${letter(key)}` : `tu ${NAMES[kindOf(key)].toLowerCase()}`);
@@ -131,6 +132,6 @@ export function sentence(e) {
   const verb = { strike: 'golpea', nip: e.out === undefined ? 'muerde' : 'sale de una madriguera y muerde', peck: 'le da un picotazo' }[e.type];
   if (verb) return e.guard === 'held' ? `${first(at)} se pone en guardia y frena ${to(e.key)}.` : `${who} ${verb} ${whom}${hit}${e.type === 'peck' ? ` Se queda con ${e.gain}.` : ''}${end}`;
   if (e.type === 'bellow') return e.heal === undefined ? `${who} brama. Los ataques de su bando quitan ${e.roar} más.` : `${who} brama y cura a su bando: +${e.heal}.`;
-  const does = { horn: `cornea ${ON[e.on]} y se enfurece`, chatter: 'chilla y se enfurece', dazed: 'queda aturdido', grounded: 'está en el suelo, al alcance' }[e.type];
+  const does = { horn: `cornea ${ON[e.on]} y se enfurece`, chatter: 'chilla y se enfurece', enrage: e.side ? 'brama sin mirar a nadie y patea el suelo' : 'no hirió a nadie y se llena de rabia. Va a embestir', dazed: 'queda aturdido', grounded: 'está en el suelo, al alcance' }[e.type];
   return does ? `${who} ${does}.` : '';
 }

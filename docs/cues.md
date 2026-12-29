@@ -30,6 +30,7 @@ If layer 1 is already enough, the others are there for feel and don't need to ca
 | **Moving** | Fast gallop, dust all along the line | Short quick steps, stops to look back. Once its brace breaks it bolts, low and with its tail tucked | Slow walk, never hurries |
 | **Before acting** | Barely any warning, one hoof scrape | Lifts its head before each bellow | Works itself up for a whole beat, horns against a tree or the boulder. Then rears up |
 | **When its attack or defense fails** | Turns at once and runs again | A startled jump, then curled up: head hidden, eyes shut, trembling, with a quick look now and then | Reels from a brace |
+| **After a round without hurting anybody** | | | Enraged: roars at nobody with its head up, stamps twice, and until its next round is over it trembles, glares and paws |
 | **Sound: idle** | Constant hooves | Short alert huffs | Low, slow breathing |
 | **Sound: signature** | Galloping that gets louder | A long, rising bellow | Horn grinding on stone, then a deep grunt |
 | **Rhythm** | Fast and even | Silence broken by bursts | Slow and heavy |
@@ -103,6 +104,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 | `watch`, `bellow` | Wary | `heal`, or `roar`: how much stronger its side hits now |
 | `horn` | Dominant working itself up | `worked`: how many times it has. `boost()` says how much harder it hits. `into`: where the tree or the boulder is, and `on`: which of the two. A `charge` that crashes has `on` too |
 | `strike`, `nip` | Attacks in place: dominant, prairie dogs | `target`, `dmg`, `gain`. A bite from another burrow adds `from` and `out`, and a dash before it adds `from` and `path`. `worked: 0` when it spends what was built up |
+| `enrage` | A dominant one that landed no attack in the whole round, at the end of it, before `recover` | None. Over a wild one that isn't certain, the word is "Bellow!" |
 | `peck` | Scavenger's snatch, always right after the hit that caused it | `target`, `dmg`, `gain` |
 | `chatter` | Territorial prairie dog working itself up | `worked` |
 | `taunt` | Cheeky prairie dog, after walking there in the same beat | `from`, `path`, `target` |

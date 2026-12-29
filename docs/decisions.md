@@ -30,7 +30,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 |---|---|
 | [Restless bison](beasts/bison.md) | Runs and charges constantly |
 | Wary bison | Pure support: bellows to heal or strengthen its side, and braces |
-| Dominant bison | Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on |
+| Dominant bison | Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on. After a round without landing an attack, it is enraged and charges too |
 | [Finisher vulture](beasts/vulture.md) | Dives when that breaks the other side, and softly on the last beat if it never did |
 | Scavenger vulture | Hovers low and adds a hit whenever something near it is hurt |
 | Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later at one you call wary, or else the closest |
@@ -58,10 +58,12 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **The map shows only what is certain about your own beasts:** the places that suit them, how far they reach and the lines they can charge along. Never a prediction. An arrow for the first move was tried, and it distracted more than it helped because the herd could change it.
 - **The map shows where a wild beast can charge only once you are certain of what it is.** Arrows around all of them said to be careful everywhere, and gave finding out nothing to offer. Now that is what you win.
 - **On the map, beasts are told apart by a symbol, not by a name.** It says what the beast does, and it is the same on the map, on its card, where you choose the squad and where you bet. The whole name is there where you choose the squad and on the cards, and on the map for the one you point at or tap.
+- **A dominant bison that hurts nobody in a whole round charges in its next one.** Leaving it alone, blocking it or dodging it has a price, so it is worth a taze or a taunt. And a wild bison that charges is no longer sure to be the restless one.
+- **What a wild beast shouts never says more than what anybody can see.** An enraged one you aren't certain of only "bellows", like a wary one. Its stamping, its trembling and the moment it does it are what tells them apart.
 - **A coat of its own is what being certain looks like.** Wild beasts of a species look alike until you investigate one, or it teaches you by breaking you. A name you only guessed never changes the color.
 - **A charge is drawn as a wide ">" on each place of its path,** solid where it can hit and faint where it can't. Thick bars with an arrow inside covered too much of the map, and looked just as dangerous where nothing can happen.
 - **Marks have a soft shadow, half see-through, and never a dark border.** On the map and in the cards alike. Black outlines on everything were tiring to look at. (`shade` in `game/src/view/soft.js`, and `--drop` in the styles)
-- **What lasts into the next round is shown:** bellows by each side's bar, and working up on your own beasts. A wild beast shows it only with its body, because a mark would name the dominant one.
+- **What lasts into the next round is shown:** bellows by each side's bar, and on your own beasts, working up and being enraged. A wild beast shows it only with its body, because a mark would name the dominant one.
 - **A beast that stands out is balanced before the round it is in.** A round that makes up for one beast is wrong for all the others. Finer balance between beasts waits until there are more behaviors and actions.
 - **A beast is balanced when it reaches the target on average.** It can be a bad pick against one herd and a great one against another, from 20% to 80% of fights won, and never beyond that. No beast solves every problem, and none is useless.
 - **A herd that is too easy, too hard or too slow never comes up at random.** Below 40% or above 85% of fights won, or out of rounds in more than one in four, it is left out until something changes. It can still be chosen on purpose, for a harder round for example.

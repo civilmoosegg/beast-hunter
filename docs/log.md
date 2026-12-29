@@ -259,3 +259,10 @@ Newest at the bottom.
 **54. Two seconds to wind down.** Stopping took under half a second, and the violet came even faster, so it felt like a cut.
 - Slowing down and turning violet are one movement now, two seconds long, and its sound glides down for as long.
 - Nothing waits for it: a tool can be chosen from the first moment. When the ship leaves, everything still wakes up at once.
+
+**55. The dominant bison gets enraged.** It was the weakest beast to bring, at 52%, and being ignored or blocked cost it a whole round. The designer's idea: if it doesn't land an attack in the entire round, it bellows at itself and charges in the next one.
+- **For both sides.** Yours went from 52% to 61%. A wild one that ends a round enraged takes about twice as much in the next.
+- **On its own it took regular fights from 62% to 52%,** because wild ones get enraged in almost half of their quiet rounds and yours in a fifth. The herd now hits for 1 more instead of 2, and goes back to 23 bravery instead of 21. Regular fights are at 65%.
+- **Two dominant with a restless one** can't be made fair without making the rest too easy, so that herd no longer comes up at random.
+- An enraged one charges like the restless one: never twice in a row. Softer charges were tried, and they didn't help.
+- Over a wild one that isn't certain, the word is "Bellow!" and not "Enraged!", because only one of them gets enraged and the word would name it.

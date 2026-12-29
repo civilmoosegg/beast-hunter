@@ -43,6 +43,12 @@ export const SOUNDS = {
     for (const [k, gain] of [[1, 0.3], [1.006, 0.24], [2.01, 0.09]]) tone({ dur: 1.35, attack: 0.16, hold: 0.7, wave: 'sawtooth', hz: [98 * k, 128 * k, 196 * k, 214 * k, 158 * k], gain: gain * v, vibrato: { rate: 6.2, depth: 5 }, filter: [{ type: 'lowpass', hz: [420, 900, 1500, 700], q: 1.5 }] });
     noise({ dur: 1.1, attack: 0.3, gain: 0.07 * v, filter: { type: 'bandpass', hz: [500, 1300], q: 0.8 } });
   } },
+  // the same call from deeper down, torn, and it breaks off instead of hanging there
+  rage: { gap: 400, play({ tone, noise }, v) {
+    for (const [k, gain] of [[1, 0.36], [1.5, 0.12], [1.012, 0.26]]) tone({ dur: 1.0, attack: 0.05, hold: 0.55, wave: 'sawtooth', hz: [70 * k, 118 * k, 132 * k, 58 * k], gain: gain * v, vibrato: { rate: 17, depth: 9 }, am: { rate: 31, depth: 0.55 }, filter: [{ type: 'lowpass', hz: [380, 1250, 900, 260], q: 2.2 }] });
+    tone({ dur: 0.9, attack: 0.04, hz: [66, 44], gain: 0.4 * v });
+    noise({ dur: 0.85, attack: 0.08, hold: 0.4, gain: 0.2 * v, filter: { type: 'bandpass', hz: [420, 1100, 380], q: 0.9 }, am: { rate: 31, depth: 0.5 } });
+  } },
   // horn on stone
   grind: { gap: 80, play({ noise, tone }, v) {
     noise({ dur: 0.44, attack: 0.05, hold: 0.55, gain: 1.7 * v, filter: { type: 'bandpass', hz: [1700, 2900, 1500], q: 3.2 }, am: { rate: 27, depth: 0.85, wave: 'square' } });

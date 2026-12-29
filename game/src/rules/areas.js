@@ -26,6 +26,6 @@ export const AREAS = {
     wildStart: [[9, 2], [9, 6], [10, 4]],
     wild: ['restless', 'wary', 'dominant'],
     // Too hard, too easy or too slow to come up at random. game/tools/balance.js measures them too, and says when one could come back.
-    unfair: [['restless', 'restless', 'dominant'], ['wary', 'wary', 'dominant'], ['restless', 'wary', 'wary']],
+    unfair: [['restless', 'restless', 'dominant'], ['wary', 'wary', 'dominant'], ['restless', 'wary', 'wary'], ['restless', 'dominant', 'dominant']],
   },
 };

@@ -44,6 +44,7 @@ export const bison = {
     provoked: { ms: 460, rate: 34, pose: (p, k) => { const up = hump(span(k, 0, 0.55)), v = span(k, 0.45, 0.7); p.head = -0.4 * up + 0.5 * v; p.pitch = -0.07 * up; p.l0 = 14 * up; p.ear = -0.6; p.tail = 0.8; }, marks: [{ at: 0.05, sound: 'snort', power: 0.8, fx: 'steam', n: 5 }, { at: 0.5, sound: 'stomp', power: 0.6, fx: 'dust', n: 4 }] },
     horn: { ms: 480, pose: (p, k) => { p.x = Math.sin(k * 30) * 5 * (1 - k); }, marks: [{ at: 0.3, sound: 'grind', power: 0.5 }] },
     bellow: { ms: 520, pose: (p, k) => { p.head = -0.2 * hump(k); }, marks: [{ at: 0.1, sound: 'bellow', power: 0.6 }, { at: 0.1, fx: 'ring' }] },
+    enrage: { ms: 700, pose: (p, k) => { p.head = -0.2 * hump(k); p.x = Math.sin(k * 30) * 3 * (1 - k); }, marks: [{ at: 0.1, sound: 'rage', power: 0.6 }, { at: 0.1, fx: 'ring' }] },
     recover: { ms: 420, pose: (p, k) => { p.sq = 1 + 0.05 * hump(k); p.head = -0.18 * hump(k); } },
     arrive: { ms: 260, rate: 40, pose: (p, k) => { p.sq = 1 - 0.14 * hump(k); }, marks: [{ at: 0, sound: 'place', fx: 'dust', n: 6, power: 0.4 }] },
   },

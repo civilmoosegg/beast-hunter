@@ -16,10 +16,10 @@ import { TUNE } from './tuning.js';
 // flies: starts the round out of reach                       burrows: escapes through burrows
 // hovers: moves over everything, but within reach            snatches: adds a hit whenever something near it is hurt
 // frail: takes more damage                                   supports: never attacks first, so nothing provokes it
-// heavy: gains more each time it works itself up
+// heavy: gains more each time it works itself up             rages: after a round without landing an attack it charges in its next one
 export const KINDS = {
   restless: { species: 'bison', order: 0, charges: true, habit: restless },
-  dominant: { species: 'bison', order: 1, heavy: true, habit: dominant },
+  dominant: { species: 'bison', order: 1, heavy: true, rages: true, habit: dominant },
   wary: { species: 'bison', order: 2, braces: true, supports: true, habit: wary },
   nimble: { species: 'dog', order: 3, evades: true, burrows: true, frail: true, habit: nimble },
   territorial: { species: 'dog', order: 4, frail: true, habit: territorial },
@@ -36,5 +36,7 @@ export const ROSTER = [
   { id: 'p1', kind: 'nimble' }, { id: 'p2', kind: 'territorial' }, { id: 'p3', kind: 'cheeky' },
 ];
 export const kindOf = id => ROSTER.find(b => b.id === id).kind;
+// Whether it goes for others in a line right now: some always do, and some only while they are enraged.
+export const charges = (s, key, kind) => !!(KINDS[kind].charges || s.raging[key]);
 // How much harder a beast hits after working itself up `times` times.
 export const boost = (kind, times) => times * (KINDS[kind].heavy ? TUNE.fury : 1);

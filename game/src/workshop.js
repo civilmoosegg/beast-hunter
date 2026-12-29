@@ -38,6 +38,7 @@ const MOMENTS = {
   'Work up on a tree': { me: at(5, 1), foe: at(3, 4), e: { type: 'horn', into: at(6, 1), worked: 2 }, only: ['dominant'] },
   'Strike': { me: at(3, 1), e: { type: 'strike', target: 'foe', dmg: 8, gain: 1 }, at: 'restless', only: ['dominant'] },
   'Strike, blocked': { me: at(3, 1), e: { type: 'strike', target: 'foe', dmg: 0, guard: 'held' }, at: 'wary', only: ['dominant'] },
+  'Enraged': { e: { type: 'enrage' }, only: ['dominant'] },
   'Bellow, stronger hits': { e: { type: 'bellow', roar: 2 }, only: ['wary'] },
   'Bellow, healing': { e: { type: 'bellow', heal: 2, pool: [9, 9] }, only: ['wary'] },
   'Run back to its partner': { state: 'shaken', me: at(4, 1), foe: at(7, 1), e: { type: 'back', path: row(3, 2) }, only: ['wary'] },

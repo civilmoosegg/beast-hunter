@@ -80,7 +80,9 @@ export function createStage(canvas, world, { ground = true } = {}) {
     const half = big / 2 * emblem(ctx, k > 0.02 ? { ...sign, text: a.name, open: k } : { ...sign, text: a.guess ? '?' : '' }); ctx.restore();
     if (a.span) { const s = 0.62 * big; ctx.save(); ctx.translate(x - half - 31 * s - 5, y); ctx.scale(s, s); stride(ctx, a.span); ctx.restore(); }
     // how much harder it hits next. Only yours: on a wild one it would say who it is
-    if (a.side === 0 && a.worked) { const s = 0.6 * big * (a.spends ? 1.5 : 1); ctx.save(); ctx.translate(x + half + 30 * s + 8, y); ctx.scale(s, s); plate(ctx, '+' + boost(a.kind, a.worked)); ctx.restore(); }
+    let right = x + half + 8;
+    if (a.side === 0 && a.worked) { const s = 0.6 * big * (a.spends ? 1.5 : 1); ctx.save(); ctx.translate(right + 30 * s, y); ctx.scale(s, s); right += (plate(ctx, '+' + boost(a.kind, a.worked)) + 6) * s; ctx.restore(); }
+    if (a.side === 0 && a.raging) { const s = 0.6 * big; ctx.save(); ctx.translate(right + 21 * s, y); ctx.scale(s, s); plate(ctx, '', true); ctx.restore(); }
   }
   // the order they act in, on the first beat and when the round stops
   function number(a) {

@@ -5,7 +5,7 @@ export const TUNE = {
   stay: 2,                        // rounds in a row before a beast must rest for one
 
   // bravery: your side, the herd
-  max: [25, 35], start: [20, 28], reset: [15, 21], breaks: [3, 4],
+  max: [25, 35], start: [20, 28], reset: [15, 23], breaks: [3, 4],
   breath: [1, 3],   // recovered at the end of a round: your side, the herd
   frail: 2,         // extra damage to frail beasts
 

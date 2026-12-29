@@ -6,18 +6,21 @@ import { DEEP, GLOW, VIOLET } from './visitor.js';
 import { shade, bare, NIGHT } from './soft.js';
 
 const INK = '#2a150b', PAPER = '#fffaf0', FURY = '#c81f12', WILD = '#a31f08';
-let claws; const drawn = new Map();
+let claws, arrows; const drawn = new Map();
 
 // It hits harder. text: how much, or nothing if the player may not know. It is drawn around 0, 0, and returns how wide it is.
-export function plate(ctx, text = '') {
-  claws ??= new Path2D(CLAWS);
+// charges: arrows instead of claws, because it is enraged and will charge
+export function plate(ctx, text = '', charges = false) {
+  claws ??= new Path2D(CLAWS); arrows ??= new Path2D(SIGNS.restless.line);
   ctx.font = '400 26px "Alfa Slab One", Rockwell, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   const w = 42 + (text ? ctx.measureText(text).width + 8 : 0), h = 38, cut = 9;
   ctx.beginPath();
   ctx.moveTo(-w / 2 + cut, -h / 2); ctx.lineTo(w / 2, -h / 2); ctx.lineTo(w / 2 - cut, h / 2); ctx.lineTo(-w / 2, h / 2); ctx.closePath();     // it leans forward
   shade(ctx); ctx.fillStyle = FURY; ctx.fill(); bare(ctx);
   ctx.fillStyle = '#fff';
-  ctx.save(); ctx.translate(-w / 2 + 8, -14); ctx.scale(1.16, 1.16); ctx.fill(claws); ctx.restore();
+  ctx.save(); ctx.translate(-w / 2 + 8, -14); ctx.scale(1.16, 1.16);
+  if (charges) { ctx.lineWidth = 3; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.stroke(arrows); } else ctx.fill(claws);
+  ctx.restore();
   if (text) ctx.fillText(text, -w / 2 + 38, 1.5);
   return w;
 }

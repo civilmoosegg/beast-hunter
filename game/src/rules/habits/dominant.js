@@ -2,8 +2,10 @@ import { TUNE } from '../tuning.js';
 
 // Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on. On a tie, the enemy.
 // It can only work itself up beside something solid. Worked up enough, it goes for the closest enemy, wherever they are.
+// Enraged, it also charges like a restless one, for that round.
 // A strike spends what it had built up. It stays away from whoever it takes for one that braces, unless there is nobody else.
 export function dominant(u, R) {
+  if (u.raging && R.rush(u)) return;
   const { s, map } = R, worked = s.worked[u.key] || 0, foes = R.softer(u, R.foes(u)), near = f => map.dist(u.pos, f.pos);
   const closest = R.nearest(u, foes), roused = worked >= TUNE.rouse, post = R.cover(u.pos) + 1;      // how far the nearest solid thing with room beside it is
 

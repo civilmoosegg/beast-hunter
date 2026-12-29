@@ -23,6 +23,7 @@ export class Actor {
     this.rest = rand(300, 1400);     // until the next fidget
     this.load = null;                // what it carries: a name from loads.js
     this.threat = null; this.missing = 0; this.tight = 0; this.worked = 0;
+    this.raging = false;             // it is enraged, so it charges too
     this.spends = false;             // it is using up what it had built up
     this.turn = 0;                   // its place in the order, worn as a number until it acts. A wild one only has it once it has a name
     this.as = null;                  // the kind that place comes from: what the player takes it for
@@ -83,7 +84,7 @@ export class Actor {
   fidget(dt, shown, voice, mark) {
     const v = voice.pulse;
     if (v) {
-      this.beat += dt * (1 + this.worked / 2);      // the more worked up, the harder it breathes
+      this.beat += dt * (1 + this.worked / 2 + (this.raging ? 1.6 : 0));      // the more worked up or enraged, the harder it breathes
       if (this.beat >= v.ms) { this.beat = 0; v.marks.forEach(m => mark(this, shown === voice ? { ...m, n: m.fx && m.n + this.worked * 2 } : { sound: m.sound, power: m.power })); }
     }
     this.rest -= dt;

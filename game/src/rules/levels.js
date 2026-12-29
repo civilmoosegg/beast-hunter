@@ -6,9 +6,9 @@
 import { TUNE } from './tuning.js';
 
 export const LEVELS = {
-  regular: { wild: 2, rage: 1 },
-  medium: { wild: 2, rage: 1, joins: 2 },
-  boss: { wild: 2, rage: 1, learns: ['stampede', 'brace'] },
+  regular: { wild: 1, rage: 1 },
+  medium: { wild: 1, rage: 1, joins: 2 },
+  boss: { wild: 1, rage: 1, learns: ['stampede', 'brace'] },
 };
 // The ones the start screen offers. The harder ones wait until a regular fight is right, because they are made from it.
 export const OFFERED = ['regular'];

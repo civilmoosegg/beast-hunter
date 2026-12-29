@@ -1,7 +1,7 @@
 // The state of a fight, and the questions the player's side can ask before a round.
 import { TUNE } from './tuning.js';
 import { mapOf, groundOf } from './map.js';
-import { KINDS } from './kinds.js';
+import { KINDS, charges } from './kinds.js';
 import { learned } from './levels.js';
 
 // The state is plain data, so it can be copied, saved and simulated.
@@ -14,6 +14,7 @@ export function newFight(wild, squad, { area = 'plains', goal = 'break', level =
     breaks: [0, 0],
     roar: [0, 0],                     // what bellows have added to every hit
     worked: {},                       // what the boulder has added, per beast
+    raging: {},                       // who ended its last round without landing an attack, and will charge in its next one: { e0: true }
     names: {},                        // what the player takes each wild beast for, right or wrong: { e0: 'wary' }
     known: {},                        // the ones that have been investigated, so their name is certain
     used: {},                         // the tools that only work once a fight, once they have
@@ -45,7 +46,7 @@ export function strolls(s, mine, home) {
 export function lanes(s) {
   const map = groundOf(s), out = [];
   const all = learned(s).includes('stampede');
-  for (const w of s.wild) if (s.known[w.key] && (all || KINDS[w.kind].charges)) for (let d = 0; d < 6; d++) {
+  for (const w of s.wild) if (s.known[w.key] && (all || charges(s, w.key, w.kind))) for (let d = 0; d < 6; d++) {
     const path = [], far = TUNE.reach + (s.span[w.key] || 0);
     for (let p = map.next[w.pos][d]; p >= 0 && path.length < far && !map.solid(p) && !s.wild.some(x => x.pos === p); p = map.next[p][d]) path.push(p);
     if (path.length >= TUNE.runup) out.push({ from: w.pos, path });

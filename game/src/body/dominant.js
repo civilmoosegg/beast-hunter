@@ -5,10 +5,13 @@ import { walk, gallop } from './gaits.js';
 
 const low = p => { p.head = 0.4; p.hy = 7; p.hx = 3; p.y = -4; p.f0 = -5; p.f1 = 7; p.f2 = -3; p.f3 = 5; };
 
+// enraged: it can't stand still any more. It shivers, glares and paws, until it gets to play again
+const seethe = (p, t) => { const paw = Math.max(0, Math.sin(t * 7)) * (t % 3.2 < 1.8 ? 1 : 0); p.x += Math.sin(t * 43) * 1.3; p.y += 3; p.head = 0.24 + Math.sin(t * 3.1) * 0.07; p.hx = 6; p.lid = 0; p.eye = 1; p.ear = -0.8; p.tail = 0.85 + Math.sin(t * 6) * 0.15; p.f1 = 9 - 21 * paw; p.l1 = 9 * paw; };
+
 export const dominant = {
   ...bison,
   turn: 6,
-  idle(p, t, a) { low(p); const b = Math.sin(t * (1.55 + a.worked)); p.br = b * (0.032 + a.worked * 0.014); p.head += b * 0.05 + a.worked * 0.05; p.tail = Math.sin(t * 0.9) * 0.18; p.lid = 0.28; p.eye = 0.6; p.y += b * 1.2; },
+  idle(p, t, a) { low(p); const b = Math.sin(t * (1.55 + a.worked)); p.br = b * (0.032 + a.worked * 0.014); p.head += b * 0.05 + a.worked * 0.05; p.tail = Math.sin(t * 0.9) * 0.18; p.lid = 0.28; p.eye = 0.6; p.y += b * 1.2; if (a.raging) seethe(p, t); },
   pulse: { ms: 4050, marks: [{ sound: 'breath', power: 0.5, fx: 'steam', n: 2, puff: 0.2 }] },
   every: [3400, 6200],
   fidgets: [
@@ -39,6 +42,12 @@ export const dominant = {
       ms: 1150, rate: 24,
       pose: (p, k) => { low(p); const a = hump(k / 0.36), b = hump((k - 0.36) / 0.34), c = span(k, 0.74, 0.88); p.x = 13 * (a + b); p.head = 0.85 * (a + b) - 0.25 * c; p.pitch = 0.05 * (a + b); p.f0 -= 5 * (a + b); p.jaw = 0.5 * c * (1 - span(k, 0.92, 1)); },
       marks: [{ at: 0.1, sound: 'grind', power: 0.9, touch: true }, { at: 0.44, sound: 'grind', power: 1, touch: true }, { at: 0.76, sound: 'grunt', power: 0.9, fx: 'steam', n: 6, shake: 0.18 }],
+    },
+    // bellows at nobody but itself: head up and torn open, and it comes down stamping, twice
+    enrage: {
+      ms: 1300, rate: 28,
+      pose: (p, k) => { low(p); const up = span(k, 0.04, 0.2) * (1 - span(k, 0.5, 0.6)), a = hump((k - 0.5) / 0.22), b = hump((k - 0.72) / 0.22); p.head = 0.4 - 1.25 * up; p.hy = 7 - 14 * up; p.jaw = up; p.lid = 0; p.eye = 1; p.ear = -0.8; p.x = 3 + Math.sin(k * 90) * 2.2 * (1 - span(k, 0.85, 1)); p.y = -4 + 5 * up; p.br = 0.06 * up; p.l1 = 26 * a; p.l0 = 26 * b; p.pitch = -0.09 * (a + b); p.tail = 0.9; },
+      marks: [{ at: 0.08, sound: 'rage', power: 1 }, { at: 0.14, fx: 'waves', n: 3 }, { at: 0.24, shake: 0.18 }, { at: 0.68, sound: 'stomp', power: 0.8, fx: 'dust', n: 6, dx: 24, shake: 0.2 }, { at: 0.9, sound: 'stomp', power: 0.9, fx: 'dust', n: 7, dx: 24, shake: 0.24 }, { at: 0.94, fx: 'steam', n: 7 }],
     },
     recover: { ms: 520, rate: 10, pose: (p, k) => { low(p); p.br = 0.06 * hump(k); }, marks: [{ at: 0.3, sound: 'snort', power: 0.35, fx: 'steam', n: 3 }] },
   },

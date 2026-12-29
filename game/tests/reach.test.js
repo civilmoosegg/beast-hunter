@@ -1,7 +1,7 @@
 // What the map shows while placing: it has to be true, and it may not say anything about the herd.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AREAS, KINDS, TUNE, ROSTER, canPlace, kindOf, mapOf, lanes, newFight, playRound, reach, threatened } from '../src/rules/index.js';
+import { AREAS, KINDS, charges, TUNE, ROSTER, canPlace, kindOf, mapOf, lanes, newFight, playRound, reach, threatened } from '../src/rules/index.js';
 import { REACH } from '../src/rules/reach.js';
 import { rng, randomChoice, HERDS, SQUADS } from './helpers.js';
 
@@ -26,21 +26,21 @@ test('what the map shows is the same whatever the wild beasts are', () => {
     const shown = all(before, mine), s = structuredClone(before), orange = threatened(before);
     for (const h of herds) { s.wild.forEach((w, i) => { if (!s.known[w.key]) w.kind = h[i]; }); assert.deepEqual(all(s, mine), shown); assert.deepEqual(threatened(s), orange); }
     // what a wild beast has been through doesn't show either
-    s.wild.forEach(w => { s.worked[w.key] = 3; });
-    assert.deepEqual(all(s, mine), shown);
+    s.wild.forEach(w => { s.worked[w.key] = 3; if (!s.known[w.key]) s.raging[w.key] = true; });
+    assert.deepEqual(all(s, mine), shown); assert.deepEqual(threatened(s), orange);
   }
 });
 
 test('a wild one shows where it can charge once it is certain that it does, and a name says nothing', () => {
-  let seen = 0;
+  let seen = 0, angry = 0;
   for (const { before } of BOARDS.slice(0, 200)) for (const w of before.wild) {
     const s = structuredClone(before); s.known = {};
     for (const k of [undefined, ...wild]) { s.names = k ? { [w.key]: k } : {}; assert.equal(threatened(s).size, 0); }
     s.known = { [w.key]: true }; s.names = { [w.key]: w.kind };
     const from = new Set(lanes(s).map(l => l.from)); assert.ok([...from].every(p => p === w.pos));
-    if (!KINDS[w.kind].charges) assert.equal(from.size, 0); else seen += from.size;
+    if (!charges(s, w.key, w.kind)) assert.equal(from.size, 0); else { seen += from.size; angry += !KINDS[w.kind].charges && from.size; }
   }
-  assert.ok(seen > 40);
+  assert.ok(seen > 40 && angry > 5, `${seen}, and ${angry} enraged`);
 });
 
 test('the places it recommends are places the beast can be put', () => {
@@ -52,14 +52,14 @@ test('the places it recommends are places the beast can be put', () => {
 
 // Wary bison close to each other stand still at first, so against three of them the border can be checked exactly:
 // by the given beat a beast attacks, if and only if one of them stood inside.
-const BY = { restless: 0, territorial: 0, nimble: 0, thrower: 1 }, AT_HOME = new Set(['territorial', 'thrower']);
-for (const [kind, by] of Object.entries(BY)) test(`the border of a ${kind} one is where it attacks by beat ${by + 1}`, () => {
+const BY = { restless: 0, dominant: 0, territorial: 0, nimble: 0, thrower: 1 }, AT_HOME = new Set(['territorial', 'thrower']);
+for (const [kind, by] of Object.entries(BY)) test(`the border of a ${kind} one${kind === 'dominant' ? ', once it is enraged,' : ''} is where it attacks by beat ${by + 1}`, () => {
   const rand = rng(5), { id } = ROSTER.find(b => b.kind === kind); let inside = 0, outside = 0;
   for (let i = 0; i < 160; i++) {
     const s = newFight(['wary', 'wary', 'wary'], [id]), open = cells.filter(p => !map.solid(p)), one = open[Math.floor(rand() * open.length)];
     const near = open.filter(p => p !== one && map.dist(p, one) <= 2);
     [one, near[Math.floor(rand() * near.length)]].forEach((p, j) => { s.wild[j].pos = p; });
-    s.wild[2].pos = near.filter(p => p !== s.wild[1].pos)[0];
+    s.wild[2].pos = near.filter(p => p !== s.wild[1].pos)[0]; s.raging[id] = kind === 'dominant';
     for (const pos of cells.filter(p => canPlace(s, p))) {
       const { range, spots } = reach(s, id, [{ id, pos }], pos);
       if (AT_HOME.has(kind) && !spots.includes(pos)) continue;       // elsewhere it walks home first

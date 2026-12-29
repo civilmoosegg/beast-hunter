@@ -5,7 +5,7 @@ import { playback, lineUp } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { text, letter } from './text/index.js';
 
-const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'bellow', 'horn', 'chatter', 'recover', 'scan', 'taze', 'pull', 'haul']);   // worth a line in the recap
+const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'bellow', 'horn', 'chatter', 'enrage', 'recover', 'scan', 'taze', 'pull', 'haul']);   // worth a line in the recap
 
 export function createFight({ world, stage, sound, settings, area = 'plains' }) {
   const map = mapOf(area), { board } = stage;
@@ -48,7 +48,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
   const after = (o, hex) => [...st.mine.filter(m => m.id !== o.id && m.id !== o.instead), { id: o.id, pos: hex }];
   function put(o, hex) {
     if (o.instead) world.remove(o.instead);
-    if (!placed(o.id)) Object.assign(world.add({ key: o.id, kind: kindOf(o.id), side: 0, hex }), { sign: kindOf(o.id), name: text.SHORT[kindOf(o.id)], worked: st.fight.worked[o.id] || 0, span: st.fight.span[o.id] || 0 });
+    if (!placed(o.id)) Object.assign(world.add({ key: o.id, kind: kindOf(o.id), side: 0, hex }), { sign: kindOf(o.id), name: text.SHORT[kindOf(o.id)], worked: st.fight.worked[o.id] || 0, raging: !!st.fight.raging[o.id], span: st.fight.span[o.id] || 0 });
     st.mine = after(o, hex); st.selected = o.id;
     const a = world.get(o.id);
     world.put(a, hex); world.perform(a, 'arrive', { wait: false });
@@ -62,7 +62,7 @@ export function createFight({ world, stage, sound, settings, area = 'plains' }) 
     const joined = st.fight.wild.filter(w => !world.get(w.key)); joined.forEach(joins);
     label();
     world.clock.speed = 1;
-    for (const a of world.actors.values()) { a.air = !!(KINDS[a.kind].flies || KINDS[a.kind].hovers); a.missing = 1 - st.fight.pool[1 - a.side] / TUNE.max[1 - a.side]; a.worked = st.fight.worked[a.key] || 0; a.span = st.fight.span[a.key] || 0; }
+    for (const a of world.actors.values()) { a.air = !!(KINDS[a.kind].flies || KINDS[a.kind].hovers); a.missing = 1 - st.fight.pool[1 - a.side] / TUNE.max[1 - a.side]; a.worked = st.fight.worked[a.key] || 0; a.raging = !!st.fight.raging[a.key]; a.span = st.fight.span[a.key] || 0; }
     bars(st.fight);
     world.visitor.come(); if (st.fight.round === 1) sound.play('arrive');
     refresh(); graze();

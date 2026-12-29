@@ -1,7 +1,7 @@
 // Plays thousands of random rounds, with every kind of beast on both sides, and checks that no event breaks a rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNE, KINDS, AREAS, LEVELS, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, says, whole, acts } from '../src/rules/index.js';
+import { TUNE, KINDS, ROSTER, charges, AREAS, LEVELS, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, says, whole, acts } from '../src/rules/index.js';
 import { rng, randomChoice, randomNames, randomTurn, follow, HERDS, SQUADS } from './helpers.js';
 
 const map = mapOf('plains'), at = (c, r) => r * map.cols + c;
@@ -64,7 +64,7 @@ test('a brace stops attacks in place until one in a line breaks it, and is no he
       if (PLACE.has(e.type)) {
         held++;
         assert.deepEqual([e.guard, e.dmg], ['held', 0]);
-        const next = events.slice(i + 1).find(x => x.key === e.key && x.type !== 'peck');
+        const next = events.slice(i + 1).find(x => x.key === e.key && !['peck', 'enrage'].includes(x.type));
         if (next) assert.equal(next.type, 'dazed', 'the attacker should lose its next beat');
       } else { broken++; assert.equal(e.guard, 'broken'); open.add(e.target); }
     });
@@ -204,7 +204,7 @@ test('a cheeky prairie dog provokes others into running into things, and never t
       const K = KINDS[kind[e.target]], l = map.line(pos[e.target], e.path.at(-1) ?? pos[e.key]);
       assert.ok(e.path.length <= 2 + span(e.key) && e.beat < TUNE.beats - 1 && !air.has(e.target));
       assert.ok(!K.supports, `it provoked a ${kind[e.target]}, who never attacks`);
-      assert.ok(l && l.path.length >= TUNE.runup && l.path.length <= (K.charges ? TUNE.goad : TUNE.tease), 'too far to be heard, or not in a line');
+      assert.ok(l && l.path.length >= TUNE.runup && l.path.length <= (charges(r.before, e.target, kind[e.target]) ? TUNE.goad : TUNE.tease), 'too far to be heard, or not in a line');
       assert.ok(!fooled.has(e.target), 'it fell for it twice in a round'); fooled.add(e.target);
       const last = e.beat === TUNE.beats - 2 && !mocked.has(e.key); mocked.add(e.key);      // its last chance, which may be for nothing
       const answer = events.slice(i + 1).find(x => x.key === e.target && x.type !== 'dazed');
@@ -224,9 +224,9 @@ test('whoever is provoked charges next, even if it never does by nature, unless 
   for (const r of ROUNDS) {
     const { events, kind } = r, by = new Map();
     follow(r, (e, { pos, air, map }) => {
-      const natural = KINDS[kind[e.key]]?.charges;
+      const natural = kind[e.key] && charges(r.before, e.key, kind[e.key]);
       if (e.type === 'charge' && !natural) { charged++; assert.ok(by.has(e.key), `a ${kind[e.key]} charged without a reason`); }
-      else if (by.has(e.key) && !['charge', 'dazed'].includes(e.type)) {
+      else if (by.has(e.key) && !['charge', 'dazed', 'enrage'].includes(e.type)) {
         calm++;
         const l = map.line(pos[e.key], pos[by.get(e.key)]), first = l?.path[0];
         const blocked = l && (map.solid(first) || Object.keys(pos).some(k => pos[k] === first && !air.has(k)));
@@ -353,7 +353,7 @@ test('investigating says for certain what a wild one is, and only being right wi
 test('a tazed one does nothing more that round, and goes one hex less from then on', () => {
   let n = 0, fell = 0, slower = 0;
   for (const r of ROUNDS) follow(r, (e, { side, air, span, out, i }) => {
-    if (e.key && !['peck'].includes(e.type)) assert.ok(!out.has(e.key) || e.type === 'land' && r.events[i - 1].type === 'taze', `a tazed ${r.kind[e.key]} did ${e.type}`);
+    if (e.key && !['peck', 'enrage'].includes(e.type)) assert.ok(!out.has(e.key) || e.type === 'land' && r.events[i - 1].type === 'taze', `a tazed ${r.kind[e.key]} did ${e.type}`);
     if (e.type === 'charge') { slower += span(e.key) < 0; assert.ok(e.path.length <= TUNE.reach + span(e.key) + 2 * e.slips.length, 'it charged too far'); }
     if (e.type === 'run') assert.ok(e.path.length <= 4 + span(e.key), 'it ran too far');
     if (e.type === 'walk' && r.kind[e.key] !== 'scavenger') assert.ok(e.path.length <= Math.max(1, 2 + span(e.key)), 'it walked too far');
@@ -424,7 +424,7 @@ test('a dominant bison works itself up only beside something solid, and hits as 
     const worked = { ...r.before.worked };
     follow(r, (e, { pos, map }) => {
       if (r.kind[e.key] !== 'dominant') return;
-      assert.ok(['walk', 'horn', 'strike', 'charge', 'dazed', 'wait'].includes(e.type), `a dominant bison did ${e.type}`);
+      assert.ok(['walk', 'horn', 'strike', 'charge', 'dazed', 'wait', 'enrage'].includes(e.type), `a dominant bison did ${e.type}`);
       if (e.type === 'horn') {
         horns++; assert.ok(map.solid(e.into) && map.dist(pos[e.key], e.into) === 1, 'it worked itself up away from anything solid');
         worked[e.key] = Math.min(TUNE.worked, (worked[e.key] || 0) + 1); assert.equal(e.worked, worked[e.key]);
@@ -437,6 +437,22 @@ test('a dominant bison works itself up only beside something solid, and hits as 
     });
   }
   often(horns, 'working itself up'); often(strikes, 'a strike'); often(plain, 'a strike without working up');
+});
+
+test('a dominant bison that hurts nobody in a whole round ends it enraged, and the next time it plays it charges', () => {
+  let angry = 0, calmed = 0, rests = 0, charged = 0;
+  for (const r of ROUNDS) {
+    const { events, before, after, kind } = r, ours = k => !before.wild.some(w => w.key === k);
+    for (const k in kind) if (kind[k] === 'dominant') {
+      const landed = events.some(e => e.key === k && e.dmg && ours(e.target) !== ours(k)), said = events.filter(e => e.key === k && e.type === 'enrage');
+      charged += !!before.raging[k] && events.some(e => e.key === k && e.type === 'charge');
+      if (after.over && !said.length) continue;       // nobody gets angry once the fight is over
+      assert.equal(said.length, +!landed); assert.equal(!!after.raging[k], !landed); if (landed) calmed += !!before.raging[k]; else { angry++; assert.equal(said[0].beat, TUNE.beats); }
+    }
+    for (const id of before.squad) if (!(id in kind)) { rests += !!before.raging[id]; assert.equal(after.raging[id], before.raging[id], 'it forgot while it rested'); }
+    for (const [k, on] of Object.entries(after.raging)) assert.ok(!on || KINDS[ours(k) ? ROSTER.find(b => b.id === k).kind : before.wild.find(w => w.key === k).kind].rages);
+  }
+  often(angry, 'a round without hurting anybody'); often(calmed, 'calming down'); often(charged, 'an enraged charge'); often(rests, 'resting while enraged');
 });
 
 test('a dominant bison goes for whatever is closer: an enemy, or something solid to work itself up on', () => {

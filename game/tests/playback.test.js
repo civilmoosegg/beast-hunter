@@ -12,7 +12,7 @@ import { setup, run } from './stage.js';
 for (const body of [true, false]) test(`what you see is what the rules decided (body language ${body ? 'on' : 'off'})`, async t => {
   // a cue that counts bravery differently from the rules warns about it
   t.mock.method(console, 'warn', m => assert.fail(m));
-  const rand = rng((body ? 3 : 4) + 10 * +(process.env.PART || '0')[0]), { world, clock, heard } = setup(body), types = new Set(), times = []; let lessons = 0;
+  const rand = rng((body ? 3 : 4) + 10 * +(process.env.PART || '0')[0]), { world, clock, heard } = setup(body), types = new Set(), times = []; let lessons = 0, raged = 0;
   // PART=1/3 plays only the second third of the herds, so tools/check.js can run them side by side
   const [part, parts] = (process.env.PART || '0/1').split('/').map(Number);
   const levels = Object.keys(LEVELS), kinds = Object.keys(KINDS);
@@ -39,6 +39,7 @@ for (const body of [true, false]) test(`what you see is what the rules decided (
       }
       times.push(took);
       for (const { shows } of events) if (shows) { lessons++; const a = world.get(shows.key); assert.ok(a.sure && a.sign === shows.kind && a.name === text.SHORT[shows.kind], 'a lesson nobody saw'); }
+      for (const e of events) if (e.type === 'enrage') { raged++; assert.ok(world.get(e.key).raging, 'nobody saw it get enraged'); }
       for (const w of s.wild) if (herd.includes(w.key)) { const { look, rig } = world.get(w.key); assert.equal(look, s.known[w.key] && rig.looks[w.kind] || rig.looks.wild, 'its coat says more, or less, than what is certain'); }
       s.solids.forEach((p, i) => { const x = world.props.all[i], at = world.spot(p); assert.ok(x.hex === p && x.x === at.x && x.y === at.y && x.z === 0, `the ${x.kind} is somewhere else`); });
       assert.ok(!world.visitor.waits, 'the ship was left waiting');
@@ -52,7 +53,7 @@ for (const body of [true, false]) test(`what you see is what the rules decided (
       }
     }
   }
-  assert.ok(lessons > 5, 'being broken never taught anything');
+  assert.ok(lessons > 5, 'being broken never taught anything'); assert.ok(raged > 5, 'nobody ever got enraged');
   for (const t of types) assert.ok(CUES[t], `no cue for ${t}`);
   for (const n of heard) assert.ok(SOUNDS[n], `no sound called ${n}`);
   times.sort((a, b) => a - b);

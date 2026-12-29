@@ -16,6 +16,8 @@ const straight = ({ map, pos, span, mineAt, wildAt }, reach) => {
   }
   return lines;
 };
+// where it charges if it does, and along which part of it somebody can be hit
+const rush = o => { const lines = straight(o, TUNE.reach); return { lines, bars: lines.map(l => l.slice(TUNE.runup - 1)) }; };
 // For each kind, from a hex (`pos`, or undefined before it is on the map):
 //   spots    hexes where it does best
 //   lines    straight ways it can charge, each a list of hexes
@@ -23,9 +25,9 @@ const straight = ({ map, pos, span, mineAt, wildAt }, reach) => {
 //   bars     and along which lines, each a list of hexes
 // range, every hex in those rings and bars, comes from them.
 export const REACH = {
-  restless: o => { const lines = straight(o, TUNE.reach); return { lines, bars: lines.map(l => l.slice(TUNE.runup - 1)) }; },
+  restless: rush,
   wary: ({ ring }) => ({ rings: ring(TUNE.call) }),
-  dominant: ({ map, ring }) => ({ spots: shelters(map), rings: ring(1) }),
+  dominant: o => ({ spots: shelters(o.map), rings: o.ring(1), ...(o.raging && rush(o)) }),
   finisher: () => ({}),
   scavenger: ({ ring }) => ({ rings: ring(TUNE.scraps) }),
   thrower: ({ map, ring }) => ({ spots: shelters(map), rings: ring(TUNE.lob) }),
@@ -42,6 +44,6 @@ export function reach(s, id, mine, pos) {
   const mineAt = p => grounded.some(m => m.pos === p), wildAt = p => s.wild.some(w => w.pos === p);
   const unitAt = p => (wildAt(p) ? { side: 1 } : mineAt(p) ? { side: 0 } : null), free = p => p >= 0 && !map.solid(p) && !unitAt(p);
   const ring = n => (pos === undefined ? [] : [{ at: pos, n }]);
-  const { lines = [], bars = [], rings = [], spots = [] } = REACH[kindOf(id)]({ s, map, pos, span, me, mineAt, wildAt, unitAt, free, ring });
+  const { lines = [], bars = [], rings = [], spots = [] } = REACH[kindOf(id)]({ s, map, pos, span, raging: s.raging[id], me, mineAt, wildAt, unitAt, free, ring });
   return { lines, bars, rings, range: map.next.flatMap((_, p) => (rings.some(r => map.dist(p, r.at) <= r.n) || bars.some(l => l.includes(p)) ? [p] : [])), spots: spots.filter(p => canPlace(s, p) && !mineAt(p)) };
 }

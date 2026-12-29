@@ -52,7 +52,7 @@ So baiting is not a special rule. You put a beast that evades in front of the bo
 |---|---|
 | Restless bison | Always running, in long straight lines. Charges, then needs a run before charging again |
 | Wary bison | Stays near the closest of its own and bellows. Runs back once its brace breaks |
-| Dominant bison | Goes for the closer of the two: an enemy to strike, or a tree or the boulder to work itself up on. Worked up twice, it walks up to the closest enemy and strikes |
+| Dominant bison | Goes for the closer of the two: an enemy to strike, or a tree or the boulder to work itself up on. Worked up twice, it walks up to the closest enemy and strikes. Enraged, it also charges along any clear line |
 | Finisher vulture | Circles, lower the weaker you are. Dives from beat 3 on if that breaks you, and on the last beat in any case |
 | Scavenger vulture | Hovers low, about 4 hexes from every foe. Darts in when one is hurt, and back |
 | Thrower vulture | On the ground beside a tree or the boulder. Up on one beat, throws on the next, and down beside one again |

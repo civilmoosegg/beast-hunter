@@ -7,7 +7,7 @@ import { TUNE } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { GLOW, WRONG } from '../view/visitor.js';
 
-export const QUIET = new Set(['walk', 'run', 'back', 'fly', 'wait', 'watch', 'chatter', 'tunnel', 'rise', 'land']);
+export const QUIET = new Set(['walk', 'run', 'back', 'fly', 'wait', 'watch', 'chatter', 'tunnel', 'rise', 'land', 'enrage']);
 
 const pace = (w, a, gait, n) => bodyOf(a.kind, w.settings.get('body')).shown.pace[gait](n);
 const toward = (a, b, k) => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) });
@@ -353,6 +353,15 @@ async function horn(w, e, hud) {
 
 async function chatter(w, e) { const a = w.get(e.key); a.state = null; w.fury(a, e.worked); a.worked = e.worked; await w.perform(a, 'chatter'); }
 
+// the whole round went by and it hurt nobody. From here on its body shows it, whoever it is. A wild one the player isn't certain of only
+// bellows, like a wary one would: the word would say what it is
+async function enrage(w, e) {
+  const a = w.get(e.key), f = a.foot(); if (!a.tazed) a.state = null; a.raging = true;
+  const sure = !a.side || a.sure;
+  w.say(a, text.SAY[sure ? 'enrage' : 'bellow']); if (sure) w.fx.ring(f.x, f.y, { size: 70, color: '#c81f12', width: 9 });
+  await w.perform(a, 'enrage');
+}
+
 async function bellow(w, e, hud, tally) {
   const a = w.get(e.key), friends = w.allies(a), color = '#ffe27a';
   relax(a);
@@ -512,6 +521,6 @@ export const CUES = {
   wait: async () => {}, watch,
   charge, dive, drop, strike, nip, peck,
   rise, land, tunnel: dig,
-  taunt, horn, chatter, bellow, dazed, grounded, recover,
+  taunt, horn, chatter, enrage, bellow, dazed, grounded, recover,
   scan, taze, pull, haul,
 };

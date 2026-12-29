@@ -7,7 +7,7 @@
 //   attack in place       always hits        stopped, and the attacker loses a beat       strike, bite, peck
 //   out of a burrow       always hits        goes under it, and leaves it as it was       a bite that starts in another burrow
 import { TUNE } from './tuning.js';
-import { KINDS, kindOf, boost } from './kinds.js';
+import { KINDS, kindOf, boost, charges } from './kinds.js';
 import { groundOf } from './map.js';
 import { GOALS } from './goals.js';
 import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
@@ -27,8 +27,9 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
   const unit = (key, kind, side, pos, w, still = 0) => ({
     key, kind, side, pos, w, still,
     evade: !!KINDS[kind].evades, brace: !!KINDS[kind].braces || side === 1 && tricks.includes('brace'), air: !!KINDS[kind].flies,
-    hears: KINDS[kind].supports ? 0 : KINDS[kind].charges ? TUNE.goad : TUNE.tease,      // from how far a taunt works on it. Whoever never attacks, never
+    hears: KINDS[kind].supports ? 0 : charges(s, key, kind) ? TUNE.goad : TUNE.tease,      // from how far a taunt works on it. Whoever never attacks, never
     get span() { return s.span[key] || 0; },      // how many hexes more or less it moves
+    raging: !!s.raging[key], landed: false,      // it is enraged this round, and it has hurt a foe in it
     out: false,       // out for the rest of the round
     dazed: false, turned: false, quiet: false, loaded: false,
     taunted: null,    // whoever taunted it, until it answers
@@ -96,6 +97,7 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
     if (t.brace && !line && !below) { u.dazed = true; return { dmg: 0, guard: 'held' }; }
     const dmg = damage(u, t, base, line), guard = t.brace && line ? 'broken' : undefined;
     if (guard) { t.brace = false; t.quiet = true; s.roar[t.side] = 0; }
+    if (t.side !== u.side) u.landed = true;
     const broke = lose(t.side, dmg), won = t.side === u.side ? 0 : steals ? dmg : hits;
     gain(u.side, won);
     return { dmg, gain: won, broke, ...(guard && { guard }) };
@@ -163,6 +165,15 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
     if (bled) scraps(bled);
   }
 
+  // Charges the nearest target in a clear line, or whoever it takes for one that braces, because a charge breaks that.
+  // Not twice in a row: after a charge it has to do something else first. Returns whether it did.
+  function rush(u) {
+    const l = !u.turned && foes(u).map(t => ({ ...clearLine(u, u.pos, t), t })).filter(x => x.path).sort((a, b) => braced(u, b.t) - braced(u, a.t) || a.path.length - b.path.length)[0];
+    u.turned = false;
+    if (l) charge(u, l.d, TUNE.charge);
+    return !!l;
+  }
+
   // In a line too, but from the air. It ends on the ground.
   function dive(u, t, base, land) {
     const from = u.pos, sl = slip(t, 0);
@@ -227,7 +238,7 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
   }
 
   // Everything a habit may use. Habits only talk to the round through this.
-  const R = { s, get map() { return map; }, get solid() { return solid; }, beat: 0, get: key => units.find(u => u.key === key), haul, steps, what, free, within, wreck, cover, taunt, tunnel, drop, settle, foes, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, braced, softer, strike, charge, dive, walk, circle };
+  const R = { s, get map() { return map; }, get solid() { return solid; }, beat: 0, get: key => units.find(u => u.key === key), haul, steps, what, free, within, wreck, cover, taunt, tunnel, drop, settle, foes, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, braced, softer, strike, charge, rush, dive, walk, circle };
 
   function act(u) {
     if (R.beat < u.still || u.out) return;
@@ -259,6 +270,8 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
   if (!done()) {
     R.beat = TUNE.beats;
     for (const u of queue) if (u.air && !KINDS[u.kind].flies) settle(u);      // nobody but a flier starts the next round in the air
+    // a whole round without hurting anybody is more than some can take. Landing something calms them down
+    for (const u of queue) if (KINDS[u.kind].rages) { s.raging[u.key] = !u.landed; if (!u.landed) log(u, 'enrage'); }
     for (const side of [0, 1]) { const n = gain(side, TUNE.breath[side]); if (n) log(null, 'recover', { side, gain: n }); }
   }
 

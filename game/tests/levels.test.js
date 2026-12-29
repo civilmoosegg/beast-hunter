@@ -1,7 +1,7 @@
 // The harder a fight is, the stranger the herd's answer to each break. And being broken teaches the player something.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newFight, playRound, opening, learned, might, threatened, lanes, groundOf, kindOf, KINDS, LEVELS, TUNE } from '../src/rules/index.js';
+import { newFight, playRound, opening, learned, might, threatened, lanes, groundOf, kindOf, KINDS, charges, LEVELS, TUNE } from '../src/rules/index.js';
 import { rng, randomChoice, randomNames, randomTurn, HERDS, SQUADS } from './helpers.js';
 
 const PLACE = new Set(['strike', 'nip', 'peck']), kinds = Object.keys(KINDS);
@@ -72,7 +72,7 @@ test('a boss learns one thing after each of the first breaks, and only from the 
     assert.deepEqual(all, (LEVELS[level].learns || []).slice(0, r.before.breaks[1]));
     for (const e of r.events) {
       if (e.type === 'taunt') taunted.add(e.target);
-      const never = e.side === 1 && e.type === 'charge' && !KINDS[r.kind[e.key]].charges && !taunted.has(e.key);
+      const never = e.side === 1 && e.type === 'charge' && !charges(r.before, e.key, r.kind[e.key]) && !taunted.has(e.key);
       if (never) { rushed++; assert.ok(e.beat === 0 && all.includes('stampede'), `a ${r.kind[e.key]} one charged`); }
       // whoever has no brace of its own only stops an attack once all of them do
       if (!e.guard || r.kind[e.target] === 'wary' || !r.before.wild.some(w => w.key === e.target)) continue;
@@ -86,7 +86,7 @@ test('once all of them have learned to charge, whoever is certain shows where, a
   let more = 0;
   for (const r of ROUNDS.boss) if (learned(r.before).includes('stampede')) {
     const s = structuredClone(r.before); s.known = {}; assert.equal(threatened(s).size, 0);
-    for (const w of s.wild) if (!KINDS[w.kind].charges) { s.known = { [w.key]: true }; more += lanes(s).length > 0; }
+    for (const w of s.wild) if (!charges(s, w.key, w.kind)) { s.known = { [w.key]: true }; more += lanes(s).length > 0; }
   }
   often(more, 'a danger');
 });
