@@ -237,3 +237,8 @@ Newest at the bottom.
 
 **49. Regular fights first.** Medium and boss fights are hidden from the start screen. They are built from a regular one, so that one has to be right before balancing the others.
 - Their rules and tests stay, and one line in `game/src/rules/levels.js` brings them back.
+
+**50. Shadows instead of dark borders.** From the second playtest: the black outlines around arrows, reaches, chosen cards and numbers were hard on the eyes.
+- Everything has the same soft shadow now, at half opacity. The ship's marks have it too, in its own dark violet.
+- The selected beast stands on a bigger white ring, and its card is lifted off the others.
+- The herd's place in the order is a red disc, because the red border that told it apart is gone.

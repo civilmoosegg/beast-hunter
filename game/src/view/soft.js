@@ -1,9 +1,18 @@
 // Soft shapes on the ground, so nobody sees the hexes underneath: a patch for one place, circles and bars for whatever reaches
-// somewhere, and a smooth border for the clearing.
+// somewhere, and a smooth border for the clearing. And the shadow that sets every mark apart from the ground.
 import { TAU, mix, clamp } from '../core/math.js';
 import { CORNERS, ACROSS, SLANT, WIDE } from './layout.js';
 
 const FLAT = 0.6, LOW = 10;      // how squashed a circle on the ground looks, and how far below the middle of a place its beast stands
+
+// Whatever is drawn next drops a soft shadow, half see-through. Marks have this instead of a dark border, which is tiring to look at.
+// k: how much of it. ink: its color, as in `rgb()`. It lasts until the next ctx.restore(), or until bare()
+export const INK = '42 21 11', NIGHT = '34 18 79';      // NIGHT is for what belongs to the ship
+export function shade(ctx, { k = 1, ink = INK, blur = 7, down = 4 } = {}) {
+  const { a, b } = ctx.getTransform(), size = Math.hypot(a, b);       // a shadow is measured in pixels, whatever the scale is
+  ctx.shadowColor = `rgb(${ink} / ${0.5 * k})`; ctx.shadowBlur = blur * size; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = down * size;
+}
+export const bare = ctx => { ctx.shadowColor = 'transparent'; };
 
 // One place, right where a beast would stand.
 export function patch(ctx, { x, y }, k = 1) { ctx.beginPath(); ctx.ellipse(x, y + LOW, 49 * k, 49 * FLAT * k, 0, 0, TAU); }

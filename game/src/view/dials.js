@@ -3,6 +3,7 @@
 // It shows what it is told. cues/tally.js decides the numbers.
 import { TAU, mix, clamp, ease } from '../core/math.js';
 import { readable } from './layout.js';
+import { shade, bare } from './soft.js';
 
 const R = 28, COUNT = 320, HOLD = 1050, FADE = 220, SHATTER = 430, REFILL = 480;
 const INK = '#2a150b', COLOR = ['#f3b62f', '#ff6a45'], HOT = '#dd3516';
@@ -76,7 +77,7 @@ export function createDials({ camera, max, breaks, sides = [0, 1], least = 21, s
   function face(ctx, d, t) {
     const full = max[d.side], pips = breaks[d.side], broken = d.burst !== null && t < SHATTER, arc = (from, to, color, w = 9) => { if (to - from < 0.002) return; ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, R - 5, TAU * (from - 0.25), TAU * (to - 0.25)); ctx.stroke(); };
     ctx.lineCap = 'butt';
-    ctx.fillStyle = broken ? HOT : INK; ctx.beginPath(); ctx.arc(0, 0, R + 3, 0, TAU); ctx.fill();
+    ctx.fillStyle = broken ? HOT : INK; ctx.beginPath(); ctx.arc(0, 0, R - 1, 0, TAU); shade(ctx); ctx.fill(); bare(ctx);
     arc(0, 1, '#ffffff2b');
     if (d.ghost > d.shown) arc(d.shown / full, d.ghost / full, '#fff');
     arc(0, d.shown / full, COLOR[d.side]);
@@ -95,11 +96,10 @@ export function createDials({ camera, max, breaks, sides = [0, 1], least = 21, s
     }
   }
   function delta(ctx, d, dir, x, r) {
-    const up = d.text[0] === '+', k = ease.out(clamp(d.age / 500)), { left, right } = camera.bounds, end = x + dir * r * 2.7;
+    const k = ease.out(clamp(d.age / 500)), { left, right } = camera.bounds, end = x + dir * r * 2.7;
     if (end > right + spare || end < left - spare) dir = -dir;
     ctx.font = '400 33px "Alfa Slab One", Rockwell, serif'; ctx.textAlign = dir > 0 ? 'left' : 'right'; ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = INK;
     const px = dir * (R + 9), py = -6 - 10 * k;
-    ctx.strokeText(d.text, px, py); ctx.fillStyle = up ? '#ffe27a' : '#fff'; ctx.fillText(d.text, px, py);
+    ctx.fillStyle = '#fff'; shade(ctx); ctx.fillText(d.text, px, py); ctx.fillText(d.text, px, py);      // twice, because a number has to be read at once
   }
 }

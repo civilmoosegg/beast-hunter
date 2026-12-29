@@ -6,7 +6,7 @@ import { plate, turn, stride, sparks, reticle, frame } from './badges.js';
 import { DEEP, GLOW } from './visitor.js';
 import { boost, TUNE } from '../rules/index.js';
 import { paintGround, clearing, dice, drawProp, flat, SKY, SOIL } from './scenery.js';
-import { patch } from './soft.js';
+import { patch, shade, INK, NIGHT } from './soft.js';
 import { createLanes } from './lanes.js';
 
 // ground: true for the whole landscape, 'clearing' for only where they fight, false for nothing
@@ -46,19 +46,20 @@ export function createStage(canvas, world, { ground = true } = {}) {
     for (const x of vivid.keys()) if (!all.includes(x)) vivid.delete(x);
   }
   const tint = (hex, color) => { patch(ctx, world.layout.spot(hex)); ctx.fillStyle = color; ctx.fill(); };
-  const calm = () => world.settings.calm?.(), danger = createLanes(world.layout, { fill: '#cf3a10', edge: '#ffd877', calm });
+  const calm = () => world.settings.calm?.(), danger = createLanes(world.layout, { fill: '#cf3a10', calm });
   function drawBoard() {
     danger(ctx, (board.danger || []).map(l => ({ ...l, clear: TUNE.runup - 1 })), performance.now());
     if (board.hover >= 0 && board.open) tint(board.hover, '#fff3c9d0');
     if (board.outlook) outlook.draw(ctx, board.outlook, readable(world.camera.scale, 9, 5));
-    if (board.cursor >= 0) { patch(ctx, world.layout.spot(board.cursor), 1.06); ctx.strokeStyle = '#2a150b'; ctx.lineWidth = 5; ctx.stroke(); }
+    if (board.cursor >= 0) { ctx.save(); patch(ctx, world.layout.spot(board.cursor), 1.06); shade(ctx); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.restore(); }
   }
   function ring(a) {
     if (a.sink > 0.5) return;
     const f = a.foot(), mine = a.side === 0, on = board.selected === a.key, pulse = on ? 2 * Math.sin(performance.now() / 180) : 0;
-    ctx.beginPath(); ctx.ellipse(f.x - a.ox, f.y - a.oy, 45 + pulse, 19 + pulse * 0.6, 0, 0, TAU);
-    ctx.fillStyle = mine ? '#ffffff66' : '#a31f0838'; ctx.fill();
-    ctx.lineWidth = on ? 7 : 5; ctx.strokeStyle = mine ? (on ? '#2a150b' : '#fff') : '#a31f08'; ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(f.x - a.ox, f.y - a.oy, (on ? 50 : 45) + pulse, (on ? 22 : 19) + pulse * 0.6, 0, 0, TAU);
+    ctx.fillStyle = mine ? (on ? '#ffffffa6' : '#ffffff66') : '#a31f0838'; ctx.fill();
+    if (on) shade(ctx);      // the selected one stands out by its shadow, and a bigger ring
+    ctx.lineWidth = on ? 8 : 5; ctx.strokeStyle = mine ? '#fff' : '#a31f08'; ctx.stroke(); ctx.restore();
   }
   // a beast that isn't really there: a dashed ring, and nothing moves
   function ghost(a) {
@@ -73,7 +74,7 @@ export function createStage(canvas, world, { ground = true } = {}) {
     let end = null, start = x;
     if (text) {
       ctx.font = `800 ${size}px Archivo, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-      ctx.lineWidth = size * (a.sure ? 0.42 : 0.3); ctx.strokeStyle = a.sure ? DEEP : '#2a150b'; ctx.globalAlpha = Math.min(1, a.alpha * 1.8); ctx.strokeText(text, x, y); ctx.fillStyle = a.sure ? GLOW : '#fff'; ctx.fillText(text, x, y); ctx.globalAlpha = 1;
+      ctx.save(); shade(ctx, { ink: a.sure ? NIGHT : INK }); ctx.globalAlpha = Math.min(1, a.alpha * 1.8); ctx.fillStyle = a.sure ? GLOW : '#fff'; ctx.fillText(text, x, y); ctx.restore();
       end = x + ctx.measureText(text).width / 2; start = 2 * x - end;
     }
     if (a.span) { const k = 0.62 * big; ctx.save(); ctx.translate(end === null ? x : start - 31 * k - 6, y); ctx.scale(k, k); stride(ctx, a.span); ctx.restore(); }

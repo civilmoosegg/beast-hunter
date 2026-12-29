@@ -4,6 +4,7 @@ import { SLANT } from './layout.js';
 import { LOADS } from './loads.js';
 import { plate, turn } from './badges.js';
 import { DEEP, GLOW } from './visitor.js';
+import { shade } from './soft.js';
 
 const DUST = ['#e9c477', '#d9a94f', '#f3d899'], DIRT = ['#8a5a26', '#6b431b', '#b07a37'], STONE = ['#a8968a', '#7d6a5c', '#5c4a3f'], LEAF = ['#7aa63d', '#4f7d2b', '#94bf52'];
 const DRIFTS = new Set(['puff', 'shard', 'leaf']);
@@ -76,7 +77,7 @@ export function createFx() {
         if (p.kind === 'puff') { ctx.globalAlpha = (1 - k) * (p.alpha ?? 0.85); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, y, p.size, 0, TAU); ctx.fill(); }
         else if (p.kind === 'shard') { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.translate(p.x, y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(-p.size, p.size * 0.6); ctx.lineTo(0, -p.size); ctx.lineTo(p.size, p.size * 0.4); ctx.fill(); }
         else if (p.kind === 'leaf') { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.translate(p.x, y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.45, 0, 0, TAU); ctx.fill(); }
-        else if (p.kind === 'mote') { ctx.globalAlpha = Math.min(1, (1 - k) * 4); ctx.fillStyle = p.color; ctx.strokeStyle = '#2a150b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, y, p.size, 0, TAU); ctx.fill(); ctx.stroke(); }
+        else if (p.kind === 'mote') { ctx.globalAlpha = Math.min(1, (1 - k) * 4); ctx.fillStyle = p.color; shade(ctx, { blur: 4, down: 2 }); ctx.beginPath(); ctx.arc(p.x, y, p.size + 1, 0, TAU); ctx.fill(); }
         else if (p.kind === 'load') { ctx.translate(p.x, y); ctx.rotate(p.rot); LOADS[p.what](ctx); }
         else if (p.kind === 'ring') { const r = p.size * (0.3 + 0.9 * ease.out(k)); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = p.width; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * SLANT * 0.8, 0, 0, TAU); ctx.stroke(); }
         else if (p.kind === 'wave') { const r = 12 + p.size * ease.out(k); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = 6 * (1 - k * 0.5); ctx.lineCap = 'round'; ctx.beginPath(); const mid = p.dir > 0 ? -0.35 : Math.PI + 0.35; ctx.arc(p.x, y, r, mid - 0.6, mid + 0.6); ctx.stroke(); }
@@ -95,7 +96,7 @@ export function createFx() {
       const half = (ctx.measureText(p.text).width / 2 + 14) * big;
       ctx.translate(clamp(p.x, left + half, right - half), p.y - p.z - ease.out(k) * (hurt ? 26 : 8)); ctx.scale(pop * big, pop * big);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (hurt) { ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#2a150b'; ctx.strokeText(p.text, 0, 0); ctx.fillStyle = p.style === 'gain' ? '#ffe27a' : '#fff'; ctx.fillText(p.text, 0, 0); return; }
+      if (hurt) { shade(ctx); ctx.fillStyle = '#fff'; ctx.fillText(p.text, 0, 0); ctx.fillText(p.text, 0, 0); return; }
       const w = ctx.measureText(p.text).width + 22;
       ctx.fillStyle = sure ? DEEP : '#2a150b'; ctx.beginPath(); ctx.roundRect(-w / 2, -16, w, 32, sure ? 16 : 9); ctx.fill();
       if (sure) { ctx.strokeStyle = GLOW; ctx.lineWidth = 3; ctx.stroke(); }

@@ -3,8 +3,9 @@
 import { TAU } from '../core/math.js';
 import { CLAWS } from '../core/shapes.js';
 import { DEEP, GLOW, VIOLET } from './visitor.js';
+import { shade, bare, NIGHT } from './soft.js';
 
-const INK = '#2a150b', PAPER = '#fffaf0', FURY = '#c81f12';
+const INK = '#2a150b', PAPER = '#fffaf0', FURY = '#c81f12', WILD = '#a31f08';
 let claws;
 
 // It hits harder. text: how much, or nothing if the player may not know. It is drawn around 0, 0, and returns how wide it is.
@@ -14,7 +15,7 @@ export function plate(ctx, text = '') {
   const w = 42 + (text ? ctx.measureText(text).width + 8 : 0), h = 38, cut = 9;
   ctx.beginPath();
   ctx.moveTo(-w / 2 + cut, -h / 2); ctx.lineTo(w / 2, -h / 2); ctx.lineTo(w / 2 - cut, h / 2); ctx.lineTo(-w / 2, h / 2); ctx.closePath();     // it leans forward
-  ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.stroke(); ctx.fillStyle = FURY; ctx.fill();
+  shade(ctx); ctx.fillStyle = FURY; ctx.fill(); bare(ctx);
   ctx.fillStyle = '#fff';
   ctx.save(); ctx.translate(-w / 2 + 8, -14); ctx.scale(1.16, 1.16); ctx.fill(claws); ctx.restore();
   if (text) ctx.fillText(text, -w / 2 + 38, 1.5);
@@ -23,8 +24,8 @@ export function plate(ctx, text = '') {
 
 // Whose turn it is on the first beat. wild: one of the herd, by the name it was given
 export function turn(ctx, n, wild = false) {
-  ctx.beginPath(); ctx.arc(0, 0, 17, 0, TAU); ctx.fillStyle = PAPER; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = wild ? '#a31f08' : INK; ctx.stroke();
-  ctx.font = '400 21px "Alfa Slab One", Rockwell, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = INK; ctx.fillText(n, 0, 1.5);
+  ctx.beginPath(); ctx.arc(0, 0, 19, 0, TAU); shade(ctx); ctx.fillStyle = wild ? WILD : PAPER; ctx.fill(); bare(ctx);
+  ctx.font = '400 21px "Alfa Slab One", Rockwell, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = wild ? '#fff' : INK; ctx.fillText(n, 0, 1.5);
 }
 
 // It goes farther, or not as far, since the ship has had it: a round pill with arrows. It returns how wide it is
@@ -54,7 +55,7 @@ export function frame(ctx, t, tall, on = false, wide = 56) {
   const x = (on ? wide - 6 : wide) + 2.5 * Math.sin(t / 170), top = -tall - 10, low = 16, c = 17;
   ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath();
   for (const [sx, y, d] of [[-1, top, 1], [1, top, 1], [1, low, -1], [-1, low, -1]]) { ctx.moveTo(sx * (x - c), y); ctx.lineTo(sx * x, y); ctx.lineTo(sx * x, y + d * c); }
-  for (const [w, col] of [[11, DEEP], [5, GLOW]]) { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); }
+  shade(ctx, { ink: NIGHT }); ctx.lineWidth = 6; ctx.strokeStyle = GLOW; ctx.stroke();
   ctx.restore();
 }
 
@@ -63,7 +64,7 @@ export function frame(ctx, t, tall, on = false, wide = 56) {
 export function reticle(ctx, t, on = false, place = false) {
   const r = place && !on ? 17 + 2 * Math.sin(t / 240) : (on ? 47 : 54) + 3 * Math.sin(t / 170);
   ctx.save(); ctx.scale(1, 0.46); ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = on ? '#74f1ff70' : place ? '#74f1ffb8' : '#74f1ff33'; ctx.fill();
-  if (place && !on) { ctx.lineWidth = 5; ctx.strokeStyle = DEEP; ctx.stroke(); } else for (const [w, c] of [[13, DEEP], [7, GLOW]]) { ctx.lineWidth = w; ctx.strokeStyle = c; for (let i = 0; i < 4; i++) { const a = t / 900 + i * TAU / 4; ctx.beginPath(); ctx.arc(0, 0, r, a - 0.42, a + 0.42); ctx.stroke(); } }
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = on ? '#74f1ff70' : place ? '#74f1ffb8' : '#74f1ff33'; if (place && !on) shade(ctx, { ink: NIGHT }); ctx.fill();
+  if (!place || on) { shade(ctx, { ink: NIGHT }); ctx.lineWidth = 8; ctx.strokeStyle = GLOW; for (let i = 0; i < 4; i++) { const a = t / 900 + i * TAU / 4; ctx.beginPath(); ctx.arc(0, 0, r, a - 0.42, a + 0.42); ctx.stroke(); } }
   ctx.restore();
 }

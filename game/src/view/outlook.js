@@ -1,12 +1,12 @@
 // Marks on the ground for the beast in hand: where it does best, how far it reaches, and the lines it can charge along.
 // It shows what it is told. rules/reach.js says what that is.
-import { blob, wide } from './soft.js';
+import { blob, wide, shade } from './soft.js';
 import { createLanes } from './lanes.js';
 
-const INK = '#2a150b', PAPER = '#fffaf0', GOOD = '#127a72';
+const PAPER = '#fffaf0', GOOD = '#127a72';
 
 export function createOutlook(world) {
-  const { layout } = world, lanes = createLanes(layout, { fill: PAPER, edge: INK, rim: 10, calm: () => world.settings.calm?.() });
+  const { layout } = world, lanes = createLanes(layout, { fill: PAPER, calm: () => world.settings.calm?.() });
 
   // A shape is the same for many frames, so it is only worked out when what it shows changes.
   const memo = make => { let is, shape; return x => { const now = JSON.stringify(x); if (now !== is) { is = now; shape = make(x); } return shape; }; };
@@ -15,9 +15,8 @@ export function createOutlook(world) {
 
   function border(ctx, o, k) {
     const shape = reached(o.rings);
-    ctx.lineJoin = 'round'; ctx.fillStyle = '#fffaf02e'; ctx.fill(shape);
-    ctx.strokeStyle = INK; ctx.lineWidth = 11 * k; ctx.stroke(shape);
-    ctx.strokeStyle = PAPER; ctx.lineWidth = 6 * k; ctx.stroke(shape);
+    ctx.save(); ctx.lineJoin = 'round'; ctx.fillStyle = '#fffaf02e'; ctx.fill(shape);
+    shade(ctx); ctx.strokeStyle = PAPER; ctx.lineWidth = 7 * k; ctx.stroke(shape); ctx.restore();
   }
   // The places where it does well.
   function good(ctx, spots, k) {
