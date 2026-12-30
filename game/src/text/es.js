@@ -17,7 +17,7 @@ export const ABOUT = {
   restless: 'No para de correr. Embiste todo lo que tenga en línea recta, y luego necesita correr antes de la siguiente. Una vez por ronda le devuelve un golpecito a quien lo hiera desde al lado.',
   wary: 'Nunca ataca. Da ánimo a los suyos: cuantos más tenga cerca, más valentía ganas. Sabe ponerse en guardia.',
   dominant: 'Va por lo que tenga más cerca: un enemigo para golpearlo, o un árbol o la roca para enfurecerse, y así su próximo golpe es mucho más fuerte. Enfurecido dos veces, va por el enemigo más cercano. Si pasa una ronda entera sin herir a nadie, se llena de rabia: la próxima vez que juegue, también embiste en línea recta. Evita al que tú llames cauteloso.',
-  finisher: `Vuela en círculos, fuera de alcance. Desde el tiempo ${TUNE.hunt} se lanza en picada en cuanto eso doblegue a la manada, y quita hasta ${STATS.finisher.dive}. Si nunca pudo, se lanza en el último tiempo, y quita ${STATS.finisher.graze}.`,
+  finisher: `Vuela en círculos, fuera de alcance, y se lanza en picada una vez por ronda: desde el tiempo ${TUNE.hunt} en cuanto eso doblegue a la manada, o si no en el último. Quita ${STATS.finisher.graze}, y más cuanta más valentía le falte a la manada, hasta ${STATS.finisher.dive}. Después de golpear, se encoge lejos de la manada.`,
   scavenger: 'Nunca empieza nada. Vuela bajo, al alcance, y cada vez que algo cerca sale herido le da un picotazo. Tú ganas la valentía que quita.',
   thrower: 'Despega junto a un árbol o a la roca, un tiempo después le lanza algo al que tú llames cauteloso o, si no, al más cercano, y vuelve a posarse junto a uno de ellos. Si empieza junto a uno, lanza dos veces.',
   nimble: 'Una vez por ronda sale de una madriguera junto al que tú llames cauteloso o, si no, al más cercano, y lo muerde, y ninguna guardia lo frena. O se mete en una para esquivar una embestida. Si no, corre un tramo corto en línea recta y muerde. Frágil.',
@@ -80,7 +80,7 @@ export const WHY = {
 export const TRAIT = {
   run: 'Corre', charge: 'Embiste', counter: 'Se defiende', watch: 'Solo mira', bellow: 'Brama', brace: 'En guardia', cower: 'Se encoge', horn: 'Cornea un árbol', strike: 'Golpea', enrage: 'Se enfurece',
   bite: 'Muerde', dash: 'Corre y muerde', ambush: 'Sale y muerde', vanish: 'Desaparece', home: 'Vuelve a casa', chatter: 'Chilla', taunt: 'Se burla', sidestep: 'Se aparta', tunnel: 'Va bajo tierra',
-  circle: 'Da vueltas', dive: 'Se lanza', grounded: 'Queda abajo', hover: 'Acecha', still: 'No hace nada', peck: 'Da un picotazo', rise: 'Levanta algo', drop: 'Lo tira', land: 'Se posa',
+  circle: 'Da vueltas', dive: 'Se lanza', hover: 'Acecha', still: 'No hace nada', peck: 'Da un picotazo', rise: 'Levanta algo', drop: 'Lo tira', land: 'Se posa',
 };
 export const WILDS = {
   steps: ['Observa', 'Identifica', 'Reconoce'],

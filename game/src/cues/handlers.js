@@ -17,7 +17,7 @@ const missing = e => 1 - e.pool[1 - e.side] / TUNE.max[1 - e.side];
 const heavy = dmg => clamp(dmg / 11, 0.25, 1);
 
 async function stroll(w, e) {
-  const a = w.get(e.key), gait = e.type === 'back' ? 'charge' : 'walk';      // it bolts
+  const a = w.get(e.key), gait = e.type === 'back' ? bodyOf(a.kind, w.settings.get('body')).shown.bolts ?? 'charge' : 'walk';      // it bolts
   if (a.state !== 'shaken') a.state = null;
   await w.travel(a, e.path.map(w.spot), pace(w, a, gait, e.path.length), { gait, by: e.path.length > 2 ? 'in' : 'both' });
   w.put(a, e.path.at(-1));
@@ -233,6 +233,7 @@ async function dive(w, e, hud, tally) {
   a.start({ ms: 1, marks: [] });
   plant(w, t, e);
   await w.perform(a, 'windup');
+  if (e.sum) await w.sum?.play(w, a, t, e.sum, e.dmg ?? e.sum.base + e.sum.more);      // where its number comes from
   const top = a.z, start = { x: a.x + a.ox, y: a.y + a.oy };
   a.ox = a.oy = 0; Object.assign(a, start); a.px = a.x; a.py = a.y;
   w.play('swoop', a, { power: 0.8 });
@@ -240,12 +241,13 @@ async function dive(w, e, hud, tally) {
   const close = toward(start, t, 0.86);
   a.air = false;                                     // from here it comes down, and can be reached
   await w.travel(a, [close], 250, { gait: 'charge', by: 'in', rise: k => { if (slip && k > 0.55) going ??= dodge(w, slip); return mix(top, 14, k * k); } });
+  w.sum?.end();
   if (slip) await (going ??= dodge(w, slip));
   else { w.perform(a, 'strike', { wait: false }); await impact(w, hud, tally, a, t, e); }
   const at = { x: a.x, y: a.y, z: a.z };
   if (slip) w.perform(a, 'miss', { wait: false });
   await w.clock.tween(300, k => { Object.assign(a, toward(at, land, 1 - (1 - k) ** 2)); a.z = at.z * (1 - k) + hump(k) * 16; });
-  w.put(a, e.path[0]); a.z = 0; a.held = false;
+  w.put(a, e.path[0]); a.z = 0; a.held = false; if (!slip) a.state = 'shaken';      // it has done its part, and now it keeps small
   w.fx.dust(a.foot().x, a.foot().y, { n: 5, power: 0.4 });
   if (e.broke) await breaks(w, tally, t, e);
   await w.clock.wait(280);

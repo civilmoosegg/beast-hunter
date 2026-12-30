@@ -7,6 +7,7 @@ import { createLayout } from './layout.js';
 import { createCamera } from './camera.js';
 import { createFx } from './fx.js';
 import { createDials } from './dials.js';
+import { createSum } from './sum.js';
 import { createVisitor } from './visitor.js';
 import { createProps } from './scenery.js';
 import { Actor } from './actor.js';
@@ -20,6 +21,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
   const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout);
   camera.bounds = layout.bounds;
   const dials = createDials({ camera, max: TUNE.max, breaks: TUNE.breaks, ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
+  const sum = heeds || small ? null : createSum({ camera, clock });      // in the wild area nothing stops, and a demo has no room for it
   const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera, corner: !!heeds });
   let pace = 1, waited = false, still = 0;
   const paceOf = a => (a === visitor.job && !still ? 1 : pace);       // whoever the ship is working on is awake
@@ -27,7 +29,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
   const w = {
     get pace() { return pace; },
     hush: false,          // while something is announced, time almost stops for everybody, without turning violet
-    clock, sound, settings, map, layout, camera, fx, dials, props, actors, ghosts, visitor,
+    clock, sound, settings, map, layout, camera, fx, dials, sum, props, actors, ghosts, visitor,
     add(o) { const a = new Actor({ ...o, ...layout.spot(o.hex) }); actors.set(o.key, a); return a; },
     get: key => actors.get(key),
     remove(key) { actors.delete(key); },
@@ -44,7 +46,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
       }
       a.alpha = o.alpha; a.sign = o.sign ?? null; a.name = o.name ?? ''; w.put(a, o.hex);
     },
-    clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = w.hush = false; still = 0; },
+    clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); sum?.end(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = w.hush = false; still = 0; },
     side: side => [...actors.values()].filter(a => a.side === side),
     allies: a => w.side(a.side).filter(x => x !== a).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)),     // closest first
     spot: hex => layout.spot(hex),
@@ -112,7 +114,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
         if (waits && a.rest > 160) a.rest = rand(0, 160);      // always in the middle of something, so it shows that time still goes by
         a.update(dt * paceOf(a), settings, w.mark, dt);
       }
-      props.update(dt, [...actors.values(), ...ghosts.values()]); fx.update(dt, pace); dials.update(dt); camera.update(real); visitor.update(real);
+      props.update(dt, [...actors.values(), ...ghosts.values()]); fx.update(dt, pace); dials.update(dt); sum?.update(real); camera.update(real); visitor.update(real);
     },
   };
   return w;

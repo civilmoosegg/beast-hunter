@@ -81,18 +81,23 @@ test('a charge needs a run-up', () => {
   for (const { before } of ROUNDS.slice(0, 300)) for (const p of threatened(before)) assert.ok(before.wild.some(w => map.dist(w.pos, p) >= TUNE.runup));
 });
 
-test('a finisher dives to break the other side, and otherwise only on the last beat, for much less', () => {
-  let missed = 0, grazed = 0, fooled = 0;
-  often(each((e, r) => {
+test('a finisher dives once a round, harder the more bravery the other side is missing, to break it or else on the last beat', () => {
+  let missed = 0, grazed = 0, fooled = 0; const took = new Set();
+  often(each((e, r, i) => {
     if (e.type !== 'dive') return false;
+    assert.ok(!r.events.slice(0, i).some(x => x.type === 'dive' && x.key === e.key), 'it dove twice');
     assert.ok(e.beat + 1 >= TUNE.hunt, 'too early');
     const base = e.dmg - e.might[e.side] - (e.side ? LEVELS.regular.wild : 0) - (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0) - (e.guard ? TUNE.shatter : 0);
-    if (e.slips) missed++;
-    else if (!e.broke && base === STATS.finisher.dive) { fooled++; assert.ok(!e.side && takes(r, e, e.target)?.braces && !e.guard, 'it broke nothing, and nobody had told it wrong'); }
-    else if (!e.broke) { grazed++; assert.equal(e.beat, TUNE.beats - 1, 'it broke nothing, and it was not the last beat'); assert.equal(base, STATS.finisher.graze); }
+    // what it shows is where its number comes from
+    const { dive, graze } = STATS.finisher, foe = 1 - e.side, left = (i ? r.events[i - 1] : r.before).pool[foe], more = Math.min(dive - graze, Math.floor((TUNE.max[foe] - left) / TUNE.grows));
+    assert.deepEqual([e.sum.full, e.sum.left, e.sum.base, e.sum.more], [TUNE.max[foe], left, graze, more]);
+    if (e.slips) { missed++; return true; }
+    assert.equal(base, graze + more); took.add(base);
+    if (!e.broke && e.beat < TUNE.beats - 1) { fooled++; assert.ok(!e.side && takes(r, e, e.target)?.braces && !e.guard, 'it broke nothing, it was not the last beat, and nobody had told it wrong'); }
+    else if (!e.broke) grazed++;
     return true;
   }), 'a dive');
-  often(missed, 'a dodged dive'); often(grazed, 'a dive that broke nothing'); assert.ok(fooled > 0, 'a wrong name never misled it');
+  often(missed, 'a dodged dive'); often(grazed, 'a dive that broke nothing'); assert.ok(fooled > 0, 'a wrong name never misled it'); assert.deepEqual([...took].sort(), [3, 4, 5, 6, 7, 8]);
   // it never lets a round end without diving, as long as there is somebody to dive at and room to land
   for (const r of ROUNDS) follow(r, (e, { pos, air, side, map }) => {
     if (r.kind[e.key] !== 'finisher' || e.type !== 'fly' || e.beat < TUNE.beats - 1) return;
@@ -103,6 +108,19 @@ test('a finisher dives to break the other side, and otherwise only on the last b
   // the number a player can learn: your dive breaks an open herd at 8 bravery or less
   const breaks = pool => { const s = newFight(['restless', 'restless'], ['v', 's', 'r', 'd']); s.pool[1] = pool; return playRound(s, [{ id: 'v', pos: at(0, 0) }, { id: 's', pos: at(0, 6) }]).some(e => e.type === 'dive' && e.beat < TUNE.beats - 1); };
   assert.deepEqual([7, 8, 9, 10].map(breaks), [true, true, false, false]);
+});
+
+test('a finisher that lands its dive gets away from whoever is close, and one that was dodged stays where it fell', () => {
+  let away = 0, stuck = 0, left = 0;
+  for (const r of ROUNDS) { const dove = {}; follow(r, (e, { pos, air, side, map }) => {
+    if (e.type === 'dive') { dove[e.key] = e.slips ? 'dodged' : 'landed'; return; }
+    if (r.kind[e.key] !== 'finisher' || !dove[e.key]) return;
+    const near = p => Math.min(...Object.keys(r.kind).filter(k => side(k) !== side(e.key)).map(k => map.dist(p, pos[k])));
+    if (e.type === 'back') { away++; assert.equal(dove[e.key], 'landed'); assert.ok(near(e.path.at(-1)) > near(pos[e.key]), 'it ran, and not away from them'); }
+    if (e.type === 'grounded') dove[e.key] === 'dodged' ? left++ : stuck++;
+    assert.ok(e.type !== 'fly', 'it took off again');
+  }); }
+  often(away, 'a finisher that gets away'); often(left, 'a dodged one that stays'); assert.ok(stuck < away / 4, `${stuck} times it had nowhere to go, and ${away} it did`);
 });
 
 test('a nimble prairie dog bites in the same beat as it dashes, in a straight line and not too far', () => {

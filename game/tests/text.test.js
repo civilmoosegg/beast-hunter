@@ -32,7 +32,7 @@ test('every kind of beast and every speed has its words', () => {
 
 test('everything that happens in a round can be said in every language', () => {
   const rand = rng(11), seen = new Set(), told = new Set(code.find(([f]) => f === 'fight.js')[1].match(/TOLD = new Set\(\[([^\]]+)/)[1].match(/\w+/g));
-  for (let i = 0; i < HERDS.length; i += 2) {
+  for (let i = 0; i < HERDS.length; i++) {
     const s = newFight(HERDS[i], SQUADS[(i * 4) % SQUADS.length], { limit: ENOUGH });
     const next = () => { const mine = randomChoice(s, rand); return playRound(s, mine, randomTurn(s, mine, rand)); };
     while (!s.over) for (const e of next()) {

@@ -32,7 +32,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 | [Restless bison](beasts/bison.md) | Runs and charges constantly, and hits back a little at whoever hurts it from beside it |
 | Wary bison | Pure support: bellows to give its side bravery, and braces |
 | Dominant bison | Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on. After a round without landing an attack, it is enraged and charges too |
-| [Finisher vulture](beasts/vulture.md) | Dives when that breaks the other side, and softly on the last beat if it never did |
+| [Finisher vulture](beasts/vulture.md) | Dives when that breaks the other side, or else on the last beat, harder the more bravery is missing. Then it cowers away |
 | Scavenger vulture | Hovers low and adds a hit whenever something near it is hurt, a big one first and then smaller |
 | Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later at one you call wary, or else the closest |
 | [Nimble prairie dog](beasts/prairie-dog.md) | Dashes in short straight lines, and comes up from a burrow to bite the closest, or one you call wary. A charge makes it use that to escape instead |

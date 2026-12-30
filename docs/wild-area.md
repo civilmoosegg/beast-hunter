@@ -61,7 +61,7 @@ Time never stops, except for the drumroll at the end.
 | **Nimble prairie dog** | Bites | Dashes and bites | Comes up from a burrow and bites | Vanishes into a burrow |
 | **Territorial prairie dog** | Goes home to a burrow | Calls with a jump | Bites | Comes up from a burrow and bites |
 | **Cheeky prairie dog** | Taunts | Steps aside | Bites | Travels by burrow |
-| **Finisher vulture** | Circles | Dives | Stays on the ground | |
+| **Finisher vulture** | Circles | Dives | Cowers | |
 | **Scavenger vulture** | Follows from a distance | Does nothing | Snatches | |
 | **Thrower vulture** | Picks something up | Throws it | Comes down | |
 

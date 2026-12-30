@@ -16,7 +16,7 @@ export const ABOUT = {
   restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one. Once a round, it hits back a little at whoever hurts it from beside it.',
   wary: 'Never attacks. Rallies its side: the more friends close to it, the more bravery you win. Has a brace.',
   dominant: 'Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on, which makes its next strike much harder. Worked up twice, it goes for the closest enemy. If a whole round goes by and it hurts nobody, it is enraged: the next time it plays, it also charges in a straight line. It stays away from one you call wary.',
-  finisher: `Circles out of reach. From beat ${TUNE.hunt} on it dives as soon as that breaks the herd, for up to ${STATS.finisher.dive}. If it never could, it dives on the last beat, for ${STATS.finisher.graze}.`,
+  finisher: `Circles out of reach, and dives once a round: from beat ${TUNE.hunt} on as soon as that breaks the herd, or else on the last one. It hits for ${STATS.finisher.graze}, and harder the more bravery the herd is missing, up to ${STATS.finisher.dive}. Once it has landed, it cowers away from the herd.`,
   scavenger: 'Never starts anything. Hovers low, within reach, and whenever something near it gets hurt it adds a hit. You win the bravery it takes.',
   thrower: 'Takes off beside a tree or the boulder, throws a beat later at whoever you call wary or else the closest, and lands beside one again. Placed beside one, it throws twice.',
   nimble: 'Once a round, it comes up from a burrow beside one you call wary, or else the closest, and bites, which no brace stops. Or it drops into one to dodge a charge. Otherwise it dashes in a short straight line and bites. Fragile.',
@@ -86,7 +86,7 @@ export const WHY = {
 export const TRAIT = {
   run: 'Runs', charge: 'Charges', counter: 'Hits back', watch: 'Stands still', bellow: 'Bellows', brace: 'Braces', cower: 'Cowers', horn: 'Horns a tree', strike: 'Strikes', enrage: 'Rages',
   bite: 'Bites', dash: 'Runs and bites', ambush: 'Pops up and bites', vanish: 'Vanishes', home: 'Goes home', chatter: 'Calls', taunt: 'Mocks', sidestep: 'Steps aside', tunnel: 'Goes under',
-  circle: 'Circles', dive: 'Dives', grounded: 'Stays down', hover: 'Hovers', still: 'Does nothing', peck: 'Snatches', rise: 'Picks up', drop: 'Throws', land: 'Comes down',
+  circle: 'Circles', dive: 'Dives', hover: 'Hovers', still: 'Does nothing', peck: 'Snatches', rise: 'Picks up', drop: 'Throws', land: 'Comes down',
 };
 export const WILDS = {
   steps: ['Observe', 'Identify', 'Recognize'],

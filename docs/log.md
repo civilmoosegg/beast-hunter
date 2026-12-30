@@ -479,3 +479,10 @@ Newest at the bottom.
 - That needed a hit that grows. Before, in a fight it was 8 or 3. A dive that grows with what is missing had been tried before and was too strong. This one only grows on the last beat.
 - The designer found it too much of a liability on the ground, so after landing it cowers away. In a copy of the game both things together take a regular fight from 60% to 65%.
 - The pale prairie dog that hides in the dummy is saved for other modes. ([The hidden beast](modes.md#the-hidden-beast))
+
+**92. The finisher's new dive is in the fights.** The designer said yes to what was tried in a copy: it takes 3, and 1 more for each 4 bravery the other side is missing, up to 8. The sum is seen first, and after landing it cowers away.
+
+- A regular fight went from 60% to 65%, its target, as the copy said. Fights with the finisher went from 63% to 67%.
+- Everybody else went up with it, and that leaves the scavenger at 73% and the cheeky prairie dog at 71%, over their limit of 70%.
+- One that is dodged doesn't cower. It stays where it fell, so stepping aside is still the answer to it.
+- In the wild area its third card is "Cowers" now, and it replaces "Stays on the ground".

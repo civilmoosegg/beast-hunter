@@ -9,7 +9,7 @@ const often = (n, what, least = 40) => assert.ok(n >= least, `${what} was only s
 const kindIn = (s, key) => s.wild.find(w => w.key === key).kind;
 // every round of many fights where the herd differs
 const ROUNDS = [], rand = rng(77);
-for (let i = 0; i < 600; i++) {
+for (let i = 0; i < 750; i++) {
   const herd = HERDS[(i * 7) % HERDS.length], all = deals(herd), s = newFight(herd, SQUADS[(i * 5) % SQUADS.length], { limit: ENOUGH, shifts: all[Math.floor(rand() * all.length)] });
   while (!s.over) { const mine = randomChoice(s, rand), turn = randomTurn(s, mine, rand), before = structuredClone(s), events = playRound(s, mine, turn); ROUNDS.push({ before, mine, turn, events, after: structuredClone(s) }); }
 }
@@ -38,7 +38,7 @@ test('one that differs takes or gives just that much more or less, a little or a
     const n = other.shifts[kind], quiet = l => l.map(({ shows, more, worked, ...e }) => e), a = quiet(playRound(plain, mine)), b = quiet(playRound(other, mine)), i = b.findIndex((e, k) => JSON.stringify(e) !== JSON.stringify(a[k]));
     if (i < 0) continue;
     const e = b[i], was = a[i]; assert.ok(e.side === 1 && kindIn(before, e.key) === kind, `${kind} differs, and a ${e.key} did something else`); assert.notEqual(e.type, 'counter');
-    // knowing what it takes, it chose something else. A finisher only takes all it can when that breaks the other side
+    // knowing what it takes, it chose something else. A finisher takes more the more they are missing
     if (was.type !== e.type || was.target !== e.target || e.type === 'dive' && was.broke !== e.broke) continue;
     if (e.dmg && was.dmg) { hits++; seen[kind] = true; assert.equal(e.dmg - was.dmg, n); }
     if (e.type === 'bellow') { calls++; seen[kind] = true; assert.ok(gives(kind) && (e.heal - was.heal) * n > 0 && Math.abs(e.heal - was.heal) <= Math.abs(n)); if (!e.heard.length) assert.equal(e.heal, 0); }

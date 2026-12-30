@@ -26,6 +26,7 @@ export const vulture = {
   pulse: null, every: [3000, 6500],
   fidgets: [{ ms: 500, marks: [{ at: 0.1, sound: 'flap', power: 0.3 }] }],
   gaits: { walk: { stride: 78, beats: [0.25], step: { sound: 'flap', power: 0.45 }, pose: (p, a) => { beat(p, a); p.pitch = 0.12; p.head = 0.2; } }, charge: { stride: 200, beats: [], step: {}, pose: p => { p.spread = 0.75; p.flap = 0.85; p.legs = 0.5; p.pitch = 0.62; p.head = -0.3; } } },
+  bolts: 'walk',      // on the ground it can only flap away
   pace: { walk: n => 180 + n * 200, charge: n => Math.max(300, n * 90) }, by: 'in',
   states: {
     dazed(p, t) { p.pitch = Math.sin(t * 5) * 0.1; p.head = 0.5; p.lid = 1; }, brace(p) { p.neck = -0.5; },
@@ -33,6 +34,8 @@ export const vulture = {
     calm(p, t, a) { if (a.air) return vulture.idle(p, t, a); p.neck = 0.1 + Math.sin(t * 0.8) * 0.35; p.head = Math.sin(t * 1.1) * 0.14; p.pitch = -0.08; },
     // low, with its head sunk between its shoulders
     asleep(p, t, a) { if (a.air) return vulture.idle(p, t, a); p.y = -15; p.legs = 0.4; p.neck = -1.5; p.head = 0.62; p.pitch = -0.05; p.lid = 1; p.sq = 1 + Math.sin(t * 1.6) * 0.025; },
+    // it has done its part, and now it keeps small: down, wings around it, looking over its shoulder
+    shaken(p, t) { p.y = -13; p.legs = 0.45; p.neck = -1.2; p.head = 0.5 + Math.max(0, Math.sin(t * 2.3)) * -0.5; p.pitch = 0.12; p.spread = 0.16 + Math.sin(t * 9) * 0.02; p.flap = -0.2; p.x = Math.sin(t * 34) * 1.1; p.sq = 0.94; },
     // taunted: neck out, wings half open, until it gets to answer
     provoked(p, t) { p.neck = -0.7; p.head = 0.3; p.pitch = 0.12; p.spread = 0.35 + Math.sin(t * 12) * 0.08; p.flap = 0.5; p.jaw = 0.5; },
   },

@@ -8,7 +8,7 @@ export const STATS = {
   nimble: { bite: 1 },                            // each of its two bites
   territorial: { bite: 1, fury: 1 },              // each of its two bites, and what it adds to both of them
   cheeky: { bite: 1 },                            // each of its two bites, or its only one on whoever it hasn't mocked
-  finisher: { dive: 8, graze: 3 },                // dive: the most it takes, and only when that breaks the other side. graze: on the last beat, when it couldn't
+  finisher: { dive: 8, graze: 3 },                // graze: what its dive takes from a side with all its bravery. dive: the most it can take, see `grows` in tuning.js
   scavenger: { peck: 3 },                         // the first one in a round, and then less and less, see `fades` in tuning.js. Its own side gets what it takes
   thrower: { stone: 4 },                          // dropped from the air
 };

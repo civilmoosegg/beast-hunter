@@ -116,7 +116,7 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
       world.props.all.filter(flat).forEach(p => drawProp(ctx, p));
       ghosts.forEach(ghost);
       actors.forEach(a => { ring(a); a.drawShadow(ctx); });
-      below?.(ctx);
+      below?.(ctx); world.sum?.dim(ctx);
       if (world.visitor.dusk) { ctx.setTransform(1, 0, 0, 1, 0, 0); world.visitor.drawDusk(ctx, canvas.width, canvas.height); world.camera.apply(ctx, dpr); }
       if (board.lift) drawProp(ctx, { ...world.props.all.find(x => x.kind === board.lift.kind), ...world.layout.spot(board.lift.hex), jolt: 0, z: 0, fade: 0.6 });      // where it would go
       board.aims?.forEach(p => { const at = world.layout.spot(p); ctx.save(); ctx.translate(at.x, at.y + 14); reticle(ctx, performance.now(), p === board.hover || p === board.cursor, board.held !== null); ctx.restore(); });
@@ -137,7 +137,7 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
       actors.forEach(a => { if (aimed(a)) { const f = a.foot(); around(f.x, f.y - (a.z > 20 ? a.z : 0), a.hex, a.rig.tall); } });
       world.props.all.forEach(p => { if (aimed(p)) around(p.x, p.y + 20, p.hex, p.kind === 'tree' ? 136 : 92, 68); });
       world.visitor.draw(ctx);
-      world.dials.draw(ctx);
+      world.dials.draw(ctx); world.sum?.draw(ctx);
       above?.(ctx);
     },
     // a point of the page, on the ground

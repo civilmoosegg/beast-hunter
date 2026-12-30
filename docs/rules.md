@@ -92,7 +92,7 @@ What each animal does by default. Each has a line of its own in `game/src/rules/
 |---|---|
 | Restless charge | 4 |
 | Dominant strike | 3, plus 2 for each time it worked itself up. It goes hunting at two, so up to 7 |
-| Finisher dive | 8 when that breaks the other side, 3 on the last beat when it doesn't |
+| Finisher dive | 3, and 1 more for each 4 bravery the other side is missing, up to 8 |
 | Thrower's stone or branch | 4 |
 | Nimble prairie dog's bites | 1 each, and it always bites twice |
 | Territorial prairie dog's bites | 1 each, twice. Both take 1 more for each time it worked itself up, up to 3 |
@@ -135,7 +135,7 @@ Each hit that lands gives its side 1 bravery, so two bites give 2, and a scaveng
 - **Restless bison.** Charges the nearest target in a clear line. After a charge it must run before the next one. It runs up to 4 hexes in a straight line and prefers to end lined up with a target. **Once a round, it hits back at whoever hurts it from beside it,** right then and without using up its beat. Not at something thrown or snatched, and not while it is dazed.
 - **Wary bison.** Never attacks. It stays within 3 hexes of the closest of its own, watches on beat 1, then bellows every beat. **A bellow gives its side 1 bravery for each of its own within those 3 hexes, and nothing else.** It has a brace. Once that breaks, it runs back to the closest of its own and stays quiet for the rest of the round.
 - **Dominant bison.** **Goes for whatever is closer: an enemy, or a tree or the boulder. On a tie, the enemy.** Beside something solid it works itself up, one time each beat, and nowhere else. Whoever stands next to it gets struck, worked up or not. After working itself up twice there is nothing left to gain there, so it goes after the closest enemy, wherever they are, and strikes the first one within reach. The strike spends what it had built up. **If a whole round goes by and none of its attacks landed, it ends the round enraged: in the next round it plays, it also charges,** like the restless one. Whenever somebody is in a clear line it charges before anything else, but never twice in a row: in between it does what it always does. Landing any attack calms it, at the end of that round. One of yours stays enraged while it rests. A tazed one that hadn't landed anything is still enraged, so tazing it only puts the charges off.
-- **Finisher vulture.** Circles. From beat 3 on, it dives as soon as that would break the other side. If the last beat comes and it never could, it dives anyway, for much less. After a dive it is on the ground, within reach. Against a beast without a brace, yours breaks the herd at **8 bravery or less**. A wild one breaks you at 9, and at one more after each break.
+- **Finisher vulture.** Circles. From beat 3 on, it dives as soon as that would break the other side. If the last beat comes and it never could, it dives anyway. It takes 3, and 1 more for each 4 bravery the other side is missing, up to 8. After a dive it is on the ground, within reach, and in the beats that are left it cowers away from everybody, up to 2 hexes in each. One that was dodged stays where it fell. Against a beast without a brace, yours breaks the herd at **8 bravery or less**. A wild one breaks you at 9, and at one more after each break.
 - **Scavenger vulture.** Hovers just off the ground, so it can be hit, and passes over everything. **Whenever a beast on the other side is hurt within 4 hexes of it, it darts in and snatches bravery for its own side**, then goes back to where it was: 3 the first time in a round, then 2, and 1 from then on. One stopped by a brace doesn't count. A crash counts too. In its own beat it moves up to 3 hexes to stay about 4 away from every foe.
 - **Nimble prairie dog.** **Dashes up to 3 hexes in a clear straight line and bites twice, in the same beat.** That is half of what a bison charges. Without a line it runs 2 hexes closer, and prefers to end lined up. That bite is still an attack in place, so a brace stops it. **Once a round it uses a burrow, for one of two things.** If it is charged first, it drops into one and gets away. If not, from beat 2 on it comes up beside the closest one and bites, and no brace stops that. It needs a free burrow next to them, and prefers one you call wary.
 - **Territorial prairie dog.** Goes to the nearest burrow, and treats all of them as its own. **When a foe stands next to one, it comes out of that burrow and bites twice, in the same beat.** When nobody does, it works itself up, and its next two bites spend that. It doesn't evade. Something standing on a burrow plugs it, and a charge pushes it out of its own.
@@ -159,9 +159,9 @@ Nobody recovers bravery at the end of a round. It comes from hits that land, fro
 
 | Fight | Without tools | Target | With tools | Target |
 |---|---|---|---|---|
-| **Regular** | 60% | 65% | 87% | 80% |
+| **Regular** | 65% | 65% | 87% | 80% |
 
-**Prairie dogs that bite for real brought it back inside its limits.** It was 55% until each bite was a hit of its own and a cheeky one also bit. With tools it is still 2 points over, and the herd isn't made stronger for that: with 1 more bravery somebody without tools falls to 58%, and with tools nothing changes.
+**Prairie dogs that bite for real and a finisher whose dive grows brought it to its target.** It was 55% until each bite was a hit of its own and a cheeky one also bit, and 60% until the finisher changed: 62% if its dive only grows, 64% if it only cowers after it. With tools it is still 2 points over, and the herd isn't made stronger for that: with 1 more bravery somebody without tools falls to 58%, and with tools nothing changes.
 
 **The herd hits 1 harder since fights have 30 rounds instead of 8.** With 8 a regular fight was won 62% of the time, and 84% with tools. With 30 it went to 70% and 92%, because most fights that used to run out of rounds were won. Hitting harder brings somebody with tools back to where they were, and leaves somebody who never uses them under the target. This is what was tried then, 400 fights for each herd:
 
@@ -185,17 +185,17 @@ The simulated player names a beast once it has seen it do something only its kin
 
 | Herd | Wins | More than eight rounds |
 |---|---|---|
-| **One of each** | **57%** | 4% |
-| Two restless, one wary | 84% | 2% |
-| Two dominant, one wary | 51% | 5% |
+| **One of each** | **63%** | 3% |
+| Two restless, one wary | 85% | 1% |
+| Two dominant, one wary | 53% | 5% |
 | *Two wary, one dominant* | *94%* | |
 | *Two wary, one restless* | *97%* | |
-| *Two dominant, one restless* | *7%* | |
-| *Two restless, one dominant* | *11%* | |
+| *Two dominant, one restless* | *10%* | |
+| *Two restless, one dominant* | *12%* | |
 
 **The ones in italics aren't fair:** won less than 40% or more than 85% of the time, or more than eight rounds in more than one fight in four. The two with two wary ones used to run out of rounds in almost half of the fights, and now they are nearly always won, slowly. Random battles send them anyway, [as was decided](decisions.md), but they stay out of the campaign and of every average here. Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one becomes fair.
 
-The three fair herds that aren't known average 62%, and with one of each that gives the 60%. **What the player gets by choosing an unknown herd is won 57% of the time,** because it can be any of the seven. One of each comes up in one of every four, and the others in one of every eight. Random choices win 1%. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
+The three fair herds that aren't known average 67%, and with one of each that gives the 65%. **What the player gets by choosing an unknown herd is won 60% of the time,** because it can be any of the seven. One of each comes up in one of every four, and the others in one of every eight. Random choices win 1%. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
 
 Why the herd has more bravery, a fourth break and harder hits, and not only one of them:
 

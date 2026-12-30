@@ -19,7 +19,7 @@ Built on 2026-12-29 on the branch `action-rules`. The designer has played it, an
 
 It takes the place of the last round before the fights that was planned here. The training teaches bravery, and leaves breaks and resting for the real fights. **To check with testers: are those two understood without being taught?**
 
-**The finisher in the real fights, tried in a copy and waiting for the designer's yes.** Its dive on the last beat is 3, and one more for each 4 bravery the other side is missing, up to 8. The sum is seen before it strikes, and after landing it cowers away. A regular fight goes from 60% to 65%, and fights with the finisher from 63% to 67%. Only growing gives 62%, and only cowering 64%. In a fight about 3 of each 10 dives leave it a turn to cower, the ones that break the other side before the last beat, and it is hit after landing in 12% of them instead of 16%. If it goes in, two tests change, and so do [the rules](rules.md) and [the vulture's page](beasts/vulture.md).
+**The finisher's new dive is in the fights,** and took a regular one from 60% to 65%. To watch when somebody plays: do they understand the sum before it strikes, and is it still welcome the tenth time?
 
 After it, [the game with the dummy](modes.md#the-dummy): as much damage as you can do to it in a set number of rounds. It asks where to put each beast, with no herd to read at the same time.
 
@@ -88,11 +88,11 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 ## Known weak spots
 
-A regular fight is won 60% of the time, and 87% with tools. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
+A regular fight is won 65% of the time, and 87% with tools. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
 
-- **Tools count for too much:** 27 points, for a target of 15. With 30 rounds and a herd that hits 1 harder, somebody who uses them wins 87% and somebody who never does 60%. A stronger herd only hurts whoever doesn't use them. The numbers behind it are in [Rules](rules.md#simulated-win-rates). The rest of this list was measured with eight rounds and before the herd hit harder.
-- **The scavenger is at its limit** of 70%, because it joins each of a prairie dog's bites. The dominant bison is at the other end, at 55%, and the territorial prairie dog went from 49% to 57%.
-- **Two restless bison and a wary one are won 84% of the time,** so close to the limit of 85% that almost every beast is over 80% against them.
+- **Tools count for too much:** 22 points, for a target of 15. With 30 rounds and a herd that hits 1 harder, somebody who uses them wins 87% and somebody who never does 65%. A stronger herd only hurts whoever doesn't use them. The numbers behind it are in [Rules](rules.md#simulated-win-rates). The rest of this list was measured with eight rounds and before the herd hit harder.
+- **The scavenger and the cheeky prairie dog are over their limit** of 70%, at 73% and 71%. The scavenger joins each of a prairie dog's bites, and both went up 3 points with everybody else when the finisher changed. The dominant bison is at the other end, at 59%.
+- **Two restless bison and a wary one are won 85% of the time,** right at the limit, so almost every beast is over 80% against them.
 - **How the herd differs in each fight has numbers that nobody has chosen yet.** With eight rounds, 12% of fights ran out of them, almost only because of a wary bison that gives 1 more with each bellow. What to decide is in [Balance that follows the round](parked.md#balance-that-follows-the-round). The rest of this list was measured without it.
 
 - **How much the tools help** waits for people playing it, because the simulated player sees how each use of a tool would end.

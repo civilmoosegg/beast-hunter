@@ -76,7 +76,7 @@ test('no three things are the same for two kinds of a species', () => {
 
 test('most of them are idle, each species in the same ways whatever they are, and none of it counts as something of theirs', () => {
   const IDLE = ['stroll', 'hide', 'emerge', 'perch', 'up'], does = {}; let harsh = 0, beats = 0;
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 180; i++) {
     const { f, who } = field(i, CAUGHT[i % 4 === 1 ? 2 : i % 4]);
     for (let b = 0; b < 60; b++) {
       const events = f.step(); beats++; harsh += events.filter(e => !e.again && e.type in { charge: 1, nip: 1, strike: 1, dive: 1, drop: 1, peck: 1, counter: 1, taunt: 1, bellow: 1, horn: 1, enrage: 1, chatter: 1 }).length;

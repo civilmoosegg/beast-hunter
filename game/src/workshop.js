@@ -43,9 +43,10 @@ const MOMENTS = {
   'Rally': { e: { type: 'bellow', heard: ['pal'], heal: 1, pool: [8, 8] }, only: ['wary'] },
   'Bellow of a wild one nobody is certain of': { by: 'foe', e: { type: 'bellow', heard: [], heal: 1, pool: [8, 8] }, at: 'wary', only: ['wary'] },
   'Run back to its partner': { state: 'shaken', me: at(4, 1), foe: at(7, 1), e: { type: 'back', path: row(3, 2) }, only: ['wary'] },
-  'Dive': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 9, gain: 1, broke: true }, at: 'restless', only: ['finisher'] },
-  'Dive on the last beat': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 3, gain: 1 }, at: 'restless', only: ['finisher'] },
+  'Dive': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 8, gain: 1, broke: true, sum: { base: 3, more: 5, each: 4, most: 5, full: 28, left: 8 } }, at: 'restless', only: ['finisher'] },
+  'Dive on the last beat': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 5, gain: 1, sum: { base: 3, more: 2, each: 4, most: 5, full: 28, left: 18 } }, at: 'restless', only: ['finisher'] },
   'Dive, dodged': { e: { type: 'dive', path: row(3), target: 'foe', slips: [{ key: 'foe', from: at(4, 1), to: at(5, 2), i: 0 }] }, only: ['finisher'] },
+  'Cower away': { state: 'shaken', me: at(4, 1), foe: at(5, 1), grounded: true, e: { type: 'back', path: row(3, 2) }, at: 'restless', only: ['finisher'] },
   'Hit back': { e: { type: 'counter', target: 'foe', dmg: 1, gain: 0 }, only: ['restless'] },
   'Snatch': { e: { type: 'peck', target: 'foe', dmg: 3, gain: 3 }, at: 'restless', only: ['scavenger'] },
   'Nip': { me: at(3, 1), e: { type: 'nip', target: 'foe', dmg: 1, gain: 1 }, twice: true, at: 'restless', only: ['nimble', 'territorial', 'cheeky'] },
@@ -76,6 +77,7 @@ function scene(m = {}) {
   world.add({ key: 'pal', kind: 'restless', side: m.swap ? 1 - side : side, hex: m.pal ?? at(1, 5) });
   world.add({ key: 'foe', kind: m.at || 'wary', side: 1 - side, hex: first });
   me.face = 1; world.get('foe').face = -1; me.state = m.state ?? null;
+  if (m.grounded) { me.air = false; me.z = 0; }
   if (m.up) { me.air = true; me.z = 88; me.load = m.up === 'none' ? null : m.up; }
   return me;
 }

@@ -18,6 +18,8 @@ export const TUNE = {
   charge: 4,        // of whoever has no charge of its own: anybody that attacks can be provoked into one
   lob: 3,           // how far from it a thrower can drop something, in hexes
   hunt: 3,          // the first beat a finisher may dive
+  grows: 4,         // how much bravery the other side has to be missing for each 1 more that its dive takes
+  flees: 2,         // how far it gets away once it has landed, in hexes a beat
 
   // attacks in place
   dig: 2,           // the first beat a nimble one may come up beside somebody. Before that, nobody has fought more or less than anybody

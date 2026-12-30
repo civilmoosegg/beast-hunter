@@ -16,7 +16,7 @@ export const ACTS = {
   horn: { clip: 'horn', every: 1100, beside: 'tree' },
   ambush: { clip: 'strike', every: 1300, hole: true, sink: k => 1 - span(k, 0, 0.25) + span(k, 0.8, 1) }, vanish: { hole: true, every: 1500, sink: k => span(k, 0.3, 0.55) - span(k, 0.9, 1) }, tunnel: { hole: true, every: 1500, sink: k => 0.55 + 0.45 * Math.cos(k * TAU) },
   home: { hole: true }, sidestep: { clip: 'slip', every: 1000, shift: k => 26 * hump(k * 2) },
-  circle: { gait: 'walk', speed: 240, air: true, z: 34, draw: 'round' }, dive: { gait: 'charge', speed: 300, air: true, every: 1000, rise: k => 46 * (1 - k * k) }, grounded: { clip: 'grounded', every: 1500 },
+  circle: { gait: 'walk', speed: 240, air: true, z: 34, draw: 'round' }, dive: { gait: 'charge', speed: 300, air: true, every: 1000, rise: k => 46 * (1 - k * k) },
   hover: { gait: 'walk', speed: 200, air: true, z: 14, draw: 'wind' }, still: { air: true, z: 12, draw: 'dots' }, peck: { clip: 'strike', every: 800, air: true, z: 6 },
   rise: { clip: 'rise', every: 1500, air: true, load: 'stone', rise: k => 40 * span(k, 0.2, 0.8) }, drop: { clip: 'toss', every: 1400, air: true, z: 36, falls: true }, land: { clip: 'settle', every: 1300, rise: k => 40 * (1 - span(k, 0, 0.6)) },
 };

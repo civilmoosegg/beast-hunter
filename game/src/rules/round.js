@@ -222,11 +222,12 @@ export function table(s, cast, tricks = []) {
   }
 
   // In a line too, but from the air. It ends on the ground.
-  function dive(u, t, base, land) {
+  // sum: what its number is made of, for whoever shows it
+  function dive(u, t, base, land, sum) {
     const from = u.pos, sl = slip(t, 0);
     if (!free(land, u)) land = sl.from;      // it stepped aside to right there, and left its own place empty
     u.air = false; u.pos = land;
-    log(u, 'dive', { from, path: [land], target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
+    log(u, 'dive', { from, path: [land], target: t.key, sum, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
     if (!sl) { scraps(t); answer(t, u); }
   }
 

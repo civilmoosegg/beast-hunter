@@ -40,6 +40,8 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 ## The others
 
 - **Finisher vulture.** A shadow on the ground under it, one cry just before the dive. The weaker the other side, the lower it circles.
+  - **Where its number comes from:** right before it strikes, the ground goes dark and time almost stops. A dial over whoever is about to be hit runs from full down to the bravery its side has left, and each notch it passes flies to the finisher's red plate, which grows by one. It ends on what it is going to take. (`view/sum.js`)
+  - **After landing it,** it keeps low with its wings around it and looks over its shoulder, and flaps away from everybody.
 - **Scavenger vulture.** Hovers just off the ground with short, hurried beats, and stares at whoever is closest. Hisses as it darts in.
 - **Thrower vulture.** Picks through whatever lies around, then looks up. It takes off with a stone or a branch in its claws and beats slow and deep while it carries it, so there is a whole beat to see it coming. What it throws whistles on the way down.
 - **Cheeky prairie dog.** Hops from foot to foot. To taunt, it turns its back, shakes its tail, spins around and jumps, with a mocking nya-nya. A wild one only yips until you are certain of it.
@@ -139,7 +141,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 |---|---|---|
 | `charge` | Any straight-line attack on the ground. Any beast that attacks can do it when it is provoked | `path`, `end` (`hit`, `clash`, `crash`, `edge`, `open`, `blocked`), `slips`, `target`, `dmg`, `push`, `slam`, `against` (what it was slammed into), `into`, `aside` (who was in the air right above where somebody ends up, and flaps out of the way meanwhile) |
 | `run` | Restless running | `from`, `path` |
-| `walk`, `back` | Walking. Bolting back to its own | `from`, `path` |
+| `walk`, `back` | Walking. Bolting back to its own, or a finisher getting away once it has landed its dive | `from`, `path` |
 | `watch`, `bellow` | Wary | `heard`: who of its own is close enough to hear it. `heal`: the bravery its side wins, 0 when it can't have more |
 | `horn` | Dominant working itself up | `worked`: how many times it has. `boost()` says how much harder it hits. `into`: where the tree or the boulder is, and `on`: which of the two. A `charge` that crashes has `on` too |
 | `strike`, `nip` | Attacks in place: dominant, prairie dogs | `target`, `dmg`, `gain`. A bite from another burrow adds `from` and `out`, and a dash before it adds `from` and `path`. Bites come in twos, one event each: the first has `more` and the second `again`. A cheeky one's only bite has neither. `worked: 0` when it spends what was built up |
@@ -150,7 +152,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 | `taunt` | Cheeky prairie dog, once a round, after walking there in the same beat | `from`, `path`, `target` |
 | `tunnel` | Cheeky prairie dog travelling by burrow | `from`, `out` |
 | `rise`, `drop`, `land` | Thrower vulture taking off, throwing, coming down | `from` (the tree or boulder), `target`, `dmg`, `slips`, `path` |
-| `fly`, `dive`, `grounded` | Vultures in the air, and the finisher | `path`, `target`, `slips`, `dmg` |
+| `fly`, `dive`, `grounded` | Vultures in the air, and the finisher. `grounded` is one that stays where it is | `path`, `target`, `slips`, `dmg`. `sum`: what a dive is made of, `base` and `more`, 1 for `each` so much that is gone from `full`, `most` at the most, and what is `left` |
 | `dazed`, `wait` | Nothing to do | |
 | `scan` | You investigate, at the start of beat 3 (2, counting from 0) | `target`, `as` (what the player said), `kind`, `right`, `gain`. It has no `key`. When what it is was already certain there is no bet, so only `target`, `kind` and `shift`: how much more or less it does. The light goes over it once instead of twice. **No other event ever says it** |
 | `taze` | You daze a wild beast, at the same moment | `target`. A `land` comes right after if it was in the air |

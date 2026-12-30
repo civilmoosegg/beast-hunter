@@ -9,9 +9,11 @@
 ### A. Finisher
 - It circles, lower the weaker the other side is.
 - From beat 3 on, it dives as soon as that would break the other side.
-- If it never could, it dives on the last beat anyway, for much less.
+- If it never could, it dives on the last beat anyway.
+- The more bravery the other side is missing, the harder it hits. Before it strikes, time almost stops and the sum is seen.
+- Once it has landed a dive, it cowers away from everybody. One that was dodged stays where it fell.
 - **Tell:** the height it circles at. A low finisher is a warning.
-- **Answer:** stay above its reach, or put a beast that evades nearest to it. After the dive it is on the ground.
+- **Answer:** stay above its reach, or put a beast that evades nearest to it. Then it stays on the ground, within reach.
 
 ### B. Scavenger
 - It hovers just off the ground, about 4 hexes from every foe.
@@ -31,6 +33,6 @@
 
 ## On your side
 
-- **Finisher:** a bet that this is the round the herd breaks, with a small hit if it isn't. Bring it with beasts that wear the herd down.
+- **Finisher:** a bet that this is the round the herd breaks, with a smaller hit if it isn't. Bring it with beasts that wear the herd down, because each 4 bravery they take is 1 more for it.
 - **Scavenger:** needs a partner that hits often. A prairie dog bites twice, so it joins twice. It adds nothing next to a wary bison, which never attacks.
 - **Thrower:** the first one that hits from far away, and it opens braces. It is at its best against herds with a wary bison, once you have named it. Beside a tree or the boulder it throws twice, but the herd gets there too.
