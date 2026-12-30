@@ -1,7 +1,7 @@
 // Plays thousands of random rounds, with every kind of beast on both sides, and checks that no event breaks a rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNE, STATS, KINDS, ROSTER, charges, AREAS, LEVELS, canCome, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, opening, aims, says, whole, acts, usable, TOOLS } from '../src/rules/index.js';
+import { TUNE, STATS, KINDS, ROSTER, charges, AREAS, LEVELS, canCome, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, mayBe, opening, aims, says, whole, acts, usable, TOOLS } from '../src/rules/index.js';
 import { rng, randomChoice, randomNames, randomTurn, follow, HERDS, SQUADS, ENOUGH } from './helpers.js';
 
 const map = mapOf('plains'), at = (c, r) => r * map.cols + c;
@@ -65,7 +65,7 @@ test('a brace stops attacks in place until one in a line breaks it, and is no he
         held++;
         assert.deepEqual([e.guard, e.dmg], ['held', 0]);
         const next = events.slice(i + 1).find(x => x.key === e.key && !['peck', 'enrage'].includes(x.type));
-        if (next) assert.equal(next.type, 'dazed', 'the attacker should lose its next beat');
+        if (next && !KINDS[kind[e.key]].steady) assert.equal(next.type, 'dazed', 'the attacker should lose its next beat');
       } else { broken++; assert.equal(e.guard, 'broken'); open.add(e.target); }
     });
   }
@@ -187,7 +187,7 @@ test('a scavenger adds a hit whenever something near it is hurt, takes less each
         pecks++;
         assert.equal(e.target, bled, 'it pecked someone who was not just hurt');
         assert.equal(due.shift(), e.key, 'out of turn');
-        assert.equal(e.gain ?? 0, e.dmg);
+        assert.equal(e.gain ?? 0, e.dmg && took[e.key] >= STATS.scavenger.takes ? 0 : e.dmg);      // only the first ones of a round
         if (e.dmg) { const n = took[e.key] = (took[e.key] || 0) + 1; if (!side(e.key)) { assert.equal(e.dmg, Math.max(1, STATS.scavenger.peck - TUNE.fades * (n - 1)) + (KINDS[kind[e.target]].frail ? TUNE.frail : 0)); faded += n > 2; } }      // the wild ones differ in each fight
         if (e.guard) { stopped++; dazed.add(e.key); }      // whoever was bitten from below still has its brace
         return;
@@ -375,7 +375,7 @@ test('a wary bison only supports: it bellows until its brace breaks, and a bello
       if (kind[e.key] === 'wary') {
         assert.ok(['walk', 'back', 'watch', 'bellow', 'wait'].includes(e.type), `a wary bison did ${e.type}`);
         if (quiet.has(e.key)) assert.ok(['back', 'wait'].includes(e.type), 'it should stay quiet');
-        if (e.type === 'bellow') { const near = Object.keys(pos).filter(k => k !== e.key && side(k) === e.side && map.dist(pos[k], pos[e.key]) <= TUNE.call); assert.ok(near.length); assert.deepEqual([...e.heard].sort(), near.sort()); assert.equal(e.heal, Math.min(STATS.wary.rally * e.heard.length, TUNE.max[e.side] - pool[e.side])); assert.equal(e.pool[e.side], pool[e.side] + e.heal); assert.equal(e.pool[1 - e.side], pool[1 - e.side]); if (e.heal) heals[e.heard.length]++; else full++; }
+        if (e.type === 'bellow') { const near = Object.keys(pos).filter(k => k !== e.key && side(k) === e.side && map.dist(pos[k], pos[e.key]) <= TUNE.call); assert.ok(near.length); assert.deepEqual([...e.heard].sort(), near.sort()); assert.equal(e.heal, Math.min(STATS.wary.rally * e.heard.length + STATS.wary.own, TUNE.max[e.side] - pool[e.side])); assert.equal(e.pool[e.side], pool[e.side] + e.heal); assert.equal(e.pool[1 - e.side], pool[1 - e.side]); if (e.heal) heals[e.heard.length]++; else full++; }
       }
       if (e.guard === 'broken') quiet.add(e.target);
       pool = e.pool;
@@ -419,7 +419,7 @@ test('investigating says for certain what a wild one is, and only being right wi
     for (const w of after.wild) if (after.known[w.key]) assert.equal(after.names[w.key], w.kind);
     // anybody can be investigated, with a name or without, but not twice, and it can be taken for any kind that lives here
     const { s } = opening(before, mine);
-    if (s.now) { const all = aims(s, { type: 'scan' }); assert.deepEqual(all.map(a => a.act.target).sort(), s.wild.map(w => w.key).filter(k => !s.known[k]).sort()); for (const { act, hex } of all) { assert.ok(!whole(act)); assert.equal(s.now.find(u => u.key === act.target).pos, hex); assert.deepEqual(says(s, act).map(a => a.as), AREAS.plains.wild); } }
+    if (s.now) { const all = aims(s, { type: 'scan' }); assert.deepEqual(all.map(a => a.act.target).sort(), s.wild.map(w => w.key).filter(k => !s.known[k]).sort()); for (const { act, hex } of all) { assert.ok(!whole(act)); assert.equal(s.now.find(u => u.key === act.target).pos, hex); assert.deepEqual(says(s, act).map(a => a.as), mayBe(s.area, s.wild.find(w => w.key === act.target).kind)); } }
   }
   often(right, 'being right'); often(wrong, 'being wrong');
 });
@@ -498,7 +498,7 @@ test('a dominant bison works itself up only beside something solid, and hits as 
     const worked = { ...r.before.worked };
     follow(r, (e, { pos, map }) => {
       if (r.kind[e.key] !== 'dominant') return;
-      assert.ok(['walk', 'horn', 'strike', 'charge', 'dazed', 'wait', 'enrage'].includes(e.type), `a dominant bison did ${e.type}`);
+      assert.ok(['walk', 'horn', 'strike', 'charge', 'wait', 'enrage'].includes(e.type), `a dominant bison did ${e.type}`);
       if (e.type === 'horn') {
         horns++; assert.ok(map.solid(e.into) && map.dist(pos[e.key], e.into) === 1, 'it worked itself up away from anything solid');
         worked[e.key] = Math.min(TUNE.worked, (worked[e.key] || 0) + 1); assert.equal(e.worked, worked[e.key]);
@@ -506,8 +506,9 @@ test('a dominant bison works itself up only beside something solid, and hits as 
       if (e.type === 'strike') {
         strikes++; plain += !worked[e.key];
         if (e.dmg) assert.ok(e.dmg >= STATS.dominant.strike + STATS.dominant.fury * (worked[e.key] || 0));
-        worked[e.key] = 0;
+        worked[e.key] = e.guard === 'held' ? Math.max(0, (worked[e.key] || 0) - 1) : 0; assert.equal(e.worked, worked[e.key]);
       }
+      if (e.type === 'charge' && e.end === 'crash') { worked[e.key] = Math.max(0, (worked[e.key] || 0) - 1); assert.equal(e.worked, worked[e.key]); }
     });
   }
   often(horns, 'working itself up'); often(strikes, 'a strike'); often(plain, 'a strike without working up');
@@ -555,12 +556,28 @@ test('someone in every area can attack', () => {
   for (const a of Object.values(AREAS)) assert.ok(!a.wild.length || a.wild.some(k => !KINDS[k].supports));
 });
 
+test('what a hit wins depends on who lands it, and a stone breaks a brace with nothing extra', () => {
+  let dives = new Set(), stones = 0;
+  for (const r of ROUNDS) for (const e of r.events) {
+    if (!['charge', 'strike', 'nip', 'drop', 'dive'].includes(e.type) || !e.dmg) continue;
+    const kind = r.kind[e.key], own = e.target[0] === 'e' ? e.side === 1 : e.side === 0;
+    const wins = e.type === 'dive' ? e.sum.won : ['restless', 'dominant', 'thrower'].includes(kind) ? 0 : 1;
+    assert.equal(e.gain, own ? 0 : wins, `${kind} ${e.type}`);
+    if (e.type === 'dive' && !own) { assert.equal(e.sum.won, [1, 2, 2, 3, 3, 4][e.sum.more]); dives.add(e.sum.won); }
+    if (e.type === 'drop' && e.guard === 'broken' && !e.side) { stones++; assert.equal(e.dmg, STATS.thrower.stone + e.might[0] + (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0)); }
+  }
+  assert.deepEqual([...dives].sort(), [1, 2, 3, 4]); often(stones, 'a stone on a brace');
+});
+
 test('with nothing left to use the round never stops, and yours win a little bravery', () => {
   let n = 0, full = 0;
   for (const { before, mine } of ROUNDS.slice(0, 1500)) {
     const s = structuredClone(before), { events: early, s: stopped } = opening(s, mine);
     if (!stopped.now || early.some(e => e.shows)) continue;      // it was over before, or yours learned something on the way and may do something else
-    assert.ok(Object.keys(TOOLS).some(t => usable(stopped, t))); assert.ok(!playRound(structuredClone(s), mine).some(e => e.type === 'cheer'), 'there was something left to use');
+    assert.ok(Object.keys(TOOLS).some(t => usable(stopped, t))); // using nothing is cheering yours on
+    const passed = playRound(structuredClone(s), mine).filter(e => e.type === 'cheer');
+    assert.equal(passed.length, +(stopped.pool[0] < TUNE.max[0]));
+    assert.ok(!playRound(structuredClone(s), mine, { act: Object.keys(TOOLS).flatMap(t => acts(stopped, t))[0] }).some(e => e.type === 'cheer'), 'a tool was used');
     for (const w of s.wild) s.known[w.key] = true;
     s.used = { taze: true, pull: true, haul: true };
     const { events, s: after } = opening(s, mine), all = events.filter(e => e.type === 'cheer'), pool = stopped.pool[0];

@@ -12,7 +12,7 @@ export const TUNE = {
   // attacks in a line
   reach: 5,         // longest charge, in hexes
   runup: 2,         // shortest one: a neighbor is too close to charge
-  shatter: 2,       // extra damage when it breaks a brace
+  shatter: 2,       // extra damage when a charge or a dive breaks a brace. A stone breaks it too, with nothing extra
   crash: 3,         // running into something solid
   slam: 2,          // being pushed into something solid
   charge: 4,        // of whoever has no charge of its own: anybody that attacks can be provoked into one
@@ -40,7 +40,7 @@ export const TUNE = {
   // the player in person
   pause: 2,         // the round stops before this beat, counting from 0
   prize: 3,         // bravery for being right about what a wild beast is
-  cheer: 1,         // bravery for yours when there is nothing left to use, and so the round doesn't stop
+  cheer: 1,         // bravery for yours in a round where you use no tool
   pull: 2,          // how far one of yours can be pulled or pushed
   haul: 3,          // how far a tree or the boulder can be moved
 

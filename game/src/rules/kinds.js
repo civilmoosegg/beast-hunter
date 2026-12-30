@@ -22,11 +22,12 @@ import { besides } from './besides.js';
 // frail: takes more damage                                   supports: never attacks first, so nothing provokes it
 // rages: after a round without landing an attack it charges in its next one
 // answers: once a round, hits back at whoever hurts it from beside it
+// steady: it is never dazed. Each time it would be, it loses one of its work-ups instead
 // firm: nothing moves it, and nothing that happens to it changes its turn
 // spars: nobody goes for it but whoever has to mock somebody, nothing hurts it, and its side wins and loses nothing with what it does
 export const KINDS = besides({
   restless: { species: 'bison', order: 0, charges: true, answers: true, habit: restless },
-  dominant: { species: 'bison', order: 1, rages: true, habit: dominant },
+  dominant: { species: 'bison', order: 1, rages: true, steady: true, habit: dominant },
   wary: { species: 'bison', order: 2, braces: true, supports: true, habit: wary },
   nimble: { species: 'dog', order: 3, evades: true, burrows: true, frail: true, habit: nimble },
   territorial: { species: 'dog', order: 4, frail: true, habit: territorial },

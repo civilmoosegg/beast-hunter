@@ -19,7 +19,7 @@ export function createOrder({ box, world, portraits, calm, letter }) {
     was = Object.fromEntries([...line, ...rest].map(a => [a.key, a.side && (a.guess || !known(a))]));
     for (const e of box.querySelectorAll('i')) {
       const a = world.get(e.dataset.key), old = before[a.key], hides = a.side && (a.guess || !known(a));
-      portraits.show(e.firstChild, hides ? 'restless' : a.kind, { wild: hides, flip: !!a.side, zoom: KINDS[a.kind].species === 'dog' && !hides ? 1.15 : 1.05 });
+      portraits.show(e.firstChild, a.kind, { wild: hides, flip: !!a.side, zoom: KINDS[a.kind].species === 'dog' && !hides ? 1.15 : 1.05 });
       if (calm()) continue;
       // everybody slides to their new place, and whoever has just come in, or has been found out, pops
       const x = old && old.x - e.offsetLeft - e.parentNode.offsetLeft, y = old && old.y - e.offsetTop - e.parentNode.offsetTop;

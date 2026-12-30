@@ -4,7 +4,7 @@
 // investigating isn't a place but what the player says it is, see says().
 import { TUNE } from './tuning.js';
 import { KINDS } from './kinds.js';
-import { AREAS } from './areas.js';
+import { mayBe } from './herds.js';
 import { groundOf } from './map.js';
 import { unread, read } from './shifts.js';
 
@@ -14,7 +14,7 @@ export const TOOLS = {
   scan: {
     steps: 2,
     aims: s => s.now.filter(u => u.side === 1 && (!s.known[u.key] || unread(s, u.key))).map(u => (s.known[u.key] ? { hex: u.pos, act: { target: u.key, read: true } } : on(u))),
-    says: s => AREAS[s.area].wild,
+    says: (s, key) => mayBe(s.area, s.wild.find(w => w.key === key).kind),
     use({ target, as }, R) {
       const { s } = R, { kind } = s.wild.find(w => w.key === target);
       if (s.known[target]) return R.log(null, 'scan', { side: 0, target, kind, shift: read(s, target) });
@@ -74,12 +74,12 @@ export const aims = (s, act) => (s.used[act.type] ? [] : TOOLS[act.type].aims(s,
 export const whole = act => !TOOLS[act.type].steps || [act.to, act.as, act.read].some(x => x !== undefined);
 // What can be said about whoever it is used on, as whole acts: one for each kind it could be. Only for investigating one that isn't
 // certain yet, once it has been chosen.
-export const says = (s, act) => (TOOLS[act.type].says && act.target !== undefined ? TOOLS[act.type].says(s).map(as => ({ ...act, as })) : []);
+export const says = (s, act) => (TOOLS[act.type].says && act.target !== undefined ? TOOLS[act.type].says(s, act.target).map(as => ({ ...act, as })) : []);
 // Everything a tool could do right now.
 export const acts = (s, type) => aims(s, { type }).flatMap(a => (whole(a.act) ? [a.act] : TOOLS[type].says ? says(s, a.act) : aims(s, a.act).map(b => b.act)));
 export const usable = (s, type) => aims(s, { type }).length > 0;
 
-// Once nothing can be used any more, the round doesn't stop. The player cheers their own on instead, and that is all.
+// A round where the player uses nothing, because they choose not to or nothing is left (then it doesn't stop): they cheer their own on.
 export const idle = s => !Object.keys(TOOLS).some(t => usable(s, t));
 export function cheer(R) { const gain = R.gain(0, TUNE.cheer); if (gain) R.log(null, 'cheer', { side: 0, gain }); }
 

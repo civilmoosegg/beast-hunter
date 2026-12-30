@@ -16,7 +16,7 @@ Every bison shares the same body. What changes is the behavior driving it.
 - **Answer:** something that evades, or no straight line to you. A brace is the worst choice.
 
 ### B. Wary
-- It never attacks. It stays near the closest of its own and bellows, which gives its side 1 bravery for each of its own within 3 hexes. It does that every time, and nothing else. In a wild one you can't see what it gives until you are certain of it.
+- It never attacks. It stays near the closest of its own and bellows, which gives its side 2 bravery for each of its own within 3 hexes, and 1 for itself. It does that every time, and nothing else. In a wild one you can't see what it gives until you are certain of it.
 - When something attacks it, it turns to it and braces, low and wide. An attack in place gets heaved off, and it keeps bellowing.
 - When an attack in a line breaks its brace, it cowers: it runs back to the closest of its own and stays curled up and quiet until the round ends.
 - **Tell:** head up, ears moving, stays close to the others.

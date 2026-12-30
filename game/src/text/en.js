@@ -2,7 +2,7 @@
 // Few of these words are on the screen. The long ones are only spoken, for whoever can't see the drawings that say the same: ABOUT, PLACE,
 // WHY, sentence(), and what GOAL says besides its title.
 import { KINDS, STATS, gives, kindOf, TUNE } from '../rules/index.js';
-import { letter, wild } from './letter.js';
+import { letter, wild, speciesOf } from './letter.js';
 
 export const LANGUAGE = 'English';
 
@@ -44,13 +44,14 @@ export const LEFT = n => (n === 0 ? 'Resting' : `${n} more ${n === 1 ? 'round' :
 
 // --- wild ones: a letter, and what the player thinks it is ---
 export const GUESS = kind => `${SHORT[kind].toLowerCase()}?`;
-export const WILD = (at, kind) => `Bison ${at}: ${kind ? SHORT[kind].toLowerCase() : 'which one?'}`;
+const called = key => SPECIES[speciesOf(key)], Called = key => called(key).replace(/^./, c => c.toUpperCase());
+export const WILD = (at, kind, key) => `${Called(key)} ${at}: ${kind ? SHORT[kind].toLowerCase() : 'which one?'}`;
 // how much more or less it does in this fight than its kind always does
 export const DIFFERS = (kind, n) => `${gives(kind) ? 'Rallies for' : 'Hits for'} ${n ? `${Math.abs(n)} ${n > 0 ? 'more' : 'less'}` : 'the usual'}`;
 const differs = (kind, n) => (typeof n === 'number' ? ` ${DIFFERS(kind, n)}.` : '');
 // certain, because it has been investigated. n: how it differs, if that is certain too
-export const KNOWN = (at, kind, n) => `Bison ${at} is ${SHORT[kind].toLowerCase()}.${differs(kind, n)}`;
-export const WAS = (at, kind, said, n) => `Bison ${at} was ${SHORT[kind].toLowerCase()}.${differs(kind, n)}${said ? ` You said ${SHORT[said].toLowerCase()}.` : ''}`;
+export const KNOWN = (at, kind, n, key) => `${Called(key)} ${at} is ${SHORT[kind].toLowerCase()}.${differs(kind, n)}`;
+export const WAS = (at, kind, said, n, key) => `${Called(key)} ${at} was ${SHORT[kind].toLowerCase()}.${differs(kind, n)}${said ? ` You said ${SHORT[said].toLowerCase()}.` : ''}`;
 
 // --- the goal, and choosing the squad ---
 const times = n => ['never', 'once', 'twice'][n] ?? `${word(n)} times`;
@@ -65,6 +66,12 @@ export const GOAL = {
 };
 export const HERDS = {
   each: { name: 'One of each', about: 'One restless, one wary, one dominant' },
+  colony: { name: 'Colony', about: 'Two nimble and four territorial prairie dogs' },
+  throwers: { name: 'Throwers', about: 'Three throwers' },
+  mixed: { name: 'Mixed', about: 'One bison, one prairie dog and one vulture, at random' },
+  stampede: { name: 'Stampede', about: 'Five restless bison' },
+  shelter: { name: 'Refuge', about: 'Two wary bison, a finisher and a scavenger' },
+  tricksters: { name: 'Tricksters', about: 'Two cheeky prairie dogs and two dominant bison' },
   unknown: { name: 'Unknown', about: 'Three bison at random, never all alike' },
 };
 // how hard the fight is
@@ -142,7 +149,7 @@ export const SAY = {
 export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', counter: 'Hit back', bellow: 'Bellow', rally: 'Rally', yip: 'Yip', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift', cheer: 'Cheer' };
 export const CAME = { right: 'Right', wrong: 'Wrong', dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
 
-const name = (key, first) => { const t = wild(key) ? `bison ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
+const name = (key, first) => { const t = wild(key) ? `${called(key)} ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
 const broken = side => (side ? ' The herd breaks!' : ' You are broken!');
 
 // One sentence about an event. sure: whether it is certain what did it. Without it, it says no more than what anybody can see
@@ -168,7 +175,7 @@ export function sentence(e, sure) {
   if (!sure && ['taunt', 'chatter'].includes(e.type)) return `${who} jumps and yips.`;
   if (e.type === 'taunt') return `${who} taunts ${at}.`;
   const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at', counter: 'hits back at' }[e.type];
-  if (verb) return e.guard === 'held' ? `${who} ${verb}, but ${at} braces and stops it.` : `${who} ${verb} ${at}${e.again ? ' again' : ''}${hit}${e.type === 'peck' ? ` It keeps ${e.gain}.` : ''}${end}`;
+  if (verb) return e.guard === 'held' ? `${who} ${verb}, but ${at} braces and stops it.` : `${who} ${verb} ${at}${e.again ? ' again' : ''}${hit}${e.type === 'peck' && e.gain ? ` It keeps ${e.gain}.` : ''}${end}`;
   if (!sure && ['bellow', 'enrage'].includes(e.type)) return `${who} bellows.`;
   if (e.type === 'bellow') return `${who} rallies its side${e.heal ? `: +${e.heal}` : ''}.`;
   const does = { horn: `horns the ${e.on} and gets worked up`, chatter: 'calls out and gets worked up', enrage: 'hurt nobody and is enraged. It will charge', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];

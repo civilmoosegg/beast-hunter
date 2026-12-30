@@ -10,7 +10,7 @@ One pool replaces HP, MP, item counts and cooldowns.
 - Spending it brings you closer to breaking.
 - **At zero you are broken.**
 
-One number tells the whole story, and your whole squad shares it. Every hit that lands also wins its side one bravery.
+One number tells the whole story, and your whole squad shares it. Some attackers also win their side bravery when they hit, and others only take it.
 
 ## Breaking
 

@@ -4,7 +4,7 @@
 // in the middle of a fight.
 import * as en from './en.js';
 import * as es from './es.js';
-export { letter } from './letter.js';
+export { letter, seat } from './letter.js';
 
 export const ALL = { en, es };
 export const LANGUAGES = Object.fromEntries(Object.entries(ALL).map(([id, l]) => [id, l.LANGUAGE]));

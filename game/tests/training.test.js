@@ -98,7 +98,7 @@ test('what needed somebody else is told with both of them', () => {
   for (const squad of TRIOS) train(squad, rand, ({ events }) => {
     for (const [e, list] of together(events)) {
       seen[e.type]++; assert.ok(list.length > 1 && list.every(x => ids.includes(x.id)) && new Set(list.map(x => x.id)).size === list.length);
-      assert.ok(list[0].trait in TRAITS[kindOf(list[0].id)], `${e.type}: what did the first one do?`); assert.ok(list.slice(1).some(x => x.won > 0));
+      assert.ok(list[0].trait in TRAITS[kindOf(list[0].id)], `${e.type}: what did the first one do?`); assert.ok(list.slice(1).some(x => x.won > 0) || e.type === 'peck' && !e.gain);      // a late snatch wins nothing
     }
     for (const e of events) if (e.dmg && e.target === DUMMY) assert.ok(ids.includes(doer(e)), 'a hit that nobody did');
   });

@@ -45,8 +45,8 @@ export function createHud({ settings, portraits, demo, on }) {
   // because a certain one can still be investigated
   function name(s, tool) {
     const { wild, names, known, span } = s;
-    $('guess').innerHTML = wild.map((w, i) => { const at = letter(w.key), as = names[w.key], sure = known[w.key], n = told(s, w.key); return `<button data-guess="${i}" class="${sure ? 'sure' : as ? '' : 'open'}" ${sure && !(tool === 'scan' && unread(s, w.key)) ? 'disabled' : ''} aria-label="${sure ? text.KNOWN(at, as, n) : text.WILD(at, as)}" title="${text.SHORT[as] ?? text.UI.which}"><b>${at}</b><canvas></canvas>${as ? sign(as, { guess: !sure }) : ''}<span class="marks">${differs(w.kind, n)}${stride(span[w.key])}</span></button>`; }).join('');
-    [...$('guess').children].forEach((b, i) => { const { key } = wild[i], sure = known[key]; portraits.show(b.querySelector('canvas'), sure ? names[key] : 'restless', { wild: !sure }); });      // its own coat only once it is certain
+    $('guess').innerHTML = wild.map((w, i) => { const at = letter(w.key), as = names[w.key], sure = known[w.key], n = told(s, w.key); return `<button data-guess="${i}" class="${sure ? 'sure' : as ? '' : 'open'}" ${sure && !(tool === 'scan' && unread(s, w.key)) ? 'disabled' : ''} aria-label="${sure ? text.KNOWN(at, as, n, w.key) : text.WILD(at, as, w.key)}" title="${text.SHORT[as] ?? text.UI.which}"><b>${at}</b><canvas></canvas>${as ? sign(as, { guess: !sure }) : ''}<span class="marks">${differs(w.kind, n)}${stride(span[w.key])}</span></button>`; }).join('');
+    [...$('guess').children].forEach((b, i) => { const { key } = wild[i], sure = known[key]; portraits.show(b.querySelector('canvas'), sure ? names[key] : wild[i].kind, { wild: !sure }); });      // its own coat only once it is certain
   }
   const bet = createBet({ box: $('bet'), settings, portraits, say: on.say });
   const hud = {
@@ -131,7 +131,7 @@ export function createHud({ settings, portraits, demo, on }) {
     end(st) {
       const s = st.fight, as = w => s.names[w.key], how = w => (s.known[w.key] ? 'sure' : as(w) ? (as(w) === w.kind ? 'right' : 'wrong') : ''), SIGN = { sure: 'scan', right: 'yes', wrong: 'no' };
       $('end').innerHTML = `<h2>${text.RESULT[s.over]}</h2>
-        <ul>${s.wild.map(w => `<li class="${how(w)}" aria-label="${text.WAS(letter(w.key), w.kind, s.known[w.key] ? '' : as(w), s.shifts[w.kind])}"><b>${letter(w.key)}</b><canvas></canvas><span>${text.SHORT[w.kind]}</span>${differs(w.kind, s.shifts[w.kind] ?? null)}${how(w) && icon(SIGN[how(w)])}</li>`).join('')}</ul>
+        <ul>${s.wild.map(w => `<li class="${how(w)}" aria-label="${text.WAS(letter(w.key), w.kind, s.known[w.key] ? '' : as(w), s.shifts[w.kind], w.key)}"><b>${letter(w.key)}</b><canvas></canvas><span>${text.SHORT[w.kind]}</span>${differs(w.kind, s.shifts[w.kind] ?? null)}${how(w) && icon(SIGN[how(w)])}</li>`).join('')}</ul>
         <div><button class="go" data-again>${icon('again')}${text.UI.again}</button><button data-squad aria-label="${text.UI.squad}" title="${text.UI.squad}">${icon('back')}</button></div>`;
       $('end').querySelectorAll('canvas').forEach((c, i) => portraits.show(c, s.wild[i].kind));      // who they were, in the coat you know them by
       $('end').hidden = false;

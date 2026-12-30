@@ -17,7 +17,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **While you choose what to do in person, time almost stops, but not quite.** The beasts keep moving very slowly, so it feels like you are fast and not like the game is paused.
 - **Investigating is saying what a beast is and finding out, in one step.** It is a bet with nothing to lose: being right wins bravery, and being wrong still teaches you. It doesn't need a name from before, and a mistake has to be impossible to miss.
 - **The other tools work once a fight each:** taze a wild beast, pull one of yours, lift a tree or the boulder. Each one helps right now and also changes the rest of the fight, so when to spend it matters as much as on whom. Getting them back three rounds later was tried and made fights too easy.
-- **When nothing is left to use, you give your side a little bravery, and that's it.** The round doesn't stop for nothing.
+- **A round without a tool gives your side 1 bravery,** whether you chose not to use one or nothing is left. When nothing is left, the round doesn't stop for it.
 - **Everything of yours looks and sounds alien:** violet and a cold blue light, round shapes, pure tones that wobble. Nothing that belongs to the animals looks or sounds like that.
 
 ## Beasts
@@ -144,7 +144,11 @@ Used in the game, and not yet confirmed by play:
 
 - Being broken three times is how you lose.
 - Four breaks for the herd, and three for you.
-- Every hit that lands wins its side a little bravery.
+- **Not every hit wins bravery.** The restless and dominant bison and the thrower win none: they are there to take it. The bites win 1 each, the scavenger what it takes, and the finisher's dive 1 to 4, more the harder it hits. The wary bison's bellow gives 2 for each that hears it and 1 for itself.
+- **A dominant bison is never dazed.** Each time it would be, it loses one of its work-ups instead. The same for yours and the herd's.
+- **A scavenger wins bravery with its first three snatches of a round only.**
+- **There are six more fights to choose from,** some with prairie dogs and vultures in the herd, and more than three of them. They aren't balanced yet.
+- **A stone breaks a brace with no extra damage.** The 2 extra are for charges and dives.
 - All the numbers in [Rules](rules.md).
 
 ## Not decided

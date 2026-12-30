@@ -6,6 +6,7 @@ import { KINDS, kindOf } from './kinds.js';
 import { mapOf } from './map.js';
 import { newFight, canPlace } from './fight.js';
 import { shows } from './traits.js';
+import { STATS } from './stats.js';
 
 export const DUMMY = 'e0', SPAR = 'e1';      // the two that aren't yours, by their key
 export const TRAINING = {
@@ -61,7 +62,7 @@ export function together(events) {
       if (by && by !== e.key) out.set(e, [did(cause, by), { ...did(e, e.key), won: e.gain }]);
     }
     // the ones that hear a bellow do nothing, so they have no trait
-    if (e.type === 'bellow' && e.heal && e.heard.length) out.set(e, [did(e, e.key), ...e.heard.map(id => ({ id, won: Math.round(e.heal / e.heard.length) }))]);
+    if (e.type === 'bellow' && e.heal && e.heard.length) out.set(e, [did(e, e.key), ...e.heard.map(id => ({ id, won: Math.round((e.heal - STATS.wary.own) / e.heard.length) }))]);
   });
   return out;
 }

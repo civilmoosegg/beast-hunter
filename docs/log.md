@@ -506,3 +506,7 @@ Newest at the bottom.
 - Water, brambles that move, and grass that gets eaten are drawn too, and wait in `mockups/scenery/`. They need rules first.
 
 **95. A bouquet and not a potpourri.** Seen on the map, there was too much variety. Now each map picks one or two trees, burrows, grasses and flowers, and uses only those. The next map picks again, so all of them still come up.
+
+**97. Bravery changes hands.** The restless and dominant bison and the thrower no longer win bravery by hitting, the finisher's dive wins 1 to 4, a bellow gives 2 for each that hears it and 1 for itself, a stone does nothing extra to a brace, and not using a tool gives 1. The numbers are measured, and the outliers are still to be gone over.
+
+**99. Other herds.** Six more fights: a colony of prairie dogs, three throwers, one of each species, and three of our own (five restless bison; two wary with a finisher and a scavenger; two cheeky dogs with two dominant bison). The dominant bison can't be dazed any more, and the scavenger's bravery stops at three snatches a round.

@@ -5,7 +5,18 @@ import { icon, sign } from './icons.js';
 
 const $ = id => document.getElementById(id);
 const SQUAD = TUNE.bring;
-const HERDS = [{ id: 'each', of: ['restless', 'wary', 'dominant'] }, { id: 'unknown', of: null }];       // null: at random
+const times = (n, kind) => Array(n).fill(kind);
+// of: who is in it. A list in a place is any one of those, and null is three at random. hidden: who they are is only seen in the fight
+const HERDS = [
+  { id: 'each', of: ['restless', 'wary', 'dominant'] },
+  { id: 'colony', of: [...times(2, 'nimble'), ...times(4, 'territorial')] },
+  { id: 'throwers', of: times(3, 'thrower') },
+  { id: 'mixed', of: [['restless', 'wary', 'dominant'], ['nimble', 'territorial', 'cheeky'], ['finisher', 'scavenger', 'thrower']], hidden: true },
+  { id: 'stampede', of: times(5, 'restless') },
+  { id: 'shelter', of: ['wary', 'wary', 'finisher', 'scavenger'] },
+  { id: 'tricksters', of: ['cheeky', 'cheeky', 'dominant', 'dominant'] },
+  { id: 'unknown', of: null, hidden: true },
+];
 
 // owns: whether the player can bring a kind. Nothing here shows the coat of one they can't, or what it does
 export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
@@ -17,7 +28,7 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
     [...$('herds').children].forEach((b, i) => b.setAttribute('aria-pressed', i === herd));
     [...$('levels').children].forEach((b, i) => b.setAttribute('aria-pressed', i === level));
     squad = squad.filter(id => owns(ROSTER.find(b => b.id === id).kind));
-    [...$('herds').children].forEach((b, i) => b.querySelectorAll('canvas').forEach((c, n) => draw(c, HERDS[i].of?.[n])));
+    [...$('herds').children].forEach((b, i) => b.querySelectorAll('canvas').forEach((c, n) => { const kind = HERDS[i].of?.[n]; if (!Array.isArray(kind)) return draw(c, kind); if (!drawn.has(c)) { drawn.set(c, false); portraits.show(c, kind[0], { wild: true }); } }));      // one of a list only shows its species
     cards().forEach((b, i) => {
       const { id, kind } = ROSTER[i], has = owns(kind);
       b.setAttribute('aria-pressed', squad.includes(id)); b.disabled = !has; b.setAttribute('aria-label', has ? `${text.NAMES[kind]}. ${text.ABOUT[kind]}` : text.WILDS.unknown); b.querySelector('b').textContent = has ? text.SHORT[kind] : '?';
@@ -38,7 +49,7 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
   const tour = i => { const mine = ROSTER.filter(b => owns(b.kind)); if (mine.length) watch(mine[i % mine.length].kind, { times: 1, then: () => tour(i + 1) }); };
 
   $('goal-pips').innerHTML = '<i></i>'.repeat(TUNE.breaks[1]);
-  $('herds').innerHTML = HERDS.map((h, i) => `<button data-i="${i}"><span>${'<canvas></canvas>'.repeat(TUNE.field)}</span><b></b></button>`).join('');
+  $('herds').innerHTML = HERDS.map((h, i) => `<button data-i="${i}" class="${h.hidden ? 'hidden' : ''}${h.of?.length > 3 ? ' many' : ''}"><span>${'<canvas></canvas>'.repeat(h.of?.length ?? TUNE.field)}</span><b></b></button>`).join('');
   $('levels').innerHTML = levels.map((_, i) => `<button data-i="${i}"><b></b><i>${icon('hit').repeat(i + 1)}</i></button>`).join('');       // the harder, the more claws
   $('levels').hidden = levels.length < 2;
   $('roster').innerHTML = ROSTER.map(b => `<button data-id="${b.id}"><canvas></canvas>${sign(b.kind)}<b></b>${icon('yes')}</button>`).join('');

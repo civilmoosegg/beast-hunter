@@ -16,7 +16,7 @@ for (let i = 0; i < 750; i++) {
 
 test('every animal has its default values', () => {
   assert.deepEqual(Object.keys(STATS).sort(), Object.keys(KINDS).sort());
-  for (const k in STATS) for (const n of Object.values(STATS[k])) assert.ok(n > 0, k);
+  for (const k in STATS) for (const [name, n] of Object.entries(STATS[k])) assert.ok(n > 0 || name === 'wins' && n === 0, k);
 });
 
 test('the kinds of a herd differ in every way that adds up, all that attack hit harder, and one with no values of its own never differs', () => {

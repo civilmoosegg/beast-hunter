@@ -2,7 +2,7 @@
 // A cue says what happens and when. How a beast looks doing it lives in body/, how it sounds in audio/sounds.js.
 import { TAU, clamp, ease, hump, mix } from '../core/math.js';
 import { bodyOf } from '../body/index.js';
-import { TUNE, gives } from '../rules/index.js';
+import { TUNE, KINDS, gives } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { GLOW, WRONG } from '../view/visitor.js';
 import { LOADS } from '../view/loads.js';
@@ -43,7 +43,7 @@ async function stopped(w, hud, a, t) {
   w.fx.ring(f.x, f.y, { size: 58, color: '#fff3d6', width: 8 }); w.fx.dust(f.x, f.y, { n: 5, power: 0.5, dir: a.face });
   w.camera.shake(0.18); w.clock.freeze(80);
   w.say(t, text.SAY.blocked); hud.tell();
-  w.perform(a, 'hurt', { wait: false }); a.state = 'dazed';
+  w.perform(a, 'hurt', { wait: false }); if (!KINDS[a.kind].steady) a.state = 'dazed';
   w.perform(t, 'held', { wait: false });      // and it stays planted until its next move
   await w.clock.wait(200);
 }
@@ -212,7 +212,7 @@ async function charge(w, e, hud, tally) {
     solidHit(w, e.into, dir, 1);
     a.flash = 1; w.perform(a, 'hurt', { wait: false }); w.clock.freeze(130);
     tally.lose(a.side, a, tally.now(a.side) - e.self, e.self, { dir: -dir }); hud.tell();
-    a.state = 'dazed';
+    if (KINDS[a.kind].steady) a.worked = e.worked; else a.state = 'dazed';
     await w.clock.tween(260, k => { Object.assign(a, toward(near, end, 1 - (1 - k) ** 2)); a.z = hump(k) * 12; });
     a.z = 0; w.put(a, hexes.at(-1) ?? a.hex);
     if (e.broke) await breaks(w, tally, a, e);
@@ -293,7 +293,7 @@ async function strike(w, e, hud, tally) {
   w.perform(a, 'smash', { wait: false });
   await w.clock.tween(clip.ms * clip.hit, k => Object.assign(a, toward(home, near, k * k)));
   await (e.guard === 'held' ? stopped(w, hud, a, t) : impact(w, hud, tally, a, t, e));
-  a.worked = 0; a.spends = false;
+  a.worked = e.worked ?? 0; a.spends = false;
   await w.clock.tween(300, k => Object.assign(a, toward(near, home, k)));
   w.put(a, a.hex);
   if (e.broke) await breaks(w, tally, t, e);
@@ -417,8 +417,8 @@ async function bellow(w, e, hud, tally) {
   if (!e.heal) return;      // its side has all the bravery it can have
   for (const f of friends) w.fx.motes(a.foot(), f, { n: 5, color });        // the others take heart
   await w.clock.wait(380);
-  for (const x of friends) { const f = x.foot(); w.fx.ring(f.x, f.y, { color, size: 56 }); }
-  tally.gain(e.side, friends[0], e.pool[e.side]);
+  for (const x of [a, ...friends]) { const f = x.foot(); w.fx.ring(f.x, f.y, { color, size: 56 }); }      // itself too
+  tally.gain(e.side, friends[0] ?? a, e.pool[e.side]);
   await Promise.all(friends.map(f => w.perform(f, 'recover')));
 }
 

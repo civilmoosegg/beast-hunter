@@ -33,7 +33,7 @@ export function demo(kind) {
   if (b.pool) s.pool = [...b.pool];
   const before = { pool: [...s.pool], breaks: [...s.breaks] };
   const cast = [...mine.map(m => ({ key: m.id, kind: ROSTER.find(x => x.id === m.id).kind, side: 0, hex: m.pos })), ...s.wild.map(w => ({ key: w.key, kind: w.kind, side: 1, hex: w.pos }))];
-  const all = playRound(s, mine), last = all.indexOf(all.filter(e => e.type === b.end)[(b.times || 1) - 1]), events = all.slice(0, last + 1).filter(e => e.type !== 'wait');
+  const all = playRound(s, mine, { alone: true }), last = all.indexOf(all.filter(e => e.type === b.end)[(b.times || 1) - 1]), events = all.slice(0, last + 1).filter(e => e.type !== 'wait');
   // every hex something happens on, so the whole of it can be kept in view
   const frame = [...new Set([...cast.filter(c => !b.enters || c.side === 0).map(c => c.hex), ...events.flatMap(e => [...(e.path || []), e.out, e.push, e.into, ...(e.slips || []).map(x => x.to)])])].filter(p => p >= 0);
   // the straight way its first attack goes, if it runs at somebody, to be shown before it happens. bar: where along it somebody can be hit, as in reach.js

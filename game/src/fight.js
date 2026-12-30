@@ -1,10 +1,10 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, canCome, learned, might, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
+import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, canCome, mayBe, learned, might, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
 import { playback } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { screen } from './core/screen.js';
-import { text, letter } from './text/index.js';
+import { text, letter, seat } from './text/index.js';
 
 const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'counter', 'bellow', 'horn', 'chatter', 'enrage', 'scan', 'taze', 'pull', 'haul', 'cheer']);   // worth a line in the recap
 
@@ -29,7 +29,7 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
   const shuffle = list => { const l = [...list]; return list.map(() => l.splice(Math.floor(Math.random() * l.length), 1)[0]); };
   function anyHerd() {
     const kinds = AREAS[area].wild; let h;
-    do h = Array.from({ length: map.wildStart.length }, () => any(kinds)); while (!canCome(h));
+    do h = Array.from({ length: TUNE.field }, () => any(kinds)); while (!canCome(h));
     return h;
   }
 
@@ -176,8 +176,10 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
     await playback(world, hud, first, had(st.fight), { more: stops });
     if (me !== turn) return;
     let does = {};
-    if (stops) { does = await visit(s); if (me !== turn) return; go(); if (!does.act) world.visitor.go(); }
+    if (stops) { does = await visit(s); if (me !== turn) return; go(); }
     const events = playRound(st.fight, mine, does);
+    // with nothing used, the ship stays for a moment to cheer yours on
+    if (stops && !does.act && !events.some(e => e.type === 'cheer')) world.visitor.go();
     st.last = events.filter(e => TOLD.has(e.type));
     if (stops) await playback(world, hud, events.slice(first.length), had(s));
     await world.clock.wait(250);
@@ -220,9 +222,11 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
     get state() { return st; },
     start({ herd, squad, level = 'regular' }) {
       turn++; busy = false; steps.skip(); world.clear();
-      const wild = herd ? shuffle(herd) : anyHerd(), spare = LEVELS[level].joins ? any(AREAS[area].wild) : null;
+      // a place in a herd can be a list: any one of those
+      const wild = herd ? shuffle(herd.map(k => (Array.isArray(k) ? any(k) : k))) : anyHerd(), spare = LEVELS[level].joins ? any(AREAS[area].wild) : null;
       // mine: where the player has placed beasts this round. before: where they were placed last round
       st = { chosen: { herd, squad, level }, squad, fight: newFight(wild, squad, { area, level, spare, shifts: any(deals(spare ? [...wild, spare] : wild)) }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] }; hud.bet.close();
+      seat(st.fight.wild);
       st.fight.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
       hud.show(true); hud.hideEnd();
       plan();
@@ -238,7 +242,7 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
     },
     // the next name for a wild one, until it is certain
     guess(i) {
-      const { wild, names, known } = now(), { key } = wild[i], all = ['', ...AREAS[area].wild];
+      const { wild, names, known } = now(), { key, kind } = wild[i], all = ['', ...mayBe(area, kind)];
       if (!planning() && !visiting()) return;
       if (visiting()?.act?.type === 'scan') return point(now().now.find(u => u.key === key).pos);      // that one is the one to investigate
       if (known[key]) return;

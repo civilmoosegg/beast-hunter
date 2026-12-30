@@ -106,10 +106,10 @@ export function table(s, cast, tricks = []) {
 
   // An attack reaches its target. Returns what the event should tell.
   // Running into one of its own counts just the same, and wins nothing.
-  function hit(u, t, base, { line = false, below = false, wins = 1, steals = false, flat = false } = {}) {
+  function hit(u, t, base, { line = false, below = false, shatter = true, wins = u.stats.wins ?? 1, steals = false, flat = false } = {}) {
     if (spars(t)) return { dmg: 0, gain: 0 };
-    if (t.brace && !line && !below) { u.dazed = true; return { dmg: 0, guard: 'held' }; }
-    const dmg = flat ? base : damage(u, t, base, line), guard = t.brace && line ? 'broken' : undefined;
+    if (t.brace && !line && !below) { if (!KINDS[u.kind].steady) u.dazed = true; return { dmg: 0, guard: 'held' }; }
+    const dmg = flat ? base : damage(u, t, base, line && shatter), guard = t.brace && line ? 'broken' : undefined;
     if (guard) { t.brace = false; t.quiet = true; }
     if (t.side !== u.side) u.landed = true;
     const broke = lose(t.side, dmg), won = t.side === u.side || spars(u) ? 0 : steals ? dmg : wins;
@@ -133,7 +133,7 @@ export function table(s, cast, tricks = []) {
   function scraps(t) {
     for (const u of queue) {
       if (done() || u.side === t.side || !KINDS[u.kind].snatches || u.dazed || dist(u.pos, t.pos) > TUNE.scraps) continue;
-      const e = hit(u, t, Math.max(1, u.stats.peck - TUNE.fades * u.snatched), { steals: true });
+      const e = hit(u, t, Math.max(1, u.stats.peck - TUNE.fades * u.snatched), u.snatched < u.stats.takes ? { steals: true } : { wins: 0 });
       if (e.dmg) u.snatched++;
       log(u, 'peck', { target: t.key, ...e });
     }
@@ -191,7 +191,8 @@ export function table(s, cast, tricks = []) {
       if (p < 0) { end = 'edge'; break; }
       if (solid(p)) {
         const cost = spars(u) ? 0 : TUNE.crash, broke = lose(u.side, cost);
-        u.dazed = true; bled = cost ? u : null; end = 'crash'; extra = { into: p, on: what(p), self: cost, broke };
+        bled = cost ? u : null; end = 'crash'; extra = { into: p, on: what(p), self: cost, broke };
+        if (KINDS[u.kind].steady) extra.worked = s.worked[u.key] = Math.max(0, (s.worked[u.key] || 0) - 1); else u.dazed = true;
         break;
       }
       const t = unitAt(p);
@@ -231,7 +232,7 @@ export function table(s, cast, tricks = []) {
     const from = u.pos, sl = slip(t, 0);
     if (!free(land, u)) land = sl.from;      // it stepped aside to right there, and left its own place empty
     u.air = false; u.pos = land;
-    log(u, 'dive', { from, path: [land], target: t.key, sum, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
+    log(u, 'dive', { from, path: [land], target: t.key, sum, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true, wins: sum?.won })) });
     if (!sl) { scraps(t); answer(t, u); }
   }
 
@@ -239,7 +240,7 @@ export function table(s, cast, tricks = []) {
   function drop(u, t, base) {
     const sl = slip(t, 0);
     u.loaded = false;
-    log(u, 'drop', { target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true })) });
+    log(u, 'drop', { target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true, shatter: false })) });
     if (!sl) scraps(t);
   }
 
@@ -326,7 +327,8 @@ export function table(s, cast, tricks = []) {
 
 // mine: [{ id, pos }, ...], as many as TUNE.field says. In a demo, `still` keeps a beast from acting until that beat.
 // names and act: what the player says and does when the round stops. The beats before it are the same without them.
-export function playRound(s, mine, { names, act: does, stop } = {}) {
+// With nothing done, the player cheers theirs on, unless nobody is there to do it (alone, for the demos).
+export function playRound(s, mine, { names, act: does, stop, alone } = {}) {
   const { R, units, queue, events, act, done, close } = table(s, [...mine.map(m => ({ ...m, key: m.id, kind: kindOf(m.id), side: 0 })), ...s.wild.map(w => ({ ...w, side: 1 }))], learned(s));
   for (; R.beat < TUNE.beats && !done(); R.beat++) {
     if (R.beat === TUNE.pause) {
@@ -336,7 +338,7 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
       delete s.now;
       if (names) s.names = { ...names };
       s.wild.forEach(w => { if (s.known[w.key]) s.names[w.key] = w.kind; });
-      if (rest && !s.training) cheer(R); else if (does) use(does, R);
+      if (does && !rest) use(does, R); else if (!s.training && !alone) cheer(R);
     }
     for (const u of queue) { if (done()) break; act(u); }
   }

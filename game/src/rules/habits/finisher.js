@@ -22,7 +22,11 @@ function cower(u, R) {
 // up to `most`. full and left: how much it can have, and how much it has.
 // up: against the dummy, that counts what it has taken, and not what it has left
 export function weigh(u, s, side) {
-  const base = u.stats.graze, left = s.pool[side], made = (each, full, most) => ({ base, more: Math.max(0, Math.min(most, Math.floor((full - left) / each))), each, most, full, left });
+  const base = u.stats.graze, left = s.pool[side], made = (each, full, most) => {
+    const more = Math.max(0, Math.min(most, Math.floor((full - left) / each)));
+    // won: the bravery it wins, 1 for the smallest dive and up to `spoils` for the biggest, in step with what it takes
+    return { base, more, each, most, full, left, won: 1 + (most > 0 ? Math.round((u.stats.spoils - 1) * more / most) : 0) };
+  };
   if (s.training) return { ...made(TUNE.dummy.grows, TUNE.dummy.full, TUNE.dummy.dive - base), up: true };
   return made(TUNE.grows, TUNE.max[s.open ? 0 : side], u.stats.dive - base);      // in an open field everybody has as much as yours would
 }

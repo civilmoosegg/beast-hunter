@@ -3,7 +3,7 @@
 //   beast bestia · herd manada · side bando · squad equipo · round ronda · beat tiempo · spot sitio · bravery valentía
 //   break doblegar · brace guardia · charge embestida · bellow bramido · rally ánimo · burrow madriguera · boulder roca · worked up furia · enraged con rabia
 import { KINDS, STATS, gives, kindOf, TUNE } from '../rules/index.js';
-import { letter, wild } from './letter.js';
+import { letter, wild, speciesOf } from './letter.js';
 
 export const LANGUAGE = 'Español';
 
@@ -42,13 +42,14 @@ export const LEFT = n => (n === 0 ? 'Descansa' : `${n} ${n === 1 ? 'ronda' : 'ro
 
 // --- wild ones: a letter, and what the player thinks it is ---
 export const GUESS = kind => `¿${SHORT[kind].toLowerCase()}?`;
-export const WILD = (at, kind) => `Bisonte ${at}: ${kind ? SHORT[kind].toLowerCase() : '¿cuál es?'}`;
+const called = key => SPECIES[speciesOf(key)].toLowerCase();
+export const WILD = (at, kind, key) => `${SPECIES[speciesOf(key)]} ${at}: ${kind ? SHORT[kind].toLowerCase() : '¿cuál es?'}`;
 // how much more or less it does in this fight than its kind always does
 export const DIFFERS = (kind, n) => `${gives(kind) ? 'Da' : 'Quita'} ${n ? `${Math.abs(n)} ${n > 0 ? 'más' : 'menos'}` : 'lo de siempre'}`;
 const differs = (kind, n) => (typeof n === 'number' ? ` ${DIFFERS(kind, n)}.` : '');
 // n: how it differs, if that is certain too
-export const KNOWN = (at, kind, n) => `El bisonte ${at} es ${SHORT[kind].toLowerCase()}.${differs(kind, n)}`;
-export const WAS = (at, kind, said, n) => `El bisonte ${at} era ${SHORT[kind].toLowerCase()}.${differs(kind, n)}${said ? ` Dijiste ${SHORT[said].toLowerCase()}.` : ''}`;
+export const KNOWN = (at, kind, n, key) => `El ${called(key)} ${at} es ${SHORT[kind].toLowerCase()}.${differs(kind, n)}`;
+export const WAS = (at, kind, said, n, key) => `El ${called(key)} ${at} era ${SHORT[kind].toLowerCase()}.${differs(kind, n)}${said ? ` Dijiste ${SHORT[said].toLowerCase()}.` : ''}`;
 
 // --- the goal, and choosing the squad ---
 const times = n => ['nunca', 'una vez'][n] ?? `${word(n)} veces`;
@@ -62,6 +63,12 @@ export const GOAL = {
 };
 export const HERDS = {
   each: { name: 'Uno de cada', about: 'Uno inquieto, uno cauteloso, uno dominante' },
+  colony: { name: 'Colonia', about: 'Dos perritos ágiles y cuatro territoriales' },
+  throwers: { name: 'Lanzadores', about: 'Tres buitres lanzadores' },
+  mixed: { name: 'Mezcla', about: 'Un bisonte, un perrito y un buitre, al azar' },
+  stampede: { name: 'Estampida', about: 'Cinco bisontes inquietos' },
+  shelter: { name: 'Refugio', about: 'Dos bisontes cautelosos, un rematador y un carroñero' },
+  tricksters: { name: 'Bromistas', about: 'Dos perritos burlones y dos bisontes dominantes' },
   unknown: { name: 'Desconocida', about: 'Tres bisontes al azar, nunca los tres iguales' },
 };
 export const LEVELS = {
@@ -136,8 +143,8 @@ export const SAY = {
 export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', counter: 'Revancha', bellow: 'Bramido', rally: 'Ánimo', yip: 'Chillido', horn: 'Furia', chatter: 'Furia', enrage: 'Rabia', scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar', cheer: 'Aliento' };
 export const CAME = { right: 'Acierto', wrong: 'Error', dodged: 'Esquivado', blocked: 'Bloqueado', crash: 'Choque', clash: 'A los suyos' };
 
-const name = key => (wild(key) ? `el bisonte ${letter(key)}` : `tu ${NAMES[kindOf(key)].toLowerCase()}`);
-const to = key => (wild(key) ? `al bisonte ${letter(key)}` : `a ${name(key)}`);
+const name = key => (wild(key) ? `el ${called(key)} ${letter(key)}` : `tu ${NAMES[kindOf(key)].toLowerCase()}`);
+const to = key => (wild(key) ? `al ${called(key)} ${letter(key)}` : `a ${name(key)}`);
 const first = t => t[0].toUpperCase() + t.slice(1);
 const broken = side => (side ? ' ¡La manada queda doblegada!' : ' ¡Te doblegan!');
 
@@ -165,7 +172,7 @@ export function sentence(e, sure) {
   if (!sure && ['taunt', 'chatter'].includes(e.type)) return `${who} salta y chilla.`;
   if (e.type === 'taunt') return `${who} provoca ${whom}.`;
   const verb = { strike: 'golpea', nip: e.again ? 'vuelve a morder' : e.out === undefined ? 'muerde' : 'sale de una madriguera y muerde', peck: 'le da un picotazo', counter: 'le devuelve el golpe' }[e.type];
-  if (verb) return e.guard === 'held' ? `${first(at)} se pone en guardia y frena ${to(e.key)}.` : `${who} ${verb} ${whom}${hit}${e.type === 'peck' ? ` Se queda con ${e.gain}.` : ''}${end}`;
+  if (verb) return e.guard === 'held' ? `${first(at)} se pone en guardia y frena ${to(e.key)}.` : `${who} ${verb} ${whom}${hit}${e.type === 'peck' && e.gain ? ` Se queda con ${e.gain}.` : ''}${end}`;
   if (!sure && ['bellow', 'enrage'].includes(e.type)) return `${who} brama.`;
   if (e.type === 'bellow') return `${who} le da ánimo a su bando${e.heal ? `: +${e.heal}` : ''}.`;
   const does = { horn: `cornea ${ON[e.on]} y se enfurece`, chatter: 'chilla y se enfurece', enrage: 'no hirió a nadie y se llena de rabia. Va a embestir', dazed: 'queda aturdido', grounded: 'está en el suelo, al alcance' }[e.type];
