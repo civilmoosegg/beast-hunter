@@ -8,7 +8,8 @@ import { text, letter, seat } from './text/index.js';
 
 const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'counter', 'bellow', 'horn', 'chatter', 'enrage', 'scan', 'taze', 'pull', 'haul', 'cheer']);   // worth a line in the recap
 
-export function createFight({ world, stage, sound, settings, steps, area = 'plains' }) {
+// over: told how each fight ended, with what it was started with
+export function createFight({ world, stage, sound, settings, steps, over, area = 'plains' }) {
   const map = mapOf(area), { board } = stage;
   let hud, st = null, busy = false, turn = 0, grazing = 0;
 
@@ -215,17 +216,18 @@ export function createFight({ world, stage, sound, settings, steps, area = 'plai
     world.clock.speed = 1; label(); refresh(); hud.message('');
     sound.play(st.fight.over === 'won' ? 'won' : 'lost', { power: 0.8 });
     hud.end(st);
+    over?.(st.chosen, st.fight.over);
   }
 
   const fight = {
     set hud(h) { hud = h; },
     get state() { return st; },
-    start({ herd, squad, level = 'regular' }) {
+    start({ herd, squad, level = 'regular', id, free = false }) {
       turn++; busy = false; steps.skip(); world.clear();
       // a place in a herd can be a list: any one of those
       const wild = herd ? shuffle(herd.map(k => (Array.isArray(k) ? any(k) : k))) : anyHerd(), spare = LEVELS[level].joins ? any(AREAS[area].wild) : null;
       // mine: where the player has placed beasts this round. before: where they were placed last round
-      st = { chosen: { herd, squad, level }, squad, fight: newFight(wild, squad, { area, level, spare, shifts: any(deals(spare ? [...wild, spare] : wild)) }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] }; hud.bet.close();
+      st = { chosen: { herd, squad, level, id, free }, squad, fight: newFight(wild, squad, { area, level, spare, shifts: any(deals(spare ? [...wild, spare] : wild)) }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] }; hud.bet.close();
       seat(st.fight.wild);
       st.fight.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
       hud.show(true); hud.hideEnd();

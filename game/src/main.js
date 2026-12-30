@@ -21,26 +21,28 @@ import { dress } from './ui/page.js';
 import { createHud } from './ui/hud.js';
 import { createSteps } from './ui/steps.js';
 import { createOrder } from './ui/order.js';
-import { createMenu } from './ui/menu.js';
+import { createMap } from './ui/map.js';
+import { createProgress } from './core/progress.js';
 import { createSetup } from './ui/setup.js';
 import { createPortraits } from './ui/portrait.js';
 import { createOptions } from './ui/options.js';
-import { createGreeter } from './ui/greeter.js';
 
 const $ = id => document.getElementById(id), canvas = $('stage');
 const settings = createSettings(), clock = new Clock(), sound = createMixer(settings);
 shape.turn(settings.get('screen'));      // before anything is measured
 const world = createWorld({ clock, sound, settings }), stage = createStage(canvas, world), portraits = createPortraits(settings);
 const demos = { setup: createDemo($('demo')), hint: createDemo($('hint')) };       // what a beast does, while choosing the squad and with it in hand
-const steps = createSteps({ sound, portraits, calm: settings.calm }), fight = createFight({ world, stage, sound, settings, steps });
+const steps = createSteps({ sound, portraits, calm: settings.calm });
+// A fight won counts on the map, unless it was in free roam
+const progress = createProgress(), fight = createFight({ world, stage, sound, settings, steps, over: ({ id, free }, how) => { if (id && how === 'won' && !free && !settings.get('all')) progress.win(id); } });
 
 // The wild area is another map, with its own clock and its own canvas. It isn't made until somebody goes there
 const journal = createJournal(), records = createRecords(), owns = kind => settings.get('all') || journal.has(kind), trained = () => settings.get('all') || records.trained;
 let wild = null;
-const panel = createFieldPanel({ portraits, journal, owns, trained, calm: settings.calm, on: { arm: () => wild.arm(), undo: () => wild.undo(), judge: () => wild.judge(), skip: () => wild.skip(), hunt: () => { sound.play('tap'); open('squad'); }, train: () => { sound.play('tap'); open('training'); } } });
+const panel = createFieldPanel({ portraits, journal, owns, trained, calm: settings.calm, on: { arm: () => wild.arm(), undo: () => wild.undo(), judge: () => wild.judge(), skip: () => wild.skip(), hunt: () => { sound.play('tap'); home(); map.next(); }, train: () => { sound.play('tap'); open('training'); } } });
 function makeWild() {
   const on = $('wilds'), time = new Clock(), place = createWorld({ clock: time, sound, settings, area: 'wilds', heeds: at => wild?.heeds(at) ?? 0 }), signals = createSignals(place);
-  return createWild({ canvas: on, world: place, stage: createStage(on, place, { rings: false, over: signals.draw, under: signals.ground }), signals, sound, settings, journal, panel });
+  return createWild({ canvas: on, world: place, stage: createStage(on, place, { green: true, rings: false, over: signals.draw, under: signals.ground }), signals, sound, settings, journal, panel });
 }
 // And so is the training
 let training = null;
@@ -49,24 +51,25 @@ function makeTraining() {
   const on = $('yard'), place = createWorld({ clock: new Clock(), sound, settings, area: 'yard' }), light = createSpotlight(place);
   return createTraining({ canvas: on, world: place, stage: createStage(on, place, { under: light.draw }), light, sound, settings, steps, panel: yard, records, leave: home });
 }
-// The screens: the menu goes to the wild area, to the training, or to choosing who fights whom, and from there to the fight. The way back is one step at a time
+// The screens: the map goes to the wild area, to the training, or to choosing who fights a herd, and from there to the fight. The way back is one step at a time
 const BACK = { wild: 'menu', squad: 'menu', fight: 'squad', training: 'menu', scores: 'menu' }; let screen = null;
-function open(to) {
+// id: the fight picked on the map, on the way to choosing the squad
+function open(to, id) {
   screen = to; wild?.leave(); training?.leave(); fight.leave(); yard.close();
-  $('wilds').hidden = to !== 'wild'; $('yard').hidden = to !== 'training'; $('stage').hidden = ['wild', 'training'].includes(to); menu.show(to === 'menu'); setup.show(to === 'squad');
-  if (to === 'wild') { wild ??= makeWild(); wild.enter(); } else if (to === 'training') { training ??= makeTraining(); training.enter(ROSTER.map(b => b.kind).filter(owns)); } else stage.fit();
+  $('wilds').hidden = to !== 'wild'; $('yard').hidden = to !== 'training'; $('stage').hidden = ['menu', 'wild', 'training'].includes(to); map.show(to === 'menu'); setup.show(to === 'squad', id);
+  if (to === 'wild') { wild ??= makeWild(); wild.enter(); } else if (to === 'training') { training ??= makeTraining(); training.enter(ROSTER.map(b => b.kind).filter(owns)); } else if (to !== 'menu') stage.fit();
   if (to === 'scores') yard.scores(records.top, null, { leave: home });
   $('quit').hidden = !BACK[to]; $('quit').dataset.label = BACK[to] ?? 'menu'; dress();
 }
 const roam = () => open('wild'), train = () => open('training'), home = () => open('menu'), back = () => open(BACK[screen]);
-const hud = createHud({ settings, portraits, demo: demos.hint, on: { pick: fight.pick, begin: fight.begin, guess: fight.guess, tool: fight.tool, say: fight.say, again: fight.again, quit: back } });
+const hud = createHud({ settings, portraits, demo: demos.hint, on: { pick: fight.pick, begin: fight.begin, guess: fight.guess, tool: fight.tool, say: fight.say, again: fight.again, quit: back, map: () => home() } });
 fight.hud = hud;
 const order = createOrder({ box: $('order'), world, portraits, calm: settings.calm, letter });
-const menu = createMenu({ portraits, visitor: createGreeter($('alien'), settings.calm), sound, owns, trained, records, roam, train, scores: () => open('scores'), hunt: () => open('squad') });
-const setup = createSetup({ portraits, sound, demo: demos.setup, calm: settings.calm, owns, onStart: o => { open('fight'); fight.start(o); } });
+const map = createMap({ canvas: $('road'), portraits, sound, settings, journal, records, progress, go: { wild: roam, training: train, fight: id => open('squad', id), scores: () => open('scores') } });
+const setup = createSetup({ portraits, sound, demo: demos.setup, calm: settings.calm, owns, onStart: o => { open('fight'); fight.start({ ...o, free: !!settings.get('all') }); } });
 const options = createOptions(settings, sound);
 // every word on the screen, again. A round that is being played goes on, with the new ones from its next event
-function speak(id) { use(id); dress(); options.write(); menu.write(); setup.write(); fight.words(); panel.write(); wild?.words(); yard.words(); training?.words(); }
+function speak(id) { use(id); dress(); options.write(); map.write(); setup.write(); fight.words(); panel.write(); wild?.words(); yard.words(); training?.words(); }
 speak(settings.get('language') ?? preferred());
 $('quit').onclick = back;
 home();
@@ -86,7 +89,7 @@ addEventListener('keydown', e => {
 });
 const fit = () => { shape.turn(settings.get('screen')); options.fit(); fight.refit(); wild?.refit(); training?.refit(); };
 addEventListener('resize', fit);
-settings.listen((k, v) => { if (k === 'words') fight.words(); if (k === 'language') speak(v); if (k === 'screen') fit(); if (k === 'all') { menu.write(); setup.write(); panel.write(); } });
+settings.listen((k, v) => { if (k === 'words') fight.words(); if (k === 'language') speak(v); if (k === 'screen') fit(); if (k === 'all') { map.write(); setup.write(); panel.write(); } });
 document.addEventListener('visibilitychange', () => (document.hidden ? sound.pause() : sound.resume()));
 
 let last = performance.now();
@@ -94,11 +97,12 @@ requestAnimationFrame(function frame(now) {
   const real = Math.max(0, Math.min(50, now - last)); last = now;      // the first frame can say it began before this did
   const dt = clock.tick(real);
   if (wild?.active) wild.update(real); else if (training?.active) training.update(real);
-  else { world.update(dt, real); fight.follow(); order.follow(!!fight.state && $('end').hidden); menu.update(real); demos.setup.update(real); demos.hint.update(real); stage.draw(); }
+  else if (screen === 'menu') map.update(real);
+  else { world.update(dt, real); fight.follow(); order.follow(!!fight.state && $('end').hidden); demos.setup.update(real); demos.hint.update(real); stage.draw(); }
   portraits.update(real);
   game.frames++;
   requestAnimationFrame(frame);
 });
 
 // for poking around in the browser console
-globalThis.game = { frames: 0, world, stage, fight, steps, order, settings, sound, clock, demos, speak, language, journal, records, panel, yard, portraits, open, roam, train, home, get wild() { return wild; }, get training() { return training; } };
+globalThis.game = { frames: 0, world, stage, fight, steps, order, settings, sound, clock, demos, speak, language, journal, records, progress, map, panel, yard, portraits, open, roam, train, home, get wild() { return wild; }, get training() { return training; } };

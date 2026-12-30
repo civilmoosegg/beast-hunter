@@ -62,14 +62,14 @@ export const GOAL = {
   again: `Pon ${word(TUNE.field)} bestias otra vez. Toca una transparente para devolverla a donde estaba.`,
 };
 export const HERDS = {
-  each: { name: 'Uno de cada', about: 'Uno inquieto, uno cauteloso, uno dominante' },
-  colony: { name: 'Colonia', about: 'Dos perritos ágiles y cuatro territoriales' },
-  throwers: { name: 'Lanzadores', about: 'Tres buitres lanzadores' },
-  mixed: { name: 'Mezcla', about: 'Un bisonte, un perrito y un buitre, al azar' },
-  stampede: { name: 'Estampida', about: 'Cinco bisontes inquietos' },
-  shelter: { name: 'Refugio', about: 'Dos bisontes cautelosos, un rematador y un carroñero' },
-  tricksters: { name: 'Bromistas', about: 'Dos perritos burlones y dos bisontes dominantes' },
-  unknown: { name: 'Desconocida', about: 'Tres bisontes al azar, nunca los tres iguales' },
+  each: { name: 'La pradera', about: 'Tres bisontes' },
+  colony: { name: 'La colonia', about: 'Seis perritos de la pradera' },
+  throwers: { name: 'Árboles secos', about: 'Tres buitres' },
+  mixed: { name: 'El cruce', about: 'Un bisonte, un perrito y un buitre' },
+  stampede: { name: 'La estepa', about: 'Cinco bisontes' },
+  shelter: { name: 'Las rocas', about: 'Dos bisontes y dos buitres' },
+  tricksters: { name: 'Las lomas', about: 'Dos perritos y dos bisontes' },
+  unknown: { name: 'Anomalía', about: 'Tres bisontes al azar' },
 };
 export const LEVELS = {
   regular: { name: 'Normal', about: 'La manada golpea más fuerte cada vez que la doblegas' },
@@ -105,12 +105,19 @@ export const TRAINS = {
   place: 'Elige una bestia y luego un sitio.', tools: 'La ronda se detiene. Usa una herramienta con el muñeco o con un obstáculo, o sigue.',
 };
 
+// --- the map that goes between everything ---
+export const ROAD = {
+  new: 'Nueva', open: 'Sin ganar', won: 'Ganada', locked: 'Cerrada', soon: 'En camino', later: 'Luego',
+  go: 'Ir', start: 'Empezar', hard: 'Pelea difícil', boss: 'Jefe', random: 'Al azar', mode: 'Otro modo', wins: n => `${n} ganadas`,
+};
+
 // --- the screen around the map ---
 export const UI = {
-  name: 'Beast hunter', menu: 'Menú principal',
+  name: 'Beast hunter', menu: 'Mapa',
+  road: 'El mapa. Las flechas avanzan por el camino, e Inicio va a la zona salvaje.',
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
   scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
-  wilds: 'La zona salvaje. Mantén presionado un animal para observarlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Todas las bestias', 
+  wilds: 'La zona salvaje. Mantén presionado un animal para observarlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Modo libre', 
   settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', screen: 'Pantalla', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
   you: 'Tú', herd: 'Ellos',        // "Manada" leaves no room for the number on a phone
   last: 'Última ronda', result: 'Resultado', which: '¿Cuál es?',

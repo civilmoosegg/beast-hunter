@@ -1,0 +1,73 @@
+:root{--ink:#2a150b;--gold:#f3b62f;--cream:#fff3d6;--hot:#dd3516;--deep:#22124f;--violet:#5a35d6;--glow:#74f1ff;--drop:0 4px 10px #2a150b80;--head:"Alfa Slab One",Rockwell,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:Archivo,system-ui,sans-serif;font-weight:800;color:var(--ink);background:#e5a62a;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+body.drag #map{cursor:grabbing}
+#nodes{position:fixed;inset:0;pointer-events:none}
+#nodes button{position:absolute;left:0;top:0;border-radius:50%;pointer-events:auto;touch-action:none}
+.icon{width:24px;height:24px;display:block}
+#corner{position:fixed;top:10px;right:10px;display:flex;gap:8px}
+#corner button{width:44px;height:44px;border-radius:14px;background:var(--cream);box-shadow:var(--drop);display:grid;place-items:center}
+
+/* what you are over: always in the same place, so the button never moves */
+#card{position:fixed;left:50%;translate:-50% 0;bottom:12px;width:min(620px,calc(100% - 20px));display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head go" "who go";align-items:center;gap:6px 14px;padding:12px 14px;border-radius:22px;background:var(--cream);box-shadow:var(--drop),0 8px 0 #2a150b4d}
+#card.ship{background:radial-gradient(120% 130% at 50% 120%,var(--violet),var(--deep) 62%);color:#e9fdff;box-shadow:inset 0 0 0 3px var(--glow),var(--drop),0 8px 0 #2a150b4d}
+#card header{grid-area:head;flex-wrap:wrap;row-gap:4px;display:flex;align-items:center;gap:10px;min-height:28px}
+#card h2{font:400 24px/1.1 var(--head)}
+#card .who{grid-area:who;display:flex;align-items:flex-end;justify-content:center;height:92px;border-radius:16px;background:linear-gradient(#ffe08a 38%,#f0b437 38%);overflow:hidden}
+#card .who canvas{width:96px;height:86px;margin:0 -12px 4px;flex:0 1 auto;min-width:0}
+#card .who.many canvas{width:84px;margin:0 -9px 4px}
+#card .who .q{font:400 44px/92px var(--head);color:#7a3b1f;margin:0 8px}
+#card.locked .who canvas{filter:brightness(.22)}
+#card .go{grid-area:go;align-self:stretch;min-width:120px}
+.go{border-radius:18px;background:var(--hot);color:#fff;font:400 24px/1 var(--head);padding:14px 18px;box-shadow:0 5px 0 #7a1d0a}
+.go:active{translate:0 3px;box-shadow:0 2px 0 #7a1d0a}
+.go.again{background:#3b8f3b;box-shadow:0 5px 0 #1f5a22}
+.go.ship{background:var(--glow);color:var(--deep);box-shadow:0 5px 0 #2c8f9c}
+.go[disabled]{background:#9c8a78;box-shadow:none;cursor:default;display:grid;place-items:center}
+.tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 10px;background:var(--hot);color:#fff;white-space:nowrap}
+.tag.won{background:#3b8f3b}.tag.open{background:var(--ink)}.tag.locked{background:#8a7a6a}
+.pips{display:flex;gap:4px}.pips i{width:12px;height:12px;border-radius:50%;background:var(--hot)}
+.slots{display:flex;gap:5px}.slots u{width:13px;height:13px;border-radius:4px;background:var(--glow)}.slots u.out{background:#ffffff30}
+
+/* harder fights: claws for how hard, and a card and a button of their own */
+.claws{display:flex;gap:2px}.claws .icon{width:18px;height:18px}
+.learns{display:flex;gap:6px;padding:3px 8px;border-radius:999px;background:#ffffff22;color:#ffb3a0}.learns .icon{width:17px;height:17px}
+.left{margin-left:auto;font:400 17px var(--head)}
+#card.hard{background:#4a1019;color:var(--cream);box-shadow:inset 0 0 0 4px var(--gold),var(--drop),0 8px 0 #2a150b4d}
+#card.hard .claws{color:var(--gold)}#card.hard .pips i,#card.boss .pips i{background:#ff6a45}
+#card.hard .who{background:linear-gradient(#d98a5f 38%,#b0603c 38%)}
+#card.boss{width:min(680px,calc(100% - 20px));padding:16px;background:radial-gradient(130% 140% at 50% 120%,#8c1a10,#1d0508 62%);color:var(--cream);box-shadow:inset 0 0 0 4px #ff6a45,0 0 34px 6px #dd351688,0 8px 0 #2a150b4d}
+#card.boss h2{font-size:30px;color:#ffd9a0}#card.boss .claws{color:#ff6a45}
+#card.boss .who{height:112px;background:linear-gradient(#7a1d12 38%,#4a0f0a 38%)}
+#card.boss .who canvas{width:120px;height:106px;filter:brightness(0) drop-shadow(0 0 5px #ff6a45)}
+.who .joins{font-size:30px!important;align-self:center;margin:0 4px;opacity:.8}
+.go.hard{background:var(--gold);color:#4a1019;box-shadow:0 5px 0 #8a5f10;display:grid;place-content:center;justify-items:center;gap:6px}
+.go.boss{background:linear-gradient(#ff5a32,#b81d0b);box-shadow:0 5px 0 #5c0c03,0 0 0 4px var(--gold);display:grid;place-content:center;justify-items:center;gap:8px;min-width:140px!important;font-size:30px;animation:beat 1.2s infinite}
+.go .claws{color:inherit!important;gap:3px}.go .claws .icon{width:24px;height:24px}
+
+/* off screen: an arrow at the edge that points to it */
+.edge{position:fixed;left:0;top:0;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;box-shadow:var(--drop),0 5px 0 #2a150b4d;animation:beat 1.6s infinite}
+.edge.ship{background:var(--deep);color:var(--glow);box-shadow:inset 0 0 0 3px var(--glow),var(--drop)}
+.edge.gold{background:var(--gold)}
+.edge .icon{width:32px;height:32px}
+.edge s{position:absolute;inset:-12px;pointer-events:none;rotate:var(--a)}
+.edge s::after{content:"";position:absolute;right:-6px;top:50%;translate:0 -50%;border-block:10px solid transparent;border-left:13px solid var(--violet)}
+.edge.gold s::after{border-left-color:var(--hot)}
+@keyframes beat{50%{scale:1.09}}
+
+#result{position:fixed;left:50%;top:45%;translate:-50% -50%;background:var(--cream);border-radius:20px;padding:16px;box-shadow:var(--drop);display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:270px;z-index:3}
+#result p{width:100%;text-align:center}
+#result button:not(.go){border-radius:18px;padding:12px 18px;background:#d9c7a8;font:400 20px var(--head)}
+#mock{position:fixed;top:10px;left:10px;display:flex;align-items:center;gap:4px;padding:5px 6px 5px 10px;border-radius:14px;border:2px dashed var(--ink);background:#fff3d6d0;font-size:12px}
+#mock button{padding:6px 8px;border-radius:9px}#mock button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+
+@media (max-width:600px){#mock{top:62px}#mock span{display:none}#card h2{font-size:19px}#card{gap:6px 10px;padding:10px}#card .go{min-width:92px;font-size:20px;padding:12px}#card .who{height:78px}#card .who canvas{height:74px}#card .who .q{line-height:78px}}
+@media (max-height:520px){#card{width:min(500px,calc(100% - 20px));bottom:8px;padding:8px 10px;gap:4px 10px}#card .who{height:58px}#card .who canvas{height:56px;width:66px}#card .who .q{line-height:58px;font-size:32px}#card h2{font-size:18px}}
+@media (max-width:600px){#card.boss h2{font-size:23px}#card.boss header .claws .icon{width:13px;height:13px}.go.boss{min-width:96px!important;font-size:22px}#card.boss .who{height:88px}#card.boss .who canvas{height:84px;width:80px;margin:0 -14px 4px}.go[disabled]{min-width:72px!important}.learns{display:none}}
+@media (max-height:520px){#card.boss{padding:10px}#card.boss h2{font-size:21px}#card.boss .who{height:64px}#card.boss .who canvas{height:62px;width:80px}.go.boss{font-size:22px;gap:4px}}
+@media (prefers-reduced-motion:reduce){.edge,.go.boss{animation:none}}

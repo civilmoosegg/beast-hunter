@@ -87,7 +87,7 @@ test('every beast has a symbol of its own', () => {
 
 test('only core/screen.js asks the window for its size or where something is, because the game can be turned inside it', () => {
   for (const f of files.filter(f => f !== 'core/screen.js')) assert.doesNotMatch(readFileSync(join(SRC, f), 'utf8'), /\b(innerWidth|innerHeight|clientX|clientY|pageX|pageY|offsetX|offsetY|getBoundingClientRect)\b/, f);
-  for (const f of ['style', 'training']) { const css = readFileSync(fileURLToPath(new URL(`../css/${f}.css`, import.meta.url)), 'utf8'); assert.doesNotMatch(css, /\d(vw|vh|dvh|svh|vmin|vmax)\b/); assert.doesNotMatch(css, /@media[^{]*(width|height|orientation)/); }
+  for (const f of ['style', 'training', 'map']) { const css = readFileSync(fileURLToPath(new URL(`../css/${f}.css`, import.meta.url)), 'utf8'); assert.doesNotMatch(css, /\d(vw|vh|dvh|svh|vmin|vmax)\b/); assert.doesNotMatch(css, /@media[^{]*(width|height|orientation)/); }
 });
 
 test('the rules never look outside their folder, and use no page and no chance', () => {

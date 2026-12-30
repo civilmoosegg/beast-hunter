@@ -47,7 +47,12 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **Doing nothing can be a behavior too,** when it is part of who a beast is.
 - **The bet answers at the end, all at once.** Until then a token can be taken back, so it is worth thinking about.
 - **Being wrong costs the animals, not what you learned.** They run away, and if you find one again its cards are still there.
-- **The main menu has two doors:** the wild area, and fighting, with a smaller one for the training on top of it. Opponents and squad are chosen behind the second one, and nothing there shows the coat or the demo of a beast that hasn't been caught.
+- **The first screen is a map, with a road** ([mockup](../mockups/map/)): the wild area, the training, three fights, a harder one, two, a harder one, two, and the boss. The ship flies along it, and a card says what it is over. Squad is chosen after picking a fight, and nothing shows the coat or the demo of a beast that hasn't been caught.
+- **Before a fight, a herd shows its species and no more.** Every beast in a preview is in the wild coat, caught or not, its name is a place and its words are a head count. The land behind it tells the species: burrows and trees for prairie dogs, grass and stones for bison, bare trees and rocks for vultures. Coats and names that said who was in it left nothing to investigate.
+- **The wild area is green, inside and on the map,** and the fights are on yellow and brown ground, which is less friendly. Near the boss it turns to stone. Some animals on the map have a coat that no personality has, only to tell them apart.
+- **The random fight is off the road,** as an anomaly: something of the ship's kind. It opens with the fights, and can be won over and over.
+- **Each win opens the next two fights,** so one that is hard doesn't stop anybody. What the harder fights and the boss are isn't decided, so they stand on the road as not ready.
+- **Free roam opens every beast and every place that is made.** What is won or trained in it doesn't count afterwards. What is caught does: catching is not winning.
 - **Breaking the herd takes six kinds you have caught,** because that is what a squad takes, **and having finished the training once.** A bar in the wild area says how many are left. The third turns it into the way to the training, and after it, the sixth into the way to the fight. Other games will ask for other numbers.
 - **What you have caught changes nothing in a fight.** Wild beasts still look alike there. If a caught kind showed itself, the mystery would be over before the first real fight.
 

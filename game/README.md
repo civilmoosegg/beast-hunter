@@ -21,11 +21,11 @@ Each folder has one job and one way in.
 | `src/rules/` | Decides everything. No page, no chance | Nothing else |
 | `src/cues/` | Turns the events of a round into a performance: what happens, and when | World, body, words |
 | `src/body/` | How each personality stands, moves and reacts, and which sound goes with it | Rig joints, sound names |
-| `src/view/` | Draws. World, camera, effects, scenery, `rigs/` for the beasts, and `things/` for what stands and grows on the map | Poses |
+| `src/view/` | Draws. World, camera, effects, scenery, `rigs/` for the beasts, `things/` for what stands and grows, and `roadmap.js` and `life.js` for the map between everything | Poses |
 | `src/audio/` | Makes the sounds, by name | Nothing else |
-| `src/ui/` | Bars, buttons, screens. The symbols are in `icons.js` | What it is told, words |
+| `src/ui/` | Bars, buttons, screens. `map.js` is the first one. The symbols are in `icons.js` | What it is told, words |
 | `src/text/` | Every word, with one file for each language | The numbers in the rules |
-| `src/core/` | Clock, settings, small math, shared outlines | Nothing else |
+| `src/core/` | Clock, settings, small math, shared outlines, what is remembered, and the road across the map in `road.js` | Nothing else |
 | `src/demo.js` | A small stage that shows what a beast does, over and over | Rules, cues, view |
 | `src/fight.js` | Runs a fight. With `training.js` and `wild.js`, the only places where rules, stage and screen meet | All of them |
 | `src/training.js` | Runs the training: placing, the round, your turn, what each one did, and the high scores | All of them |
@@ -71,6 +71,8 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | Who plays in each round of the training, what counts at the end, and when the prairie dog comes to spar | `rules/training.js`. What the dummy does with its turn, `rules/habits/dummy.js`. The map, `yard` in `rules/areas.js` |
 | What the training looks like | `ui/training.js` and `css/training.css` for what is over the map, `view/spotlight.js` for the light, `cues/yard.js` for the dummy coming down and the surprise inside it |
 | How every training is remembered | `core/records.js`. How many are shown is `ROWS` in `ui/training.js` |
+| Where each thing is on the map, who is in each fight, and what opens what | `core/road.js`. What has been won is kept by `core/progress.js` |
+| What the map looks like, and who lives on it | `view/roadmap.js` and `view/life.js`, with `css/map.css` for the card and the arrows, and `view/backdrop.js` for the land behind a herd |
 | The wild area | See the table in [The wild area](../docs/wild-area.md#where-it-is-in-the-code) |
 
 **Adding a beast:** a line in `rules/kinds.js`, its habit, what gives it away in `rules/traits.js` with a picture for each in `ui/acts.js`, what it reaches in `rules/reach.js`, its demo in `rules/demos.js`, its body, its texts in every file of `text/`, and a rig if the species is new. The tests say what is missing.

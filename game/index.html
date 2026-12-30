@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/training.css">
+<link rel="stylesheet" href="css/map.css">
 </head>
 <body>
 <canvas id="stage" tabindex="0" role="application" data-label="map"></canvas>
@@ -92,12 +93,12 @@
 </div>
 
 <main id="menu" hidden>
-  <canvas id="alien" aria-hidden="true"></canvas>
-  <h1 data-text="name"></h1>
-  <div id="doors">
-    <button id="roam"></button>
-    <div id="fights"><div id="trains"><button id="train"></button><button id="best" data-label="scores"></button></div><button id="hunt"></button></div>
-  </div>
+  <canvas id="road" tabindex="0" role="application" data-label="road"></canvas>
+  <h1 class="spoken" data-text="name"></h1>
+  <div id="places"></div>
+  <button class="edge home" id="home" hidden></button>
+  <button class="edge latest" id="latest" hidden></button>
+  <section id="card" aria-live="polite"></section>
 </main>
 
 <main id="setup" hidden>

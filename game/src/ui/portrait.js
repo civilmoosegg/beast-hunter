@@ -16,7 +16,7 @@ export function createPortraits(settings) {
   const step = (a, dt, how) => {
     a.missing = 0.4;
     a.update(dt, how, () => {});
-    if (a.air) { a.z = 14; a.ox *= 0.4; a.oy = 0; a.face = 1; }   // keep fliers inside the frame
+    if (a.air) { a.z = 14; a.ox *= 0.4; a.oy = 0; a.face = 1; a.threat = 1e4; }   // keep fliers inside the frame, and looking one way, or they stay halfway through a turn
   };
   // the same, with whatever goes around it when it is doing something
   const perform = (c, a, trait, t) => {

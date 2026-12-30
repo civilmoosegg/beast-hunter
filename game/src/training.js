@@ -142,7 +142,7 @@ export function createTraining({ canvas, world, stage, light, sound, settings, s
     while (!st.s.over) { await round(ok); if (!ok()) return; }
     const sum = (id, f) => st.log.reduce((n, per) => n + (per[id] ? f(per[id]) : 0), 0), end = tallied(st.s);
     await panel.over(squad.map(id => ({ kind: kindOf(id), took: sum(id, p => p.hits.reduce((a, b) => a + b, 0)), won: sum(id, p => p.won) })), end, ok); if (!ok()) return;
-    const run = records.add(end.total, squad.map(kindOf)); panel.scores(records.top, run, { again: () => start(kinds), leave });
+    const run = records.add(end.total, squad.map(kindOf), !!settings.get('all')); panel.scores(records.top, run, { again: () => start(kinds), leave });
   }
   function stop() {
     turn++; active = false; steps.skip(); placing = visiting = watch = st = null; world.clear(); light.clear(); clock.speed = 1; panel.show(false);

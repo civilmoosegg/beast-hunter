@@ -65,14 +65,14 @@ export const GOAL = {
   again: `Place ${word(TUNE.field)} beasts again. Tap a see-through one to put it back where it was.`,
 };
 export const HERDS = {
-  each: { name: 'One of each', about: 'One restless, one wary, one dominant' },
-  colony: { name: 'Colony', about: 'Two nimble and four territorial prairie dogs' },
-  throwers: { name: 'Throwers', about: 'Three throwers' },
-  mixed: { name: 'Mixed', about: 'One bison, one prairie dog and one vulture, at random' },
-  stampede: { name: 'Stampede', about: 'Five restless bison' },
-  shelter: { name: 'Refuge', about: 'Two wary bison, a finisher and a scavenger' },
-  tricksters: { name: 'Tricksters', about: 'Two cheeky prairie dogs and two dominant bison' },
-  unknown: { name: 'Unknown', about: 'Three bison at random, never all alike' },
+  each: { name: 'The meadow', about: 'Three bison' },
+  colony: { name: 'Dog town', about: 'Six prairie dogs' },
+  throwers: { name: 'Bare trees', about: 'Three vultures' },
+  mixed: { name: 'Crossing', about: 'A bison, a prairie dog and a vulture' },
+  stampede: { name: 'The steppe', about: 'Five bison' },
+  shelter: { name: 'The rocks', about: 'Two bison and two vultures' },
+  tricksters: { name: 'The hills', about: 'Two prairie dogs and two bison' },
+  unknown: { name: 'Anomaly', about: 'Three bison at random' },
 };
 // how hard the fight is
 export const LEVELS = {
@@ -111,12 +111,19 @@ export const TRAINS = {
   place: 'Choose a beast and then a spot.', tools: 'The round stops. Use one tool on the dummy or an obstacle, or go on.',
 };
 
+// --- the map that goes between everything ---
+export const ROAD = {
+  new: 'New', open: 'Not won', won: 'Won', locked: 'Locked', soon: 'Not ready', later: 'Later',
+  go: 'Go', start: 'Start', hard: 'Hard fight', boss: 'Boss', random: 'Random', mode: 'Another mode', wins: n => `${n} won`,
+};
+
 // --- the screen around the map. index.html asks for some of these by name ---
 export const UI = {
-  name: 'Beast hunter', menu: 'Main menu',
+  name: 'Beast hunter', menu: 'Map',
+  road: 'The map. Arrow keys move along the road, and Home goes to the wild area.',
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
   scores: 'High scores', yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.',
-  wilds: 'The wild area. Hold on to an animal to observe it. Arrow keys move the map, plus and minus zoom, and the space bar presses in the middle.', caught: 'Caught', all: 'All beasts unlocked', 
+  wilds: 'The wild area. Hold on to an animal to observe it. Arrow keys move the map, plus and minus zoom, and the space bar presses in the middle.', caught: 'Caught', all: 'Free roam', 
   settings: 'Settings', language: 'Language', speed: 'Speed', screen: 'Screen', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
   you: 'You', herd: 'Herd', last: 'Last round', result: 'Result', which: 'Which one?',
   pick: 'Pick', fight: 'Fight', begin: 'Start the fight', start: 'Start', round: 'Start round', again: 'Again', squad: 'Change squad', broken: 'Broken!', on: 'Go on', tools: 'What you can do',

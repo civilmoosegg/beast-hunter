@@ -10,9 +10,9 @@ import { createLanes } from './lanes.js';
 import { screen } from '../core/screen.js';
 
 // ground: true for the whole landscape, 'clearing' for only where they fight, false for nothing
-// rings: whether each beast stands on the color of its side    over: draws something else on top of everything    under: and on the ground, at the feet of the beasts
-export function createStage(canvas, world, { ground = true, rings = true, over: above = null, under: below = null } = {}) {
-  const ctx = canvas.getContext('2d'), scene = ground === true && paintGround(world.map, world.layout), floor = ground === 'clearing' && clearing(world.map, world.layout, dice()), outlook = createOutlook(world);
+// green: the landscape is the wild area's    rings: whether each beast stands on the color of its side    over: draws something else on top of everything    under: and on the ground, at the feet of the beasts
+export function createStage(canvas, world, { ground = true, green = false, rings = true, over: above = null, under: below = null } = {}) {
+  const ctx = canvas.getContext('2d'), scene = ground === true && paintGround(world.map, world.layout, { green }), floor = ground === 'clearing' && clearing(world.map, world.layout, dice()), outlook = createOutlook(world);
   let dpr = 1, w = 1, h = 1;
   // What the screen wants shown on the board. Set by whoever runs the fight.
   // danger: the ways they could charge, each as { from, path }    outlook: what the beast in hand reaches, and where it does best
@@ -106,7 +106,7 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
     draw() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       const horizon = scene ? world.camera.toScreen(0, scene.HORIZON).y * dpr : 0;
-      ctx.fillStyle = SOIL; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = scene?.soil ?? SOIL; ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (scene) { ctx.fillStyle = SKY; ctx.fillRect(0, 0, canvas.width, Math.max(0, horizon)); }
       world.camera.apply(ctx, dpr);
       if (scene) scene.draw(ctx, world.camera.toWorld(-60, 0).x, world.camera.toWorld(world.camera.view.w + 60, 0).x);      // with room for a shake

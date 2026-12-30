@@ -8,21 +8,29 @@ import { deal } from './things/index.js';
 const around = ({ width, height }) => ({ x: -700, y: -360, w: Math.max(2450, width + 1390), h: Math.max(1420, height + 470) }), TUFTS = 420 / (2450 * 1420);
 const DETAIL = 1.4, HORIZON = -170;
 export const SKY = '#8ccbc9', SOIL = '#dd9b20';
+// What the ground is painted in. The wild area is green. Where the fights are is less friendly: yellow and brown.
+const DRY = {
+  soil: SOIL, fade: ['#eebf55', '#e5a62a'], hills: ['#e3b45a', '#d29a3a'], edge: ['#e8b037', '#eeb83f'], floor: '#f4bf49', light: '#f9cd6440', dark: '#e9ad3440', inside: '#dda02c', tufts: ['#c98718', '#b87612'],
+};
+const GREEN = {
+  soil: '#879c3a', fade: ['#a9bc4e', '#95ab42'], hills: ['#b3bd62', '#93a548'], edge: ['#96aa41', '#a0b447'], floor: '#a7ba4c', light: '#bccd6240', dark: '#8aa03a40', inside: '#86993a', tufts: ['#738a2e', '#637a26'],
+};
 
 // The ground they fight on: a clearing, with no hexes to be seen. It wears off at the edge, and has lighter and darker patches.
-export function clearing(map, layout, rnd) {
+export function clearing(map, layout, rnd, coat = DRY) {
   const all = [...Array(map.cells).keys()], shape = area(map, layout, all), blots = [];
   for (let i = 0; i < map.cells * 0.5; i++) blots.push({ ...layout.spot(Math.floor(rnd() * map.cells)), dx: (rnd() - 0.5) * 90, dy: (rnd() - 0.5) * 60, r: 34 + rnd() * 70, light: rnd() < 0.5 });
   return ctx => {
     ctx.save(); ctx.lineJoin = 'round';
-    for (const [w, c] of [[46, '#e8b037'], [22, '#eeb83f']]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(shape); }
-    ctx.fillStyle = '#f4bf49'; ctx.fill(shape); ctx.clip(shape);
-    for (const b of blots) { ctx.fillStyle = b.light ? '#f9cd6440' : '#e9ad3440'; ctx.beginPath(); ctx.ellipse(b.x + b.dx, b.y + b.dy, b.r, b.r * 0.5, 0, 0, TAU); ctx.fill(); }
+    for (const [w, c] of [[46, coat.edge[0]], [22, coat.edge[1]]]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(shape); }
+    ctx.fillStyle = coat.floor; ctx.fill(shape); ctx.clip(shape);
+    for (const b of blots) { ctx.fillStyle = b.light ? coat.light : coat.dark; ctx.beginPath(); ctx.ellipse(b.x + b.dx, b.y + b.dy, b.r, b.r * 0.5, 0, 0, TAU); ctx.fill(); }
     ctx.restore();
   };
 }
 
-export function paintGround(map, layout) {
+export function paintGround(map, layout, { green = false } = {}) {
+  const coat = green ? GREEN : DRY;
   const c = document.createElement('canvas'), AREA = around(layout);
   c.width = AREA.w * DETAIL; c.height = AREA.h * DETAIL;
   const g = c.getContext('2d');
@@ -32,16 +40,16 @@ export function paintGround(map, layout) {
   const sky = g.createLinearGradient(0, AREA.y, 0, HORIZON);
   sky.addColorStop(0, SKY); sky.addColorStop(1, '#f9e3a6');
   g.fillStyle = sky; g.fillRect(AREA.x, AREA.y, AREA.w, HORIZON - AREA.y + 2);
-  for (const [color, base, high, step] of [['#e3b45a', HORIZON + 2, 46, 210], ['#d29a3a', HORIZON + 4, 24, 130]]) {
+  for (const [color, base, high, step] of [[coat.hills[0], HORIZON + 2, 46, 210], [coat.hills[1], HORIZON + 4, 24, 130]]) {
     g.fillStyle = color; g.beginPath(); g.moveTo(AREA.x, base);
     for (let x = AREA.x; x < AREA.x + AREA.w; x += step) { const h = high * (0.4 + rnd() * 0.6); g.bezierCurveTo(x + step * 0.25, base - h, x + step * 0.7, base - h, x + step, base - h * 0.2); }
     g.lineTo(AREA.x + AREA.w, base + 4); g.lineTo(AREA.x, base + 4); g.fill();
   }
   const soil = g.createLinearGradient(0, HORIZON, 0, AREA.y + AREA.h);
-  soil.addColorStop(0, '#eebf55'); soil.addColorStop(0.2, '#e5a62a'); soil.addColorStop(1, SOIL);
+  soil.addColorStop(0, coat.fade[0]); soil.addColorStop(0.2, coat.fade[1]); soil.addColorStop(1, coat.soil);
   g.fillStyle = soil; g.fillRect(AREA.x, HORIZON, AREA.w, AREA.h);
 
-  clearing(map, layout, rnd)(g);
+  clearing(map, layout, rnd, coat)(g);
   const tuft = (x, y, s, color) => {
     g.strokeStyle = color; g.lineWidth = 2.4 * s; g.lineCap = 'round';
     for (const a of [-0.55, -0.15, 0.25, 0.6]) { g.beginPath(); g.moveTo(x + a * 6 * s, y); g.quadraticCurveTo(x + a * 9 * s, y - 9 * s, x + a * 19 * s, y - 15 * s); g.stroke(); }
@@ -50,7 +58,7 @@ export function paintGround(map, layout) {
   for (let i = 0; i < Math.round(TUFTS * AREA.w * AREA.h); i++) { const y = HORIZON + 16 + rnd() ** 1.3 * (AREA.y + AREA.h - HORIZON); spots.push([AREA.x + rnd() * AREA.w, y]); }
   for (const [x, y] of spots.sort((a, b) => a[1] - b[1])) {
     const inside = layout.hexAt(x, y) >= 0, near = (y - HORIZON) / 420;
-    if (inside) { if (rnd() < 0.4) tuft(x, y, 0.55, '#dda02c'); } else tuft(x, y, 0.5 + Math.min(1, near) * 0.75, rnd() < 0.5 ? '#c98718' : '#b87612');
+    if (inside) { if (rnd() < 0.4) tuft(x, y, 0.55, coat.inside); } else tuft(x, y, 0.5 + Math.min(1, near) * 0.75, coat.tufts[rnd() < 0.5 ? 0 : 1]);
   }
   return {
     // mirrored on both sides, for windows much wider than the map. from, to: what can be seen of it, from left to right
@@ -58,7 +66,7 @@ export function paintGround(map, layout) {
       ctx.drawImage(c, AREA.x, AREA.y, AREA.w, AREA.h);
       for (const edge of [AREA.x, AREA.x + AREA.w]) { if (edge === AREA.x ? from > edge : to < edge) continue; ctx.save(); ctx.translate(edge, 0); ctx.scale(-1, 1); ctx.drawImage(c, edge === AREA.x ? 0 : -AREA.w, AREA.y, AREA.w, AREA.h); ctx.restore(); }
     },
-    HORIZON,
+    HORIZON, soil: coat.soil,
   };
 }
 

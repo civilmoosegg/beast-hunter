@@ -178,7 +178,7 @@ export function fits() {
   const out = [], box = screen.box, name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = screen.w, H = screen.h;
   const over = $('options'), o = box(over);
   if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
-  const panels = [...document.querySelectorAll(`#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,${screen.wide ? '#watch>*' : '#watch'},#step div,#band div,#aim,#menu h1,#doors button,#roster button,#lap,#took,#brave,#strip i,#show,#duo,#team button,#kit button,#next,#sheet>div`)].filter(seen), sheet = e => !!e.closest('#sheet');
+  const panels = [...document.querySelectorAll(`#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,${screen.wide ? '#watch>*' : '#watch'},#step div,#band div,#aim,#card,#corner button,.edge,#roster button,#lap,#took,#brave,#strip i,#show,#duo,#team button,#kit button,#next,#sheet>div`)].filter(seen), sheet = e => !!e.closest('#sheet');
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
     if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || [a.id, b.id].some(id => id === 'end' || id === 'aim') || sheet(a) || sheet(b) || a.closest('#strip') && b.closest('#strip') || screen.wide && [a, b].some(e => e.closest('#step:not(.near),#band'))) return;      // tabs that hang from a bar, the result and the goal on top of everything, and the name of a step over the columns
@@ -233,7 +233,7 @@ export async function look(id = language()) {
   const was = language(), out = { size: `${screen.w} by ${screen.h}`, language: id }, note = k => { arrive(); out[k] = { ...words(), fits: fits() }; };
   // the map learns the size of the window a moment later
   for (let i = 0; i < 40 && world.camera.view.w !== screen.w; i++) await new Promise(r => setTimeout(r, 50));
-  const { roam, home, open, panel } = globalThis.game; speak(id); home(); await run(100); note('the main menu');
+  const { roam, home, open, panel } = globalThis.game; speak(id); home(); await run(100); globalThis.game.map.update(20); note('the map');
   open('squad'); await run(100); note('choosing the squad');
   $('gear').click(); note('settings'); $('gear').click();
   // what announces each step, held still when it has just arrived

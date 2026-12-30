@@ -18,7 +18,7 @@ It shows how combat works, with a dummy that never breaks. It isn't the game wit
 
 **Decided**
 
-- **It opens with the third kind caught, and it has to be played once: finishing it opens the fights.** In the menu it is a smaller button on top of the one of the fights.
+- **It opens with the third kind caught, and it has to be played once: finishing it opens the fights.** On the map it is the first stop after the wild area.
 - **Three animals, seven rounds.** One different animal in each of the first three, two at a time in rounds 4, 5 and 6, and all of them in the last. So nothing already shown is repeated, and there is some interaction.
 - **The dummy can't be broken,** and what it has taken adds up from round to round.
 - **It has its turn like everybody else,** and spends it stretching, signaling or spinning. That is what explains the order. Tazed, it only sparks and spins, so it can be seen that nothing is played.
@@ -38,7 +38,7 @@ It shows how combat works, with a dummy that never breaks. It isn't the game wit
 **Also in the game, and not confirmed yet**
 
 - **What the wild prairie dog does to yours is only seen.** It takes no bravery from you.
-- **The fights ask for six kinds caught besides the training,** because a squad is six. Whoever already had six has to do the training once. The setting that unlocks every beast skips it.
+- **The fights ask for six kinds caught besides the training,** because a squad is six. Whoever already had six has to do the training once. Free roam skips it.
 - **With more than three kinds caught you choose who goes.** The three of the last time are chosen already.
 
 **Proposed**
