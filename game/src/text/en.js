@@ -100,7 +100,7 @@ export const WILDS = {
 export const TRAINS = {
   name: 'Training', of: all => `of ${all}`, order: 'Turn order', pick: n => `Pick ${n}`, over: 'Training over', scores: 'High scores', best: 'New best!',
   took: n => `Damage so far: ${n}`, brave: n => `Bravery: ${n}`, total: n => `Total: ${n}`,
-  need: (n, all) => `Caught ${n} of ${all}. The training takes ${all}`, first: 'Finish the training first.',
+  need: (n, all) => `Caught ${n} of ${all}. The training takes ${all}`, first: 'Finish the training first',
   place: 'Choose a beast and then a spot.', tools: 'The round stops. Use one tool on the dummy or an obstacle, or go on.',
 };
 
@@ -108,7 +108,7 @@ export const TRAINS = {
 export const UI = {
   name: 'Beast hunter', menu: 'Main menu',
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
-  yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.',
+  scores: 'High scores', yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.',
   wilds: 'The wild area. Hold on to an animal to observe it. Arrow keys move the map, plus and minus zoom, and the space bar presses in the middle.', caught: 'Caught', all: 'All beasts unlocked', 
   settings: 'Settings', language: 'Language', speed: 'Speed', screen: 'Screen', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
   you: 'You', herd: 'Herd', last: 'Last round', result: 'Result', which: 'Which one?',

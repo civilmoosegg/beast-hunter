@@ -1,14 +1,14 @@
 // The screen around the wild area: on top the kinds the player has caught, and below, where the squad goes in a fight, how long the one they are
 // observing will last, what has been registered of it, and the tokens. On a phone held sideways, what they observe is at the left and the tokens at the right. Across the middle, the name of each step when it begins. It shows what it is told and reports what is pressed.
-import { KINDS, ENOUGH, WILDS } from '../rules/index.js';
+import { KINDS, ENOUGH, TRAINING, WILDS } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { icon, sign } from './icons.js';
 import { screen } from '../core/screen.js';
 
 const $ = id => document.getElementById(id), ALL = Object.keys(KINDS);
 
-// owns: whether the player can bring a kind to a fight, as in ui/menu.js
-export function createFieldPanel({ portraits, journal, owns, calm, on }) {
+// owns, trained: whether the player can bring a kind, and whether the training is behind them, as in ui/menu.js
+export function createFieldPanel({ portraits, journal, owns, trained, calm, on }) {
   let full = false, ready = null, step = 1, todo = null, stuck = false;
   // which step it is, out of three. t: what to do, one of the names in text.WILDS, only for whoever can't see the map. null: neither, because there is something else to look at
   const pips = () => `<i class="steps">${text.WILDS.steps.map((_, i) => `<i class="${i + 1 < step ? 'past' : i + 1 === step ? 'now' : ''}"></i>`).join('')}</i><b>${text.WILDS.steps[step - 1]}</b>`;
@@ -17,11 +17,11 @@ export function createFieldPanel({ portraits, journal, owns, calm, on }) {
   function nine(fresh) {
     $('nine').innerHTML = ALL.map(k => { const has = journal.has(k); return `<i role="listitem" class="${has ? 'has' : ''}${k === fresh ? ' fresh' : ''}" aria-label="${has ? text.NAMES[k] : text.WILDS.unknown}" title="${has ? text.SHORT[k] : ''}">${icon(k)}</i>`; }).join('') + path(fresh);
   }
-  // How far the fights are: a step for each kind it takes, and then the way there
+  // How far what comes next is, first the training and then the fights: a step for each kind it takes, and then the way there
   function path(fresh) {
-    const n = ALL.filter(owns).length, all = WILDS.squad;
-    if (n >= all) return `<button id="hunted" class="${fresh && n === all ? 'fresh' : ''}">${icon('hit')}${text.UI.fight}</button>`;
-    return `<div id="path" role="listitem" aria-label="${text.WILDS.need(n, all)}">${Array.from({ length: all }, (_, i) => `<u class="${i < n ? 'has' : ''}${fresh && i === n - 1 ? ' fresh' : ''}"></u>`).join('')}${icon('hit')}</div>`;
+    const n = ALL.filter(owns).length, fights = trained(), all = fights ? WILDS.squad : TRAINING.brings, to = icon(fights ? 'hit' : 'dummy');
+    if (n >= all) return `<button id="hunted" class="${fights ? '' : 'train'}${fresh && n === all ? ' fresh' : ''}" aria-label="${fights ? text.UI.fight : text.TRAINS.name}">${to}<span>${fights ? text.UI.fight : text.TRAINS.name}</span></button>`;
+    return `<div id="path" role="listitem" aria-label="${(fights ? text.WILDS : text.TRAINS).need(n, all)}">${Array.from({ length: all }, (_, i) => `<u class="${i < n ? 'has' : ''}${fresh && i === n - 1 ? ' fresh' : ''}"></u>`).join('')}${to}</div>`;
   }
   const slots = n => Array.from({ length: n }, (_, i) => `<li class="open${i ? '' : ' next'}"></li>`).join('');
   // The tokens that are left to place, and then what each one answered. n: how many are on the map. Those that are still on their way here don't count
@@ -106,6 +106,6 @@ export function createFieldPanel({ portraits, journal, owns, calm, on }) {
     insets() { const c = screen.columns; return c ? { ...c, left: Math.max(76, (c.left - 16) / 2) + 16 } : { top: screen.box($('nine')).bottom + 4, bottom: screen.h - screen.box($('watch')).top + 6 }; },
   };
   $('zap').onclick = () => on.arm(); $('chips').onclick = () => on.undo(); $('reveal').onclick = () => on.judge(); $('step').onpointerdown = () => on.skip();
-  $('nine').onclick = e => { if (e.target.closest('#hunted')) on.hunt(); };
+  $('nine').onclick = e => { if (e.target.closest('#hunted')) (trained() ? on.hunt : on.train)(); };
   return panel;
 }

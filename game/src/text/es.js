@@ -94,7 +94,7 @@ export const WILDS = {
 export const TRAINS = {
   name: 'Entrenamiento', of: all => `de ${all}`, order: 'Orden de turnos', pick: n => `Elige ${n}`, over: 'Fin del entrenamiento', scores: 'Mejores puntajes', best: '¡Nuevo récord!',
   took: n => `Daño hasta ahora: ${n}`, brave: n => `Valentía: ${n}`, total: n => `Total: ${n}`,
-  need: (n, all) => `Atrapaste ${n} de ${all}. Para entrenar hacen falta ${all}`, first: 'Primero termina el entrenamiento.',
+  need: (n, all) => `Atrapaste ${n} de ${all}. Para entrenar hacen falta ${all}`, first: 'Primero termina el entrenamiento',
   place: 'Elige una bestia y luego un sitio.', tools: 'La ronda se detiene. Usa una herramienta con el muñeco o con un obstáculo, o sigue.',
 };
 
@@ -102,7 +102,7 @@ export const TRAINS = {
 export const UI = {
   name: 'Beast hunter', menu: 'Menú principal',
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
-  yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
+  scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
   wilds: 'La zona salvaje. Mantén presionado un animal para observarlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Todas las bestias', 
   settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', screen: 'Pantalla', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
   you: 'Tú', herd: 'Ellos',        // "Manada" leaves no room for the number on a phone

@@ -6,12 +6,13 @@
 //   await t.cards()          every behavior card of the wild area as a row of pictures. A click takes them away
 //   await t.demos()           every three-step demo as a row of pictures, at the size of a phone. A click takes them away
 //   await t.wild()           the wild area played with the pointer, from the first animal to the answers. t.wild({ right: 0 }) loses the bet
+//   await t.train(['wary', 'finisher', 'nimble'])     a whole training with random choices, as fast as it goes. It counts as one of yours, so not at the player's address
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
 // It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
 import { createDemo } from '../src/demo.js';
 import { screen } from '../src/core/screen.js';
 import { text } from '../src/text/index.js';
-import { KINDS, LEVELS, OFFERED, TOOLS, TRAITS, TUNE, aims, says, usable } from '../src/rules/index.js';
+import { DUMMY, KINDS, LEVELS, OFFERED, ROSTER, SPAR, TOOLS, TRAINING, TRAITS, TUNE, aims, canPlace, newTraining, opening, says, usable } from '../src/rules/index.js';
 
 const { world, fight, steps, clock, speak, language } = globalThis.game, $ = id => document.getElementById(id);
 steps.off = true;      // the names of the steps take real time, and here nobody reads them
@@ -108,6 +109,21 @@ export async function wild({ kind, right = 3 } = {}) {
   return { ...seen, placed, answers: took / 1000, caught: journal.caught, left: here().length, errors };
 }
 
+// --- the training ---
+// each: called with a name whenever there is something to look at, and it waits for it
+export async function train(kinds = ['wary', 'finisher', 'nimble'], each = () => {}) {
+  const { open } = globalThis.game; open('training'); const T = globalThis.game.training; T.enter(kinds); let was = '', t0 = performance.now(); const { cells } = T.world.map, runs = globalThis.game.records.top.length;
+  const say = async name => { if (name !== was) await each(was = name); };
+  while (T.active && performance.now() - t0 < 600000) {
+    const { state } = T, p = state?.placing, v = state?.visiting; T.update(20); await hop();
+    if (globalThis.game.records.top.length > runs) { await new Promise(r => setTimeout(r, 300)); await say('the high scores'); break; }
+    if (p) { await say(`round ${state.s.round}, placing`); const id = p.deal.find(d => !p.mine.some(m => m.id === d)); if (p.need > 1 && p.mine.length === p.need) { T.begin(); continue; } T.pick(id); for (let i = 0; i < 400; i++) { const hex = Math.floor(Math.random() * cells); if (canPlace(state.s, hex) && !p.mine.some(m => m.pos === hex)) { T.choose(hex); break; } } }
+    else if (v) { await say(`round ${state.s.round}, your turn`); const tool = pickOne(TRAINING.tools.filter(x => usable(v.s, x))); if (!tool || Math.random() < 0.2) { T.begin(); continue; } if (!v.act) T.tool(tool); else T.choose(pickOne(aims(v.s, v.act)).hex); }
+    else if (!$('sheet').hidden && $('sheet').querySelector('.call')) { await say(`after round ${state.s.round}`); T.begin(); }
+  }
+  return { top: globalThis.game.records.top[0], last: globalThis.game.records.last, seconds: Math.round((performance.now() - t0) / 1000), errors: await drawn() };
+}
+
 // Returns how long each demo takes, in seconds.
 export async function demos(kinds = Object.keys(KINDS), shots = 6, w = 206, h = 85) {
   const sheet = document.createElement('div'), took = {}, box = c => { c.style.cssText = `width:${w}px;height:${h}px;background:#dd9b20`; return c; };
@@ -139,7 +155,6 @@ export async function cards(shots = 5, w = 112, h = 62) {
 
 // --- how much there is to read ---
 // .spoken is only for whoever can't see the screen
-const leave = () => { if (area()?.active) globalThis.game.home(); };
 const seen = e => !e.closest('.spoken') && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getClientRects().length > 0;
 // every piece of text on the page now, one for each innermost element
 export function words() {
@@ -163,10 +178,10 @@ export function fits() {
   const out = [], box = screen.box, name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = screen.w, H = screen.h;
   const over = $('options'), o = box(over);
   if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
-  const panels = [...document.querySelectorAll(`#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,${screen.wide ? '#watch>*' : '#watch'},#step div,#band div,#aim,#menu h1,#doors button,#roster button`)].filter(seen);
+  const panels = [...document.querySelectorAll(`#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,${screen.wide ? '#watch>*' : '#watch'},#step div,#band div,#aim,#menu h1,#doors button,#roster button,#lap,#took,#brave,#strip i,#show,#duo,#team button,#kit button,#next,#sheet>div`)].filter(seen), sheet = e => !!e.closest('#sheet');
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
-    if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || [a.id, b.id].some(id => id === 'end' || id === 'aim') || screen.wide && [a, b].some(e => e.closest('#step:not(.near),#band'))) return;      // tabs that hang from a bar, the result and the goal on top of everything, and the name of a step over the columns
+    if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || [a.id, b.id].some(id => id === 'end' || id === 'aim') || sheet(a) || sheet(b) || a.closest('#strip') && b.closest('#strip') || screen.wide && [a, b].some(e => e.closest('#step:not(.near),#band'))) return;      // tabs that hang from a bar, the result and the goal on top of everything, and the name of a step over the columns
     const p = box(a), q = box(b); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) out.push(`${name(a)} covers ${name(b)}`);
   }));
   // the portraits of the order stick out of their circles
@@ -174,12 +189,13 @@ export function fits() {
     if (e.innerText?.trim() && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push(`"${e.innerText.slice(0, 24)}" is cut off`);
     if (e.innerText?.trim() && parseFloat(getComputedStyle(e).fontSize) < 11) out.push(`"${e.innerText.slice(0, 24)}" is smaller than 11 px`);
   }
-  for (const b of [...document.querySelectorAll('#cards b')].filter(seen)) { const p = box(b), q = box(b.parentElement); if (p.bottom > q.bottom - 1 || p.top < q.top) out.push(`the card "${b.innerText}" is cropped`); }
+  for (const b of [...document.querySelectorAll('#cards b,#show b,#duo b')].filter(seen)) { const p = box(b), q = box(b.parentElement); if (p.bottom > q.bottom - 1 || p.top < q.top) out.push(`the card "${b.innerText}" is cropped`); }
   if (Math.min(W, H) < 600) for (const e of [...document.querySelectorAll('button,summary')].filter(seen)) if (Math.min(box(e).height, box(e).width) < 40) out.push(`${name(e)} is a small target: ${Math.round(box(e).width)} by ${Math.round(box(e).height)}`);
-  if (!$('hud').hidden && $('end').hidden && $('goal').hidden && $('band').hidden) {
-    const at = [...Array(world.map.cells).keys()].map(p => { const s = world.spot(p); return world.camera.toScreen(s.x, s.y); }), under = at.filter(p => p.x < 0 || p.x > W || p.y < 0 || p.y > H || panels.some(e => { const b = box(e); return p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom; })).length;
+  const place = !$('training').hidden ? $('sheet').hidden && !$('dim').className && globalThis.game.training.world : !$('hud').hidden && $('end').hidden && $('goal').hidden && world;
+  if (place && $('band').hidden) {
+    const at = [...Array(place.map.cells).keys()].map(p => { const s = place.spot(p); return place.camera.toScreen(s.x, s.y); }), under = at.filter(p => p.x < 0 || p.x > W || p.y < 0 || p.y > H || panels.some(e => { const b = box(e); return p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom; })).length;
     if (under) out.push(`${under} hexes are covered or off the screen`);
-    const wide = Math.abs(world.camera.toScreen(world.spot(1).x, 0).x - world.camera.toScreen(world.spot(0).x, 0).x);
+    const wide = Math.abs(place.camera.toScreen(place.spot(1).x, 0).x - place.camera.toScreen(place.spot(0).x, 0).x);
     if (wide < 32) out.push(`hexes are only ${Math.round(wide)} px wide, hard to tap`);
   }
   return [...new Set(out)];
@@ -187,6 +203,30 @@ export function fits() {
 
 // what is still coming in is measured where it ends up, or it would look cut off now and then
 const arrive = () => { for (const a of document.getAnimations()) if (a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity) a.finish(); };
+
+// The training: its first round for real, and then only its panel is filled in, so nothing that is remembered changes
+async function yard(note) {
+  const { open, yard: p } = globalThis.game, all = ROSTER.map(b => b.kind), yes = { slow: false, ok: () => true }, turn = async ms => { for (let t = 0; t < ms; t += 20) { T.update(20); await hop(); } }; let n = 0;
+  open('training'); const T = globalThis.game.training, squad = ['w', 'v', 'p1'], best = [312, 264, 251, 240, 198, 122].map((n, i) => ({ n, kinds: [all[i], all[i + 1], all[i + 2]] }));
+  p.choose(all, all.slice(0, 3), () => {}); await hop(); note('training, who plays');
+  T.enter(['wary', 'finisher', 'nimble']); for (let i = 0; i < 900 && !T.state.placing; i++) await turn(20); await turn(900); note('training, placing one');
+  // the way a round of these begins. ids: who plays
+  const begin = async (round, ids, o = yes) => { p.round(round, { damage: 128, bravery: 57 }); const s = newTraining(squad); s.round = round; T.world.camera.insets = p.insets(round); const list = [...(ids.includes('v') && ids.length === 1 ? [] : [{ key: SPAR, kind: 'sparring' }]), ...ids.map(id => ({ key: id, kind: ROSTER.find(b => b.id === id).kind })), { key: DUMMY, kind: 'dummy' }]; if (o) await p.order(list, o); return s; };
+  const done = ids => { for (let b = 0; b < TUNE.beats; b++) for (const id of ids) { const k = ROSTER.find(x => x.id === id).kind; p.stamp(b, id, Object.keys(TRAITS[k])[b % 3]); p.hurt(b, id, 14); } p.beat(4); p.acts(4, ids[0], true); p.tie(4, ids); };
+  p.team(null);
+  for (const { id, kind } of ROSTER) { await begin(2, [id]); p.cards(kind); T.world.camera.insets = p.insets(2); done([id]); await turn(1200); note('training, alone: ' + kind); }
+  for (const [round, ids] of [[4, squad.slice(0, 2)], [7, squad]]) {
+    await begin(round, ids, null); p.team({ deal: ids, mine: [{ id: 'w' }], hand: ids[1], need: ids.length, auto: false }); T.world.camera.insets = p.insets(round); await turn(1200); note(`training, placing ${ids.length}`); p.team(null);
+    let on = true; const slow = begin(round, ids, { slow: true, ok: () => on }); for (let i = 0; i < 4000 && !$('strip').classList.contains('look'); i++) await hop(); for (let i = 0; i < 400 && $('strip').querySelectorAll('.in').length < 5 * (ids.length + 2); i++) await new Promise(r => setTimeout(r, 20)); note(`training, the order of ${ids.length}`); on = false; await slow; $('dim').className = '';
+    const s = await begin(round, ids); done(ids); T.world.camera.insets = p.insets(round); await turn(1200); note(`training, ${ids.length} at once`);
+    p.duo([{ id: 'p1', kind: 'nimble', trait: 'dash' in TRAITS.nimble ? 'dash' : Object.keys(TRAITS.nimble)[0] }, { id: 'v', kind: 'finisher' }, { id: 'w', kind: 'wary', trait: 'brace', won: 3 }].slice(0, ids.length)); await hop(); note(`training, ${ids.length} together`); p.alone();
+    if (round === 4) { const { s: half } = opening(s, [{ id: 'w', pos: 0 }, { id: 'v', pos: 12 }]); p.kit({ s: half, act: { type: 'taze' } }); await turn(300); note('training, your turn'); p.kit(null); }
+  }
+  let on = true; const rows = ids => ids.map((id, i) => ({ kind: ROSTER.find(b => b.id === id).kind, hits: [0, 12, 10, 0, 14], gave: [6, 0, 0, 0, 0], tied: [true, false, false, true, false], won: i ? 18 : 0, took: 64 })), shut = f => { on = true; f(() => on); arrive(); for (const e of $('sheet').querySelectorAll('li,.total,.ring,.times')) e.classList.add('in', 'done'); };
+  shut(ok => p.result(7, rows(squad), { damage: 188, bravery: 87 }, { damage: 224, bravery: 105 }, ok)); await hop(); note('training, how a round went'); on = false;
+  shut(ok => p.over(rows(squad), { damage: 224, bravery: 105, total: 539 }, ok)); $('sheet').querySelector('.grand').textContent = 539; await hop(); note('training, over'); on = false;
+  p.scores(best, best[5], { again() {}, leave() {} }); await hop(); note('training, the high scores');
+}
 
 // Goes through every screen at the current size.
 export async function look(id = language()) {
@@ -223,6 +263,6 @@ export async function look(id = language()) {
   for (const n of [1, 2, 3]) { panel.step(n, 3000, n === 2 && { x: screen.w / 2, y: screen.h / 2 }); for (const a of $('step').getAnimations({ subtree: true })) { a.pause(); a.currentTime = 1000; } note('wild, step ' + n + ' begins'); panel.step(n, 0); }
  
   for (const k of Object.keys(KINDS)) { panel.step(2, 0); panel.watch(k, three(k)); await hop(); note('wild, observing ' + k); panel.step(3, 0); panel.bet(k, three(k), 3); await hop(); note('wild, betting on ' + k); }
-  panel.caught('territorial'); await hop(); note('wild, caught'); panel.lost(); await hop(); note('wild, lost'); home(); speak(was);
+  panel.caught('territorial'); await hop(); note('wild, caught'); panel.lost(); await hop(); note('wild, lost'); await yard(note); home(); speak(was);
   return { ...out, errors: await drawn() };
 }

@@ -10,7 +10,7 @@ export function setup(body, area) {
   const settings = createSettings(null), clock = new Clock(), heard = new Set();
   settings.set('body', body);
   const sound = { play: n => heard.add(n), hush() {} };
-  return { world: createWorld({ clock, sound, settings, area }), clock, heard };
+  return { world: createWorld({ clock, sound, settings, area }), clock, heard, settings };
 }
 
 // Watches the stage from now on. together(): the longest that two of them have stood in the same spot, in ms, without either being on its way somewhere

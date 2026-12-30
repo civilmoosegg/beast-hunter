@@ -7,10 +7,12 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/training.css">
 </head>
 <body>
 <canvas id="stage" tabindex="0" role="application" data-label="map"></canvas>
 <canvas id="wilds" tabindex="0" role="application" data-label="wilds" hidden></canvas>
+<canvas id="yard" tabindex="0" role="application" data-label="yard" hidden></canvas>
 
 <nav id="corner">
   <button id="quit" data-label="menu" hidden></button>
@@ -51,8 +53,27 @@
   <div id="end" role="dialog" data-label="result" hidden></div>
   <div id="review" aria-hidden="true" hidden></div>
   <div id="goal" aria-hidden="true" hidden></div>
-  <div id="band" aria-hidden="true" hidden></div>
 </div>
+
+<div id="training" hidden>
+  <div id="dim"></div>
+  <div id="count">
+    <div id="lap" role="img"></div>
+    <div id="took" role="img"><canvas></canvas><b></b></div>
+    <div id="brave" role="img"><div class="bar"><i class="ghost"></i><i></i></div><b></b></div>
+  </div>
+  <div id="strip" aria-hidden="true"></div>
+  <div id="low">
+    <div id="show" hidden></div>
+    <div id="duo" hidden></div>
+    <div id="team"></div>
+    <div id="kit" role="group" data-label="tools"></div>
+    <button id="next" class="go" hidden></button>
+  </div>
+  <p id="heard" class="spoken" aria-live="polite"></p>
+</div>
+<div id="band" aria-hidden="true" hidden></div>
+<div id="sheet" role="dialog" data-label="result" hidden></div>
 
 <div id="field" hidden>
   <div id="nine" role="list" data-label="caught"></div>
@@ -73,7 +94,10 @@
 <main id="menu" hidden>
   <canvas id="alien" aria-hidden="true"></canvas>
   <h1 data-text="name"></h1>
-  <div id="doors"><button id="roam"></button><button id="hunt"></button></div>
+  <div id="doors">
+    <button id="roam"></button>
+    <div id="fights"><div id="trains"><button id="train"></button><button id="best" data-label="scores"></button></div><button id="hunt"></button></div>
+  </div>
 </main>
 
 <main id="setup" hidden>
