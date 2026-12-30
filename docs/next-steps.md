@@ -13,11 +13,15 @@ Built on 2026-12-29 on the branch `action-rules`. The designer has played it, an
 - **Later, in a fight, do they place beasts because of what they saw there?** This is what it is for.
 - Is it calm enough now, or too calm to find something to look at?
 
-## Next: the dummy
+## Next: the training
 
-**The highest priority after the wild area.** A dummy in the center of the map, and as much damage as you can do to it in a set number of rounds. It is the step between the wild area and the fights: it asks where to put each beast, with no herd to read at the same time. What is decided, what is only proposed and what is missing is in [Game modes](modes.md#the-dummy).
+**The highest priority after the wild area.** Seven rounds with a dummy that can't be broken, to see how combat works before the first fight. There is a playable mock, outside the game. What is decided, what is only proposed and what is missing is in [Game modes](modes.md#the-training).
 
-It takes the place of the last round before the fights that was planned here. That one also had to teach bravery and breaks, and the dummy doesn't, so they still need a place.
+It takes the place of the last round before the fights that was planned here. The training teaches bravery, and leaves breaks and resting for the real fights. **To check with testers: are those two understood without being taught?**
+
+**The finisher in the real fights, tried in a copy and waiting for the designer's yes.** Its dive on the last beat is 3, and one more for each 4 bravery the other side is missing, up to 8. The sum is seen before it strikes, and after landing it cowers away. A regular fight goes from 60% to 65%, and fights with the finisher from 63% to 67%. Only growing gives 62%, and only cowering 64%. In a fight about 3 of each 10 dives leave it a turn to cower, the ones that break the other side before the last beat, and it is hit after landing in 12% of them instead of 16%. If it goes in, two tests change, and so do [the rules](rules.md) and [the vulture's page](beasts/vulture.md).
+
+After it, [the game with the dummy](modes.md#the-dummy): as much damage as you can do to it in a set number of rounds. It asks where to put each beast, with no herd to read at the same time.
 
 Then, one at a time:
 

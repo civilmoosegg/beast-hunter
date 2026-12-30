@@ -146,5 +146,5 @@ Until the first time you observe one, an animal shows the gesture: press, and st
 
 ## Later
 
-- [The dummy](modes.md#the-dummy), the step between this and the fights, and other [game modes](modes.md) with other goals and team sizes.
+- [The training](modes.md#the-training), the step between this and the fights, and other [game modes](modes.md) with other goals and team sizes.
 - The journal: the cards of every kind you have caught, to look at whenever you want.

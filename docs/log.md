@@ -463,3 +463,19 @@ Newest at the bottom.
 - The red plate and the reaction of whoever is mocked would have given it away, so they wait too. In a fight a taunt also had the stage to itself, and now it doesn't until then.
 - What comes next tells them apart: somebody charges it, or its next bites are harder. In the wild area the card still says which one it was.
 - In the fights there are today all wild beasts are bison, so for now it is only seen in the wild area.
+
+**90. A training before the fights, only planned.** The designer wants to show how combat works with a dummy that never breaks, apart from the game with the dummy. It was tried as a playable mock outside the game, and nothing in the game has changed.
+
+- One animal at a time first, then two, then three. Two at a time was the designer's idea, so nothing is repeated.
+- Alone against a still dummy, braces and dodges were never seen. The designer's answer is a wild prairie dog that only attacks and charges, and now they are seen in at least 84% of the places.
+- The dummy has its own turn and wastes it, which explains the order better than a word.
+- Finishing it once opens the fights, and every run counts for the high scores. ([The training](modes.md#the-training))
+
+**91. The training counts bravery, and the finisher's hit explains itself.** Still only in the mock and in the docs.
+
+- The designer wants the snatch and the rally to be understood, so your bravery has a bar that starts at 1, only grows, and counts three times at the end.
+- Measured, that helps whoever bites twice more than the scavenger, and the wary one is still last: alone it has nobody to call.
+- Nobody knew how much the finisher was going to hit for. Now time almost stops before it strikes, and what the other side is missing is added to its number, one notch at a time.
+- That needed a hit that grows. Before, in a fight it was 8 or 3. A dive that grows with what is missing had been tried before and was too strong. This one only grows on the last beat.
+- The designer found it too much of a liability on the ground, so after landing it cowers away. In a copy of the game both things together take a regular fight from 60% to 65%.
+- The pale prairie dog that hides in the dummy is saved for other modes. ([The hidden beast](modes.md#the-hidden-beast))

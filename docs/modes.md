@@ -4,40 +4,85 @@ Other things to do with the beasts you have caught, besides breaking a herd. Agr
 
 | Order | Mode | In one line |
 |---|---|---|
-| **1. Next** | [The dummy](#the-dummy) | The most damage to a dummy in the center of the map, in a set number of rounds |
+| **1. Next** | [The training](#the-training) | Seven rounds with a dummy, to see how combat works. It opens the fights |
+| **After it** | [The dummy](#the-dummy) | The most damage to a dummy in the center of the map, in a set number of rounds |
 | **2** | [The race](#the-race) | A beast runs, and you clear the way for it |
 | Later | [High score](#high-score) | The highest bravery you can reach, with no maximum |
 | Later | [The hidden beast](#the-hidden-beast) | Something that only flees, and that the wild area doesn't have |
 
 **Decided** is what the designer said. **Proposed** is an idea nobody has confirmed, so ask before building it.
 
+## The training
+
+It shows how combat works, with a dummy that never breaks. It isn't the game with the dummy, which comes after it. There is a playable mock, outside the game.
+
+**Decided**
+
+- **It opens with the third kind caught, and it has to be played once: finishing it opens the fights.** In the menu it is a smaller button on top of the one of the fights.
+- **Three animals, seven rounds.** One different animal in each of the first three, two at a time in rounds 4, 5 and 6, and all of them in the last. So nothing already shown is repeated, and there is some interaction.
+- **The dummy can't be broken,** and what it has taken adds up from round to round.
+- **It has its turn like everybody else,** and spends it stretching, signaling or spinning. That is what explains the order. Tazed, it only sparks and spins, so it can be seen that nothing is played.
+- **The order of the turns is shown after placing.** Slowly in round 1, with the beats, in round 4, the first one with two animals, and in round 7, with three. In the others it is short.
+- **In the first three rounds everything is about one animal:** it is lit, and the cards of the wild area light up as it does each thing. A round where it does no damage is fine.
+- **With an animal that dodges or braces there is also a wild prairie dog,** that only attacks and charges. Without it there would be nothing to dodge or brace against.
+- **From round 4, what an animal did because of another one is shown with both cards together.**
+- **The ship's tools are learned in rounds 4, 5 and 6, before the third beat:** taze the dummy, move an obstacle, or investigate it. Investigating it has a surprise inside.
+- **The finisher hits for the damage so far.** 3, and one more for each 10 the dummy has taken, up to 10. It strikes once a round, on the third beat.
+- **Before it strikes, time almost stops and the sum is seen:** a dial on the dummy counts what it has taken, and each notch it passes flies to the finisher's number, which grows by one.
+- **After landing its dive, the finisher cowers away** from the others instead of staying where it fell.
+- **Your bravery has a bar. It starts at 1, only grows, and at the end counts three times** on top of the damage. It is there so the scavenger's snatch and the wary one's rally are understood.
+- **Nobody has to rest,** and breaks aren't shown either. Both are learned in the real fights, because they are close to being staggered and being tired. The designer will check it with testers.
+- **"Round over" is slower here,** and the end shows the damage, the bravery and the total.
+- **Every run is kept,** and so is every game with the dummy. The high scores show the number and the three animals that did it, where an arcade game has three letters.
+
+**Proposed**
+
+- **What the wild prairie dog does to yours is only seen.** It takes no bravery from you.
+- **Only what is snatched or rallied could count three times,** and not the 1 that every hit wins. See the measurements.
+
+**Measured on the mock's map,** 9 by 7, with every place to put the animal alone. Without the wild prairie dog no brace and no dodge is ever seen. With it, the wary one shows its brace in every place and loses it in 97% of them, the cheeky one always steps aside, and the nimble one vanishes in 84%.
+
+**Measured with whole trainings,** the 84 trios, with a player who weighs six places each round. The damage ends near 80 and the bravery near 50, from about 20 to 110. The average total with each animal in the trio:
+
+| What counts three times | Best | | | | | | | | Worst |
+|---|---|---|---|---|---|---|---|---|---|
+| **All the bravery** | Territorial 289 | Nimble 280 | Dominant 243 | Scavenger 239 | Restless 224 | Thrower 205 | Cheeky 204 | Finisher 196 | Wary 190 |
+| **Only snatched or rallied** | Scavenger 150 | Dominant 123 | Territorial 122 | Nimble 120 | Restless 115 | Thrower 103 | Wary 101 | Finisher 99 | Cheeky 94 |
+
+- With all of it, bravery is about two thirds of the total, and who wins the most is whoever bites twice, because every hit wins 1.
+- **The wary one's rally is hardly seen.** Alone it has nobody to call, so in its own round it wins 0. With two it wins about 3 in a round and with three about 5, because the wild prairie dog breaks its brace and it goes quiet.
+
+**To decide**
+
+- **How the wary one shows its rally in its own round,** with nobody to call.
+- Whether all the bravery counts three times, or only what is snatched or rallied.
+- Whether the fights need six kinds caught besides the training. A fight takes six, so the mock asks for both.
+
 ## The dummy
 
-The step between the wild area and the fights.
+The step between the training and the fights.
 
 **Decided**
 
 - A dummy stands in the center of the map. After a set number of rounds, what counts is how much damage it took.
-- It comes after the wild area and before the fights, and it is the next thing to build.
+- It comes after the training, which is what opens the fights.
+- **Your own best is what there is to beat,** with the animals that did it next to the number.
 
 **Why it works there.** The wild area teaches who each beast is, and a fight asks where to put it. The dummy asks only that, with no herd to read at the same time. In simulation, a well chosen place takes 16 from it in a round and a random one 11.
 
 **Proposed**
 
 - **It belongs to the ship,** something it drops to measure how hard animals hit. So it looks alien, like everything of yours.
-- **It opens with three kinds caught,** which is what goes on the map. Today nothing opens between the first catch and the sixth.
 - **One wild bison on the map,** so the cheeky one can provoke it into the dummy.
 
 **To decide**
 
 - How many rounds, and how many beasts you bring.
 - Where the boulder goes. Today it is what stands in the center.
-- What a good result is: your own best, a mark to reach, or both.
 - Whether a charge pushes it, as it would any beast. If it does, it doesn't stay in the center.
 - What the wary and the cheeky one do there. Neither ever attacks, so today they are useless in it. It could be fine: a beast can be a bad pick in one mode and a great one in another.
-- What the finisher does. Its big dive waits for a break, and the dummy has none.
+- Whether the finisher hits for the damage so far here too, as in the training.
 - Which of the ship's tools work.
-- **Where bravery and breaks are taught.** The last round that was planned before the fights taught those too, and the dummy only covers placing and the order.
 
 ## The race
 
@@ -105,8 +150,15 @@ Playing well makes a big difference, which is what a high score needs. But a sco
 
 **What the rules already give it.** A prairie dog that is charged always goes to the farthest free burrow. Whatever stands on a burrow plugs it, and so does a tree the ship leaves there. There are five, and three beasts and a tree plug four. So the player can choose where it comes out, and have somebody waiting who strikes in place, because that can't be dodged.
 
+**The pale prairie dog, its first sign.** The designer likes it and wants it saved to connect it with other modes. In the mock of the training, investigating the dummy makes it jump out from inside, and it only flees until it is gone down a burrow.
+
+- **How it looks:** a coat the wild area doesn't have, almost white with a cold violet shade. In the mock, `#efe9ff` for the coat, `#ffffff` for the belly and `#b9a9e8` for the dark parts.
+- **What it has done so far:** hide inside something of the ship, run, and leave through a burrow. It never attacks and it can't be caught there.
+- **Where it could be seen next, only ideas:** a head that looks out of a burrow in the wild area and is gone, something pale that crosses the course in [the race](#the-race), or its shape among the [high scores](#high-score). Each glimpse says it exists, and none says how to reach it.
+
 **To decide**
 
+- Whether the pale prairie dog is the hidden beast itself, or only leads to it.
 - Another species, or a hidden behavior of one we have.
 - How the place is found, and whether it goes away.
 - Whether breaking it catches it.

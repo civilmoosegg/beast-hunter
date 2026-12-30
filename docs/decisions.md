@@ -107,7 +107,8 @@ What is settled, on one page. Details live in the linked documents. Anything can
 
 None of them is built. ([Game modes](modes.md))
 
-- **The dummy is next.** The most damage to a dummy in the center of the map, in a set number of rounds. It is the step between the wild area and the fights.
+- **The training is next.** Seven rounds with a dummy that can't be broken, to see how combat works. It opens with the third kind caught, and finishing it once opens the fights. Its score is the damage and three times the bravery won. Resting and breaks are learned in the real fights. ([The training](modes.md#the-training))
+- **The game with the dummy comes after it.** The most damage to a dummy in the center of the map, in a set number of rounds. Every run of both is kept, and the high scores show the animals that did it.
 - **The race comes after it. You clear the way for an animal and never move it,** because dragging it would be giving it an order. Only bison at first.
 - **High score is the highest bravery with no maximum,** as in an arcade game.
 - **The evasive beast can't be caught in the wild area.** It is another species or a hidden behavior, found somewhere special, like the hidden grottoes of Pokémon Black and White 2.
