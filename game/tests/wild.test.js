@@ -166,14 +166,14 @@ test('each step says its name when it begins, and nothing is missed meanwhile', 
   const three = v.here().filter(h => h.key !== one && h.kind === 'restless').map(h => h.key).slice(0, 2); three.push(v.here('nimble')[0].key); await v.live(100); assert.ok(now().hush > 0); await v.token(three[0]); assert.equal(now().hush, 0);
   for (const k of three.slice(1)) await v.token(k); v.wild.judge(); await v.live(40000, () => v.has('caught')); const before = steps().length; await v.live(1500); assert.equal(steps().length, before, 'it covers what has been won');
   await v.live(6000); assert.equal(steps().at(-1), 1); assert.equal(steps().length, before + 1);
-  // with one caught there is less to read, so it is shorter
-  const long = v.told.filter(x => x[0] === 'step' && x[2] > 0).map(x => x[2]); assert.ok(long.at(-1) < long[0] * 0.6);
+  // there is nothing to read but the name, so it is always as short
+  const long = v.told.filter(x => x[0] === 'step' && x[2] > 0).map(x => x[2]); assert.ok(long.every(ms => ms === long[0] && ms <= 1500));
   v.wild.leave(); assert.deepEqual([now().step, now().hush, v.world.hush], [0, 0, false]);
 });
 
-test('whoever does nothing is told what to do, and shown on whom, whatever they have caught', async () => {
+test('whoever does nothing is shown what to do, and on whom, whatever they have caught', async () => {
   const v = visit({ seed: 5, caught: ['wary', 'cheeky'] }), { signals } = v.wild, one = v.here('restless')[0].key, says = () => v.told.findLast(x => x[0] === 'remind')?.[1];
-  await v.live(5000); assert.ok(!signals.ask && !says(), 'it comes too soon');
+  await v.live(10000); assert.ok(!signals.ask && !says(), 'it comes too soon');
   await v.live(8000, () => signals.ask); assert.ok(says() && v.wild.field.has(signals.ask.key), 'it never comes');
   // it goes away while there is a finger on the screen. A tap on an animal isn't enough, so it comes back at once
   await v.go(one); const p = v.at(one); v.send('down', p); await v.live(40); assert.ok(!signals.ask && !says()); v.send('up', p); await v.live(40); assert.ok(says());
@@ -183,6 +183,8 @@ test('whoever does nothing is told what to do, and shown on whom, whatever they 
   const still = () => { v.world.camera.go(v.world.get(one).x, v.world.get(one).y); v.send('move', v.at(one)); }; v.send('down', v.at(one)); const seen = () => v.journal.who(one).seen.length, had = seen();      // a mark may be there already
   assert.ok(await v.live(90000, () => says(), still), 'a mark went by and it said nothing'); assert.equal(seen(), had); assert.equal(signals.ask, null);
   v.send('up', v.at(one)); await v.live(90000, () => seen() > had, v.hold(one)); await v.live(40); assert.ok(!says());
+  // comparing them for the tokens takes long, and that isn't doing nothing
+  await v.identify(one); const told = v.told.length; await v.live(30000); assert.ok(!says() && !v.told.slice(told).some(x => x[0] === 'remind' && x[1]), 'it hurries whoever is comparing them');
   v.free(one); v.wild.leave(); assert.ok(!says() && !signals.ask);
 });
 

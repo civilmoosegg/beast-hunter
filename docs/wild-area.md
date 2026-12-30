@@ -115,9 +115,9 @@ The panel at the bottom is the one from the fights, with other things in it: the
 - **Time almost stops while the name is there,** for the animals, the bar and the mark, so nothing can be missed behind it.
 - It lasts a second and a half. Until the first kind is caught it lasts two and a half, with what to do under the name. A tap takes it away.
 - Turning to another animal goes back to the first step without a band, because the player is already doing it.
-- **Then it stays above the panel,** or on top on a phone, small. Upright it goes beside the buttons of the corner, where it covers no animals. It has three dots with the current one lit, its name, and what to do until the first kind is caught. Upright there is no room for both, so what to do takes the place of the name.
-- **Whoever does nothing for five seconds is told again,** whatever they have caught: what to do, and while nobody is observed, a ring that fills over the animal closest to the middle. A tap on an animal, which isn't enough, brings it at once. It also says to tap when a mark closed and nobody did.
-- **How far the fights are is under the nine kinds:** a bar with a step for each of the six kinds it takes. With the sixth it turns into a button that goes to the fight, and stays until the player leaves the area.
+- **Then it stays above the panel,** or on top on a phone, small. Upright it goes beside the buttons of the corner, where it covers no animals. It has three dots with the current one lit, and its name. What to do isn't written anywhere: the ring, the mark that closes and the tokens show it. It is only spoken, for whoever can't see the map.
+- **Whoever does nothing for ten seconds is shown what to do,** whatever they have caught: a ring fills over the animal closest to the middle, and the name of the step moves. A tap on an animal, which isn't enough, brings it at once. The name also moves when a mark closed and nobody tapped it. Never in the last step: comparing the animals takes long, and that isn't doing nothing.
+- **How far the fights are is under the nine kinds:** a bar with a step for each of the six kinds it takes. It is gold, because red looked like something bad. With enough of them it is a button that goes to the fight, on every visit.
 
 Until the first time you observe one, an animal shows the gesture: press, and stay.
 

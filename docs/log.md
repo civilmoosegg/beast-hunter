@@ -435,3 +435,9 @@ Newest at the bottom.
 - Upright, the name of the step covered the animals at the bottom. Making it see-through was the other option, but then it is hard to read over them. It went to the empty corner on top.
 
 **85. The tools are half as wide sideways,** like the cards of the wild area, with the name under the symbol. The map doesn't move, or it would jump between placing and your turn.
+
+**86. The wild area doesn't write what to do.** The designer played with the hints and the words weren't needed: what moves on the map is enough. They are still spoken for whoever can't see it.
+
+- The hint waits ten seconds instead of five, and never comes in the last step, where the wait is for looking at the animals.
+- The bar to the fights is gold. In red it looked like something bad. Its empty steps are filled in, because a thin outline got lost on a computer, and the button to the fight is there on every visit.
+- The names of the cards were cropped when they took two lines, in Spanish. Now the picture gets smaller instead, and `look()` checks it.

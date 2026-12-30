@@ -174,6 +174,7 @@ export function fits() {
     if (e.innerText?.trim() && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push(`"${e.innerText.slice(0, 24)}" is cut off`);
     if (e.innerText?.trim() && parseFloat(getComputedStyle(e).fontSize) < 11) out.push(`"${e.innerText.slice(0, 24)}" is smaller than 11 px`);
   }
+  for (const b of [...document.querySelectorAll('#cards b')].filter(seen)) { const p = box(b), q = box(b.parentElement); if (p.bottom > q.bottom - 1 || p.top < q.top) out.push(`the card "${b.innerText}" is cropped`); }
   if (Math.min(W, H) < 600) for (const e of [...document.querySelectorAll('button,summary')].filter(seen)) if (Math.min(box(e).height, box(e).width) < 40) out.push(`${name(e)} is a small target: ${Math.round(box(e).width)} by ${Math.round(box(e).height)}`);
   if (!$('hud').hidden && $('end').hidden && $('goal').hidden && $('band').hidden) {
     const at = [...Array(world.map.cells).keys()].map(p => { const s = world.spot(p); return world.camera.toScreen(s.x, s.y); }), under = at.filter(p => p.x < 0 || p.x > W || p.y < 0 || p.y > H || panels.some(e => { const b = box(e); return p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom; })).length;

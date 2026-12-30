@@ -15,10 +15,10 @@ const MARK = 2300;            // how long the player has to tap something new
 const DEAL = 420, RING = 1400;        // how long before the name of the last step goes its tokens leave it, and how long it is shown who they can go on
 const FINGER = 46;            // how far above where it touches a finger still covers
 const TAP = 300, SLIP = 10;   // a tap is shorter than this, and moves less than this many pixels
-const IDLE = 5000;           // how long without doing anything before being told what to do
+const IDLE = 10000;          // how long without doing anything before being shown what to do
 const EDGE = 46;              // holding on to one this close to the edge moves the map
 const ROLL = [1100, 1100, 1750];      // how long each answer takes. The last one, longer
-const LEARN = 2600, NAME = 1500;      // how long the name of a step is on the screen: with what to do under it until the first kind is caught, and then alone
+const NAME = 1500;            // how long the name of a step is on the screen
 
 // panel: the screen around the map, see ui/field.js. canvas: where the player points. rand: chance, so a test can repeat a visit
 export function createWild({ canvas, world, stage, signals, sound, settings, journal, panel, rand = Math.random }) {
@@ -43,7 +43,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   function begin(n, { quietly = false, a = null } = {}) {
     if (n === step) return;
     step = n; if (quietly) return skip();
-    undealt = n === 3; hush = journal.caught.length ? NAME : LEARN; world.hush = true; beep('turn'); panel.step(n, hush, a && above(a));
+    undealt = n === 3; hush = NAME; world.hush = true; beep('turn'); panel.step(n, hush, a && above(a));
   }
   function above(a) { const f = a.foot(), p = camera.toScreen(f.x, f.y - a.z - a.rig.tall); return { x: p.x, y: Math.min(p.y - 10, (press?.y ?? p.y) - FINGER) }; }
   // Its tokens go down to the panel, and then a ring says who they can go on: all that look like the one that has been identified, whatever they are
@@ -308,8 +308,8 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
       if (mark) { if (!hush) mark.t += real; if (mark.hit ? performance.now() - mark.hit > 320 : mark.t >= MARK) { missed = !mark.hit; mark = null; } }
       const a = gaze.key && world.get(gaze.key);
       if (mode === 'watch') { if (a) { visitor.over(a); visitor.shine(a, 0.35 + 0.65 * gaze.level); } else if (!visitor.job?.tazed) { visitor.shine(null, 0); visitor.over(null); } }
-      // whoever does nothing is told what to do, and shown on whom. The first time, at once
-      const stuck = !press && !hush && !armed && (mode === 'watch' && !gaze.on || mode === 'bet' && tokens.length < WILDS.tokens); idle = stuck ? idle + real : 0;
+      // whoever does nothing is shown what to do, and on whom. The first time, at once. Not while betting: that is looking at them, and it takes long
+      const stuck = !press && !hush && !armed && mode === 'watch' && !gaze.on; idle = stuck ? idle + real : 0;
       if (!gaze.on) missed = false;
       signals.ask = mode === 'watch' && !press && (idle >= IDLE || !asked && !gaze.key) ? invite() : null; panel.remind(idle >= IDLE || missed);
       signals.hold = a ? { a, level: gaze.level, on: gaze.on } : null;

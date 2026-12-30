@@ -33,7 +33,7 @@ Then, one at a time:
 The bar to the fights, the narrower tools, and the hint for whoever does nothing are done. To watch when somebody plays:
 
 - Do they notice the bar before the sixth catch, and do they press the fight button when it appears?
-- Does the hint come too soon, or too late? It is `IDLE` in `game/src/wild.js`.
+- Do they know what to do without a word written? Does the hint come too soon, or too late? It is `IDLE` in `game/src/wild.js`.
 
 ## Before that: put the player in the round
 

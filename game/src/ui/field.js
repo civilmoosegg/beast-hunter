@@ -9,20 +9,18 @@ const $ = id => document.getElementById(id), ALL = Object.keys(KINDS);
 
 // owns: whether the player can bring a kind to a fight, as in ui/menu.js
 export function createFieldPanel({ portraits, journal, owns, calm, on }) {
-  let full = false, ready = null, step = 1, todo = null, stuck = false, opened = false;
-  // which step it is, out of three, and what to do: one of the names in text.WILDS. null: neither, because there is something else to look at
+  let full = false, ready = null, step = 1, todo = null, stuck = false;
+  // which step it is, out of three. t: what to do, one of the names in text.WILDS, only for whoever can't see the map. null: neither, because there is something else to look at
   const pips = () => `<i class="steps">${text.WILDS.steps.map((_, i) => `<i class="${i + 1 < step ? 'past' : i + 1 === step ? 'now' : ''}"></i>`).join('')}</i><b>${text.WILDS.steps[step - 1]}</b>`;
-  const hint = t => { todo = t; $('ask').hidden = t === null; $('ask').innerHTML = t === null ? '' : pips() + (t && helps() ? `<span>${text.WILDS[t]}</span>` : ''); };
-  const helps = () => stuck || !journal.caught.length;       // the words are there until the first one is caught, and then only for whoever does nothing
+  const hint = t => { todo = t; $('ask').hidden = t === null; $('ask').innerHTML = t === null ? '' : pips(); };
   const state = name => { $('watch').className = name; };
   function nine(fresh) {
     $('nine').innerHTML = ALL.map(k => { const has = journal.has(k); return `<i role="listitem" class="${has ? 'has' : ''}${k === fresh ? ' fresh' : ''}" aria-label="${has ? text.NAMES[k] : text.WILDS.unknown}" title="${has ? text.SHORT[k] : ''}">${icon(k)}</i>`; }).join('') + path(fresh);
   }
-  // How far the fights are: a step for each kind it takes, and then the way there, from the moment the last one is caught until the player leaves
+  // How far the fights are: a step for each kind it takes, and then the way there
   function path(fresh) {
     const n = ALL.filter(owns).length, all = WILDS.squad;
-    if (fresh && n === all) opened = true;
-    if (n >= all) return opened ? `<button id="hunted" class="${fresh ? 'fresh' : ''}">${icon('hit')}${text.UI.fight}</button>` : '';
+    if (n >= all) return `<button id="hunted" class="${fresh && n === all ? 'fresh' : ''}">${icon('hit')}${text.UI.fight}</button>`;
     return `<div id="path" role="listitem" aria-label="${text.WILDS.need(n, all)}">${Array.from({ length: all }, (_, i) => `<u class="${i < n ? 'has' : ''}${fresh && i === n - 1 ? ' fresh' : ''}"></u>`).join('')}${icon('hit')}</div>`;
   }
   const slots = n => Array.from({ length: n }, (_, i) => `<li class="open${i ? '' : ' next'}"></li>`).join('');
@@ -48,10 +46,10 @@ export function createFieldPanel({ portraits, journal, owns, calm, on }) {
     step(n, ms, at) {
       const s = $('step'), { hold, tap, same } = text.WILDS; step = n || 1; s.hidden = true; $('ask').classList.toggle('wait', ms > 0); if (todo !== null) hint(todo);
       if (!ms) return;
-      const what = helps() ? [hold, tap, same][n - 1] : '', { top, bottom } = panel.insets(), three = n === 3 ? `<span class="three">${chip('', shape).repeat(WILDS.tokens)}</span>` : '';
+      const { top, bottom } = panel.insets(), three = n === 3 ? `<span class="three">${chip('', shape).repeat(WILDS.tokens)}</span>` : '';
       if (n === 3) { settle(); here = 0; chips(); }
-      s.className = at ? 'near' : ''; s.style.left = ''; s.style.top = `${(top + screen.h - bottom) / 2}px`; s.style.setProperty('--ms', ms + 'ms'); s.innerHTML = `<div>${pips()}${three || what ? `<p>${three}${what ? `<span>${what}</span>` : ''}</p>` : ''}</div>`;
-      void s.offsetWidth; s.hidden = false; if (at) near(s, at); panel.say(`${text.WILDS.steps[n - 1]}. ${what}`);
+      s.className = at ? 'near' : ''; s.style.left = ''; s.style.top = `${(top + screen.h - bottom) / 2}px`; s.style.setProperty('--ms', ms + 'ms'); s.innerHTML = `<div>${pips()}${three && `<p>${three}</p>`}</div>`;
+      void s.offsetWidth; s.hidden = false; if (at) near(s, at); panel.say(`${text.WILDS.steps[n - 1]}. ${[hold, tap, same][n - 1]}`);
     },
     // The tokens leave the name of the step for the panel, one after another. land: each time one gets there
     deal(land) {
@@ -98,11 +96,11 @@ export function createFieldPanel({ portraits, journal, owns, calm, on }) {
       if (now === ready) return;
       ready = now; b.disabled = k < 1; b.setAttribute('aria-pressed', armed);
     },
-    // v: the player has done nothing for a while, or let something new go by. What to do is said again
-    remind(v) { if (v === stuck) return; stuck = v; $('ask').classList.toggle('told', v); if (todo !== null) hint(todo); if (v && todo) panel.say(text.WILDS[todo]); },
+    // v: the player has done nothing for a while, or let something new go by. The name of the step moves
+    remind(v) { if (v === stuck) return; stuck = v; $('ask').classList.toggle('told', v); if (v && todo) panel.say(text.WILDS[todo]); },
     nudge() { const e = $('watch').classList.contains('bet') ? $('chips') : $('gaze'); e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); },
     say(t) { $('said').textContent = t; },
-    show(v) { $('field').hidden = !v; if (!v) opened = false; settle(); if (v) { nine(); ready = null; $('zap').innerHTML = `${icon('taze')}`; $('zap').setAttribute('aria-label', text.WILDS.taze); $('zap').title = text.TOOL.taze; $('reveal').textContent = text.WILDS.reveal; } },
+    show(v) { $('field').hidden = !v; settle(); if (v) { nine(); ready = null; $('zap').innerHTML = `${icon('taze')}`; $('zap').setAttribute('aria-label', text.WILDS.taze); $('zap').title = text.TOOL.taze; $('reveal').textContent = text.WILDS.reveal; } },
     write() { if (!$('field').hidden) panel.show(true); },
     // the one with the cards is half as wide as the other, --thin in css/style.css: the field is what there is to look at
     insets() { const c = screen.columns; return c ? { ...c, left: Math.max(76, (c.left - 16) / 2) + 16 } : { top: screen.box($('nine')).bottom + 4, bottom: screen.h - screen.box($('watch')).top + 6 }; },
