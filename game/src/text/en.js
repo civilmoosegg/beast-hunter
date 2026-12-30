@@ -127,10 +127,10 @@ export const RESULT = { won: 'Herd broken!', lost: 'You were broken', left: 'Out
 
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
-  charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', counter: 'Back at you!', bellow: 'Bellow!', rally: 'Rally!', taunt: 'Taunt!', enrage: 'Enraged!',
+  charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', counter: 'Back at you!', bellow: 'Bellow!', rally: 'Rally!', yip: 'Yip!', taunt: 'Taunt!', enrage: 'Enraged!',
   dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', braces: 'Brace!', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!',
 };
-export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', counter: 'Hit back', bellow: 'Bellow', rally: 'Rally', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift', cheer: 'Cheer' };
+export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', counter: 'Hit back', bellow: 'Bellow', rally: 'Rally', yip: 'Yip', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift', cheer: 'Cheer' };
 export const CAME = { right: 'Right', wrong: 'Wrong', dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
 
 const name = (key, first) => { const t = wild(key) ? `bison ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
@@ -156,6 +156,7 @@ export function sentence(e, sure) {
   }
   if (e.type === 'dive') return e.dmg ? `${who} dives on ${at}${hit}${end}` : `${who} dives, but ${slips}.`;
   if (e.type === 'drop') return e.dmg ? `${who} throws something heavy at ${at}${hit}${end}` : `${who} throws something heavy, but ${slips}.`;
+  if (!sure && ['taunt', 'chatter'].includes(e.type)) return `${who} jumps and yips.`;
   if (e.type === 'taunt') return `${who} taunts ${at}.`;
   const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at', counter: 'hits back at' }[e.type];
   if (verb) return e.guard === 'held' ? `${who} ${verb}, but ${at} braces and stops it.` : `${who} ${verb} ${at}${e.again ? ' again' : ''}${hit}${e.type === 'peck' ? ` It keeps ${e.gain}.` : ''}${end}`;

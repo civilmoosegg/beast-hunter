@@ -56,18 +56,19 @@ test('a break is said once for the whole side, and hitting harder never looks li
   }
 });
 
-test('a wild one that encourages its side and one that gets enraged look and sound the same until it is certain what they are', async t => {
+test('a wild one that encourages its side and one that gets enraged look and sound the same until it is certain what they are, and so do a taunt and a call', async t => {
   t.mock.method(console, 'warn', m => assert.fail(m));
   // everything that can be seen and heard of it, and how long each movement takes. bar: what the bar was told
   const watch = async (kind, event, sure, body) => {
     const { world, clock } = setup(body), seen = [], bar = [], hud = { beat() {}, tell() {}, broke() {}, bravery: (pool, breaks, o) => bar.push([pool[1], !!o?.quiet]), might() {}, judge() {} };
     for (const [key, k, side, hex] of [['e0', kind, 1, 12], ['e1', 'restless', 1, 30], ['e2', 'restless', 1, 34], ['r', 'restless', 0, 9]]) world.add({ key, kind: k, side, hex }).rest = 1e9;
     const a = world.get('e0'), note = (of, name, what = (...o) => o.filter(x => typeof x === 'string')) => { const was = of[name]; of[name] = (...o) => { seen.push([name, ...what(...o)]); return was.apply(of, o); }; };
+    let provoked = false; const r = world.get('r'); Object.defineProperty(r, 'state', { get() { return this.now ?? null; }, set(x) { this.now = x; provoked ||= x === 'provoked'; } });      // it lets go of it when the round ends
     if (sure) a.reveal('');
     for (const n of ['word', 'power', 'motes', 'ring', 'waves', 'dust', 'steam']) note(world.fx, n);
     note(world, 'play'); note(world.dials, 'show', () => []); note(world.camera, 'shake'); note(world, 'perform', (x, clip) => [x.key, clip, bodyOf(x.kind, body).shown.clips[clip].ms]);
     await run(world, clock, playback(world, hud, [{ beat: 0, key: 'e0', side: 1, ...event, breaks: [0, 0] }], { pool: [20, 10], breaks: [0, 0] }));
-    return { seen, bar, raging: a.raging };
+    return { seen, bar, raging: a.raging, provoked };
   };
   const heals = { type: 'bellow', heard: ['e1'], heal: 1, pool: [20, 11] }, rages = { type: 'enrage', pool: [20, 10] };
   for (const body of [true, false]) {
@@ -80,7 +81,14 @@ test('a wild one that encourages its side and one that gets enraged look and sou
     const [c, d] = [await watch('wary', heals, true, body), await watch('dominant', rages, true, body)];
     assert.ok(c.seen.some(x => x[0] === 'motes') && c.seen.some(x => x[0] === 'show'), 'it is certain, and nobody sees what it gives');
     assert.deepEqual(c.seen.filter(x => x[0] === 'perform' && x[2] === 'recover').map(x => x[1]), ['e1'], 'only whoever hears it takes heart');
-    const word = x => x.seen.find(y => y[0] === 'word')[1]; assert.equal(new Set([a, c, d].map(word)).size, 3);
+    const word = x => x.seen.find(y => y[0] === 'word')?.[1]; assert.equal(new Set([a, c, d].map(word)).size, 3);
+    // mocking somebody, and working itself up
+    const mocks = { type: 'taunt', path: [], target: 'r', pool: [20, 10] }, works = { type: 'chatter', worked: 1, pool: [20, 10] };
+    const [e, f] = [await watch('cheeky', mocks, false, body), await watch('territorial', works, false, body)];
+    assert.ok(e.seen.some(x => x[0] === 'word') && e.seen.some(x => x[0] === 'play' && x[1] === 'yip'), 'nobody noticed it'); assert.deepEqual(e.seen, f.seen);
+    assert.ok(!e.seen.some(x => x[0] === 'power' || x[1] === 'r'), 'something gives it away'); assert.ok(!e.provoked);
+    const [g, h] = [await watch('cheeky', mocks, true, body), await watch('territorial', works, true, body)];
+    assert.ok(g.provoked && g.seen.some(x => x[1] === 'r'), 'it is certain, and nobody sees whom it mocks'); assert.ok(h.seen.some(x => x[0] === 'power'), 'it is certain, and nobody sees that it hits harder'); assert.notEqual(word(g), word(e));
   }
 });
 

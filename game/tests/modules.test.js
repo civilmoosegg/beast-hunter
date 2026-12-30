@@ -27,7 +27,7 @@ test('no two animations of the page share a name: the last one would replace the
 
 // Movements the cues ask for by name. Optional ones are skipped when a body doesn't have them.
 const NEEDED = ['windup', 'miss', 'strike', 'hurt', 'slip', 'stagger', 'brace', 'recover', 'arrive', 'provoked'];
-const EXTRA = { bison: ['smash', 'horn', 'bellow', 'watch', 'cry'], vulture: ['grounded', 'rise', 'toss', 'settle'], dog: ['pop', 'chatter', 'taunt'] };
+const EXTRA = { bison: ['smash', 'horn', 'bellow', 'watch', 'cry'], vulture: ['grounded', 'rise', 'toss', 'settle'], dog: ['pop', 'chatter', 'taunt', 'yip'] };
 
 test('once its brace is broken, a wary bison stays small in everything it does', () => {
   const { shown } = bodyOf('wary'), { rest } = RIGS.bison;

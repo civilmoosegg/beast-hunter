@@ -457,3 +457,9 @@ Newest at the bottom.
 - It attacks now, so another cheeky one can provoke it, and it has a bite that can differ in each fight.
 - A regular fight stays at 60%, and with it in the squad 68%. Rounds are fuller: 28 seconds instead of 24, and fights are half a round shorter.
 - **Its marked places help less:** against bison a round ends 1.3 bravery better on one than somewhere else, and it was 6.3. They are in line with a bison, and a restless one acts first, so in 71% of those rounds it is charged before it has mocked anybody. If it acted before everybody it would be 15%. It waits for the designer.
+
+**89. A taunt and a call are the same yip.** The designer wanted some uncertainty in finding out which prairie dog it is. Until you are certain of a wild one, mocking somebody and working itself up are the same jump, sound and word, as already happened with the two bellows.
+
+- The red plate and the reaction of whoever is mocked would have given it away, so they wait too. In a fight a taunt also had the stage to itself, and now it doesn't until then.
+- What comes next tells them apart: somebody charges it, or its next bites are harder. In the wild area the card still says which one it was.
+- In the fights there are today all wild beasts are bison, so for now it is only seen in the wild area.

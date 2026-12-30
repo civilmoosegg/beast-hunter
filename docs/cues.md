@@ -42,7 +42,7 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 - **Finisher vulture.** A shadow on the ground under it, one cry just before the dive. The weaker the other side, the lower it circles.
 - **Scavenger vulture.** Hovers just off the ground with short, hurried beats, and stares at whoever is closest. Hisses as it darts in.
 - **Thrower vulture.** Picks through whatever lies around, then looks up. It takes off with a stone or a branch in its claws and beats slow and deep while it carries it, so there is a whole beat to see it coming. What it throws whistles on the way down.
-- **Cheeky prairie dog.** Hops from foot to foot. To taunt, it turns its back, shakes its tail, spins around and jumps, with a mocking nya-nya.
+- **Cheeky prairie dog.** Hops from foot to foot. To taunt, it turns its back, shakes its tail, spins around and jumps, with a mocking nya-nya. A wild one only yips until you are certain of it.
 - **Territorial prairie dog.** Stands tall and still on its burrow, stamps and stares. Works itself up with a jump-yip, like real ones do: head back, paws up, off the ground. Its yip is lower than a chirp.
 - **Nimble prairie dog.** Pops up and looks around, dirt flies when it enters a burrow, quick chirps. The burrow it will come out of rustles first.
 
@@ -106,12 +106,13 @@ A band crosses the screen from left to right with the name of the step, in the c
 | Brace breaks | Startled jump back, and it comes down curled up. It stays like that for the rest of the round, also when it is hit again | Crack |
 | Crash | Shake, chips or leaves fly, dazed wobble | Crack for a tree, stone boom for the boulder |
 | Clash | The same as a hit, on one of its own, with "Own side!" over it | The same as a hit |
-| Hits harder from now on | **A red plate with claw marks,** and how much. It never uses the dial, and no particles fly, because no bravery changes hands. A wild one that works itself up shows the plate without a number | The call or the grinding that caused it |
+| Hits harder from now on | **A red plate with claw marks,** and how much. It never uses the dial, and no particles fly, because no bravery changes hands. A wild one that works itself up shows the plate without a number, and a prairie dog only once you are certain of it | The call or the grinding that caused it |
 | Provoked | Head up, then low and glaring, steam, and it paws until it charges. A prairie dog drops on all fours and shakes, a vulture stretches its neck and half opens its wings | Snort and a stomp, a yelp, or a cry |
 | Slip aside | Quick lean and a dust trail | Whoosh |
 | Worked up | Breathes harder and faster, with more steam, until it attacks. It lasts between rounds. Yours also keep a small plate at their feet, which swells as they strike and is gone. Wild ones don't | Heavier breathing |
 | How much more or less its kind does in this fight, once you know | **A pill in the ship's colors, beside its symbol** and on its card: claws and +1, −1 or =. For the wary bison, the waves of its call instead of claws, because claws never mean bravery. All of its kind that you are certain of wear it. The moment you find out, the same pill appears big over it | The same as when you find out what it is |
 | A bellow from a wild one you aren't certain of | **The same for a wary one and for a dominant one that gets enraged** (`cry`, in `game/src/body/bison.js`): head up, waves, and "Bellow!". No particles, no dial. If it gave bravery, the number on the bar goes up without a flash | The same long bellow |
+| A call from a wild prairie dog you aren't certain of | **The same for a cheeky one that mocks somebody and for a territorial one that works itself up** (`yip`, in `game/src/body/dog.js`): head back, a jump, waves, and "Yip!". No red plate, and whoever is mocked doesn't show it. What comes next tells them apart: somebody charges it, or its bites are harder | The same yip |
 | "Rally!", from yours or from one you are certain of | Golden particles go from the wary bison to each friend that hears it, and only they take heart. That side's bar goes up by as many. With the bar full, only the bellow. **Nothing else in a fight uses these particles.** **It never shows the red plate,** because it never makes anybody hit harder | The bellow itself |
 | Breaks add up | A tab under the herd's bar: the same red plate and "+2". It stays for the rest of the fight | |
 | The herd answers a break | All of them rear up with the red plate and how much, and so does the tab under their bar | Each one's own |

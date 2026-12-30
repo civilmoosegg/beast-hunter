@@ -31,6 +31,13 @@ export const dog = {
     slip: { ms: 200, rate: 45, pose: p => { p.stand = 0.05; p.pitch = 0.5; }, marks: [{ at: 0, sound: 'chirp', power: 0.5 }] },
     pop: { ms: 300, rate: 40, pose: (p, k) => { p.stand = 1; p.sq = 1 + 0.2 * hump(k * 1.4); p.head = -0.2; }, marks: [{ at: 0.4, sound: 'chirp', power: 0.45 }] },
     chatter: { ms: 520, rate: 40, pose: (p, k) => { p.y = 9 * hump(k); p.head = -0.3 * hump(k); }, marks: [{ at: 0.2, sound: 'chirp', power: 0.5 }] },
+    // The jump-yip of real prairie dogs: head back, paws up, and off the ground. It is also what a wild one does until the player is certain
+    // of it, whether it mocks somebody or works itself up. One movement and one sound for all of them, so it says nothing
+    yip: {
+      ms: 720, rate: 38,
+      pose: (p, k) => { const dip = hump(span(k, 0, 0.24)), up = hump(span(k, 0.2, 0.62)), v = span(k, 0.16, 0.3) * (1 - span(k, 0.6, 0.85)); p.stand = 1; p.x = p.l0 = p.l1 = 0; p.sq = 1.07 - 0.2 * dip + 0.2 * up; p.y = 21 * up; p.pitch = -0.34 * v; p.head = -0.62 * v; p.paws = 1.5 * v; p.tail = 0.9 * v; },
+      marks: [{ at: 0, turn: 'threat' }, { at: 0.24, sound: 'yip', power: 0.8, fx: 'waves', n: 2 }, { at: 0.62, sound: 'step', power: 0.7, fx: 'dust', n: 3 }],
+    },
     provoked: { ms: 420, rate: 40, pose: (p, k) => { p.stand = 1 - 0.88 * span(k, 0.4, 0.7); p.y = 11 * hump(span(k, 0, 0.5)); p.head = -0.3 * hump(k); p.tail = 0.9; }, marks: [{ at: 0.05, sound: 'yelp', power: 0.5 }, { at: 0.5, sound: 'step', power: 0.6, fx: 'dust', n: 3 }] },
     taunt: { ms: 700, rate: 40, pose: (p, k) => { p.y = 12 * hump(k * 2 % 1); p.paws = 1.2 * hump(k); }, marks: [{ at: 0.1, sound: 'jeer', power: 0.8, fx: 'waves', n: 2 }] },
     stagger: { ms: 1100, pose: (p, k) => { p.stand = 0.7; p.pitch = Math.sin(k * 15) * 0.22 * (1 - k); p.lid = 1; p.head = 0.4; } },

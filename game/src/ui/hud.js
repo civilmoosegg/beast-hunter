@@ -31,7 +31,7 @@ export function createHud({ settings, portraits, demo, on }) {
     if (e.self) out.push(`${text.CAME.crash} −${e.self}`);
     if (e.end === 'clash') out.push(text.CAME.clash);
     if (e.heal && sure) out.push(`+${e.heal}`);
-    if (e.worked) out.push(e.side ? icon('hit') : `${icon('hit')}+${boost(kindOf(e.key), e.worked)}`);        // a wild one doesn't say how much
+    if (e.worked && (sure || e.type !== 'chatter')) out.push(e.side ? icon('hit') : `${icon('hit')}+${boost(kindOf(e.key), e.worked)}`);        // a wild one doesn't say how much
     const theirs = e.end === 'crash' || e.end === 'clash' ? e.side : 1 - e.side;
     return `<b class="${e.broke ? (theirs ? 'broke theirs' : 'broke') : ''}">${out.map(o => `<span>${o}</span>`).join('')}</b>`;
   };
@@ -112,8 +112,8 @@ export function createHud({ settings, portraits, demo, on }) {
       name(s);
       $('recap').hidden = !st.last.length || !settings.get('words');
       // two of them have the same name until it is certain who did it
-      const sure = e => !e.side || !!s.known[e.key], did = e => (['bellow', 'enrage'].includes(e.type) ? (!sure(e) ? 'bellow' : e.type === 'bellow' ? 'rally' : 'enrage') : e.type);
-      $('recaplist').innerHTML = st.last.map((e, i) => `<li class="${i && st.last[i - 1].beat !== e.beat ? 'next' : ''}" aria-label="${text.sentence(e, sure(e))}">${TOOLS[e.type] ? `<s class="ship">${icon(e.type)}</s>` : e.key === null ? `<s class="${e.side ? 'wild' : ''}">${e.side ? text.UI.herd : text.UI.you}</s>` : who(e.key)}<span>${text.DID[did(e)]}</span>${who(e.type === 'haul' ? undefined : e.target)}${outcome(e, sure(e))}</li>`).join('');
+      const sure = e => !e.side || !!s.known[e.key], alike = e => !sure(e) && { bellow: 'bellow', enrage: 'bellow', taunt: 'yip', chatter: 'yip' }[e.type], did = e => alike(e) || (e.type === 'bellow' ? 'rally' : e.type);
+      $('recaplist').innerHTML = st.last.map((e, i) => `<li class="${i && st.last[i - 1].beat !== e.beat ? 'next' : ''}" aria-label="${text.sentence(e, sure(e))}">${TOOLS[e.type] ? `<s class="ship">${icon(e.type)}</s>` : e.key === null ? `<s class="${e.side ? 'wild' : ''}">${e.side ? text.UI.herd : text.UI.you}</s>` : who(e.key)}<span>${text.DID[did(e)]}</span>${who(e.type === 'haul' || alike(e) ? undefined : e.target)}${outcome(e, sure(e))}</li>`).join('');
       const free = TUNE.field - st.mine.length;
       $('go').disabled = free > 0; $('go').setAttribute('aria-label', free ? text.MORE.place(free) : text.UI.round);
       $('go').innerHTML = `<span>${text.UI.start}</span><i class="slots">${dots(st.mine.length, TUNE.field)}</i>`;

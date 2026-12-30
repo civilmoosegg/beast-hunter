@@ -67,7 +67,7 @@ Time never stops, except for the drumroll at the end.
 
 - **Doing nothing counts when it is part of who it is.** A scavenger that hovers and stares is telling you something.
 - Some are shared, like charging. It is the three together that name an animal.
-- **A wary bison's bellow and an angry dominant one's look and sound the same** until you have caught that kind, as in a fight. The card says which one it was.
+- **A wary bison's bellow and an angry dominant one's look and sound the same** until you have caught that kind, as in a fight. The card says which one it was. So do a cheeky prairie dog's taunt and a territorial one's call, and whoever is mocked doesn't show it.
 - **How long it takes:** half of them show three within 3 to 10 beats of about 2.5 seconds, depending on the kind, and nine in ten within 20.
 - The restless bison needed a third one, so it now hits back. That is a rule of the whole game, see [Rules](rules.md).
 

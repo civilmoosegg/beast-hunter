@@ -154,8 +154,9 @@ export function createField(herd, { area = 'wilds', rand }) {
     has: key => here.some(h => h.key === key),
     air: key => { const k = KINDS[here.find(h => h.key === key).kind]; return !down.has(key) && !!(k.hovers || (t ? t.R.get(key).air : k.flies)); },
     under,
-    // how one stands between beats, as the name of a state in its body language, or null
-    stance(key) { const u = t?.R.get(key); return !u || u.air && !u.loaded ? null : u.out || u.dazed ? 'dazed' : u.taunted ? 'provoked' : u.quiet ? 'shaken' : active(key) ? null : LOOKS[moods.get(key)?.what] ?? 'calm'; },
+    // how one stands between beats, as the name of a state in its body language, or null. sure(key): whether the player knows what one is.
+    // Without that, nobody shows who it was that mocked it
+    stance(key, sure = () => true) { const u = t?.R.get(key); return !u || u.air && !u.loaded ? null : u.out || u.dazed ? 'dazed' : u.taunted && sure(u.taunted.key) ? 'provoked' : u.quiet ? 'shaken' : active(key) ? null : LOOKS[moods.get(key)?.what] ?? 'calm'; },
     // what it is up to, for whoever measures it: one of IDLE, or nothing
     idle: key => active(key) ? null : moods.get(key)?.what ?? 'stand',
     raging: key => !!s.raging[key],

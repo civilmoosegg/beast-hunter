@@ -6,7 +6,9 @@ import { TUNE, gives } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { GLOW, WRONG } from '../view/visitor.js';
 
-export const QUIET = new Set(['walk', 'run', 'back', 'fly', 'wait', 'watch', 'chatter', 'tunnel', 'rise', 'land', 'enrage']);
+const QUIET = new Set(['walk', 'run', 'back', 'fly', 'wait', 'watch', 'chatter', 'tunnel', 'rise', 'land', 'enrage']);
+// Whether it doesn't need the stage to itself. A taunt does, but not from one nobody is certain of, or that would give it away.
+export const quiet = (w, e) => QUIET.has(e.type) || e.type === 'taunt' && !certain(w.get(e.key));
 
 const pace = (w, a, gait, n) => bodyOf(a.kind, w.settings.get('body')).shown.pace[gait](n);
 const toward = (a, b, k) => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) });
@@ -379,13 +381,19 @@ async function horn(w, e, hud) {
   w.put(a, a.hex);
 }
 
-async function chatter(w, e) { const a = w.get(e.key); a.state = null; w.fury(a, e.worked); a.worked = e.worked; await w.perform(a, 'chatter'); }
+async function chatter(w, e) {
+  const a = w.get(e.key); a.state = null;
+  if (!certain(a)) await yip(w, a); else { w.fury(a, e.worked); a.worked = e.worked; await w.perform(a, 'chatter'); }
+  a.worked = e.worked;
+}
 
 // Whether the player knows what it is: one of theirs, or a wild one they are certain of.
 export const certain = a => !a?.side || a.sure;
 // Encouraging its side and getting enraged look and sound the same in a wild one until then: the same word, movement and sound, and nothing else.
 // When it does it, and what it does later, are what tells them apart
 async function cry(w, a) { w.say(a, text.SAY.bellow); await w.perform(a, 'cry'); }
+// And so do mocking somebody and working itself up in a prairie dog. Then somebody charges it, or its bites are harder
+async function yip(w, a) { w.say(a, text.SAY.yip); await w.perform(a, 'yip'); }
 
 // the whole round went by and it hurt nobody. From here on its body shows it, whoever it is
 async function enrage(w, e) {
@@ -413,6 +421,7 @@ async function taunt(w, e, hud) {
   const a = w.get(e.key), t = w.get(e.target);
   a.state = null;
   if (e.path.length) { await w.travel(a, e.path.map(w.spot), pace(w, a, 'walk', e.path.length), { by: 'line' }); w.put(a, e.path.at(-1)); }
+  if (!certain(a)) return yip(w, a);      // and whoever it mocks doesn't show it either
   a.turnTo(t.x);
   w.camera.look((a.x + t.x) / 2, (a.y + t.y) / 2, 1.05);
   w.say(a, text.SAY.taunt, undefined, a.rig.tall + 46); hud.tell();

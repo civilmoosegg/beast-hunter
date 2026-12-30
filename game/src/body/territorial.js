@@ -15,12 +15,7 @@ export const territorial = {
   ],
   clips: {
     ...dog.clips,
-    // the jump-yip of real prairie dogs: head back, paws up, and off the ground
-    chatter: {
-      ms: 720, rate: 38,
-      pose: (p, k) => { const dip = hump(span(k, 0, 0.24)), up = hump(span(k, 0.2, 0.62)), v = span(k, 0.16, 0.3) * (1 - span(k, 0.6, 0.85)); p.stand = 1; p.sq = 1.07 - 0.2 * dip + 0.2 * up; p.y = 21 * up; p.pitch = -0.34 * v; p.head = -0.62 * v; p.paws = 1.5 * v; p.tail = 0.9 * v; },
-      marks: [{ at: 0, turn: 'threat' }, { at: 0.24, sound: 'yip', power: 0.8, fx: 'waves', n: 2 }, { at: 0.62, sound: 'step', power: 0.7, fx: 'dust', n: 3 }],
-    },
+    chatter: dog.clips.yip,      // the same one, and once the player is certain of it, that it hits harder can be seen too
     pop: { ms: 300, rate: 40, pose: (p, k) => { p.stand = 1; p.sq = 1.07 + 0.2 * hump(k * 1.4); p.pitch = 0.1; }, marks: [{ at: 0.35, sound: 'yip', power: 0.5 }] },
   },
 };

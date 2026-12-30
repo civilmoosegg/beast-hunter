@@ -1,7 +1,7 @@
 // Turns the list of events from a round into a performance. It follows the events and never changes them:
 // at the end every beast stands where the rules left it, and the bars show the rules' numbers. The tests check that.
 import { KINDS } from '../rules/index.js';
-import { CUES, QUIET, certain } from './handlers.js';
+import { CUES, quiet, certain } from './handlers.js';
 import { createTally } from './tally.js';
 import { room } from './room.js';
 
@@ -32,7 +32,7 @@ export async function playback(world, hud, events, before, { more = false } = {}
     for (let i = 0; i < now.length;) {
       // quiet moves happen together. Anything that matters gets the stage to itself.
       const together = [];
-      while (i < now.length && QUIET.has(now[i].type)) together.push(now[i++]);
+      while (i < now.length && quiet(world, now[i])) together.push(now[i++]);
       if (together.length) {
         const waiting = together.filter(e => world.get(e.key)?.waits);
         world.camera.relax();

@@ -105,7 +105,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
       drift(); const come = arrivals(), events = [...extra.splice(0), ...come, ...field.step(subject(), ...(found ? alike() : []))];
       const now = roam.play(events, began);
       await Promise.all([before, clock.wait(BEAT), Promise.race([now, clock.wait(LONG)])]); before = now;
-      for (const a of world.actors.values()) if (field.has(a.key) && roam.free(a.key)) { a.raging = field.raging(a.key); a.tazed = field.out(a.key); a.state = field.stance(a.key); }
+      for (const a of world.actors.values()) if (field.has(a.key) && roam.free(a.key)) { a.raging = field.raging(a.key); a.tazed = field.out(a.key); a.state = field.stance(a.key, key => world.get(key)?.sure); }
     }
   }
   // Something starts to be seen. If it is new, about the one being observed, a mark closes on it
