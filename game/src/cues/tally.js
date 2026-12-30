@@ -1,6 +1,7 @@
 // Counts bravery through a performance, step by step, so the bars on top and the dial in the fight always agree.
 // The rules send one result per event. Some are seen in steps: a hit and then the wall.
-export function createTally(w, hud, { pool, breaks }) {
+// keeps: in the training yours lose nothing, whatever happens to them
+export function createTally(w, hud, { pool, breaks, keeps = false }) {
   const now = [...pool], out = [...breaks];
   const bars = o => hud.bravery([...now], [...out], o);
   const say = (sign, n) => sign + n;
@@ -8,6 +9,7 @@ export function createTally(w, hud, { pool, breaks }) {
   const tally = {
     now: side => now[side],
     lose(side, at, to, n, o = {}) {
+      if (!n || keeps && side === 0) return;
       const from = now[side]; now[side] = Math.max(0, to);
       w.dials.show(side, at, { from, to: now[side], text: say('−', n), ...o }); bars();
     },

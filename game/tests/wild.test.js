@@ -57,7 +57,7 @@ test('every behavior has a card: a name in each language, and a picture made of 
   }
   for (const l in ALL) for (const kind in TRAITS) { const names = Object.keys(TRAITS[kind]).map(t => ALL[l].TRAIT[t]); assert.equal(new Set(names).size, names.length, `${l}: two cards of a ${kind} say the same`); }
   // what the idle ones do is the same for every kind of a species, and with body language switched off
-  for (const species in RIGS) for (const s of ['graze', 'asleep', 'calm']) assert.equal(new Set(kindsOf(species).flatMap(k => [true, false].map(on => bodyOf(k, on).shown.states[s]))).size, 1, `a ${species} that does nothing says what it is`);
+  for (const species of new Set(Object.values(KINDS).map(K => K.species))) for (const s of ['graze', 'asleep', 'calm']) assert.equal(new Set(kindsOf(species).flatMap(k => [true, false].map(on => bodyOf(k, on).shown.states[s]))).size, 1, `a ${species} that does nothing says what it is`);
 });
 
 // A field with these species in it, watched for a while.

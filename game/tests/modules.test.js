@@ -25,9 +25,11 @@ test('no two animations of the page share a name: the last one would replace the
   }
 });
 
+// The two that are only in the training. Nothing finds them by going over the list, so they are asked for by name
+const ALL = [...Object.entries(KINDS), ...['dummy', 'sparring'].map(k => [k, KINDS[k]])];
 // Movements the cues ask for by name. Optional ones are skipped when a body doesn't have them.
 const NEEDED = ['windup', 'miss', 'strike', 'hurt', 'slip', 'stagger', 'brace', 'recover', 'arrive', 'provoked'];
-const EXTRA = { bison: ['smash', 'horn', 'bellow', 'watch', 'cry'], vulture: ['grounded', 'rise', 'toss', 'settle'], dog: ['pop', 'chatter', 'taunt', 'yip'] };
+const EXTRA = { bison: ['smash', 'horn', 'bellow', 'watch', 'cry'], vulture: ['grounded', 'rise', 'toss', 'settle'], dog: ['pop', 'chatter', 'taunt', 'yip'], dummy: ['stretch', 'signal'] };
 
 test('once its brace is broken, a wary bison stays small in everything it does', () => {
   const { shown } = bodyOf('wary'), { rest } = RIGS.bison;
@@ -38,13 +40,13 @@ test('once its brace is broken, a wary bison stays small in everything it does',
 });
 
 test('every kind of beast has a rig, a body and every movement it needs', () => {
-  for (const [kind, K] of Object.entries(KINDS)) {
+  for (const [kind, K] of ALL) {
     const rig = RIGS[K.species];
     assert.ok(rig?.draw && rig.rest && rig.looks.wild && rig.scale && rig.mouth, `${K.species} has an incomplete rig`);
     for (const color of Object.keys(rig.looks.wild)) assert.ok(color in FLASH, `FLASH is missing ${color}`);
     for (const on of [true, false]) {
       const { shown } = bodyOf(kind, on);
-      for (const c of [...NEEDED, ...EXTRA[K.species]]) assert.ok(shown.clips[c]?.ms > 0, `${kind} (body ${on}) is missing ${c}`);
+      for (const c of [...(K.firm ? ['hurt'] : NEEDED), ...EXTRA[K.species]]) assert.ok(shown.clips[c]?.ms > 0, `${kind} (body ${on}) is missing ${c}`);
       for (const g of ['walk', 'charge']) assert.ok(shown.gaits[g]?.stride > 0 && shown.pace[g](2) > 0, `${kind} is missing the gait ${g}`);
     }
   }
@@ -57,8 +59,8 @@ test('no two sounds share a name: the last one would replace the other everywher
 
 test('poses only move joints the rig has, and marks only name sounds and effects that exist', () => {
   const fx = createFx();
-  for (const [kind, K] of Object.entries(KINDS)) for (const on of [true, false]) {
-    const { shown } = bodyOf(kind, on), rest = RIGS[K.species].rest, a = { air: true, tight: 0, missing: 0, worked: 2 };
+  for (const [kind, K] of ALL) for (const on of [true, false]) {
+    const { shown } = bodyOf(kind, on), rest = RIGS[K.species].rest, a = { air: true, tight: 0, missing: 0, worked: 2, pose: rest };
     const check = (name, pose) => { for (const k of [0, 0.3, 0.7, 1]) { const p = { ...rest }; pose?.(p, k, a); for (const j in p) assert.ok(j in rest && Number.isFinite(p[j]), `${kind} ${name} sets ${j}`); } };
     const marks = (name, list = []) => { for (const m of list) { assert.ok(!m.sound || SOUNDS[m.sound], `${kind} ${name}: no sound ${m.sound}`); assert.ok(!m.fx || fx[m.fx], `${kind} ${name}: no effect ${m.fx}`); } };
     check('idle', shown.idle);
@@ -70,7 +72,7 @@ test('poses only move joints the rig has, and marks only name sounds and effects
   }
 });
 
-for (const species of Object.keys(RIGS)) test(`wild ones share one coat until it is certain what they are, and look the same with body language off: ${species}`, () => {
+for (const species of new Set(Object.values(KINDS).map(K => K.species))) test(`wild ones share one coat until it is certain what they are, and look the same with body language off: ${species}`, () => {
   const wild = Object.keys(KINDS).filter(k => KINDS[k].species === species).map(kind => new Actor({ key: 'e0', kind, side: 1 }));
   assert.equal(new Set(wild.map(a => a.look)).size, 1);
   wild.forEach(a => a.dress(true)); assert.equal(new Set(wild.map(a => a.look)).size, wild.length);
@@ -96,10 +98,10 @@ test('the rules never look outside their folder, and use no page and no chance',
   }
 });
 
-test('everyone else enters the rules through the front door, and only the fight plays a round', () => {
+test('everyone else enters the rules through the front door, and only the fight and the training play a round', () => {
   for (const f of files.filter(f => !f.startsWith('rules/'))) {
     for (const i of importsOf(f)) assert.ok(!i.startsWith('rules/') || i === 'rules/index.js', `${f} imports ${i}`);
-    if (f !== 'fight.js') assert.doesNotMatch(readFileSync(join(SRC, f), 'utf8'), /playRound/, f);
+    if (!['fight.js', 'training.js'].includes(f)) assert.doesNotMatch(readFileSync(join(SRC, f), 'utf8'), /playRound/, f);
   }
 });
 

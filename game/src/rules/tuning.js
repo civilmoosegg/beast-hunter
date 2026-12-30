@@ -21,6 +21,9 @@ export const TUNE = {
   grows: 4,         // how much bravery the other side has to be missing for each 1 more that its dive takes
   flees: 2,         // how far it gets away once it has landed, in hexes a beat
 
+  // the dummy of the training
+  dummy: { full: 9999, grows: 10, dive: 10 },      // more bravery than anybody could take. A finisher's dive takes 1 more for each 10 that are gone, up to 10
+
   // attacks in place
   dig: 2,           // the first beat a nimble one may come up beside somebody. Before that, nobody has fought more or less than anybody
   dash: 3,          // how far a nimble one bites in a straight line, running up to it in the same beat: half a charge, rounded up

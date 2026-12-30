@@ -9,8 +9,9 @@ const R = 28, COUNT = 320, HOLD = 1050, FADE = 220, SHATTER = 430, REFILL = 480;
 const INK = '#2a150b', COLOR = ['#f3b62f', '#ff6a45'], HOT = '#dd3516';
 
 // max and breaks: one number per side. sides: the ones that are shown. least: how small a dial may look, in pixels from its center.
+// counts: in the training, how much the dummy had. Its dial says what it has taken, from 0 up, and not what it has left. And nobody is about to break
 // spare: how far past the bounds a number may go    alone: there are no bars on top, so the dial also says when a side breaks
-export function createDials({ camera, max, breaks, sides = [0, 1], least = 21, spare = 30, alone = false }) {
+export function createDials({ camera, max, breaks, sides = [0, 1], least = 21, spare = 30, alone = false, counts = null }) {
   const make = side => ({ side, at: null, age: 1e9, from: max[side], to: max[side], shown: max[side], ghost: max[side], text: '', size: 1, dir: 1, burst: null, out: 0, next: null });
   let dials = [make(0), make(1)];
 
@@ -25,6 +26,7 @@ export function createDials({ camera, max, breaks, sides = [0, 1], least = 21, s
     shows: side => sides.includes(side),       // (side, at) => whether a dial is drawn there
     // at: a beast, or a place { x, y }. delay: wait for the particles to arrive
     show(side, at, { delay = 0, ...o }) {
+      if (counts && side) { o.from = counts - o.from; o.to = counts - o.to; }
       const d = dials[side];
       if (d.next) begin(d, d.next);
       if (delay) d.next = { at, ...o, delay }; else begin(d, { at, ...o });
@@ -87,7 +89,7 @@ export function createDials({ camera, max, breaks, sides = [0, 1], least = 21, s
       for (let i = 0; i < 9; i++) { const a = (i + 0.5) / 9 * TAU; ctx.beginPath(); ctx.arc(Math.cos(a) * 44 * k, Math.sin(a) * 44 * k, R - 5, a - 0.27 + k, a + 0.27 + k); ctx.stroke(); }
       ctx.restore();
     }
-    ctx.fillStyle = !broken && d.shown <= 5.5 ? '#ff9d80' : '#fff'; ctx.font = '400 25px "Alfa Slab One", Rockwell, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = !broken && !counts && d.shown <= 5.5 ? '#ff9d80' : '#fff'; ctx.font = '400 25px "Alfa Slab One", Rockwell, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(Math.round(d.shown), 0, 1.5);
     // how many times this side has been broken
     if (d.burst !== null) for (let i = 0; i < pips; i++) {

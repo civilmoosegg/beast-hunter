@@ -1,7 +1,7 @@
 // Everything on the stage, and the few verbs the cues use to direct it: perform, travel, say, shake.
 // It has no idea what the rules are, and it runs without a screen, which is how the tests play whole fights.
 import { mix, ease, clamp, rand } from '../core/math.js';
-import { mapOf, boost, TUNE } from '../rules/index.js';
+import { mapOf, boost, TUNE, TRAINING } from '../rules/index.js';
 import { bodyOf } from '../body/index.js';
 import { createLayout } from './layout.js';
 import { createCamera } from './camera.js';
@@ -20,7 +20,7 @@ const SLOW = 0.07, SOUNDS_SLOW = 2.6, HUSH = 140;
 export function createWorld({ clock, sound, settings, area = 'plains', small = false, heeds = null }) {
   const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout);
   camera.bounds = layout.bounds;
-  const dials = createDials({ camera, max: TUNE.max, breaks: TUNE.breaks, ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
+  const yard = area === 'yard', dials = createDials({ camera, max: yard ? [TRAINING.plenty, TRAINING.plenty] : TUNE.max, breaks: TUNE.breaks, ...(yard && { counts: TUNE.dummy.full }), ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
   const sum = heeds || small ? null : createSum({ camera, clock });      // in the wild area nothing stops, and a demo has no room for it
   const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera, corner: !!heeds });
   let pace = 1, waited = false, still = 0;

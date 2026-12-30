@@ -1,6 +1,6 @@
 // One cue per event type. The event fields are listed in docs/cues.md.
 // A cue says what happens and when. How a beast looks doing it lives in body/, how it sounds in audio/sounds.js.
-import { clamp, hump, mix } from '../core/math.js';
+import { TAU, clamp, ease, hump, mix } from '../core/math.js';
 import { bodyOf } from '../body/index.js';
 import { TUNE, gives } from '../rules/index.js';
 import { text } from '../text/index.js';
@@ -13,7 +13,7 @@ export const quiet = (w, e) => QUIET.has(e.type) || e.type === 'taunt' && !certa
 const pace = (w, a, gait, n) => bodyOf(a.kind, w.settings.get('body')).shown.pace[gait](n);
 const toward = (a, b, k) => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) });
 const mean = (list, k) => list.reduce((n, a) => n + a[k], 0) / list.length;
-const missing = e => 1 - e.pool[1 - e.side] / TUNE.max[1 - e.side];
+const missing = e => Math.max(0, 1 - e.pool[1 - e.side] / TUNE.max[1 - e.side]);      // the dummy has far more than anybody
 const heavy = dmg => clamp(dmg / 11, 0.25, 1);
 
 async function stroll(w, e) {
@@ -555,6 +555,16 @@ async function haul(w, e, hud) {
   w.visitor.go();
 }
 
+// The turn of the training's dummy, which does nothing with it. Tazed, it only spins and sparks
+const TURNS = { spin: 1, fizz: 2 };
+async function idle(w, { key, how }) {
+  const a = w.get(key), f = a.foot(), turns = TURNS[how];
+  if (!turns) return w.perform(a, how);
+  if (how === 'fizz') { w.play('charged', a, { power: 0.35 }); w.fx.ring(f.x, f.y, { size: 62, color: GLOW, width: 7, life: 420 }); } else w.play('whoosh', a, { power: 0.3 });
+  await w.clock.tween(how === 'fizz' ? 760 : 640, k => { a.pose.spin = ease.both(k) * turns * TAU; });
+  a.pose.spin = 0;
+}
+
 export const CUES = {
   walk: stroll, run: stroll, back: stroll, fly,
   wait: async () => {}, watch,
@@ -562,4 +572,5 @@ export const CUES = {
   rise, land, tunnel: dig,
   taunt, horn, chatter, enrage, bellow, dazed, grounded,
   scan, taze, pull, haul, cheer,
+  idle,
 };

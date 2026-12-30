@@ -9,7 +9,10 @@ import { nimble } from './habits/nimble.js';
 import { territorial } from './habits/territorial.js';
 import { cheeky } from './habits/cheeky.js';
 import { thrower } from './habits/thrower.js';
+import { dummy } from './habits/dummy.js';
+import { sparring } from './habits/sparring.js';
 import { STATS } from './stats.js';
+import { besides } from './besides.js';
 
 // order: who acts first in a beat                            charges: attacks in a line along the ground, so a taunt works on it from farther away
 // evades: slips the first attack in a line each round, or with 'taunt', the first one after it has mocked somebody
@@ -19,7 +22,9 @@ import { STATS } from './stats.js';
 // frail: takes more damage                                   supports: never attacks first, so nothing provokes it
 // rages: after a round without landing an attack it charges in its next one
 // answers: once a round, hits back at whoever hurts it from beside it
-export const KINDS = {
+// firm: nothing moves it, and nothing that happens to it changes its turn
+// spars: nobody goes for it but whoever has to mock somebody, nothing hurts it, and its side wins and loses nothing with what it does
+export const KINDS = besides({
   restless: { species: 'bison', order: 0, charges: true, answers: true, habit: restless },
   dominant: { species: 'bison', order: 1, rages: true, habit: dominant },
   wary: { species: 'bison', order: 2, braces: true, supports: true, habit: wary },
@@ -29,7 +34,11 @@ export const KINDS = {
   finisher: { species: 'vulture', order: 6, flies: true, habit: finisher },
   scavenger: { species: 'vulture', order: 7, hovers: true, snatches: true, supports: true, habit: scavenger },
   thrower: { species: 'vulture', order: 8, habit: thrower },
-};
+}, {
+  // only in the training
+  dummy: { species: 'dummy', order: 9, supports: true, firm: true, habit: dummy },
+  sparring: { species: 'dog', order: -1, charges: true, spars: true, habit: sparring },
+});
 
 // The beasts you own.
 export const ROSTER = [

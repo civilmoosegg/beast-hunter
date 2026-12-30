@@ -48,7 +48,8 @@ export function table(s, cast, tricks = []) {
   const unitAt = p => units.find(u => !u.air && u.pos === p), passes = p => p >= 0 && !solid(p) && !unitAt(p);
   // Two of them never share a place, not even when one is in the air. me: whoever asks, when it may be there already
   const alone = (p, me) => !units.some(u => u !== me && u.pos === p), free = (p, me) => p >= 0 && !solid(p) && alone(p, me);
-  const foes = u => units.filter(x => x.side !== u.side && !x.air && !x.spared && (!u.after || u.after === x.key));      // in an open field, whoever ran away is left alone for a while, and one can be after somebody
+  const spars = u => !!KINDS[u.kind].spars, mocks = u => KINDS[u.kind].evades === 'taunt';
+  const foes = u => units.filter(x => x.side !== u.side && !x.air && !x.spared && (!spars(x) || mocks(u)) && (!u.after || u.after === x.key));      // in an open field, whoever ran away is left alone for a while, and one can be after somebody
   // what its side takes a foe for. A brace that has been seen breaking is no reason to go for it, or to stay away
   const seems = (u, f) => taken(s, u, f), braced = (u, f) => (!!seems(u, f)?.braces || u.side === 0 && tricks.includes('brace')) && !f.quiet;
   // whoever a brace won't stop, unless that is everybody
@@ -86,6 +87,7 @@ export function table(s, cast, tricks = []) {
   // --- bravery ---
   const mark = (name, side) => TUNE[name][s.open ? 0 : side];      // in an open field every group has as much as yours would
   function lose(side, n) {
+    if (s.training) { if (side) s.pool[side] -= n; return false; }      // only the dummy, and there is no end to it
     s.pool[side] -= n;
     if (s.pool[side] > 0) return false;
     s.breaks[side]++; s.pool[side] = mark('reset', side);
@@ -93,7 +95,7 @@ export function table(s, cast, tricks = []) {
   }
   function gain(side, n) {
     const before = s.pool[side];
-    s.pool[side] = Math.min(mark('max', side), before + n);
+    s.pool[side] = Math.min(s.training ? Infinity : mark('max', side), before + n);
     return s.pool[side] - before;
   }
 
@@ -105,11 +107,12 @@ export function table(s, cast, tricks = []) {
   // An attack reaches its target. Returns what the event should tell.
   // Running into one of its own counts just the same, and wins nothing.
   function hit(u, t, base, { line = false, below = false, wins = 1, steals = false, flat = false } = {}) {
+    if (spars(t)) return { dmg: 0, gain: 0 };
     if (t.brace && !line && !below) { u.dazed = true; return { dmg: 0, guard: 'held' }; }
     const dmg = flat ? base : damage(u, t, base, line), guard = t.brace && line ? 'broken' : undefined;
     if (guard) { t.brace = false; t.quiet = true; }
     if (t.side !== u.side) u.landed = true;
-    const broke = lose(t.side, dmg), won = t.side === u.side ? 0 : steals ? dmg : wins;
+    const broke = lose(t.side, dmg), won = t.side === u.side || spars(u) ? 0 : steals ? dmg : wins;
     gain(u.side, won);
     return { dmg, gain: won, broke, ...(guard && { guard }) };
   }
@@ -187,8 +190,8 @@ export function table(s, cast, tricks = []) {
       const p = next[u.pos][d];
       if (p < 0) { end = 'edge'; break; }
       if (solid(p)) {
-        const broke = lose(u.side, TUNE.crash);
-        u.dazed = true; bled = u; end = 'crash'; extra = { into: p, on: what(p), self: TUNE.crash, broke };
+        const cost = spars(u) ? 0 : TUNE.crash, broke = lose(u.side, cost);
+        u.dazed = true; bled = cost ? u : null; end = 'crash'; extra = { into: p, on: what(p), self: cost, broke };
         break;
       }
       const t = unitAt(p);
@@ -200,6 +203,7 @@ export function table(s, cast, tricks = []) {
         else {
           end = own ? 'clash' : 'hit'; bled = t; extra = { target: t.key, ...hit(u, t, base, { line: true }) };
           const b = next[t.pos][d];
+          if (KINDS[t.kind].firm) break;
           if (passes(b)) { extra.push = b; t.pos = b; }
           else if (b >= 0 && solid(b) && !done()) { extra.slam = TUNE.slam; extra.against = b; if (lose(t.side, TUNE.slam)) extra.broke = true; }
           break;
@@ -290,6 +294,7 @@ export function table(s, cast, tricks = []) {
   const R = { s, get map() { return map; }, get solid() { return solid; }, beat: 0, get: key => units.find(u => u.key === key), haul, steps, what, free, within, wreck, cover, taunt, tunnel, drop, settle, foes, allies, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, braced, softer, strike, bites, charge, rush, dive, walk, circle };
 
   function act(u) {
+    if (KINDS[u.kind].firm) return KINDS[u.kind].habit(u, R);
     if (R.beat < u.still || u.out) return;
     if (u.dazed) { u.dazed = false; return log(u, 'dazed'); }
     if (!foes(u).length && !u.air) return log(u, 'wait');
@@ -331,7 +336,7 @@ export function playRound(s, mine, { names, act: does, stop } = {}) {
       delete s.now;
       if (names) s.names = { ...names };
       s.wild.forEach(w => { if (s.known[w.key]) s.names[w.key] = w.kind; });
-      if (rest) cheer(R); else if (does) use(does, R);
+      if (rest && !s.training) cheer(R); else if (does) use(does, R);
     }
     for (const u of queue) { if (done()) break; act(u); }
   }

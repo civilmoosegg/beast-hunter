@@ -8,7 +8,7 @@ import { letter, wild } from './letter.js';
 export const LANGUAGE = 'Español';
 
 // --- beasts ---
-export const SHORT = { restless: 'Inquieto', wary: 'Cauteloso', dominant: 'Dominante', finisher: 'Rematador', scavenger: 'Carroñero', thrower: 'Lanzador', nimble: 'Ágil', territorial: 'Territorial', cheeky: 'Burlón' };
+export const SHORT = { restless: 'Inquieto', wary: 'Cauteloso', dominant: 'Dominante', finisher: 'Rematador', scavenger: 'Carroñero', thrower: 'Lanzador', nimble: 'Ágil', territorial: 'Territorial', cheeky: 'Burlón', dummy: 'Muñeco', sparring: 'Perrito' };
 const SPECIES = { bison: 'Bisonte', vulture: 'Buitre', dog: 'Perrito de la pradera' };
 export const NAMES = Object.fromEntries(Object.keys(KINDS).map(k => [k, `${SPECIES[KINDS[k].species]} ${SHORT[k].toLowerCase()}`]));
 const WORDS = ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];       // always counting something feminine
@@ -90,10 +90,19 @@ export const WILDS = {
   need: (n, all) => `Atrapaste ${n} de ${all}. Para doblegar a una manada hacen falta ${all}`,
 };
 
+// --- the training: seven rounds with a dummy, before the first fight ---
+export const TRAINS = {
+  name: 'Entrenamiento', of: all => `de ${all}`, order: 'Orden de turnos', pick: n => `Elige ${n}`, over: 'Fin del entrenamiento', scores: 'Mejores puntajes', best: '¡Nuevo récord!',
+  took: n => `Daño hasta ahora: ${n}`, brave: n => `Valentía: ${n}`, total: n => `Total: ${n}`,
+  need: (n, all) => `Atrapaste ${n} de ${all}. Para entrenar hacen falta ${all}`, first: 'Primero termina el entrenamiento.',
+  place: 'Elige una bestia y luego un sitio.', tools: 'La ronda se detiene. Usa una herramienta con el muñeco o con un obstáculo, o sigue.',
+};
+
 // --- the screen around the map ---
 export const UI = {
   name: 'Beast hunter', menu: 'Menú principal',
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
+  yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
   wilds: 'La zona salvaje. Mantén presionado un animal para observarlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Todas las bestias', 
   settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', screen: 'Pantalla', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
   you: 'Tú', herd: 'Ellos',        // "Manada" leaves no room for the number on a phone

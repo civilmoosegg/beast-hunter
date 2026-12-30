@@ -1,5 +1,13 @@
 // Maps are data. Places are [column, row].
 export const AREAS = {
+  // The training: the dummy in the center, something for everybody around it, and where the one that spars comes in.
+  yard: {
+    cols: 9, rows: 7,
+    boulder: [6, 1],
+    trees: [[2, 2], [5, 5]],
+    burrows: [[3, 3], [7, 3], [1, 5]],
+    wildStart: [[4, 3], [5, 0]], wild: [],
+  },
   // Nobody goes there: a strip of ground for the demos, with room for one of them around each thing on it.
   clearing: {
     cols: 34, rows: 3,

@@ -8,10 +8,11 @@ import { learned } from './levels.js';
 // spare: the kind of the one that joins later, in a level where one does
 // shifts: how each kind of the herd differs from its default values, one of deals() in shifts.js. Without it nobody does, and there is nothing to find out
 // limit: how many rounds there are to break the herd. A fight of the campaign can have its own
-export function newFight(wild, squad, { area = 'plains', goal = 'break', level = 'regular', spare = null, shifts = {}, limit = TUNE.limit } = {}) {
+// training: nobody breaks. Yours lose no bravery and there is no most of it, and what the dummy loses is what counts, see training.js
+export function newFight(wild, squad, { area = 'plains', goal = 'break', level = 'regular', spare = null, shifts = {}, limit = TUNE.limit, training = false } = {}) {
   const map = mapOf(area);
   return {
-    area, goal, level, spare, shifts, limit, round: 1, over: null, squad,
+    area, goal, level, spare, shifts, limit, ...(training && { training }), round: 1, over: null, squad,
     pool: [...TUNE.start], // bravery: yours, theirs
     breaks: [0, 0],
     worked: {},                       // what the boulder has added, per beast

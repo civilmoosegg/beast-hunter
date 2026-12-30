@@ -10,8 +10,10 @@ import { thrower } from './thrower.js';
 import { dog } from './dog.js';
 import { territorial } from './territorial.js';
 import { cheeky } from './cheeky.js';
+import { dummy } from './dummy.js';
+import { sparring } from './sparring.js';
 
-export const BODIES = { restless, wary, dominant, finisher, scavenger, thrower, nimble: dog, territorial, cheeky };
+export const BODIES = { restless, wary, dominant, finisher, scavenger, thrower, nimble: dog, territorial, cheeky, dummy, sparring };
 // What a kind looks like with body language switched off.
 const PLAIN = { restless: bison, wary: bison, dominant: bison, finisher: vulture, scavenger: vulture, thrower: vulture, territorial: dog, cheeky: dog };
 

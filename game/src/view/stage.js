@@ -55,7 +55,7 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
     if (board.cursor >= 0) { ctx.save(); patch(ctx, world.layout.spot(board.cursor), 1.06); shade(ctx); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.restore(); }
   }
   function ring(a) {
-    if (!rings || a.sink > 0.5) return;
+    if (!rings || a.sink > 0.5 || a.rig.base) return;
     const f = a.foot(), mine = a.side === 0, on = board.selected === a.key, pulse = on ? 2 * Math.sin(performance.now() / 180) : 0;
     ctx.save(); ctx.beginPath(); ctx.ellipse(f.x - a.ox, f.y - a.oy, (on ? 50 : 45) + pulse, (on ? 22 : 19) + pulse * 0.6, 0, 0, TAU);
     ctx.fillStyle = mine ? (on ? '#ffffffa6' : '#ffffff66') : '#e0220a8c'; ctx.fill();
@@ -65,7 +65,7 @@ export function createStage(canvas, world, { ground = true, rings = true, over: 
   // The herd has a red glow around it, so whose each one is can be told at a glance. It is on all of them alike, whatever is known about them
   let sheet;
   function body(c, a) {
-    if (!rings || !a.side || a.sink > 0.9) return a.draw(c);
+    if (!rings || !a.side || a.sink > 0.9 || a.rig.base) return a.draw(c);
     const m = c.getTransform(), k = m.a, wide = Math.ceil(300 * k), high = Math.ceil(260 * k), f = a.foot(), low = Math.round(high * 0.8), x = f.x * k + m.e - wide / 2, y = f.y * k + m.f - low;
     sheet ??= document.createElement('canvas'); if (sheet.width < wide || sheet.height < high) { sheet.width = wide; sheet.height = high; }
     const s = sheet.getContext('2d'); s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(0, 0, sheet.width, sheet.height); s.setTransform(k, 0, 0, k, wide / 2 - f.x * k, low - f.y * k); a.draw(s);

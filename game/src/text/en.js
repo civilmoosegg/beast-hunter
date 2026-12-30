@@ -7,7 +7,7 @@ import { letter, wild } from './letter.js';
 export const LANGUAGE = 'English';
 
 // --- beasts ---
-export const SHORT = { restless: 'Restless', wary: 'Wary', dominant: 'Dominant', finisher: 'Finisher', scavenger: 'Scavenger', thrower: 'Thrower', nimble: 'Nimble', territorial: 'Territorial', cheeky: 'Cheeky' };
+export const SHORT = { restless: 'Restless', wary: 'Wary', dominant: 'Dominant', finisher: 'Finisher', scavenger: 'Scavenger', thrower: 'Thrower', nimble: 'Nimble', territorial: 'Territorial', cheeky: 'Cheeky', dummy: 'Dummy', sparring: 'Prairie dog' };
 const SPECIES = { bison: 'bison', vulture: 'vulture', dog: 'prairie dog' };
 export const NAMES = Object.fromEntries(Object.keys(KINDS).map(k => [k, `${SHORT[k]} ${SPECIES[KINDS[k].species]}`]));
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -96,10 +96,19 @@ export const WILDS = {
   need: (n, all) => `Caught ${n} of ${all}. Breaking a herd takes ${all}`,
 };
 
+// --- the training: seven rounds with a dummy, before the first fight ---
+export const TRAINS = {
+  name: 'Training', of: all => `of ${all}`, order: 'Turn order', pick: n => `Pick ${n}`, over: 'Training over', scores: 'High scores', best: 'New best!',
+  took: n => `Damage so far: ${n}`, brave: n => `Bravery: ${n}`, total: n => `Total: ${n}`,
+  need: (n, all) => `Caught ${n} of ${all}. The training takes ${all}`, first: 'Finish the training first.',
+  place: 'Choose a beast and then a spot.', tools: 'The round stops. Use one tool on the dummy or an obstacle, or go on.',
+};
+
 // --- the screen around the map. index.html asks for some of these by name ---
 export const UI = {
   name: 'Beast hunter', menu: 'Main menu',
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
+  yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.',
   wilds: 'The wild area. Hold on to an animal to observe it. Arrow keys move the map, plus and minus zoom, and the space bar presses in the middle.', caught: 'Caught', all: 'All beasts unlocked', 
   settings: 'Settings', language: 'Language', speed: 'Speed', screen: 'Screen', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
   you: 'You', herd: 'Herd', last: 'Last round', result: 'Result', which: 'Which one?',

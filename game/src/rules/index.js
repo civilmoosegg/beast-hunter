@@ -15,3 +15,4 @@ export { TRAITS, ENOUGH, shows } from './traits.js';
 export { WILDS, createField, missing, wanderers, kindsOf } from './field.js';
 export { reach } from './reach.js';
 export { demo } from './demos.js';
+export { TRAINING, DUMMY, SPAR, newTraining, tallied, reset, dealt, visited, spars, invite, doer, together, report } from './training.js';

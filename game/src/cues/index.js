@@ -17,7 +17,7 @@ async function act(world, e, perform) {
 }
 
 // hud: { beat(n), bravery(pool, breaks, { quiet }), might([yours, theirs]), tell(event, whether it is certain what did it), broke(side), judge(event) }. Plain functions, so they can be handed around.
-// before: the bravery and breaks each side had when the round began
+// before: the bravery and breaks each side had when the round began, and whether yours keep all of theirs, as in the training
 // more: the round only stops here, and goes on later. Whoever is dazed or shaken stays that way
 export async function playback(world, hud, events, before, { more = false } = {}) {
   const tally = createTally(world, hud, before);

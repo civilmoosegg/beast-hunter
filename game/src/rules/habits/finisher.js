@@ -8,6 +8,7 @@ export function finisher(u, R) {
   if (!u.air) return u.landed ? cower(u, R) : R.log(u, 'grounded');
   const sum = side => weigh(u, s, side), open = R.foes(u).filter(t => R.landing(u, t) >= 0);      // it needs room to come down beside them
   const dive = t => { const w = sum(t.side); R.dive(u, t, w.base + w.more, R.landing(u, t), w); };
+  if (s.training) return open.length && R.beat + 1 >= TUNE.hunt ? dive(R.nearest(u, open)) : R.circle(u);      // nobody breaks there, so there is nothing to wait for
   const prey = R.beat + 1 >= TUNE.hunt && R.nearest(u, open.filter(t => { const w = sum(t.side); return R.expect(u, t, w.base + w.more) >= s.pool[t.side]; }));
   if (prey) return dive(prey);
   if (R.beat === TUNE.beats - 1 && open.length) return dive(R.nearest(u, open));
@@ -19,7 +20,9 @@ function cower(u, R) {
 }
 // What its dive is made of, so it can be shown. base: against a side with all its bravery. more: one for each `each` of it that are missing,
 // up to `most`. full and left: how much it can have, and how much it has.
+// up: against the dummy, that counts what it has taken, and not what it has left
 export function weigh(u, s, side) {
-  const each = TUNE.grows, full = TUNE.max[s.open ? 0 : side], left = s.pool[side], base = u.stats.graze, most = u.stats.dive - base;      // in an open field everybody has as much as yours would
-  return { base, more: Math.max(0, Math.min(most, Math.floor((full - left) / each))), each, most, full, left };
+  const base = u.stats.graze, left = s.pool[side], made = (each, full, most) => ({ base, more: Math.max(0, Math.min(most, Math.floor((full - left) / each))), each, most, full, left });
+  if (s.training) return { ...made(TUNE.dummy.grows, TUNE.dummy.full, TUNE.dummy.dive - base), up: true };
+  return made(TUNE.grows, TUNE.max[s.open ? 0 : side], u.stats.dive - base);      // in an open field everybody has as much as yours would
 }
