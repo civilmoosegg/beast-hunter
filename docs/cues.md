@@ -98,6 +98,23 @@ A band crosses the screen from left to right with the name of the step, in the c
 | Your turn | The ship's violet and light blue, because it is you in person. The first time it also says "Pick one" | The ship's, the same as a step of the wild area |
 | Round over | Light, with dark lines. It stops in the middle, moves up a little, and the cards drop out from under it, so the eyes don't have to go anywhere else. On each card a dot is used up. Whoever has none left turns dark and lies down, under a moon. Then the plates come out: the red ones for harder hits and anger, and the pill for how far it goes | Whoosh, a tap for each dot, a breath for whoever lies down, and a stomp for each card with plates |
 
+## The training
+
+The same as a fight, with these on top. What is decided about it is in [Game modes](modes.md#the-training).
+
+| Moment | Look | Sound |
+|---|---|---|
+| The dummy | The ship's: violet, glowing, round, on a spring. The ship brings it down the first time | The ship arriving, and a boom |
+| Its turn | It stretches, signals or spins once, a different one each beat. Tazed, it spins twice and sparks, so it can be seen that it had nothing to lose | Whoosh, or an electric snap |
+| The one that spars | It digs its way up at the edge of the map, in red like a wild one | Dirt, and a yip |
+| The first three rounds | Everything darkens a little, and a warm light follows the one that plays. Its cards of the wild area light up as it does each thing | Each one's own |
+| Because of somebody else | Both cards together with a plus between them, and what it was worth | |
+| The order | It is built after placing, with the beats, slowly in rounds 1, 4 and 7. Each portrait turns into what that one did, with what it was worth | Taps |
+| Damage and bravery | A number in the ship's colors, and a bar with a gold number | |
+| Round over | Each animal with its five beats, and then both numbers go up. The button waits until they have been counted | Taps, and a coin |
+| The end | How much each one did, damage plus bravery three times, and one big number | A coin |
+| Investigating it | Something moves inside, the lid opens, and a pale prairie dog looks out, jumps and is gone down the farthest burrow. Nobody explains it | The alien's surprise, a yip and dirt |
+
 ## Shared moments
 
 | Moment | Look | Sound |
@@ -154,6 +171,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 | `rise`, `drop`, `land` | Thrower vulture taking off, throwing, coming down | `from` (the tree or boulder), `target`, `dmg`, `slips`, `path` |
 | `fly`, `dive`, `grounded` | Vultures in the air, and the finisher. `grounded` is one that stays where it is | `path`, `target`, `slips`, `dmg`. `sum`: what a dive is made of, `base` and `more`, 1 for `each` so much that is gone from `full`, `most` at the most, and what is `left` |
 | `dazed`, `wait` | Nothing to do | |
+| `idle` | The dummy's turn, in the training | `how`: `stretch`, `signal`, `spin`, or `fizz` when it is tazed |
 | `scan` | You investigate, at the start of beat 3 (2, counting from 0) | `target`, `as` (what the player said), `kind`, `right`, `gain`. It has no `key`. When what it is was already certain there is no bet, so only `target`, `kind` and `shift`: how much more or less it does. The light goes over it once instead of twice. **No other event ever says it** |
 | `taze` | You daze a wild beast, at the same moment | `target`. A `land` comes right after if it was in the air |
 | `pull` | You move one of yours | `target`, `from`, `to` |

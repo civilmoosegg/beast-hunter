@@ -1,11 +1,11 @@
 # Game modes
 
-Other things to do with the beasts you have caught, besides breaking a herd. Agreed with the designer on 2026-12-29. **Nothing here is built.**
+Other things to do with the beasts you have caught, besides breaking a herd. Agreed with the designer on 2026-12-29. **Only the training is built.**
 
 | Order | Mode | In one line |
 |---|---|---|
-| **1. Next** | [The training](#the-training) | Seven rounds with a dummy, to see how combat works. It opens the fights |
-| **After it** | [The dummy](#the-dummy) | The most damage to a dummy in the center of the map, in a set number of rounds |
+| **Built** | [The training](#the-training) | Seven rounds with a dummy, to see how combat works. It opens the fights |
+| **1. Next** | [The dummy](#the-dummy) | The most damage to a dummy in the center of the map, in a set number of rounds |
 | **2** | [The race](#the-race) | A beast runs, and you clear the way for it |
 | Later | [High score](#high-score) | The highest bravery you can reach, with no maximum |
 | Later | [The hidden beast](#the-hidden-beast) | Something that only flees, and that the wild area doesn't have |
@@ -14,7 +14,7 @@ Other things to do with the beasts you have caught, besides breaking a herd. Agr
 
 ## The training
 
-It shows how combat works, with a dummy that never breaks. It isn't the game with the dummy, which comes after it. There is a playable mock, outside the game.
+It shows how combat works, with a dummy that never breaks. It isn't the game with the dummy, which comes after it. It is in the game since 2026-12-29, on the branch `action-rules`.
 
 **Decided**
 
@@ -33,14 +33,19 @@ It shows how combat works, with a dummy that never breaks. It isn't the game wit
 - **Your bravery has a bar. It starts at 1, only grows, and at the end counts three times** on top of the damage. It is there so the scavenger's snatch and the wary one's rally are understood.
 - **Nobody has to rest,** and breaks aren't shown either. Both are learned in the real fights, because they are close to being staggered and being tired. The designer will check it with testers.
 - **"Round over" is slower here,** and the end shows the damage, the bravery and the total.
-- **Every run is kept,** and so is every game with the dummy. The high scores show the number and the three animals that did it, where an arcade game has three letters.
+- **Every run is kept,** and so will every game with the dummy. The best five are shown. The high scores show the number and the three animals that did it, where an arcade game has three letters.
+
+**Also in the game, and not confirmed yet**
+
+- **What the wild prairie dog does to yours is only seen.** It takes no bravery from you.
+- **The fights ask for six kinds caught besides the training,** because a squad is six. Whoever already had six has to do the training once. The setting that unlocks every beast skips it.
+- **With more than three kinds caught you choose who goes.** The three of the last time are chosen already.
 
 **Proposed**
 
-- **What the wild prairie dog does to yours is only seen.** It takes no bravery from you.
 - **Only what is snatched or rallied could count three times,** and not the 1 that every hit wins. See the measurements.
 
-**Measured on the mock's map,** 9 by 7, with every place to put the animal alone. Without the wild prairie dog no brace and no dodge is ever seen. With it, the wary one shows its brace in every place and loses it in 97% of them, the cheeky one always steps aside, and the nimble one vanishes in 84%.
+**Measured on its map,** 9 by 7, with every place to put the animal alone. Without the wild prairie dog no brace and no dodge is ever seen. With it, the wary one shows its brace in every place and loses it in 97% of them, the cheeky one always steps aside, and the nimble one vanishes in 84%.
 
 **Measured with whole trainings,** the 84 trios, with a player who weighs six places each round. The damage ends near 80 and the bravery near 50, from about 20 to 110. The average total with each animal in the trio:
 
@@ -56,7 +61,6 @@ It shows how combat works, with a dummy that never breaks. It isn't the game wit
 
 - **How the wary one shows its rally in its own round,** with nobody to call.
 - Whether all the bravery counts three times, or only what is snatched or rallied.
-- Whether the fights need six kinds caught besides the training. A fight takes six, so the mock asks for both.
 
 ## The dummy
 
@@ -150,9 +154,9 @@ Playing well makes a big difference, which is what a high score needs. But a sco
 
 **What the rules already give it.** A prairie dog that is charged always goes to the farthest free burrow. Whatever stands on a burrow plugs it, and so does a tree the ship leaves there. There are five, and three beasts and a tree plug four. So the player can choose where it comes out, and have somebody waiting who strikes in place, because that can't be dodged.
 
-**The pale prairie dog, its first sign.** The designer likes it and wants it saved to connect it with other modes. In the mock of the training, investigating the dummy makes it jump out from inside, and it only flees until it is gone down a burrow.
+**The pale prairie dog, its first sign.** The designer likes it and wants it saved to connect it with other modes. In the training, investigating the dummy makes it jump out from inside, and it only flees until it is gone down a burrow.
 
-- **How it looks:** a coat the wild area doesn't have, almost white with a cold violet shade. In the mock, `#efe9ff` for the coat, `#ffffff` for the belly and `#b9a9e8` for the dark parts.
+- **How it looks:** a coat the wild area doesn't have, almost white with a cold violet shade. In `game/src/cues/yard.js`, `#efe9ff` for the coat, `#ffffff` for the belly and `#b9a9e8` for the dark parts.
 - **What it has done so far:** hide inside something of the ship, run, and leave through a burrow. It never attacks and it can't be caught there.
 - **Where it could be seen next, only ideas:** a head that looks out of a burrow in the wild area and is gone, something pale that crosses the course in [the race](#the-race), or its shape among the [high scores](#high-score). Each glimpse says it exists, and none says how to reach it.
 

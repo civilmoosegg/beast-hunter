@@ -15,7 +15,7 @@ Read `docs/decisions.md` first, then `docs/next-steps.md` for the current task.
 
 - Play: double-click `game/play.cmd`, or `node game/serve.js --open`. It opens http://localhost:8123.
 - Online: https://civilmoosegg.github.io/beast-hunter/. **Every push to `main` goes live there** once the tests pass (`.github/workflows/publish.yml`). Work on a branch.
-- **It starts in the main menu:** the wild area is always open, and fights open with six kinds caught. The settings have a switch that unlocks every beast.
+- **It starts in the main menu:** the wild area is always open, the training opens with three kinds caught, and fights with six and the training finished once. The settings have a switch that unlocks every beast.
 - To try things in a browser, use an address of your own, like http://test.localhost:8123. What the player has caught is saved for each address, and http://localhost:8123 is the user's.
 - Workshop, every movement and sound on its own: http://localhost:8123/workshop.html
 - Test: `node game/tools/check.js`, every test side by side in about half a minute. Run it after every change.
@@ -38,7 +38,7 @@ They hold what has to be true before delivering. Use them without being asked:
 - `game/src/cues/` performs those events. It must not decide or change any result.
 - How a personality moves belongs in `game/src/body/`, how a sound is made in `game/src/audio/sounds.js`, and what happens on an event in `game/src/cues/handlers.js`. See `docs/cues.md`.
 - Every word is in `game/src/text/`, in one file for each language. A new word goes in all of them, and the tests say which one is missing. The game is in English and Spanish, and the docs and the code are in English.
-- Modules only talk through their front door, so any of them can be replaced. Only `fight.js`, `wild.js` and `main.js` know them all.
+- Modules only talk through their front door, so any of them can be replaced. Only `fight.js`, `training.js`, `wild.js` and `main.js` know them all.
 
 ## Rules for changes
 

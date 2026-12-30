@@ -9,7 +9,7 @@ The browser version of Beast hunter. Plain JavaScript modules, no build step, no
 | Test | `node game/tools/check.js`, every test side by side |
 | Measure | `node game/tools/balance.js --against HEAD` for the whole game next to the last commit, `node game/tools/beast.js thrower` for one beast |
 | Play the wild area alone | `(await import('/tools/page.js')).wild()` in the browser's console, with a pointer, from the first animal to the answers. `.cards()` draws every behavior card |
-| Look | `await (await import('/tools/page.js')).look()` in the browser's console: words on each screen, and what doesn't fit. `.look('es')` does it in Spanish. `.demos()` draws every demo as a row of pictures |
+| Look | `await (await import('/tools/page.js')).look()` in the browser's console: words on each screen, and what doesn't fit. `.look('es')` does it in Spanish. `.demos()` draws every demo as a row of pictures. `.train(['wary', 'finisher', 'nimble'])` plays a whole training |
 | Simulate | `node game/tools/simulate.js 500 restless,wary,dominant`, or `any` for random herds |
 
 ## Modules
@@ -27,7 +27,8 @@ Each folder has one job and one way in.
 | `src/text/` | Every word, with one file for each language | The numbers in the rules |
 | `src/core/` | Clock, settings, small math, shared outlines | Nothing else |
 | `src/demo.js` | A small stage that shows what a beast does, over and over | Rules, cues, view |
-| `src/fight.js` | Runs a fight. With `wild.js`, the only places where rules, stage and screen meet | All of them |
+| `src/fight.js` | Runs a fight. With `training.js` and `wild.js`, the only places where rules, stage and screen meet | All of them |
+| `src/training.js` | Runs the training: placing, the round, your turn, what each one did, and the high scores | All of them |
 | `src/wild.js` | Runs the wild area: observing, identifying and betting | All of them |
 | `src/main.js` | Creates the modules and connects them | All of them |
 
@@ -65,6 +66,9 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | How investigating asks what a beast is, and says how it went | `ui/bet.js`, and `scan` in `cues/handlers.js` |
 | What the map shows about a beast while you place it | `rules/reach.js`. How that is drawn, `view/outlook.js`, the circles themselves, `view/soft.js`, and the ways to charge, yours and the herd's, `view/lanes.js`. What tapping a place does, `intent` in `fight.js` |
 
+| Who plays in each round of the training, what counts at the end, and when the prairie dog comes to spar | `rules/training.js`. What the dummy does with its turn, `rules/habits/dummy.js`. The map, `yard` in `rules/areas.js` |
+| What the training looks like | `ui/training.js` and `css/training.css` for what is over the map, `view/spotlight.js` for the light, `cues/yard.js` for the dummy coming down and the surprise inside it |
+| How every training is remembered | `core/records.js`. How many are shown is `ROWS` in `ui/training.js` |
 | The wild area | See the table in [The wild area](../docs/wild-area.md#where-it-is-in-the-code) |
 
 **Adding a beast:** a line in `rules/kinds.js`, its habit, what gives it away in `rules/traits.js` with a picture for each in `ui/acts.js`, what it reaches in `rules/reach.js`, its demo in `rules/demos.js`, its body, its texts in every file of `text/`, and a rig if the species is new. The tests say what is missing.
@@ -79,6 +83,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 - What the map shows while placing is true, and it is the same whatever the wild beasts are.
 - Every kind has all the movements and sounds it needs, and a demo in which it does what it is brought for.
 - The wild area is played from start to end without a screen: a bet that is won, one that is lost, leaving in the middle, and others coming and going. Nothing on that stage says what a beast is or who it is with.
-- The rules don't import anything from outside, and only `fight.js` plays rounds.
+- Whole trainings are played without a screen, with random choices and every tool: the damage and the bravery at the end are what each animal did, nobody loses anything but the dummy, and leaving halfway leaves nothing behind. A broken memory of the high scores doesn't matter.
+- The rules don't import anything from outside, and only `fight.js` and `training.js` play rounds.
 - Every language says everything, and no word is written outside `src/text/`.
 - Wild bison share one coat until it is certain what they are (`dress` in `view/actor.js`), and are identical with body language off.

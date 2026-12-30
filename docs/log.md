@@ -486,3 +486,12 @@ Newest at the bottom.
 - Everybody else went up with it, and that leaves the scavenger at 73% and the cheeky prairie dog at 71%, over their limit of 70%.
 - One that is dodged doesn't cower. It stays where it fell, so stepping aside is still the answer to it.
 - In the wild area its third card is "Cowers" now, and it replaces "Stays on the ground".
+
+**93. The training is in the game.** The designer liked the mock and asked for all of it as part of the game itself. It opens with the third kind caught, and finishing it once opens the fights, which still take six kinds.
+
+- The menu has a smaller button for it on top of the one of the fights. What is shut shows what it is missing, without a sentence.
+- The bar in the wild area leads to it first: three steps, and then a button. After it, the six steps to the fight.
+- The high scores are behind a cup in the menu, with the best number under it.
+- The rules of a real fight are the same: 6,000 fights played before and after end the same, round by round.
+- A test that plays whole trainings found that your own run was missing from the high scores the moment it ended.
+- "Entrenamiento" didn't fit in the wild area sideways, so there the button is only the drawing of the dummy.

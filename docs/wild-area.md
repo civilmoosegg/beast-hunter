@@ -92,11 +92,11 @@ It keeps an animal still for a while, to observe it or to put a token on it, and
 
 ## What you win
 
-- **A kind you have caught can be used in fights.** Breaking the herd takes a squad of six, so it opens with six kinds. Other games with other sizes will come.
+- **A kind you have caught can be used in fights.** [The training](modes.md#the-training) takes three, so it opens with the third kind. Breaking the herd takes a squad of six and the training finished once. Other games with other sizes will come.
 - **It changes nothing else.** In a fight, wild beasts of a kind you have caught still look like any other.
 - You can come back whenever you want.
 - For whoever has played before, a setting makes every beast available. It wasn't in the plan: without it, whoever already plays would lose their beasts.
-- **The main menu is the first screen, and this is always open in it.** The fight is shut until there are six, and its button says how many there are. Choosing the opponents and the squad comes after it.
+- **The main menu is the first screen, and this is always open in it.** The fight is shut until there are six and the training is done, and its button shows what is missing. Choosing the opponents and the squad comes after it.
 - **What hasn't been caught is never given away:** where the squad is chosen it is a shadow, without its demo, and the herd to fight only shows the coats of those the player has.
 
 ## On the screen
@@ -117,7 +117,7 @@ The panel at the bottom is the one from the fights, with other things in it: the
 - Turning to another animal goes back to the first step without a band, because the player is already doing it.
 - **Then it stays above the panel,** or on top on a phone, small. Upright it goes beside the buttons of the corner, where it covers no animals. It has three dots with the current one lit, and its name. What to do isn't written anywhere: the ring, the mark that closes and the tokens show it. It is only spoken, for whoever can't see the map.
 - **Whoever does nothing for ten seconds is shown what to do,** whatever they have caught: a ring fills over the animal closest to the middle, and the name of the step moves. A tap on an animal, which isn't enough, brings it at once. The name also moves when a mark closed and nobody tapped it. Never in the last step: comparing the animals takes long, and that isn't doing nothing.
-- **How far the fights are is under the nine kinds:** a bar with a step for each of the six kinds it takes. It is gold, because red looked like something bad. With enough of them it is a button that goes to the fight, on every visit.
+- **How far the fights are is under the nine kinds:** a bar with a step for each kind it takes, three for the training and then six for the fight. It is gold, because red looked like something bad. With enough of them it is a button that goes there, on every visit.
 
 Until the first time you observe one, an animal shows the gesture: press, and stay.
 
@@ -146,5 +146,5 @@ Until the first time you observe one, an animal shows the gesture: press, and st
 
 ## Later
 
-- [The training](modes.md#the-training), the step between this and the fights, and other [game modes](modes.md) with other goals and team sizes.
+- Other [game modes](modes.md) with other goals and team sizes.
 - The journal: the cards of every kind you have caught, to look at whenever you want.

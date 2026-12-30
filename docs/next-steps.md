@@ -13,15 +13,21 @@ Built on 2026-12-29 on the branch `action-rules`. The designer has played it, an
 - **Later, in a fight, do they place beasts because of what they saw there?** This is what it is for.
 - Is it calm enough now, or too calm to find something to look at?
 
-## Next: the training
+## And: the training
 
-**The highest priority after the wild area.** Seven rounds with a dummy that can't be broken, to see how combat works before the first fight. There is a playable mock, outside the game. What is decided, what is only proposed and what is missing is in [Game modes](modes.md#the-training).
+Seven rounds with a dummy that can't be broken, to see how combat works before the first fight. **It is in the game,** behind the third catch, and finishing it once opens the fights. What is decided and what isn't confirmed yet is in [Game modes](modes.md#the-training).
 
-It takes the place of the last round before the fights that was planned here. The training teaches bravery, and leaves breaks and resting for the real fights. **To check with testers: are those two understood without being taught?**
+To watch when somebody plays:
+
+- **Are breaks and resting understood in the first real fight,** without being taught? The training leaves both out.
+- Do they see why the order goes the way it goes, and that the dummy has a turn?
+- Do they understand that bravery counts three times, and does it change where they place anybody?
+- Do they try the tools in rounds 4 to 6, or press go on?
+- Do they finish it, and do they want to beat their number?
 
 **The finisher's new dive is in the fights,** and took a regular one from 60% to 65%. To watch when somebody plays: do they understand the sum before it strikes, and is it still welcome the tenth time?
 
-After it, [the game with the dummy](modes.md#the-dummy): as much damage as you can do to it in a set number of rounds. It asks where to put each beast, with no herd to read at the same time.
+**Next, [the game with the dummy](modes.md#the-dummy):** as much damage as you can do to it in a set number of rounds. It asks where to put each beast, with no herd to read at the same time.
 
 Then, one at a time:
 
