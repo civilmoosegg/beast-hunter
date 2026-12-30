@@ -27,7 +27,7 @@ To watch when somebody plays:
 
 **The finisher's new dive is in the fights,** and took a regular one from 60% to 65%. To watch when somebody plays: do they understand the sum before it strikes, and is it still welcome the tenth time?
 
-**Next, [the game with the dummy](modes.md#the-dummy):** as much damage as you can do to it in a set number of rounds. It asks where to put each beast, with no herd to read at the same time.
+**For later, when the designer comes back to both:** what isn't confirmed in the training, and [the game with the dummy](modes.md#the-dummy): as much damage as you can do to it in a set number of rounds. It asks where to put each beast, with no herd to read at the same time.
 
 Then, one at a time:
 

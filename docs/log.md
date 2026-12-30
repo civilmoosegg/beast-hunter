@@ -494,4 +494,5 @@ Newest at the bottom.
 - The high scores are behind a cup in the menu, with the best number under it.
 - The rules of a real fight are the same: 6,000 fights played before and after end the same, round by round.
 - A test that plays whole trainings found that your own run was missing from the high scores the moment it ended.
-- "Entrenamiento" didn't fit in the wild area sideways, so there the button is only the drawing of the dummy.
+- "Entrenamiento" didn't fit in the wild area sideways, so there the button is only the drawing of the dummy.
+- It is online for the testers. The designer comes back to it, and to the game with the dummy, later.

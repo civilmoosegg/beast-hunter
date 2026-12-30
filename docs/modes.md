@@ -5,7 +5,7 @@ Other things to do with the beasts you have caught, besides breaking a herd. Agr
 | Order | Mode | In one line |
 |---|---|---|
 | **Built** | [The training](#the-training) | Seven rounds with a dummy, to see how combat works. It opens the fights |
-| **1. Next** | [The dummy](#the-dummy) | The most damage to a dummy in the center of the map, in a set number of rounds |
+| **1. For later** | [The dummy](#the-dummy) | The most damage to a dummy in the center of the map, in a set number of rounds |
 | **2** | [The race](#the-race) | A beast runs, and you clear the way for it |
 | Later | [High score](#high-score) | The highest bravery you can reach, with no maximum |
 | Later | [The hidden beast](#the-hidden-beast) | Something that only flees, and that the wild area doesn't have |
