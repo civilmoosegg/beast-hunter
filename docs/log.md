@@ -504,3 +504,5 @@ Newest at the bottom.
 - With up to 13% of the empty places it was too much on a phone. The most is 10%.
 - A tall tree hides more, so it turns see-through for whoever is farther behind it. Where there is little room, in the demos and the cards, only the low ones come up.
 - Water, brambles that move, and grass that gets eaten are drawn too, and wait in `mockups/scenery/`. They need rules first.
+
+**95. A bouquet and not a potpourri.** Seen on the map, there was too much variety. Now each map picks one or two trees, burrows, grasses and flowers, and uses only those. The next map picks again, so all of them still come up.

@@ -15,9 +15,11 @@ test('grass and flowers grow on a few empty places, as many as the size of the m
     const map = mapOf(area), all = sow(map, rnd), free = map.cells - map.solids.length - map.burrows.length;
     assert.ok(all.length >= Math.floor(free * FEW) && all.length <= Math.ceil(free * MANY), `${area}: ${all.length} of ${free}`);
     assert.equal(new Set(all.map(o => o.hex)).size, all.length);
+    assert.ok(all.some(o => o.grass) && all.some(o => o.flowers), `${area}: only one of the two`);
+    assert.ok(new Set(all.map(o => o.grass).filter(Boolean)).size <= 2 && new Set(all.flatMap(o => o.flowers ?? [])).size <= 2, `${area}: too many kinds together`);
     for (const { hex, grass, flowers } of all) {
       assert.ok(hex >= 0 && hex < map.cells && !map.solid(hex) && !map.burrows.includes(hex), `${area}: something grows on ${hex}`); seen.add(`${area} ${hex}`);
-      if (grass) assert.ok(GRASS[grass] && !flowers); else assert.ok(flowers.length >= 1 && flowers.length <= 3 && new Set(flowers).size === flowers.length && flowers.every(f => FLOWERS[f]));
+      if (grass) assert.ok(GRASS[grass] && !flowers); else assert.ok(flowers.length >= 1 && flowers.length <= 2 && new Set(flowers).size === flowers.length && flowers.every(f => FLOWERS[f]));
     }
   }
   for (const area of ['plains', 'yard']) { const map = mapOf(area); for (let p = 0; p < map.cells; p++) assert.ok(map.solid(p) || map.burrows.includes(p) || seen.has(`${area} ${p}`), `${area}: nothing ever grows on ${p}`); }
@@ -38,9 +40,10 @@ test('every look can be drawn, hit and carried', () => {
   for (const l of LOOKS.burrow) assert.ok(l.body && l.box.length === 4);
 });
 
-test('looks are dealt without repeating until all have come up, and nothing tall goes where there is no room', () => {
-  const rnd = rng(3), all = deal(Array(LOOKS.tree.length).fill('tree'), { rnd });
-  assert.equal(new Set(all).size, LOOKS.tree.length);
+test('a map keeps to one or two looks of each thing, all of them come up some day, and nothing tall goes where there is no room', () => {
+  const rnd = rng(3), kinds = [...Array(16).fill('tree'), ...Array(17).fill('burrow')], seen = new Set(), sizes = { tree: new Set(), burrow: new Set() };
+  for (let i = 0; i < 300; i++) { const all = deal(kinds, { rnd }); for (const kind in sizes) { const mine = all.filter((_, j) => kinds[j] === kind), looks = new Set(mine); sizes[kind].add(looks.size); looks.forEach(l => seen.add(l)); assert.ok(mine.every(l => LOOKS[kind].includes(l))); } }
+  for (const kind in sizes) assert.deepEqual([...sizes[kind]].sort(), [1, 2], kind); assert.equal(seen.size, LOOKS.tree.length + LOOKS.burrow.length);
   for (let i = 0; i < 50; i++) assert.ok(deal(['tree', 'boulder', 'burrow'], { small: true, rnd }).every(l => l && !(l.tall > 150)));
 });
 

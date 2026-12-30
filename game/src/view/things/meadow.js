@@ -28,7 +28,7 @@ export const FLOWERS = {
   yarrow: { tall: 28, n: 8, head(c, x, y) { oval(c, '#cfc7ae', x, y + 2.6, 14, 5); for (const [a, b] of [[-10, 0], [10, 0], [-5, 2.4], [5, 2.4], [0, -2], [-6, -3], [6, -3]]) { oval(c, '#fffdf4', x + a, y + b, 4.4, 3.2); oval(c, '#f0d88a', x + a, y + b, 1.2, 1); } } },
   fleabane: { tall: 24, n: 10, head(c, x, y) { petals(c, x, y, 13, 11.5, 1.9, '#fffdf4', 0.8); oval(c, '#e0980f', x, y + 0.6, 4.4, 3.7); oval(c, '#ffd21f', x - 0.4, y - 0.4, 3.4, 2.6); } },
 };
-// one, two or three kinds growing together
+// one kind or more growing together
 export const bed = (names, seed) => c => {
   const r = dice(seed), heads = [], n = Math.round(names.reduce((s, k) => s + FLOWERS[k].n, 0) / names.length);
   oval(c, '#a3a03a99', 0, 2, 46, 22);
