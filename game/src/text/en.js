@@ -158,7 +158,7 @@ export function sentence(e, sure) {
   if (e.type === 'drop') return e.dmg ? `${who} throws something heavy at ${at}${hit}${end}` : `${who} throws something heavy, but ${slips}.`;
   if (e.type === 'taunt') return `${who} taunts ${at}.`;
   const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at', counter: 'hits back at' }[e.type];
-  if (verb) return e.guard === 'held' ? `${who} ${verb}, but ${at} braces and stops it.` : `${who} ${verb} ${at}${hit}${e.type === 'peck' ? ` It keeps ${e.gain}.` : ''}${end}`;
+  if (verb) return e.guard === 'held' ? `${who} ${verb}, but ${at} braces and stops it.` : `${who} ${verb} ${at}${e.again ? ' again' : ''}${hit}${e.type === 'peck' ? ` It keeps ${e.gain}.` : ''}${end}`;
   if (!sure && ['bellow', 'enrage'].includes(e.type)) return `${who} bellows.`;
   if (e.type === 'bellow') return `${who} rallies its side${e.heal ? `: +${e.heal}` : ''}.`;
   const does = { horn: `horns the ${e.on} and gets worked up`, chatter: 'calls out and gets worked up', enrage: 'hurt nobody and is enraged. It will charge', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];

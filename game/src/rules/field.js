@@ -10,7 +10,7 @@ export const WILDS = {
   least: 3, most: 4, known: 2,    // of each kind there is to catch, and of each one that has been caught
   wander: 0.3, every: 30,         // this share of them wanders off, every so many beats, and others come
   groups: 4,                      // friends are the ones in the same group. Nothing says who is with whom
-  awake: 0.1,                     // the share of them that is up to something, in turns. The rest are idle, so it isn't a battle
+  awake: 0.09,                    // the share of them that is up to something, in turns. The rest are idle, so it isn't a battle
   near: 3,                        // and these many around the one the player observes always are, like the one itself
   graze: 0.22,                    // how often one that is eating takes a step
   startled: 3,                    // beats that somebody who was idle and got hurt stays standing
@@ -144,7 +144,7 @@ export function createField(herd, { area = 'wilds', rand }) {
   function mind(e) {
     for (const x of e.slips ?? []) startle(x.key);
     if (e.dmg) startle(e.target);
-    if (e.dmg) { tire(e.target); if (!worn(e.key)) { spared.delete(e.key); t.R.get(e.key).spared = false; } } else if (e.guard === 'held') tire(e.key);
+    if (e.dmg) { if (!e.again) tire(e.target); if (!worn(e.key)) { spared.delete(e.key); t.R.get(e.key).spared = false; } } else if (e.guard === 'held') tire(e.key);
   }
 
   const field = {

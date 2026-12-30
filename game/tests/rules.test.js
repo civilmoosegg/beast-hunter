@@ -33,10 +33,10 @@ test('the same choices always give the same round', () => {
   for (const r of ROUNDS.slice(0, 600)) assert.deepEqual(playRound(structuredClone(r.before), r.mine, r.turn), r.events);
 });
 
-test('every beast does exactly one thing in a beat, except snatching at whoever is hurt, and hitting back', () => {
+test('every beast does exactly one thing in a beat, except snatching at whoever is hurt, hitting back, and a second bite', () => {
   for (const { events } of ROUNDS) {
     const seen = new Set();
-    for (const e of events) if (e.key && !['peck', 'counter'].includes(e.type)) { const k = e.beat + e.key; assert.ok(!seen.has(k)); seen.add(k); }
+    for (const e of events) if (e.key && !e.again && !['peck', 'counter'].includes(e.type)) { const k = e.beat + e.key; assert.ok(!seen.has(k)); seen.add(k); }
   }
 });
 
@@ -60,7 +60,7 @@ test('a brace stops attacks in place until one in a line breaks it, and is no he
     events.forEach((e, i) => {
       if (!(LINE.has(e.type) || PLACE.has(e.type)) || !e.target || !KINDS[kind[e.target]].braces || (e.slips?.length && !e.dmg)) return;
       if (open.has(e.target)) { after += PLACE.has(e.type); assert.equal(e.guard, undefined); assert.ok(e.dmg > 0); return; }
-      if (e.out !== undefined) { under++; assert.equal(e.guard, undefined); assert.ok(e.dmg > 0); return; }      // and the brace is still there for the next one
+      if (e.out !== undefined || e.again) { under++; assert.equal(e.guard, undefined); assert.ok(e.dmg > 0); return; }      // and the brace is still there for the next one
       if (PLACE.has(e.type)) {
         held++;
         assert.deepEqual([e.guard, e.dmg], ['held', 0]);
@@ -108,7 +108,7 @@ test('a finisher dives to break the other side, and otherwise only on the last b
 test('a nimble prairie dog bites in the same beat as it dashes, in a straight line and not too far', () => {
   let dashes = 0, near = 0, held = 0;
   for (const r of ROUNDS) follow(r, (e, { pos, air, side, span }) => {
-    if (e.out !== undefined) return;
+    if (e.out !== undefined || e.again) return;
     if (r.kind[e.key] !== 'nimble') return;
     assert.ok(['walk', 'nip', 'charge', 'dazed', 'wait'].includes(e.type), `a nimble prairie dog did ${e.type}`);
     if (e.type === 'walk') { const all = Object.keys(r.kind).filter(k => side(k) !== side(e.key) && !air.has(k)), soft = side(e.key) ? all : all.filter(k => !takes(r, e, k)?.braces), foes = soft.length ? soft : []; assert.ok(foes.every(f => map.dist(pos[e.key], pos[f]) > 1), 'it ran past somebody it could bite'); }
@@ -133,17 +133,32 @@ test('once a round, a nimble prairie dog comes up beside whoever you take for on
         up++; assert.ok(e.type === 'nip' && e.beat + 1 >= TUNE.dig && !used.has(e.key), 'too early, or twice'); used.add(e.key);
         assert.ok(map.burrows.includes(e.out) && free(e.out) && beside(e.out, e.target), 'that is not a way up beside it'); assert.ok(list.includes(e.target), 'somebody else was calmer'); assert.equal(far(e.target), Math.min(...list.map(far)));
         past += far(e.target) > Math.min(...foes.map(far));
-      } else if (mine && ['nip', 'walk'].includes(e.type) && e.beat + 1 >= TUNE.dig && !used.has(e.key)) assert.equal(foes.length, 0, 'it missed its chance');
+      } else if (mine && !e.again && ['nip', 'walk'].includes(e.type) && e.beat + 1 >= TUNE.dig && !used.has(e.key)) assert.equal(foes.length, 0, 'it missed its chance');
       for (const x of e.slips || []) if (r.kind[x.key] === 'nimble') { dodged++; assert.ok(!used.has(x.key), 'it dodged and bit from below'); used.add(x.key); }
     });
   }
   often(up, 'a bite from below'); assert.ok(past > 20, `it only went past somebody closer ${past} times`); often(dodged, 'a dodge');
 });
 
-test('a scavenger adds a hit whenever something near it is hurt, and keeps what it takes', () => {
-  let pecks = 0, moves = 0, away = 0, stopped = 0;
+test('two bites are two hits: both are as hard, both win bravery, and a brace stops them at the first', () => {
+  let pairs = 0, harder = 0, held = 0, joined = 0;
+  for (const { events, kind, before } of ROUNDS) events.forEach((e, i) => {
+    if (e.type !== 'nip' || e.again) return;
+    const next = events.slice(i + 1).find(x => x.type !== 'peck'), over = x => x.breaks.some((n, k) => n >= TUNE.breaks[k]);
+    if (e.guard === 'held') { held++; assert.ok(!e.more && !next?.again, 'it bit again'); return; }
+    if (over(e) || events.slice(i + 1, next && events.indexOf(next)).some(over)) return;      // it ended right there
+    assert.ok(e.more && next.again && next.key === e.key && next.target === e.target, 'the second bite is missing'); pairs++;
+    if (e.breaks.join() === next.breaks.join() && !e.broke) assert.equal(next.dmg, e.dmg);      // a break makes the herd hit harder from that moment
+    harder += next.worked === 0 && e.dmg > STATS.territorial.bite + (KINDS[kind[e.target]].frail ? TUNE.frail : 0) && e.side === 0;
+    joined += events[i + 1].type === 'peck' && events[events.indexOf(next) + 1]?.type === 'peck';
+  });
+  often(pairs, 'a pair of bites'); often(harder, 'a harder pair'); often(held, 'one stopped by a brace'); often(joined, 'a snatch after each bite');
+});
+
+test('a scavenger adds a hit whenever something near it is hurt, takes less each time, and keeps it', () => {
+  let pecks = 0, moves = 0, away = 0, stopped = 0, faded = 0;
   for (const r of ROUNDS) {
-    const { events, kind } = r, birds = Object.keys(kind).filter(k => kind[k] === 'scavenger'), dazed = new Set();
+    const { events, kind } = r, birds = Object.keys(kind).filter(k => kind[k] === 'scavenger'), dazed = new Set(), took = {};
     let bled = null, due = null;
     follow(r, (e, { pos, side, i, out }) => {
       if (due === null && bled) {                       // whoever was just hurt has been moved by now
@@ -155,6 +170,7 @@ test('a scavenger adds a hit whenever something near it is hurt, and keeps what 
         assert.equal(e.target, bled, 'it pecked someone who was not just hurt');
         assert.equal(due.shift(), e.key, 'out of turn');
         assert.equal(e.gain ?? 0, e.dmg);
+        if (e.dmg) { const n = took[e.key] = (took[e.key] || 0) + 1; if (!side(e.key)) { assert.equal(e.dmg, Math.max(1, STATS.scavenger.peck - TUNE.fades * (n - 1)) + (KINDS[kind[e.target]].frail ? TUNE.frail : 0)); faded += n > 2; } }      // the wild ones differ in each fight
         if (e.guard) { stopped++; dazed.add(e.key); }      // whoever was bitten from below still has its brace
         return;
       }
@@ -164,7 +180,7 @@ test('a scavenger adds a hit whenever something near it is hurt, and keeps what 
       if (e.breaks.some((n, k) => n >= TUNE.breaks[k])) bled = null;
     });
   }
-  often(pecks, 'a peck'); often(moves, 'a hovering scavenger'); often(away, 'a scavenger that was too far'); often(stopped, 'a peck stopped by a brace');
+  often(pecks, 'a peck'); often(moves, 'a hovering scavenger'); often(away, 'a scavenger that was too far'); often(stopped, 'a peck stopped by a brace'); often(faded, 'a third snatch in a round');
 });
 
 test('a restless bison hits back once a round at whoever hurts it from beside it, and nobody else does', () => {
@@ -179,7 +195,7 @@ test('a restless bison hits back once a round at whoever hurts it from beside it
         owed = null;
       } else assert.notEqual(e.type, 'counter', 'nobody had hurt it');
       if (e.type === 'dazed') daze.delete(e.key); if (e.guard === 'held' || e.end === 'crash') daze.add(e.key);
-      if (e.dmg && !['peck', 'counter', 'drop'].includes(e.type) && !e.breaks.some((n, i) => n >= TUNE.breaks[i])) owed = { key: e.target, by: e.key };
+      if (e.dmg && !e.more && !['peck', 'counter', 'drop'].includes(e.type) && !e.breaks.some((n, i) => n >= TUNE.breaks[i])) owed = { key: e.target, by: e.key };
     });
   }
   often(back, 'a hit back'); often(far, 'one that was out of reach'); often(twice, 'a second one that got away with it');
@@ -190,7 +206,7 @@ test('a territorial prairie dog bites whoever stands next to a burrow, and works
   for (const r of ROUNDS) {
     const { kind, before } = r, worked = { ...before.worked };
     follow(r, (e, { pos, air, side, map }) => {
-      if (kind[e.key] !== 'territorial') return;
+      if (kind[e.key] !== 'territorial' || e.again) return;
       const next = p => Object.keys(kind).some(f => side(f) !== side(e.key) && !air.has(f) && map.dist(p, pos[f]) === 1);
       assert.ok(['nip', 'chatter', 'walk', 'charge', 'dazed', 'wait'].includes(e.type), `a territorial prairie dog did ${e.type}`);
       if (e.type === 'chatter') {

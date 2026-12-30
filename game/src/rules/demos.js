@@ -16,12 +16,12 @@ const BOARDS = {
   dominant: { at: [12, 1], foes: [['restless', 15, 1]], end: 'strike' },
   wary: { at: [3, 1], pals: [['restless', 1, 1]], foes: [['dominant', 4, 1, 1]], end: 'bellow' },
   finisher: { at: [1, 1], foes: [['restless', 3, 1]], pool: [20, STATS.finisher.dive], end: 'dive' },
-  // right beside somebody it does nothing. Then two friends hit, one after the other, and it joins both times
-  scavenger: { at: [4, 0], pals: [['nimble', 6, 1, 1], ['restless', 0, 1, 2]], foes: [['restless', 4, 1]], pool: [8, TUNE.start[1]], end: 'peck', times: 2 },
+  // right beside somebody it does nothing. Then two friends hit, one after the other, and it joins every time, for less and less
+  scavenger: { at: [4, 0], pals: [['nimble', 6, 1, 1], ['restless', 0, 1, 2]], foes: [['restless', 4, 1]], pool: [8, TUNE.start[1]], end: 'peck', times: 3 },
   thrower: { at: [21, 1], foes: [['restless', 24, 1]], end: 'land' },
   // as far as it dashes, so the run can be seen
-  nimble: { at: [24 - TUNE.dash, 1], foes: [['restless', 24, 1], ['restless', 25, 1]], end: 'nip', times: 2 },
-  territorial: { at: [26, 1], foes: [['dominant', 32, 1, 1]], enters: true, end: 'nip' },
+  nimble: { at: [24 - TUNE.dash, 1], foes: [['restless', 24, 1], ['restless', 25, 1]], end: 'nip', times: 4 },
+  territorial: { at: [26, 1], foes: [['dominant', 32, 1, 1]], enters: true, end: 'nip', times: 2 },
   cheeky: { at: [22, 1], foes: [['restless', 24, 1, 1]], end: 'charge' },
 };
 

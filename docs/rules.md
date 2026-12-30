@@ -94,9 +94,9 @@ What each animal does by default. Each has a line of its own in `game/src/rules/
 | Dominant strike | 3, plus 2 for each time it worked itself up. It goes hunting at two, so up to 7 |
 | Finisher dive | 8 when that breaks the other side, 3 on the last beat when it doesn't |
 | Thrower's stone or branch | 4 |
-| Nimble prairie dog's bites | 2 in total |
-| Territorial prairie dog's bites | 2 in total, plus 1 for each time it worked itself up, up to 3 |
-| Scavenger snatch | 2 |
+| Nimble prairie dog's bites | 1 each, and it always bites twice |
+| Territorial prairie dog's bites | 1 each, twice. Both take 1 more for each time it worked itself up, up to 3 |
+| Scavenger snatch | 3 the first time in a round, then 2, and then 1 every time |
 | Restless hit back | 1, and nothing adds to it |
 
 Changes to that:
@@ -106,7 +106,9 @@ Changes to that:
 
 What each kind of the herd does more or less in this fight is added too, see below.
 
-Each hit that lands gives its side 1 bravery. A prairie dog's two bites give 2, and a scavenger's side gets everything it takes. Hitting back gives nothing.
+**Two bites are two hits.** Whatever makes a hit harder is added to both, and a scavenger snatches after each one. A brace stops them at the first, and a restless bison hits back after the second.
+
+Each hit that lands gives its side 1 bravery, so two bites give 2, and a scavenger's side gets everything it takes. Hitting back gives nothing.
 
 ## How the herd differs in each fight
 
@@ -133,9 +135,9 @@ Each hit that lands gives its side 1 bravery. A prairie dog's two bites give 2, 
 - **Wary bison.** Never attacks. It stays within 3 hexes of the closest of its own, watches on beat 1, then bellows every beat. **A bellow gives its side 1 bravery for each of its own within those 3 hexes, and nothing else.** It has a brace. Once that breaks, it runs back to the closest of its own and stays quiet for the rest of the round.
 - **Dominant bison.** **Goes for whatever is closer: an enemy, or a tree or the boulder. On a tie, the enemy.** Beside something solid it works itself up, one time each beat, and nowhere else. Whoever stands next to it gets struck, worked up or not. After working itself up twice there is nothing left to gain there, so it goes after the closest enemy, wherever they are, and strikes the first one within reach. The strike spends what it had built up. **If a whole round goes by and none of its attacks landed, it ends the round enraged: in the next round it plays, it also charges,** like the restless one. Whenever somebody is in a clear line it charges before anything else, but never twice in a row: in between it does what it always does. Landing any attack calms it, at the end of that round. One of yours stays enraged while it rests. A tazed one that hadn't landed anything is still enraged, so tazing it only puts the charges off.
 - **Finisher vulture.** Circles. From beat 3 on, it dives as soon as that would break the other side. If the last beat comes and it never could, it dives anyway, for much less. After a dive it is on the ground, within reach. Against a beast without a brace, yours breaks the herd at **8 bravery or less**. A wild one breaks you at 9, and at one more after each break.
-- **Scavenger vulture.** Hovers just off the ground, so it can be hit, and passes over everything. **Whenever a beast on the other side is hurt within 4 hexes of it, it darts in and snatches 2 bravery for its own side**, then goes back to where it was. A crash counts too. In its own beat it moves up to 3 hexes to stay about 4 away from every foe.
+- **Scavenger vulture.** Hovers just off the ground, so it can be hit, and passes over everything. **Whenever a beast on the other side is hurt within 4 hexes of it, it darts in and snatches bravery for its own side**, then goes back to where it was: 3 the first time in a round, then 2, and 1 from then on. One stopped by a brace doesn't count. A crash counts too. In its own beat it moves up to 3 hexes to stay about 4 away from every foe.
 - **Nimble prairie dog.** **Dashes up to 3 hexes in a clear straight line and bites twice, in the same beat.** That is half of what a bison charges. Without a line it runs 2 hexes closer, and prefers to end lined up. That bite is still an attack in place, so a brace stops it. **Once a round it uses a burrow, for one of two things.** If it is charged first, it drops into one and gets away. If not, from beat 2 on it comes up beside the closest one and bites, and no brace stops that. It needs a free burrow next to them, and prefers one you call wary.
-- **Territorial prairie dog.** Goes to the nearest burrow, and treats all of them as its own. **When a foe stands next to one, it comes out of that burrow and bites twice, in the same beat.** When nobody does, it works itself up, and the next bite spends that. It doesn't evade. Something standing on a burrow plugs it, and a charge pushes it out of its own.
+- **Territorial prairie dog.** Goes to the nearest burrow, and treats all of them as its own. **When a foe stands next to one, it comes out of that burrow and bites twice, in the same beat.** When nobody does, it works itself up, and its next two bites spend that. It doesn't evade. Something standing on a burrow plugs it, and a charge pushes it out of its own.
 - **Cheeky prairie dog.** Never attacks. It provokes others into charging it. It looks for a place within 2 steps, in line with one of them, where **stepping aside sends that charge into one of the herd, a tree or the boulder**, and prefers one of the herd. It goes there and taunts in the same beat.
   - **Whoever is provoked charges it next, whatever kind of beast it is.** It forgets its habits for that beat. It only stays put without room to run, or if somebody was pushed out of the line in between.
   - Beasts that charge hear it from 3 hexes away, an enraged dominant one too, and any other from 2.
@@ -219,12 +221,12 @@ By beast, wins with it in the squad go from 49% (territorial) and 50% (dominant)
 
 The same habits and the same rounds of five beats, in an open field: 20 by 20, 27 beasts in four groups, and nobody can win. `game/src/rules/field.js` decides it, and [The wild area](wild-area.md) says what the player does there.
 
-- Each round, 10% of them act, and also the one being observed and the three closest to it from other groups. One of those three attacks from up close and has eyes for nobody else, unless the observed one is a bird. From the moment one is identified until the bet is over, so does everybody of its species.
+- Each round, 9% of them act, and also the one being observed and the three closest to it from other groups. One of those three attacks from up close and has eyes for nobody else, unless the observed one is a bird. From the moment one is identified until the bet is over, so does everybody of its species.
 - The rest are idle, and choose what to do with the same chances whatever they are: eat for 3 to 7 beats, stepping 22% of the time, sleep for 6 to 13, stand for 2 to 4, or wander for 3 to 6. Prairie dogs can also go to a burrow within 4 hexes and stay 4 to 8. Vultures land first, and take a beat to go up again.
 - Nobody chooses one that sleeps or is in a burrow. Whoever is hurt wakes up and stands for 3 beats.
 - Every 30 beats, 30% of them leave, one every two beats, and for each one another comes in from the left, the right or the bottom. Those that never leave are in [The wild area](wild-area.md#the-place).
 - There are 3 of each kind, and what is left up to 27 goes to those not caught yet, up to 4 of each. Of a kind that has been caught there are at least 2.
-- Whoever has been hurt twice is left alone at once and runs up to 3 hexes away from everybody in its next turn. Nobody chooses it for 4 beats, unless it hurts somebody again.
+- Whoever has been hurt twice, with two bites counting as once, is left alone at once and runs up to 3 hexes away from everybody in its next turn. Nobody chooses it for 4 beats, unless it hurts somebody again.
 - Each group has bravery, but no breaks, and it is never shown.
 - The taze puts one out for 3 beats, brings it down if it was flying, and needs 16 beats to be ready again.
 

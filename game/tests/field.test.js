@@ -76,10 +76,10 @@ test('no three things are the same for two kinds of a species', () => {
 
 test('most of them are idle, each species in the same ways whatever they are, and none of it counts as something of theirs', () => {
   const IDLE = ['stroll', 'hide', 'emerge', 'perch', 'up'], does = {}; let harsh = 0, beats = 0;
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 90; i++) {
     const { f, who } = field(i, CAUGHT[i % 4 === 1 ? 2 : i % 4]);
     for (let b = 0; b < 60; b++) {
-      const events = f.step(); beats++; harsh += events.filter(e => e.type in { charge: 1, nip: 1, strike: 1, dive: 1, drop: 1, peck: 1, counter: 1, taunt: 1, bellow: 1, horn: 1, enrage: 1, chatter: 1 }).length;
+      const events = f.step(); beats++; harsh += events.filter(e => !e.again && e.type in { charge: 1, nip: 1, strike: 1, dive: 1, drop: 1, peck: 1, counter: 1, taunt: 1, bellow: 1, horn: 1, enrage: 1, chatter: 1 }).length;
       for (const e of events) if (IDLE.includes(e.type)) assert.equal(shows(who.find(h => h.key === e.key).kind, e.key, e), undefined);
       for (const h of f.here) { const what = f.idle(h.key); if (what) ((does[h.kind] ??= {})[what] ??= 0, does[h.kind][what]++); assert.ok(!f.under(h.key) || map.burrows.includes(h.pos) && KINDS[h.kind].species === 'dog'); }
     }
@@ -136,6 +136,6 @@ test('it takes as many kinds to break a herd as beasts go into a squad', () => a
 test('whoever has been hurt twice is left alone at once, not at the end of the beat', () => {
   for (const [seed, caught] of [[1, []], [2, kindsOf('bison')], [3, kindsOf('dog')], [4, []]]) {
     const rand = rng(seed), field = createField(missing(caught, [], rand).map((h, i) => ({ ...h, key: 'e' + i })), { rand });
-    for (let b = 0; b < 60; b++) { const hurt = {}; for (const e of field.step('e' + b % 20)) if (e.dmg && ['strike', 'nip', 'dive', 'drop'].includes(e.type)) hurt[e.target] = (hurt[e.target] || 0) + 1; for (const k in hurt) assert.ok(hurt[k] <= WILDS.nerve, `${k} was hurt ${hurt[k]} times in a beat`); }
+    for (let b = 0; b < 60; b++) { const hurt = {}; for (const e of field.step('e' + b % 20)) if (e.dmg && !e.again && ['strike', 'nip', 'dive', 'drop'].includes(e.type)) hurt[e.target] = (hurt[e.target] || 0) + 1; for (const k in hurt) assert.ok(hurt[k] <= WILDS.nerve, `${k} was hurt ${hurt[k]} times in a beat`); }
   }
 });

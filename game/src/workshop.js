@@ -21,7 +21,7 @@ let kind = 'restless';
 const HOME = at(1, 1), row = (...c) => c.map(x => at(x, 1));
 const hit = (o = {}) => ({ type: 'charge', from: HOME, path: row(2, 3), slips: [], end: 'hit', target: 'foe', dmg: 5, gain: 1, push: at(5, 1), ...o });
 // Events as the rules would send them. `me` and `foe` say where they stand.
-// `only` says who does it, and `at` who it is done to.
+// `only` says who does it, and `at` who it is done to. `twice`: two bites, one after the other.
 const MOMENTS = {
   'Move': { e: { type: 'walk', path: row(2, 3, 4) }, foe: at(6, 3) },
   'Charge, light hit': { e: hit({ dmg: 3 }), only: ['restless'] },
@@ -47,11 +47,11 @@ const MOMENTS = {
   'Dive on the last beat': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 3, gain: 1 }, at: 'restless', only: ['finisher'] },
   'Dive, dodged': { e: { type: 'dive', path: row(3), target: 'foe', slips: [{ key: 'foe', from: at(4, 1), to: at(5, 2), i: 0 }] }, only: ['finisher'] },
   'Hit back': { e: { type: 'counter', target: 'foe', dmg: 1, gain: 0 }, only: ['restless'] },
-  'Snatch': { e: { type: 'peck', target: 'foe', dmg: 2, gain: 2 }, at: 'restless', only: ['scavenger'] },
-  'Nip': { me: at(3, 1), e: { type: 'nip', target: 'foe', dmg: 2, gain: 2 }, at: 'restless', only: ['nimble', 'territorial'] },
-  'Dash and nip': { foe: at(4, 1), e: { type: 'nip', from: HOME, path: row(2, 3), target: 'foe', dmg: 2, gain: 2 }, at: 'restless', only: ['nimble'] },
+  'Snatch': { e: { type: 'peck', target: 'foe', dmg: 3, gain: 3 }, at: 'restless', only: ['scavenger'] },
+  'Nip': { me: at(3, 1), e: { type: 'nip', target: 'foe', dmg: 1, gain: 1 }, twice: true, at: 'restless', only: ['nimble', 'territorial'] },
+  'Dash and nip': { foe: at(4, 1), e: { type: 'nip', from: HOME, path: row(2, 3), target: 'foe', dmg: 1, gain: 1 }, twice: true, at: 'restless', only: ['nimble'] },
   'Nip, blocked': { me: at(3, 1), e: { type: 'nip', target: 'foe', dmg: 0, guard: 'held' }, at: 'wary', only: ['nimble', 'territorial'] },
-  'Bite from another burrow': { me: at(1, 2), foe: at(6, 3), e: { type: 'nip', from: at(1, 2), out: at(7, 3), target: 'foe', dmg: 5, gain: 2 }, at: 'restless', only: ['nimble', 'territorial'] },
+  'Bite from another burrow': { me: at(1, 2), foe: at(6, 3), e: { type: 'nip', from: at(1, 2), out: at(7, 3), target: 'foe', dmg: 2, gain: 1 }, twice: true, at: 'restless', only: ['nimble', 'territorial'] },
   'Work up at a burrow': { me: at(1, 2), e: { type: 'chatter', worked: 1 }, only: ['territorial'] },
   'Escape through a burrow': { by: 'foe', e: { type: 'charge', path: row(3, 2, 1, 0), slips: [{ key: 'me', from: HOME, to: at(7, 3), i: 2, burrow: true }], end: 'open' }, at: 'restless', only: ['nimble'] },
   'Taunt': { me: at(1, 1), foe: at(5, 2), e: { type: 'taunt', path: row(2), target: 'foe' }, at: 'restless', only: ['cheeky'] },
@@ -86,7 +86,8 @@ function play(name) {
   if (e.broke) { before.pool[foe] = e.dmg; e.breaks[foe] = 1; } else if (e.dmg) before.pool[foe] += e.dmg + (e.slam || 0);
   if (e.gain || e.heal) before.pool[e.side] -= e.gain || e.heal;
   if (e.self) before.pool[e.side] += e.self;
-  playback(world, hud, [e], before).then(() => clock.wait(900)).then(() => scene());
+  const { path, out, from, ...rest } = e, all = m.twice ? [{ ...e, more: true }, { ...rest, again: true, pool: e.pool.map((n, i) => n + (i === e.side ? e.gain : -e.dmg)) }] : [e];
+  playback(world, hud, all, before).then(() => clock.wait(900)).then(() => scene());
   return me;
 }
 

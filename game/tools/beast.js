@@ -20,7 +20,7 @@ const JOBS = {
         for (const [key, k] of Object.entries(who)) {
           const b = of(k), own = events.filter(e => e.key === key); b.rounds++;
           const name = e => (e.type === 'nip' && e.out !== undefined ? 'bite out of a burrow' : e.type);
-          for (const e of own) b.did[name(e)] = (b.did[name(e)] || 0) + 1;
+          for (const e of own) if (!e.again) b.did[name(e)] = (b.did[name(e)] || 0) + 1;
           for (const t of new Set(own.map(name))) { const at = own.find(e => name(e) === t).beat; (b.seen[t] ??= Array(TUNE.beats + 1).fill(0))[at]++; }
           const took = own.reduce((a, e) => a + (e.end === 'clash' ? 0 : hurt(e)), 0); b.took += took; b.nothing += !took;
           for (const f of Object.entries(who)) if ((f[0][0] === 'e') !== (key[0] === 'e')) b.met[f[1]] = (b.met[f[1]] || 0) + 1;

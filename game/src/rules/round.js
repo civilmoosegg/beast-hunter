@@ -39,6 +39,7 @@ export function table(s, cast, tricks = []) {
     taunted: null,    // whoever taunted it, until it answers
     fooled: false, mocked: false,      // it has been taunted, or has taunted somebody, this round
     answered: false,  // it has already hit back this round
+    snatched: 0,      // times it has snatched something this round
   });
   const units = cast.map(unit), first = (a, b) => KINDS[a.kind].order - KINDS[b.kind].order || a.side - b.side, queue = [...units].sort(first);
 
@@ -69,7 +70,7 @@ export function table(s, cast, tricks = []) {
   const landing = (u, t) => next[t.pos].filter(p => free(p, u)).sort((a, b) => dist(a, u.pos) - dist(b, u.pos))[0] ?? -1;
 
   let fell = s.breaks[0];
-  const log = (u, type, o = {}) => { events.push({ beat: R.beat, key: u ? u.key : null, side: u ? u.side : o.side, type, pool: [...s.pool], breaks: [...s.breaks], might: might(s), ...o, ...(!s.open && s.breaks[0] > fell && !done() && lesson(u)) }); };
+  const log = (u, type, o = {}) => { const e = { beat: R.beat, key: u ? u.key : null, side: u ? u.side : o.side, type, pool: [...s.pool], breaks: [...s.breaks], might: might(s), ...o, ...(!s.open && s.breaks[0] > fell && !done() && lesson(u)) }; events.push(e); return e; };
   // Being broken teaches the player one thing, about the one that did it if there is any left: what it is, and once that is certain, how it
   // differs from its default values. Otherwise about another one, and what somebody is comes first.
   function lesson(u) {
@@ -103,12 +104,12 @@ export function table(s, cast, tricks = []) {
 
   // An attack reaches its target. Returns what the event should tell.
   // Running into one of its own counts just the same, and wins nothing.
-  function hit(u, t, base, { line = false, below = false, hits = 1, steals = false, flat = false } = {}) {
+  function hit(u, t, base, { line = false, below = false, wins = 1, steals = false, flat = false } = {}) {
     if (t.brace && !line && !below) { u.dazed = true; return { dmg: 0, guard: 'held' }; }
     const dmg = flat ? base : damage(u, t, base, line), guard = t.brace && line ? 'broken' : undefined;
     if (guard) { t.brace = false; t.quiet = true; }
     if (t.side !== u.side) u.landed = true;
-    const broke = lose(t.side, dmg), won = t.side === u.side ? 0 : steals ? dmg : hits;
+    const broke = lose(t.side, dmg), won = t.side === u.side ? 0 : steals ? dmg : wins;
     gain(u.side, won);
     return { dmg, gain: won, broke, ...(guard && { guard }) };
   }
@@ -129,7 +130,9 @@ export function table(s, cast, tricks = []) {
   function scraps(t) {
     for (const u of queue) {
       if (done() || u.side === t.side || !KINDS[u.kind].snatches || u.dazed || dist(u.pos, t.pos) > TUNE.scraps) continue;
-      log(u, 'peck', { target: t.key, ...hit(u, t, u.stats.peck, { steals: true }) });
+      const e = hit(u, t, Math.max(1, u.stats.peck - TUNE.fades * u.snatched), { steals: true });
+      if (e.dmg) u.snatched++;
+      log(u, 'peck', { target: t.key, ...e });
     }
   }
 
@@ -138,7 +141,7 @@ export function table(s, cast, tricks = []) {
   function answer(t, u) {
     if (done() || !KINDS[t.kind].answers || t.answered || t.out || t.dazed || R.beat < t.still || u.side === t.side || u.air || dist(t.pos, u.pos) !== 1) return;
     t.answered = true;
-    const e = hit(t, u, t.stats.counter, { flat: true, hits: 0 });
+    const e = hit(t, u, t.stats.counter, { flat: true, wins: 0 });
     log(t, 'counter', { target: u.key, ...e });
     if (e.dmg) scraps(u);
   }
@@ -149,6 +152,22 @@ export function table(s, cast, tricks = []) {
     const e = hit(u, t, base, { ...o, below: also?.out !== undefined });
     log(u, type, { target: t.key, ...e, ...also });
     if (e.dmg) { scraps(t); answer(t, u); }
+  }
+
+  // Two bites, one right after the other, and each one counts as a hit: whatever makes them harder is in both, and whoever snatches does it
+  // twice. A brace stops them at the first. Whoever hits back waits for the second. `more` and `again` say which one it is.
+  function bites(u, t, base, { worked, ...also } = {}) {
+    let last;
+    for (const again of [false, true]) {
+      const e = hit(u, t, base, { below: also.out !== undefined });
+      if (last) last.more = true;
+      last = log(u, 'nip', { target: t.key, ...e, ...(again ? { again } : also) });
+      if (!e.dmg) break;
+      scraps(t);
+      if (done()) break;
+      if (again) answer(t, u);
+    }
+    if (worked !== undefined) last.worked = worked;      // spent, once it is over
   }
 
   // A charge goes under whoever is in the air. One that would end up right above somebody gets out of the way
@@ -266,7 +285,7 @@ export function table(s, cast, tricks = []) {
   }
 
   // Everything a habit may use. Habits only talk to the round through this.
-  const R = { s, get map() { return map; }, get solid() { return solid; }, beat: 0, get: key => units.find(u => u.key === key), haul, steps, what, free, within, wreck, cover, taunt, tunnel, drop, settle, foes, allies, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, braced, softer, strike, charge, rush, dive, walk, circle };
+  const R = { s, get map() { return map; }, get solid() { return solid; }, beat: 0, get: key => units.find(u => u.key === key), haul, steps, what, free, within, wreck, cover, taunt, tunnel, drop, settle, foes, allies, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, braced, softer, strike, bites, charge, rush, dive, walk, circle };
 
   function act(u) {
     if (R.beat < u.still || u.out) return;

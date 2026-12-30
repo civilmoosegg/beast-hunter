@@ -154,7 +154,7 @@ export function sentence(e, sure) {
   if (e.type === 'dive') return e.dmg ? `${who} se lanza en picada sobre ${at}${hit}${end}` : `${who} se lanza en picada, pero ${slips}.`;
   if (e.type === 'drop') return e.dmg ? `${who} le lanza algo pesado ${whom}${hit}${end}` : `${who} lanza algo pesado, pero ${slips}.`;
   if (e.type === 'taunt') return `${who} provoca ${whom}.`;
-  const verb = { strike: 'golpea', nip: e.out === undefined ? 'muerde' : 'sale de una madriguera y muerde', peck: 'le da un picotazo', counter: 'le devuelve el golpe' }[e.type];
+  const verb = { strike: 'golpea', nip: e.again ? 'vuelve a morder' : e.out === undefined ? 'muerde' : 'sale de una madriguera y muerde', peck: 'le da un picotazo', counter: 'le devuelve el golpe' }[e.type];
   if (verb) return e.guard === 'held' ? `${first(at)} se pone en guardia y frena ${to(e.key)}.` : `${who} ${verb} ${whom}${hit}${e.type === 'peck' ? ` Se queda con ${e.gain}.` : ''}${end}`;
   if (!sure && ['bellow', 'enrage'].includes(e.type)) return `${who} brama.`;
   if (e.type === 'bellow') return `${who} le da ánimo a su bando${e.heal ? `: +${e.heal}` : ''}.`;

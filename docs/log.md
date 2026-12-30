@@ -441,3 +441,11 @@ Newest at the bottom.
 - The hint waits ten seconds instead of five, and never comes in the last step, where the wait is for looking at the animals.
 - The bar to the fights is gold. In red it looked like something bad. Its empty steps are filled in, because a thin outline got lost on a computer, and the button to the fight is there on every visit.
 - The names of the cards were cropped when they took two lines, in Spanish. Now the picture gets smaller instead, and `look()` checks it.
+
+**87. Two bites are two hits.** The designer saw that a prairie dog bit twice "with no rhyme or reason": the rules landed one hit of 2, and the screen drew it as two. Now each bite is a hit of its own, so other things can be built on it.
+
+- A scavenger joins both. With 2 each time it was in 77% of the fights won, and with 1 all of them fell to 43%. The designer's answer was better than both: 3 the first time in a round, then 2, and then 1.
+- What a territorial one builds up is in both bites. It was the weakest of all with the dominant bison, at 49%, and now it wins 57%.
+- A regular fight went from 55% to 61%, and every beast is inside its limits.
+- With more to join, the wild area was a bit busier, so 9% of the animals are up to something instead of 10%.
+- A tool that adds a burrow was tried in simulation: dug beside a wild one, it changed nothing, with 87% won instead of 89%. It is [parked](parked.md).

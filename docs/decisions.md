@@ -33,7 +33,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 | Wary bison | Pure support: bellows to give its side bravery, and braces |
 | Dominant bison | Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on. After a round without landing an attack, it is enraged and charges too |
 | [Finisher vulture](beasts/vulture.md) | Dives when that breaks the other side, and softly on the last beat if it never did |
-| Scavenger vulture | Hovers low and adds a hit whenever something near it is hurt |
+| Scavenger vulture | Hovers low and adds a hit whenever something near it is hurt, a big one first and then smaller |
 | Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later at one you call wary, or else the closest |
 | [Nimble prairie dog](beasts/prairie-dog.md) | Dashes in short straight lines, and comes up from a burrow to bite the closest, or one you call wary. A charge makes it use that to escape instead |
 | Territorial prairie dog | Guards the burrows and bites whoever stands next to one |
@@ -89,6 +89,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
   - A random battle can send any herd that isn't three of a kind. The ones that are too easy, too hard or too slow (`unfair`, in `game/src/rules/areas.js`) stay out of the campaign, and out of the averages the beasts are balanced with.
 - **A random battle has 30 rounds, and running out of them is a loss.** Enough for nobody to be cut short, but nothing drags forever. A fight of the campaign can have its own number.
 - **Several beasts are never changed to fix one herd.** That moves all the others too. In the campaign, a herd that gives trouble is left out.
+- **Two bites are two hits.** It used to be one hit shown as two, so nothing could be made of it. Now whatever makes a bite harder is in both, and a scavenger joins both. It takes less each time in a round, or with a prairie dog beside it it would be in every squad.
 - **Actions are free.** They just happen, so a cost would feel like a fee. Only a crash hurts whoever charges.
 - **No beast does nothing for a whole round by design.** Two rounds on the map are too few for that, so waiting for the right moment always ends in something, even if it is small.
 - **Three against three.** Beasts that support, guard or combine need others around them.

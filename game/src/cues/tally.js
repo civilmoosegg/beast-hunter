@@ -1,5 +1,5 @@
 // Counts bravery through a performance, step by step, so the bars on top and the dial in the fight always agree.
-// The rules send one result per event. Some are seen in steps: a hit and then the wall, or two bites.
+// The rules send one result per event. Some are seen in steps: a hit and then the wall.
 export function createTally(w, hud, { pool, breaks }) {
   const now = [...pool], out = [...breaks];
   const bars = o => hud.bravery([...now], [...out], o);

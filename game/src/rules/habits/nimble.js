@@ -6,7 +6,7 @@ import { TUNE } from '../tuning.js';
 // runs closer first. The dash only brings it there: those bites are still an attack in place.
 export function nimble(u, R) {
   const { map } = R, foes = R.foes(u), t = R.nearest(u, R.softer(u, foes)), line = (from, f) => { const l = R.clearLine(u, from, f, TUNE.dash); return l && R.free(l.path.at(-2), u) ? l : null; };      // and room to stop
-  const bite = (f, also) => R.strike(u, f, u.stats.bite, 'nip', { hits: 2 }, also);
+  const bite = (f, also) => R.bites(u, f, u.stats.bite, also);
 
   if (u.evade && R.beat + 1 >= TUNE.dig) {
     const door = f => R.nearest(u, map.burrows.filter(b => R.free(b) && map.dist(b, f.pos) === 1).map(pos => ({ pos })))?.pos;

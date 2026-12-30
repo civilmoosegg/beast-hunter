@@ -16,6 +16,7 @@
 ### B. Scavenger
 - It hovers just off the ground, about 4 hexes from every foe.
 - When something near it gets hurt, it darts in for one more hit, and its side keeps what it takes.
+- The first one in a round is the biggest, and each one after it is smaller.
 - It never starts a fight by itself.
 - **Tell:** never gets high, and stares at whoever is closest.
 - **Answer:** hit it, because it is always within reach. Or keep more than 4 hexes between it and whoever is taking hits.
@@ -31,5 +32,5 @@
 ## On your side
 
 - **Finisher:** a bet that this is the round the herd breaks, with a small hit if it isn't. Bring it with beasts that wear the herd down.
-- **Scavenger:** needs a partner that hits often. It adds nothing next to a wary bison, which never attacks.
+- **Scavenger:** needs a partner that hits often. A prairie dog bites twice, so it joins twice. It adds nothing next to a wary bison, which never attacks.
 - **Thrower:** the first one that hits from far away, and it opens braces. It is at its best against herds with a wary bison, once you have named it. Beside a tree or the boulder it throws twice, but the herd gets there too.

@@ -51,8 +51,8 @@ function shaken(w, t, e) {
   if (!e.broke) w.say(t, text.SAY.open, 'hurt', -56);
 }
 
-// n: how much of the damage this blow carries. Two bites share it, and a wall takes its part later.
-async function impact(w, hud, tally, a, t, e, { dir = a.face, part = 1, last = true, n = e.dmg } = {}) {
+// A wall takes its part later.
+async function impact(w, hud, tally, a, t, e, { dir = a.face, part = 1 } = {}) {
   const power = heavy(e.dmg) * part, f = t.foot();
   w.play('thud', t, { power });
   t.flash = 1;
@@ -61,9 +61,7 @@ async function impact(w, hud, tally, a, t, e, { dir = a.face, part = 1, last = t
   w.fx.dust(f.x, f.y, { n: 4 + Math.round(8 * power), power: 0.4 + power * 0.6, dir: -dir });
   w.camera.shake(0.16 + 0.5 * power);
   w.clock.freeze(45 + 95 * power);
-  const left = tally.now(t.side) - n;
-  tally.lose(t.side, t, last || left > 0 ? left : 1, n, { dir });
-  if (!last) return;
+  tally.lose(t.side, t, tally.now(t.side) - e.dmg, e.dmg, { dir });
   hud.tell();
   if (e.guard === 'broken') shaken(w, t, e);
   if (e.gain) { w.fx.motes(t.foot(), a, { n: 2 + e.gain * 3 }); w.play('brave', a, { power: 0.5 }); tally.gain(a.side, a, e.pool[a.side], { delay: 430, dir: -dir }); }
@@ -295,10 +293,27 @@ async function strike(w, e, hud, tally) {
   w.camera.relax();
 }
 
-// In place, and quick: two bites. With `out`, it comes out of another burrow first. With `path`, it dashes up to its target.
+// In place, and quick. They come in twos: `more` is the first, and `again` the second. With `out`, it comes out of another burrow first.
+// With `path`, it dashes up to its target.
 async function nip(w, e, hud, tally) {
-  const a = w.get(e.key), t = w.get(e.target), held = e.guard === 'held', bites = held ? 1 : 2;
+  const a = w.get(e.key), t = w.get(e.target);
   a.state = null; a.spends = true;
+  if (!e.again) await close(w, a, t, e);
+  const home = { x: a.x, y: a.y }, near = toward(home, t, 0.52);
+  w.perform(a, 'strike', { wait: false });
+  await w.clock.tween(85, k => { Object.assign(a, toward(home, near, k)); a.z = hump(k) * 10; });
+  w.play('nip', a, { power: 0.8 });
+  await (e.guard === 'held' ? stopped(w, hud, a, t) : impact(w, hud, tally, a, t, e, { part: 0.5 }));
+  await w.clock.tween(120, k => { Object.assign(a, toward(near, home, k)); a.z = hump(k) * 8; });
+  a.z = 0;
+  if (e.broke) await breaks(w, tally, t, e);
+  if (e.more) return;
+  a.worked = 0; a.spends = false;
+  await w.clock.wait(260);
+  w.camera.relax();
+}
+// up to whoever it is about to bite
+async function close(w, a, t, e) {
   w.camera.look(t.x, t.y, 1.05);
   if (e.out !== undefined) await tunnel(w, a, e.out);
   a.turnTo(t.x); plant(w, t, e);
@@ -308,20 +323,6 @@ async function nip(w, e, hud, tally) {
     await w.travel(a, e.path.map(w.spot), pace(w, a, 'charge', e.path.length), { gait: 'charge', by: 'in' });
     w.put(a, e.path.at(-1));
   }
-  const home = { x: a.x, y: a.y }, near = toward(home, t, 0.52), first = Math.floor(e.dmg / 2);
-  for (let bite = 1; bite <= bites; bite++) {
-    w.perform(a, 'strike', { wait: false });
-    await w.clock.tween(85, k => { Object.assign(a, toward(home, near, k)); a.z = hump(k) * 10; });
-    w.play('nip', a, { power: 0.8 });
-    if (held) await stopped(w, hud, a, t);
-    else await impact(w, hud, tally, a, t, e, { part: 0.5, last: bite === bites, n: bite === bites ? e.dmg - first : first });
-    await w.clock.tween(120, k => { Object.assign(a, toward(near, home, k)); a.z = hump(k) * 8; });
-    a.z = 0;
-  }
-  a.worked = 0; a.spends = false;
-  if (e.broke) await breaks(w, tally, t, e);
-  await w.clock.wait(260);
-  w.camera.relax();
 }
 
 // Right after someone else's hit: darts in low, takes a piece, and is back where it was.

@@ -34,8 +34,8 @@ test('the kinds of a herd differ in every way that adds up, all that attack hit 
 test('one that differs takes or gives just that much more or less, a little or a lot, and nobody else does anything else first', () => {
   const seen = {}; let hits = 0, calls = 0, turn = 0;
   for (const { before, mine } of ROUNDS) for (const kind in before.shifts) {
-    const plain = structuredClone(before), other = structuredClone(before); plain.used = {}; other.used = {}; plain.shifts = {}; other.shifts = { [kind]: [1, -1, 12][turn++ % 3] };
-    const n = other.shifts[kind], quiet = l => l.map(({ shows, ...e }) => e), a = quiet(playRound(plain, mine)), b = quiet(playRound(other, mine)), i = b.findIndex((e, k) => JSON.stringify(e) !== JSON.stringify(a[k]));
+    const plain = structuredClone(before), other = structuredClone(before); plain.used = {}; other.used = {}; plain.shifts = {}; other.shifts = { [kind]: [1, 'bite' in STATS[kind] ? 2 : -1, 12][turn++ % 3] };      // a bite of 1 can't be any less
+    const n = other.shifts[kind], quiet = l => l.map(({ shows, more, worked, ...e }) => e), a = quiet(playRound(plain, mine)), b = quiet(playRound(other, mine)), i = b.findIndex((e, k) => JSON.stringify(e) !== JSON.stringify(a[k]));
     if (i < 0) continue;
     const e = b[i], was = a[i]; assert.ok(e.side === 1 && kindIn(before, e.key) === kind, `${kind} differs, and a ${e.key} did something else`); assert.notEqual(e.type, 'counter');
     // knowing what it takes, it chose something else. A finisher only takes all it can when that breaks the other side

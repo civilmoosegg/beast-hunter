@@ -40,7 +40,7 @@ test('the scavenger never starts it: alone beside an enemy it does nothing, and 
   assert.equal(map.dist(me.hex, foe.hex), 1);
   assert.deepEqual([events[0].key, events[0].type], [star, 'fly']);
   events.forEach((e, i) => { if (e.type === 'peck') { assert.ok(events[i - 1].dmg && events[i - 1].key !== star); assert.equal(e.gain, e.dmg); assert.ok(e.gain > 0); } });
-  assert.equal(events.filter(e => e.type === 'peck').length, 2);
+  assert.deepEqual(events.filter(e => e.type === 'peck').map(e => e.dmg), [3, 2, 1]);      // and for less each time
 });
 
 test('a demo takes a few seconds, and ends where the rules say', async () => {

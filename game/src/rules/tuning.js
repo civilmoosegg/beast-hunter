@@ -23,6 +23,7 @@ export const TUNE = {
   dig: 2,           // the first beat a nimble one may come up beside somebody. Before that, nobody has fought more or less than anybody
   dash: 3,          // how far a nimble one bites in a straight line, running up to it in the same beat: half a charge, rounded up
   scraps: 4,        // how close a scavenger must be to snatch at whoever was just hurt
+  fades: 1,         // how much less each snatch takes than the one before, in the same round. Never less than 1
 
   // support
   goad: 3,          // how far a taunt reaches a beast that charges by nature, in hexes
