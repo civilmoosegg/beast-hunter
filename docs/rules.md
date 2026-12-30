@@ -155,13 +155,15 @@ Nobody recovers bravery at the end of a round. It comes from hits that land, fro
 
 ## Simulated win rates
 
-**These are the game as it is, with the herd differing in each fight.** `TUNE='{"vary":0}'` measures the default values alone: 72%, and 92% with tools. See [what is left to decide](parked.md#balance-that-follows-the-round).
+**These are the game as it is, with the herd differing in each fight.** `TUNE='{"vary":0}'` measures the default values alone: 77%, and 95% with tools. See [what is left to decide](parked.md#balance-that-follows-the-round).
 
 | Fight | Without tools | Target | With tools | Target |
 |---|---|---|---|---|
-| **Regular** | 55% | 65% | 86% | 80% |
+| **Regular** | 60% | 65% | 87% | 80% |
 
-**The herd hits 1 harder since fights have 30 rounds instead of 8.** With 8 a regular fight was won 62% of the time, and 84% with tools. With 30 it went to 70% and 92%, because most fights that used to run out of rounds were won. Hitting harder brings somebody with tools back to where they were, and leaves somebody who never uses them under the target. This is what was tried, 400 fights for each herd:
+**Prairie dogs that bite for real brought it back inside its limits.** It was 55% until each bite was a hit of its own and a cheeky one also bit. With tools it is still 2 points over, and the herd isn't made stronger for that: with 1 more bravery somebody without tools falls to 58%, and with tools nothing changes.
+
+**The herd hits 1 harder since fights have 30 rounds instead of 8.** With 8 a regular fight was won 62% of the time, and 84% with tools. With 30 it went to 70% and 92%, because most fights that used to run out of rounds were won. Hitting harder brings somebody with tools back to where they were, and leaves somebody who never uses them under the target. This is what was tried then, 400 fights for each herd:
 
 | | Without tools | With tools | More than 8 rounds |
 |---|---|---|---|
@@ -183,17 +185,17 @@ The simulated player names a beast once it has seen it do something only its kin
 
 | Herd | Wins | More than eight rounds |
 |---|---|---|
-| **One of each** | **52%** | 9% |
-| Two restless, one wary | 77% | 5% |
-| Two dominant, one wary | 47% | 13% |
-| *Two wary, one dominant* | *91%* | |
-| *Two wary, one restless* | *94%* | |
-| *Two dominant, one restless* | *9%* | |
-| *Two restless, one dominant* | *9%* | |
+| **One of each** | **57%** | 4% |
+| Two restless, one wary | 84% | 2% |
+| Two dominant, one wary | 51% | 5% |
+| *Two wary, one dominant* | *94%* | |
+| *Two wary, one restless* | *97%* | |
+| *Two dominant, one restless* | *7%* | |
+| *Two restless, one dominant* | *11%* | |
 
 **The ones in italics aren't fair:** won less than 40% or more than 85% of the time, or more than eight rounds in more than one fight in four. The two with two wary ones used to run out of rounds in almost half of the fights, and now they are nearly always won, slowly. Random battles send them anyway, [as was decided](decisions.md), but they stay out of the campaign and of every average here. Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one becomes fair.
 
-The three fair herds that aren't known average 57%, and with one of each that gives the 55%. **What the player gets by choosing an unknown herd is won 54% of the time,** because it can be any of the seven. One of each comes up in one of every four, and the others in one of every eight. Random choices never win. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
+The three fair herds that aren't known average 62%, and with one of each that gives the 60%. **What the player gets by choosing an unknown herd is won 57% of the time,** because it can be any of the seven. One of each comes up in one of every four, and the others in one of every eight. Random choices win 1%. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
 
 Why the herd has more bravery, a fourth break and harder hits, and not only one of them:
 

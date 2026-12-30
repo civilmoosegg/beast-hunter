@@ -84,10 +84,11 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 ## Known weak spots
 
-A regular fight is won 55% of the time, and 86% with tools. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
+A regular fight is won 60% of the time, and 87% with tools. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
 
-- **Tools count for too much:** 31 points, for a target of 15. With 30 rounds and a herd that hits 1 harder, somebody who uses them wins 86% and somebody who never does 55%. The numbers behind it are in [Rules](rules.md#simulated-win-rates). The rest of this list was measured with eight rounds and before the herd hit harder.
-- **The territorial prairie dog, the dominant bison and the wary bison are under their limit** of 55%, at 49%, 50% and 53%, since the herd hits harder.
+- **Tools count for too much:** 27 points, for a target of 15. With 30 rounds and a herd that hits 1 harder, somebody who uses them wins 87% and somebody who never does 60%. A stronger herd only hurts whoever doesn't use them. The numbers behind it are in [Rules](rules.md#simulated-win-rates). The rest of this list was measured with eight rounds and before the herd hit harder.
+- **The scavenger is at its limit** of 70%, because it joins each of a prairie dog's bites. The dominant bison is at the other end, at 55%, and the territorial prairie dog went from 49% to 57%.
+- **Two restless bison and a wary one are won 84% of the time,** so close to the limit of 85% that almost every beast is over 80% against them.
 - **How the herd differs in each fight has numbers that nobody has chosen yet.** With eight rounds, 12% of fights ran out of them, almost only because of a wary bison that gives 1 more with each bellow. What to decide is in [Balance that follows the round](parked.md#balance-that-follows-the-round). The rest of this list was measured without it.
 
 - **How much the tools help** waits for people playing it, because the simulated player sees how each use of a tool would end.

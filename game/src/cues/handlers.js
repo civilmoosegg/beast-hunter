@@ -393,7 +393,7 @@ export const certain = a => !a?.side || a.sure;
 // When it does it, and what it does later, are what tells them apart
 async function cry(w, a) { w.say(a, text.SAY.bellow); await w.perform(a, 'cry'); }
 // And so do mocking somebody and working itself up in a prairie dog. Then somebody charges it, or its bites are harder
-async function yip(w, a) { w.say(a, text.SAY.yip); await w.perform(a, 'yip'); }
+async function yip(w, a) { w.say(a, text.SAY.yip, undefined, a.rig.tall + 46); await w.perform(a, 'yip'); }
 
 // the whole round went by and it hurt nobody. From here on its body shows it, whoever it is
 async function enrage(w, e) {
