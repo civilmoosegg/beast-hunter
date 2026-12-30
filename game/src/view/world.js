@@ -10,6 +10,7 @@ import { createDials } from './dials.js';
 import { createSum } from './sum.js';
 import { createVisitor } from './visitor.js';
 import { createProps } from './scenery.js';
+import { createMeadow } from './meadow.js';
 import { Actor } from './actor.js';
 
 // While the ship is there and the round waits for the player, time almost stops for the beasts and the dust: this much of it goes by.
@@ -18,7 +19,7 @@ const SLOW = 0.07, SOUNDS_SLOW = 2.6, HUSH = 140;
 // small: a stage in a corner of the screen. Only their dial is shown on it, and nothing gets much bigger to be readable
 // heeds: only in the wild area, where all of them are wild and nothing may show who is with whom. How much of one is heard and felt, 0 to 1
 export function createWorld({ clock, sound, settings, area = 'plains', small = false, heeds = null }) {
-  const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout);
+  const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout, small), meadow = small ? null : createMeadow(map, layout);      // a demo has only what it is about
   camera.bounds = layout.bounds;
   const yard = area === 'yard', dials = createDials({ camera, max: yard ? [TRAINING.plenty, TRAINING.plenty] : TUNE.max, breaks: TUNE.breaks, ...(yard && { counts: TUNE.dummy.full }), ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
   const sum = heeds || small ? null : createSum({ camera, clock });      // in the wild area nothing stops, and a demo has no room for it
@@ -29,7 +30,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
   const w = {
     get pace() { return pace; },
     hush: false,          // while something is announced, time almost stops for everybody, without turning violet
-    clock, sound, settings, map, layout, camera, fx, dials, sum, props, actors, ghosts, visitor,
+    clock, sound, settings, map, layout, camera, fx, dials, sum, props, meadow, actors, ghosts, visitor,
     add(o) { const a = new Actor({ ...o, ...layout.spot(o.hex) }); actors.set(o.key, a); return a; },
     get: key => actors.get(key),
     remove(key) { actors.delete(key); },
@@ -46,7 +47,8 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
       }
       a.alpha = o.alpha; a.sign = o.sign ?? null; a.name = o.name ?? ''; w.put(a, o.hex);
     },
-    clear() { actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); sum?.end(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = w.hush = false; still = 0; },
+    // From the beginning, and somewhere else on the plains: everything on the map looks different. A demo stays as it is, because it starts over and over
+    clear() { if (!small) { props.dress(); meadow.grow(); } actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); sum?.end(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = w.hush = false; still = 0; },
     side: side => [...actors.values()].filter(a => a.side === side),
     allies: a => w.side(a.side).filter(x => x !== a).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)),     // closest first
     spot: hex => layout.spot(hex),

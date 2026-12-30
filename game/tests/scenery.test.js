@@ -1,0 +1,51 @@
+// What stands on the map, and what grows on it: only looks, by chance, and never where it would get in the way.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mapOf } from '../src/rules/index.js';
+import { FEW, MANY, sow } from '../src/view/meadow.js';
+import { FLOWERS, GRASS } from '../src/view/things/meadow.js';
+import { LOOKS, deal } from '../src/view/things/index.js';
+import { LOADS } from '../src/view/loads.js';
+import { rng } from './helpers.js';
+import { setup } from './stage.js';
+
+test('grass and flowers grow on a few empty places, as many as the size of the map asks for', () => {
+  const rnd = rng(5), seen = new Set();
+  for (const area of ['plains', 'yard', 'wilds']) for (let i = 0; i < 300; i++) {
+    const map = mapOf(area), all = sow(map, rnd), free = map.cells - map.solids.length - map.burrows.length;
+    assert.ok(all.length >= Math.floor(free * FEW) && all.length <= Math.ceil(free * MANY), `${area}: ${all.length} of ${free}`);
+    assert.equal(new Set(all.map(o => o.hex)).size, all.length);
+    for (const { hex, grass, flowers } of all) {
+      assert.ok(hex >= 0 && hex < map.cells && !map.solid(hex) && !map.burrows.includes(hex), `${area}: something grows on ${hex}`); seen.add(`${area} ${hex}`);
+      if (grass) assert.ok(GRASS[grass] && !flowers); else assert.ok(flowers.length >= 1 && flowers.length <= 3 && new Set(flowers).size === flowers.length && flowers.every(f => FLOWERS[f]));
+    }
+  }
+  for (const area of ['plains', 'yard']) { const map = mapOf(area); for (let p = 0; p < map.cells; p++) assert.ok(map.solid(p) || map.burrows.includes(p) || seen.has(`${area} ${p}`), `${area}: nothing ever grows on ${p}`); }
+});
+
+test('on some maps they are in clumps, and on others spread out', () => {
+  const rnd = rng(9), map = mapOf('plains'), share = Array.from({ length: 400 }, () => { const at = sow(map, rnd).map(o => o.hex); return at.filter(p => map.next[p].some(q => at.includes(q))).length / at.length; });
+  assert.ok(share.filter(s => s >= 0.8).length > 40, 'hardly ever in clumps'); assert.ok(share.filter(s => s <= 0.35).length > 40, 'hardly ever spread out');
+});
+
+test('every look can be drawn, hit and carried', () => {
+  for (const l of [...LOOKS.tree, ...LOOKS.boulder]) {
+    assert.ok(l.ground && (l.trunk || l.body) && l.box.length === 4 && l.half > 0 && l.bits.length && LOADS[l.load], 'something is missing');
+    assert.ok(l.tall <= l.box[2], 'it is taller than its picture'); if (l.crown) assert.equal(l.pivot.length, 2);
+  }
+  for (const l of LOOKS.tree) assert.ok(l.high > 0 && LOADS[l.load].wood);
+  for (const l of LOOKS.boulder) assert.ok(!LOADS[l.load].wood);
+  for (const l of LOOKS.burrow) assert.ok(l.body && l.box.length === 4);
+});
+
+test('looks are dealt without repeating until all have come up, and nothing tall goes where there is no room', () => {
+  const rnd = rng(3), all = deal(Array(LOOKS.tree.length).fill('tree'), { rnd });
+  assert.equal(new Set(all).size, LOOKS.tree.length);
+  for (let i = 0; i < 50; i++) assert.ok(deal(['tree', 'boulder', 'burrow'], { small: true, rnd }).every(l => l && !(l.tall > 150)));
+});
+
+test('a new fight looks different, and in the middle of one a tree the ship moves is still the same tree', () => {
+  const { world } = setup(true, 'plains'), looks = () => world.props.all.map(p => p.look), was = looks();
+  world.props.stand([49, ...mapOf('plains').trees]); assert.deepEqual(looks(), was);
+  let other = 0; for (let i = 0; i < 20; i++) { const before = looks(); world.clear(); other += looks().some((l, j) => l !== before[j]); } assert.ok(other > 15);
+});

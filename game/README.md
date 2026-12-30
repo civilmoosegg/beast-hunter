@@ -21,7 +21,7 @@ Each folder has one job and one way in.
 | `src/rules/` | Decides everything. No page, no chance | Nothing else |
 | `src/cues/` | Turns the events of a round into a performance: what happens, and when | World, body, words |
 | `src/body/` | How each personality stands, moves and reacts, and which sound goes with it | Rig joints, sound names |
-| `src/view/` | Draws. World, camera, effects, scenery, and `rigs/` for the beasts | Poses |
+| `src/view/` | Draws. World, camera, effects, scenery, `rigs/` for the beasts, and `things/` for what stands and grows on the map | Poses |
 | `src/audio/` | Makes the sounds, by name | Nothing else |
 | `src/ui/` | Bars, buttons, screens. The symbols are in `icons.js` | What it is told, words |
 | `src/text/` | Every word, with one file for each language | The numbers in the rules |
@@ -47,6 +47,8 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | A sound | Its entry in `audio/sounds.js`. For a recording, replace `play` with `files: ['sounds/thud-1.ogg']` |
 | How a species is drawn | Its line in `view/rigs/index.js`. A new rig needs `scale`, `tall`, `mouth`, `rest`, `looks` and `draw(ctx, pose, look)`, and `hold` if it can carry things |
 | What a beast can carry and throw | `view/loads.js` |
+| What a tree, the boulder or a burrow can look like | `view/things/`. A new look is one more entry in its list, and the tests say what it is missing. Who gets which, `deal` in `things/index.js` |
+| Grass and flowers, and how many there are | `view/meadow.js`: `FEW`, `MANY` and `CLINGS`. How they are drawn, `view/things/meadow.js` |
 | What happens on an event | Its cue in `cues/handlers.js` |
 | A word, in any language | Its file in `text/`. Every language has the same names in it |
 | Another language | A new file in `text/`, and a line in `text/index.js`. The settings show it by themselves |

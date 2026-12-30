@@ -7,6 +7,7 @@
 import { TAU, clamp, hump, span } from '../core/math.js';
 import { drawProp } from '../view/scenery.js';
 import { LOADS } from '../view/loads.js';
+import { deal } from '../view/things/index.js';
 
 export const ACTS = {
   run: { gait: 'walk', speed: 330, draw: 'wind' }, charge: { gait: 'charge', speed: 470, draw: 'wind' }, dash: { gait: 'charge', speed: 260, draw: 'wind' },
@@ -21,6 +22,7 @@ export const ACTS = {
   rise: { clip: 'rise', every: 1500, air: true, load: 'stone', rise: k => 40 * span(k, 0.2, 0.8) }, drop: { clip: 'toss', every: 1400, air: true, z: 36, falls: true }, land: { clip: 'settle', every: 1300, rise: k => 40 * (1 - span(k, 0, 0.6)) },
 };
 
+const NEAR = 0.75;      // how big a tree is in a picture, so its crown fits
 // how much room it needs over the ground, in the units it is drawn with
 export const room = trait => { const act = ACTS[trait]; return act.rise ? 128 : act.air ? 104 + (act.falls ? 14 : 0) : act.draw === 'dots' ? 112 : trait === 'chatter' ? 98 : 86; };
 
@@ -40,9 +42,10 @@ export function pose(a, trait, dt, t, body) {
 export function surround(ctx, a, trait, t, front) {
   const act = ACTS[trait], k = act.every ? t % act.every / act.every : t % 1500 / 1500, f = a.foot(), y = f.y - a.z - a.rig.tall * 0.5;
   ctx.save(); ctx.lineCap = 'round';
+  const thing = act.hole ? 'burrow' : act.beside; if (thing) a.near ??= deal([thing], { small: true })[0];      // the same one for as long as the picture lasts
   if (!front) {
-    if (act.hole) drawProp(ctx, { kind: 'burrow', x: f.x, y: f.y - 10, z: 0, jolt: 0, phase: 0, stir: 0, fade: 1 });
-    if (act.beside) drawProp(ctx, { kind: act.beside, x: f.x + 84, y: f.y - 20, z: 0, jolt: hump(k) * 0.8, dir: 1, phase: k, fade: 1 });
+    if (act.hole) drawProp(ctx, { kind: thing, look: a.near, x: f.x, y: f.y - 10, z: 0, jolt: 0, phase: 0, stir: 0, fade: 1 });
+    if (act.beside) { ctx.save(); ctx.translate(f.x + 84, f.y + 8); ctx.scale(NEAR, NEAR); drawProp(ctx, { kind: thing, look: a.near, x: 0, y: -28, z: 0, jolt: hump(k) * 0.8, dir: 1, phase: k, fade: 1 }); ctx.restore(); }
     if (act.draw === 'wind') { ctx.strokeStyle = '#2f6f9e88'; ctx.lineWidth = 5; for (let i = 0; i < 3; i++) { const p = (t / 420 + i * 0.37) % 1, x = f.x - 48 - 34 * p; ctx.globalAlpha = 1 - p; ctx.beginPath(); ctx.moveTo(x, y - 18 + i * 17); ctx.lineTo(x - 22, y - 18 + i * 17); ctx.stroke(); } }
     if (act.draw === 'round') { ctx.strokeStyle = '#2f6f9e88'; ctx.lineWidth = 5; ctx.setLineDash([12, 11]); ctx.lineDashOffset = -t / 26; ctx.beginPath(); ctx.ellipse(f.x, f.y - 4, 52, 13, 0, 0, TAU); ctx.stroke(); }
   } else {
@@ -50,7 +53,7 @@ export function surround(ctx, a, trait, t, front) {
     if (act.draw === 'call') { ctx.strokeStyle = trait === 'enrage' ? '#c81f12' : '#2f6f9e'; for (let i = 0; i < 3; i++) { const p = k * 2.2 - 0.25 - i * 0.16; if (p > 0 && p < 1) { ctx.globalAlpha = 1 - p; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(m.x, m.y - m.z, 10 + 34 * p, -0.95, 0.35); ctx.stroke(); } } }
     if (act.draw === 'dots') { ctx.fillStyle = '#2f6f9e'; for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.25 + 0.75 * (Math.floor(t / 420) % 4 > i); ctx.beginPath(); ctx.arc(f.x + 8 + i * 15, f.y - a.z - a.rig.tall - 14, 5, 0, TAU); ctx.fill(); } }
     if (act.draw === 'guard') { ctx.strokeStyle = '#2f6f9e'; ctx.lineWidth = 7; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t / 260); ctx.beginPath(); ctx.arc(f.x + 14, y + 6, 58, -0.85, 0.75); ctx.stroke(); }
-    if (act.falls && k > 0.36 && k < 0.8) { const p = (k - 0.36) / 0.44; ctx.translate(f.x + 26 * p, f.y - a.z * (1 - p * p) - 8); ctx.rotate(p * 5); LOADS.stone(ctx); }
+    if (act.falls && k > 0.36 && k < 0.8) { const p = (k - 0.36) / 0.44; ctx.translate(f.x + 26 * p, f.y - a.z * (1 - p * p) - 8); ctx.rotate(p * 5); LOADS.stone.draw(ctx); }
   }
   ctx.restore();
 }

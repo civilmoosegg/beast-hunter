@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Scenery for the plains</title>
+<meta name="claude:search" content="An art sheet of still scenery for a game map of the plains: burrows, cottonwoods, bur oaks, glacial stones, ponds and rivers, brambles, grass and flowers. It opens with a landscape that has all of it in place with bison, prairie dogs and a vulture, and then shows each piece by name at the same scale. Also called an asset sheet, sprite sheet or concept art.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2a150b;--s:1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f4bf49;color:var(--ink);font:500 16px/1.4 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,figure{margin:0}h1,h2{font-family:"Alfa Slab One",Rockwell,serif;font-weight:400;line-height:1.05}
+header{position:relative;height:clamp(420px,80vh,780px);background:#8ccbc9;overflow:hidden}
+header canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+h1{position:absolute;top:20px;left:max(20px,calc(50% - 600px));right:20px;font-size:clamp(27px,5vw,52px)}
+section{padding:40px max(20px,calc(50% - 600px)) 48px}.groups{display:flex;flex-wrap:wrap;gap:0 70px}section:nth-of-type(even){background:#e5a62a}
+h2{font-size:clamp(28px,4vw,38px)}h2+p{margin-top:6px;max-width:60ch}h3{font:700 18px/1.2 Archivo,system-ui,sans-serif;margin:30px 0 0}
+.row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 20px;margin-top:14px}
+figure canvas{display:block;margin:0 auto;width:calc(var(--w)*var(--s)*1px);max-width:100%;aspect-ratio:var(--w)/var(--h)}
+figcaption{text-align:center;font-weight:700;line-height:1.25;margin-top:4px;white-space:nowrap}figcaption small{display:block;font-weight:500;font-size:14px}
+.row:has(small) figcaption{min-height:38px}.now figcaption{font-weight:500}
+@media(max-width:600px){:root{--s:.74}.row{justify-content:center;gap:16px 14px}figcaption{font-size:15px}}
+</style></head><body>
+<header><canvas id="scene" role="img" aria-label="The plains with a river, a pond, cottonwoods, bur oaks, glacial stones, brambles, grass and flowers, and the game's own animals among them"></canvas><h1>Scenery for the plains</h1></header>
+<main id="sheet"></main>
+<script type="module" src="./page.js"></script>
+</body></html>

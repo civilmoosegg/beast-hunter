@@ -1,6 +1,8 @@
 // The ground, painted once, and the things standing on it.
-import { TAU, rand } from '../core/math.js';
+import { TAU, dice, rand } from '../core/math.js';
 import { area } from './soft.js';
+import { stamp } from './stamp.js';
+import { deal } from './things/index.js';
 
 // What is painted, for a map of this size, with plenty around it
 const around = ({ width, height }) => ({ x: -700, y: -360, w: Math.max(2450, width + 1390), h: Math.max(1420, height + 470) }), TUFTS = 420 / (2450 * 1420);
@@ -19,14 +21,13 @@ export function clearing(map, layout, rnd) {
     ctx.restore();
   };
 }
-export const dice = (seed = 11) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // the same plains every time
 
 export function paintGround(map, layout) {
   const c = document.createElement('canvas'), AREA = around(layout);
   c.width = AREA.w * DETAIL; c.height = AREA.h * DETAIL;
   const g = c.getContext('2d');
   g.scale(DETAIL, DETAIL); g.translate(-AREA.x, -AREA.y);
-  const rnd = dice();
+  const rnd = dice();      // the same plains every time
 
   const sky = g.createLinearGradient(0, AREA.y, 0, HORIZON);
   sky.addColorStop(0, SKY); sky.addColorStop(1, '#f9e3a6');
@@ -61,52 +62,39 @@ export function paintGround(map, layout) {
   };
 }
 
-const ART = {};
-const path = d => ART[d] ??= new Path2D(d);
+const FOOT = 28, LOW = 12;      // how far below the middle of its place a solid thing stands, and a burrow is
 
-// Things on the map. `hit` makes them react.
-export function createProps(map, layout) {
-  const make = (kind, hex) => ({ kind, hex, ...layout.spot(hex), z: 0, jolt: 0, dir: 1, phase: rand(0, TAU), stir: 0, fade: 1 });
+// Things on the map. `hit` makes them react. small: there is little room over the ground, so nothing on it is very tall
+export function createProps(map, layout, small) {
+  const make = (kind, hex) => ({ kind, hex, ...layout.spot(hex), z: 0, jolt: 0, dir: 1, phase: rand(0, TAU), stir: 0, fade: 1, look: null });
   const solids = map.solids.length, all = [make('boulder', map.boulder), ...map.trees.map(t => make('tree', t)), ...map.burrows.map(b => make('burrow', b))];
-  return {
+  const props = {
     all,
     at: hex => all.find(p => p.hex === hex),
+    // each one gets another look
+    dress() { const looks = deal(all.map(p => p.kind), { small }); all.forEach((p, i) => { p.look = looks[i]; }); },
     // the boulder first, and then the trees. Without a list, back to where they were at the start
     stand(list = map.solids) { for (let i = 0; i < solids; i++) Object.assign(all[i], { hex: list[i], z: 0, ...layout.spot(list[i]) }); },
     // trees turn see-through while someone stands behind them
     update(dt, actors = []) { for (const p of all) {
-      if (p.kind === 'tree') { const hides = actors.some(a => Math.abs(a.x - p.x) < 92 && a.y < p.y - 4 && a.y > p.y - 96); p.fade += ((hides ? 0.45 : 1) - p.fade) * (1 - Math.exp(-dt / 120)); } p.jolt *= Math.exp(-dt / 190); p.stir = Math.max(0, p.stir - dt); p.phase += dt / 1000; } },
+      if (p.kind === 'tree') { const { tall, half } = p.look, hides = actors.some(a => Math.abs(a.x - p.x) < half + 32 && a.y < p.y - 4 && a.y > p.y - tall * 0.85); p.fade += ((hides ? 0.45 : 1) - p.fade) * (1 - Math.exp(-dt / 120)); } p.jolt *= Math.exp(-dt / 190); p.stir = Math.max(0, p.stir - dt); p.phase += dt / 1000; } },
   };
+  props.dress();
+  return props;
 }
 
 export const flat = p => p.kind === 'burrow';
 
 export function drawProp(ctx, p) {
+  const look = p.look ??= deal([p.kind])[0], shake = Math.sin(p.phase * 46) * p.jolt;
   ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = p.fade;
-  const shake = Math.sin(p.phase * 46) * p.jolt;
-  if (p.kind === 'burrow') {
-    const r = p.stir > 0 ? Math.sin(p.phase * 60) * 1.6 : 0;
-    ctx.translate(r, 12);
-    ctx.fillStyle = '#b9731c'; ctx.beginPath(); ctx.ellipse(0, 0, 39, 17, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#cf8a2c'; ctx.beginPath(); ctx.ellipse(-4, -3, 33, 12, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#3b1c0a'; ctx.beginPath(); ctx.ellipse(0, 1, 24, 10, 0, 0, TAU); ctx.fill();
-  } else if (p.kind === 'boulder') {
-    ctx.fillStyle = '#2a150b38'; ctx.beginPath(); ctx.ellipse(4, 30, 62, 15, 0, 0, TAU); ctx.fill();
-    ctx.translate(-62 + shake * 5, -76 - p.z);
-    ctx.fillStyle = '#7d6a5c'; ctx.fill(path('M4 104Q4 74 20 46L56 10l44 20q20 40 20 74Q62 118 4 104z'));
-    ctx.fillStyle = '#5c4a3f'; ctx.fill(path('M56 10l44 20q20 40 20 74-22 6-48 7-2-52-16-101z'));
-    ctx.fillStyle = '#a8968a'; ctx.fill(path('M20 46L56 10l8 36-28 20z'));
-    ctx.strokeStyle = '#43342b'; ctx.lineWidth = 2.5; ctx.stroke(path('M36 66l-6 20 8 16M84 48l12 16-4 20'));
-  } else {
+  if (flat(p)) { ctx.translate(p.stir > 0 ? Math.sin(p.phase * 60) * 1.6 : 0, LOW); stamp(ctx, look.body, look.box); ctx.restore(); return; }
+  ctx.translate(0, FOOT); look.ground(ctx);
+  if (p.kind === 'boulder') { ctx.translate(shake * 5, -p.z); stamp(ctx, look.body, look.box); }
+  else {
     const sway = Math.sin(p.phase * 1.1) * 0.018 + shake * 0.14 + p.dir * p.jolt * 0.06;
-    ctx.fillStyle = '#2a150b38'; ctx.beginPath(); ctx.ellipse(4, 28, 42, 11, 0, 0, TAU); ctx.fill();
-    ctx.translate(0, 28 - p.z); ctx.rotate(sway * 0.4); ctx.scale(1.12, 1.12);
-    ctx.fillStyle = '#6b3b1a'; ctx.fill(path('M-8 2Q-4-22-6-50H7Q5-22 11 2z'));
-    ctx.fillStyle = '#7f4a22'; ctx.fill(path('M-8 2Q-4-22-6-50H-1Q-1-20-1 2z'));
-    ctx.translate(0, -44); ctx.rotate(sway);
-    ctx.fillStyle = '#4f7d2b'; ctx.fill(path('M-50-8q0-28 28-28 10-26 34-16 30-6 32 20 18 8 9 24-48 16-97 5-9-2-6-5z'));
-    ctx.fillStyle = '#6a9a36'; ctx.fill(path('M-34-24q8-14 24-12 12-20 32-10 22-2 24 14-40-12-80 8z'));
-    ctx.fillStyle = '#3f6821'; ctx.fill(path('M-50-8q40 12 100-2 6 8-3 12-48 16-97 5-9-2 0-15z'));
+    ctx.translate(0, -p.z); ctx.rotate(sway * 0.4); stamp(ctx, look.trunk, look.box);
+    if (look.crown) { const [x, y] = look.pivot; ctx.translate(x, y); ctx.rotate(sway); ctx.translate(-x, -y); stamp(ctx, look.crown, look.box); }
   }
   ctx.restore();
 }

@@ -17,8 +17,8 @@ export function createFx() {
   const puffs = colors => (x, y, { n = 5, power = 0.5, dir = 0, z = 0 } = {}) => {
     for (let i = 0; i < n; i++) add('puff', { x: x + rand(-12, 12), y: y + rand(-4, 5), z, vx: rand(-40, 40) * (0.5 + power) - dir * rand(20, 90) * power, vy: rand(-10, 10), vz: rand(8, 46) * (0.4 + power), drag: 2.4, size: rand(5, 11) * (0.6 + power), grow: 16 + 20 * power, life: rand(320, 760), color: any(colors) });
   };
-  const bits = (kind, colors, g) => (x, y, { n = 8, power = 0.7, z = 40 } = {}) => {
-    for (let i = 0; i < n; i++) add(kind, { x: x + rand(-14, 14), y: y + rand(-3, 6), z: z + rand(-16, 22), vx: rand(-170, 170) * power, vy: rand(-26, 26), vz: rand(30, 230) * power, g, size: rand(3.5, 8), vr: rand(-9, 9), life: rand(500, 1000), color: any(colors), sway: kind === 'leaf' });
+  const bits = (kind, colors, g) => (x, y, { n = 8, power = 0.7, z = 40, colors: own = colors } = {}) => {
+    for (let i = 0; i < n; i++) add(kind, { x: x + rand(-14, 14), y: y + rand(-3, 6), z: z + rand(-16, 22), vx: rand(-170, 170) * power, vy: rand(-26, 26), vz: rand(30, 230) * power, g, size: rand(3.5, 8), vr: rand(-9, 9), life: rand(500, 1000), color: any(own), sway: kind === 'leaf' });
   };
 
   return {
@@ -80,7 +80,7 @@ export function createFx() {
         else if (p.kind === 'leaf') { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.translate(p.x, y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.45, 0, 0, TAU); ctx.fill(); }
         else if (p.kind === 'doze') { ctx.globalAlpha = clamp((1 - k) * 2.4, 0, 0.95) * clamp(k * 8); ctx.translate(p.x, y); ctx.rotate(Math.sin(p.rot) * 0.2); ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-p.size, -p.size); ctx.lineTo(p.size, -p.size); ctx.lineTo(-p.size, p.size); ctx.lineTo(p.size, p.size); ctx.lineWidth = 7; ctx.strokeStyle = '#2a150b70'; ctx.stroke(); ctx.lineWidth = 3.6; ctx.strokeStyle = '#fff'; ctx.stroke(); }
         else if (p.kind === 'mote') { ctx.globalAlpha = Math.min(1, (1 - k) * 4); ctx.fillStyle = p.color; shade(ctx, { blur: 4, down: 2 }); ctx.beginPath(); ctx.arc(p.x, y, p.size + 1, 0, TAU); ctx.fill(); }
-        else if (p.kind === 'load') { ctx.translate(p.x, y); ctx.rotate(p.rot); LOADS[p.what](ctx); }
+        else if (p.kind === 'load') { ctx.translate(p.x, y); ctx.rotate(p.rot); LOADS[p.what].draw(ctx); }
         else if (p.kind === 'ring') { const r = p.size * (0.3 + 0.9 * ease.out(k)); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = p.width; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * SLANT * 0.8, 0, 0, TAU); ctx.stroke(); }
         else if (p.kind === 'wave') { const r = 12 + p.size * ease.out(k); ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.color; ctx.lineWidth = 6 * (1 - k * 0.5); ctx.lineCap = 'round'; ctx.beginPath(); const mid = p.dir > 0 ? -0.35 : Math.PI + 0.35; ctx.arc(p.x, y, r, mid - 0.6, mid + 0.6); ctx.stroke(); }
         else if (p.kind === 'word') this.drawWord(ctx, p, k, big, left, right);

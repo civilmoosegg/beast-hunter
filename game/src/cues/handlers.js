@@ -5,6 +5,7 @@ import { bodyOf } from '../body/index.js';
 import { TUNE, gives } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { GLOW, WRONG } from '../view/visitor.js';
+import { LOADS } from '../view/loads.js';
 
 const QUIET = new Set(['walk', 'run', 'back', 'fly', 'wait', 'watch', 'chatter', 'tunnel', 'rise', 'land', 'enrage']);
 // Whether it doesn't need the stage to itself. A taunt does, but not from one nobody is certain of, or that would give it away.
@@ -86,11 +87,13 @@ async function shoved(w, tally, t, e, dir) {
   }
 }
 
+// leaves or chips come off a thing on the map, in its own colors
+const sheds = (w, p, n, power, at = p) => { const { bits: colors, high } = p.look; if (p.kind === 'tree') w.fx.leaves(at.x, at.y + 10, { n, power, z: high, colors }); else w.fx.chips(at.x, at.y + 10, { n, power, z: 34, colors }); };
 function solidHit(w, hex, dir, power) {
   const p = w.props.at(hex);
   p.jolt = power * 1.4; p.dir = dir;
-  if (p.kind === 'tree') { w.play('crack', p, { power }); w.fx.leaves(p.x, p.y + 10, { n: 10 + Math.round(14 * power), power: 0.7, z: 74 }); }
-  else { w.play('boom', p, { power }); w.fx.chips(p.x, p.y + 10, { n: 8 + Math.round(12 * power), power: 0.8, z: 44 }); }
+  if (p.kind === 'tree') { w.play('crack', p, { power }); sheds(w, p, 10 + Math.round(14 * power), 0.7); }
+  else { w.play('boom', p, { power }); sheds(w, p, 8 + Math.round(12 * power), 0.8); }
   w.camera.shake(0.3 + 0.45 * power);
 }
 
@@ -277,7 +280,8 @@ async function drop(w, e, hud, tally) {
 }
 // a stone or a branch coming apart
 function burst(w, what, at, power) {
-  if (what === 'branch') { w.play('crack', at, { power }); w.fx.leaves(at.x, at.y, { n: 10, power: 0.7, z: at.z + 8 }); } else { w.play('boom', at, { power: power * 0.6 }); w.fx.chips(at.x, at.y, { n: 9, power: 0.8, z: at.z }); }
+  const { bits: colors, wood } = LOADS[what];
+  if (wood) { w.play('crack', at, { power }); w.fx.leaves(at.x, at.y, { n: 10, power: 0.7, z: at.z + 8, colors }); } else { w.play('boom', at, { power: power * 0.6 }); w.fx.chips(at.x, at.y, { n: 9, power: 0.8, z: at.z, colors }); }
 }
 
 // In place, and heavy: it closes in, and hits at the moment its movement says so.
@@ -371,7 +375,7 @@ async function horn(w, e, hud) {
   a.turnTo(rock.x);
   hud.tell();
   // leans its horns into it, and chips or leaves fly at every scrape. Each time leaves it hitting harder
-  const near = toward(home, rock, 0.24), chip = () => { rock.jolt = 0.5; rock.dir = a.face; if (tree) { w.play('crack', rock, { power: 0.3 }); w.fx.leaves(rock.x, rock.y + 10, { n: 6, power: 0.5, z: 72 }); } else w.fx.chips((a.x + rock.x) / 2, (a.y + rock.y) / 2 + 14, { n: 6, power: 0.45, z: 34 }); };
+  const near = toward(home, rock, 0.24), chip = () => { rock.jolt = 0.5; rock.dir = a.face; if (tree) w.play('crack', rock, { power: 0.3 }); sheds(w, rock, 6, 0.5, tree ? rock : { x: (a.x + rock.x) / 2, y: (a.y + rock.y) / 2 + 4 }); };
   await w.clock.tween(160, k => Object.assign(a, toward(home, near, k)));
   w.perform(a, 'horn', { wait: false });
   const touches = (clip.marks || []).filter(m => m.touch);
@@ -443,9 +447,10 @@ async function rise(w, e) {
   a.state = null; a.turnTo(from.x);
   w.perform(a, 'rise', { wait: false });
   await w.clock.wait(230);
-  a.load = tree ? 'branch' : 'stone'; a.air = true;            // its body language takes it up from here
+  a.load = from.look.load; a.air = true;            // its body language takes it up from here
   from.jolt = 0.7; from.dir = a.face;
-  if (tree) { w.play('crack', from, { power: 0.35 }); w.fx.leaves(from.x, from.y + 10, { n: 7, power: 0.5, z: 70 }); } else { w.play('scrape', from, { power: 0.7 }); w.fx.chips(from.x, from.y + 10, { n: 5, power: 0.5, z: 30 }); }
+  if (tree) w.play('crack', from, { power: 0.35 }); else w.play('scrape', from, { power: 0.7 });
+  sheds(w, from, tree ? 7 : 5, 0.5);
   await w.clock.wait(520);
 }
 async function land(w, e) {
@@ -545,11 +550,11 @@ async function pull(w, e, hud) {
 }
 async function haul(w, e, hud) {
   const p = w.props.at(e.from), tree = p.kind === 'tree';
-  p.jolt = 0.6; if (tree) w.fx.leaves(p.x, p.y + 10, { n: 8, power: 0.5, z: 74 }); else w.fx.dirt(p.x, p.y + 22, { n: 9, power: 0.6, z: 4 });
+  p.jolt = 0.6; if (tree) sheds(w, p, 8, 0.5); else w.fx.dirt(p.x, p.y + 22, { n: 9, power: 0.6, z: 4 });
   await carry(w, p, w.spot(e.to), { up: 84, wide: 66, down() {
     p.hex = e.to; Object.assign(p, w.spot(e.to)); hud.tell();
     p.jolt = 1.2; w.play(tree ? 'crack' : 'boom', p, { power: 0.7 }); w.camera.shake(tree ? 0.3 : 0.5); w.fx.dust(p.x, p.y + 24, { n: 11, power: 0.9 }); w.fx.ring(p.x, p.y + 20, { size: 104, color: '#74f1ff', width: 9, life: 620 });
-    if (tree) w.fx.leaves(p.x, p.y + 10, { n: 10, power: 0.6, z: 74 });
+    if (tree) sheds(w, p, 10, 0.6);
   } });
   await w.clock.wait(520);
   w.visitor.go();

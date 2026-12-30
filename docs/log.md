@@ -496,3 +496,11 @@ Newest at the bottom.
 - A test that plays whole trainings found that your own run was missing from the high scores the moment it ended.
 - "Entrenamiento" didn't fit in the wild area sideways, so there the button is only the drawing of the dummy.
 - It is online for the testers. The designer comes back to it, and to the game with the dummy, later.
+
+**94. The plains have cottonwoods, bur oaks and flowers.** The designer asked for more scenery, saw a sheet of it and wanted it in the game: a look by chance for every tree, stone and burrow, and a little grass and flowers that are only to look at.
+
+- Two that were drawn are left out because they would lie: a burrow that has caved in, since beasts do come out of all of them, and low stones, which look like something to walk over.
+- The crater was too tall, and prairie dogs seemed to come out through its wall. It is flatter in the game.
+- With up to 13% of the empty places it was too much on a phone. The most is 10%.
+- A tall tree hides more, so it turns see-through for whoever is farther behind it. Where there is little room, in the demos and the cards, only the low ones come up.
+- Water, brambles that move, and grass that gets eaten are drawn too, and wait in `mockups/scenery/`. They need rules first.

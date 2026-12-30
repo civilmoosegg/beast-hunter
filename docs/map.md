@@ -38,6 +38,11 @@ Red arrows on the ground show where a wild bison can charge, **once you are cert
 - **Boulder:** blocks the way and hurts whoever crashes into it.
 - **Trees:** block and hurt in the same way. Thrower vultures take off beside trees and the boulder, and land there. Dominant bison work themselves up on both.
 - **Burrows:** prairie dogs drop into one and come out of another. Standing next to one is dangerous if a territorial prairie dog is around, and standing on one plugs it.
+- **Grass and flowers:** only to look at. No beast notices them.
+
+**Every tree, stone and burrow looks different, and it never means anything.** A tree is a cottonwood or a bur oak, in leaf, in autumn, bare, young or bent by the wind. The boulder is one of eight stones, and a burrow one of five. They change with every fight and every visit to the wild area, and stay the same until it ends. What falls off them, and what a vulture takes from them, has their colors.
+
+**A few of the empty places have grass, or one to three kinds of flowers:** between 1 in 20 and 1 in 10, so a bigger map has more. Any empty place can have them. How much they keep together is chance too, so some maps have clumps and others have them all over. The demos have none, because they show only what a beast does.
 
 ## Charging
 

@@ -107,7 +107,7 @@ export class Actor {
     ctx.translate(f.x, f.y - this.z);
     if (this.sink > 0) { ctx.beginPath(); ctx.rect(-90, -160, 180, 160); ctx.clip(); ctx.translate(0, this.sink * (this.rig.tall + 14)); }
     ctx.scale((Math.abs(this.flip) < 0.08 ? 0.08 * this.face : this.flip) * k, k);
-    if (this.load) { ctx.save(); ctx.translate(this.rig.hold.x + this.pose.x, this.rig.hold.y - this.pose.y); LOADS[this.load](ctx); ctx.restore(); }
+    if (this.load) { ctx.save(); ctx.translate(this.rig.hold.x + this.pose.x, this.rig.hold.y - this.pose.y); LOADS[this.load].draw(ctx); ctx.restore(); }
     this.rig.draw(ctx, this.pose, this.flash > 0.35 ? FLASH : this.look);
     ctx.restore();
   }
