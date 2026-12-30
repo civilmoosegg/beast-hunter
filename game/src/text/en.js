@@ -21,7 +21,7 @@ export const ABOUT = {
   thrower: 'Takes off beside a tree or the boulder, throws a beat later at whoever you call wary or else the closest, and lands beside one again. Placed beside one, it throws twice.',
   nimble: 'Once a round, it comes up from a burrow beside one you call wary, or else the closest, and bites, which no brace stops. Or it drops into one to dodge a charge. Otherwise it dashes in a short straight line and bites. Fragile.',
   territorial: 'Bites whoever stands next to any burrow. While nobody does, its next bite grows. Fragile.',
-  cheeky: 'Never attacks. Taunts others into charging it, even those that never charge, and steps aside so they run into a tree, the boulder or their own herd. Beasts that never attack ignore it.',
+  cheeky: 'Once a round it taunts somebody into charging it, even one that never charges, and steps aside so it runs into a tree, the boulder or its own herd. Then it bites that one, twice each time. Bites anybody else only once. Beasts that never attack ignore its taunts. Fragile.',
 };
 // what the marks on the ground mean for the beast in hand
 export const PLACE = {

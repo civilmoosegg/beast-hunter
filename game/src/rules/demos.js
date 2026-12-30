@@ -22,7 +22,7 @@ const BOARDS = {
   // as far as it dashes, so the run can be seen
   nimble: { at: [24 - TUNE.dash, 1], foes: [['restless', 24, 1], ['restless', 25, 1]], end: 'nip', times: 4 },
   territorial: { at: [26, 1], foes: [['dominant', 32, 1, 1]], enters: true, end: 'nip', times: 2 },
-  cheeky: { at: [22, 1], foes: [['restless', 24, 1, 1]], end: 'charge' },
+  cheeky: { at: [22, 1], foes: [['restless', 24, 1, 1]], end: 'nip', times: 2 },
 };
 
 export function demo(kind) {

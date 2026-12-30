@@ -22,7 +22,7 @@ export const ABOUT = {
   thrower: 'Despega junto a un árbol o a la roca, un tiempo después le lanza algo al que tú llames cauteloso o, si no, al más cercano, y vuelve a posarse junto a uno de ellos. Si empieza junto a uno, lanza dos veces.',
   nimble: 'Una vez por ronda sale de una madriguera junto al que tú llames cauteloso o, si no, al más cercano, y lo muerde, y ninguna guardia lo frena. O se mete en una para esquivar una embestida. Si no, corre un tramo corto en línea recta y muerde. Frágil.',
   territorial: 'Muerde a quien se ponga junto a cualquier madriguera. Mientras nadie lo haga, su próxima mordida crece. Frágil.',
-  cheeky: 'Nunca ataca. Provoca a otros para que lo embistan, incluso a los que nunca embisten, y se aparta para que choquen contra un árbol, la roca o su propia manada. Las bestias que nunca atacan lo ignoran.',
+  cheeky: 'Una vez por ronda provoca a alguien para que lo embista, incluso a uno que nunca embiste, y se aparta para que choque contra un árbol, la roca o su propia manada. Luego muerde a ese, dos veces cada vez. A los demás los muerde solo una. Las bestias que nunca atacan ignoran sus burlas. Frágil.',
 };
 export const PLACE = {
   restless: 'Inquieto: embiste en línea recta al más cercano dentro del borde.',

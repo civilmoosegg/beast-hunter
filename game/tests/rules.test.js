@@ -46,10 +46,10 @@ test('evasion slips attacks in a line, and never attacks in place', () => {
     return e.slips?.length;
   }), 'a slip');
   each((e, r) => { if (PLACE.has(e.type)) assert.ok(e.dmg > 0 || e.guard === 'held', `${e.type} did nothing`); });
-  // once a round, and once more after every taunt
-  for (const { events } of ROUNDS) {
-    const spent = new Set();
-    for (const e of events) { if (e.type === 'taunt') spent.delete(e.key); for (const x of e.slips || []) { assert.ok(!spent.has(x.key), 'it slipped twice'); spent.add(x.key); } }
+  // once a round, and a cheeky one only after its taunt
+  for (const { events, kind } of ROUNDS) {
+    const spent = new Set(), mocked = new Set();
+    for (const e of events) { if (e.type === 'taunt') mocked.add(e.key); for (const x of e.slips || []) { assert.ok(!spent.has(x.key), 'it slipped twice'); spent.add(x.key); assert.ok(kind[x.key] !== 'cheeky' || mocked.has(x.key), 'it slipped before mocking anybody'); } }
   }
 });
 
@@ -143,7 +143,7 @@ test('once a round, a nimble prairie dog comes up beside whoever you take for on
 test('two bites are two hits: both are as hard, both win bravery, and a brace stops them at the first', () => {
   let pairs = 0, harder = 0, held = 0, joined = 0;
   for (const { events, kind, before } of ROUNDS) events.forEach((e, i) => {
-    if (e.type !== 'nip' || e.again) return;
+    if (e.type !== 'nip' || e.again || kind[e.key] === 'cheeky' && !e.more) return;      // a cheeky one bites only once whoever it hasn't mocked
     const next = events.slice(i + 1).find(x => x.type !== 'peck'), over = x => x.breaks.some((n, k) => n >= TUNE.breaks[k]);
     if (e.guard === 'held') { held++; assert.ok(!e.more && !next?.again, 'it bit again'); return; }
     if (over(e) || events.slice(i + 1, next && events.indexOf(next)).some(over)) return;      // it ended right there
@@ -226,13 +226,18 @@ test('a territorial prairie dog bites whoever stands next to a burrow, and works
   often(bites, 'a bite'); often(tunnels, 'a bite from another burrow'); often(alone, 'a quiet beat'); often(saved, 'a stronger bite');
 });
 
-test('a cheeky prairie dog provokes others into running into things, and never those that never attack', () => {
-  let aimed = 0, wrecked = 0, wasted = 0, tunnels = 0; const who = {};
+test('once a round a cheeky prairie dog provokes somebody into running into something, and then it bites that one, or anybody else only once', () => {
+  let aimed = 0, wrecked = 0, wasted = 0, tunnels = 0, twice = 0, once = 0, early = 0; const who = {};
   for (const r of ROUNDS) {
-    const { events, kind } = r, fooled = new Set(), mocked = new Set();
+    const { events, kind } = r, fooled = new Set(), mocked = new Map();
     follow(r, (e, { pos, air, i, span }) => {
-      if (kind[e.key] !== 'cheeky') return;
-      assert.ok(['taunt', 'tunnel', 'walk', 'wait'].includes(e.type), `a cheeky prairie dog did ${e.type}`);
+      if (kind[e.key] !== 'cheeky' || e.again) return;
+      assert.ok(['taunt', 'tunnel', 'walk', 'wait', 'nip', 'charge', 'dazed'].includes(e.type), `a cheeky prairie dog did ${e.type}`);
+      if (e.type === 'nip') {
+        const its = mocked.get(e.key), to = e.path?.at(-1) ?? pos[e.key]; assert.equal(map.dist(to, pos[e.target]), 1); assert.ok((e.path?.length ?? 0) <= Math.max(1, 2 + span(e.key)), 'it ran too far');
+        if (e.target === its) { twice += !!e.more; assert.ok(e.more || !e.dmg || events.slice(i).some(x => x.breaks.some((n, k) => n >= TUNE.breaks[k])), 'it bit whoever it mocked only once'); }
+        else { once++; early += its === undefined; assert.ok(!e.more, 'it bit somebody else twice'); assert.ok(!its || air.has(its) || map.dist(pos[e.key], pos[its]) > 1, 'it left whoever it mocked'); }
+      }
       if (e.type === 'tunnel') { tunnels++; assert.ok(map.burrows.includes(e.out)); assert.equal(e.from, pos[e.key]); }
       if (e.type !== 'taunt') return;
       const K = KINDS[kind[e.target]], l = map.line(pos[e.target], e.path.at(-1) ?? pos[e.key]);
@@ -240,7 +245,7 @@ test('a cheeky prairie dog provokes others into running into things, and never t
       assert.ok(!K.supports, `it provoked a ${kind[e.target]}, who never attacks`);
       assert.ok(l && l.path.length >= TUNE.runup && l.path.length <= (charges(r.before, e.target, kind[e.target]) ? TUNE.goad : TUNE.tease), 'too far to be heard, or not in a line');
       assert.ok(!fooled.has(e.target), 'it fell for it twice in a round'); fooled.add(e.target);
-      const last = e.beat === TUNE.beats - 2 && !mocked.has(e.key); mocked.add(e.key);      // its last chance, which may be for nothing
+      assert.ok(!mocked.has(e.key), 'it mocked twice in a round'); mocked.set(e.key, e.target); const last = e.beat === TUNE.beats - 2;      // its last chance, which may be for nothing
       const answer = events.slice(i + 1).find(x => x.key === e.target && x.type !== 'dazed');
       if (!answer) return;
       who[kind[e.target]] = (who[kind[e.target]] || 0) + 1;
@@ -249,7 +254,7 @@ test('a cheeky prairie dog provokes others into running into things, and never t
     });
   }
   for (const k of Object.keys(KINDS)) if (!KINDS[k].supports && !KINDS[k].flies) often(who[k] || 0, `a provoked ${k}`);
-  often(tunnels, 'a tunnel'); often(wasted, 'a last chance that only wasted a beat');
+  often(tunnels, 'a tunnel'); often(wasted, 'a last chance that only wasted a beat'); often(twice, 'two bites on whoever it mocked'); often(once, 'a bite on somebody else'); often(early, 'a bite before mocking anybody');
   assert.ok(wrecked / aimed > 0.8, `only ${wrecked} of ${aimed} taunts ended in a wreck`);
 });
 
@@ -535,8 +540,8 @@ test('someone in every area can attack', () => {
 test('with nothing left to use the round never stops, and yours win a little bravery', () => {
   let n = 0, full = 0;
   for (const { before, mine } of ROUNDS.slice(0, 1500)) {
-    const s = structuredClone(before), { s: stopped } = opening(s, mine);
-    if (!stopped.now) continue;      // it was over before
+    const s = structuredClone(before), { events: early, s: stopped } = opening(s, mine);
+    if (!stopped.now || early.some(e => e.shows)) continue;      // it was over before, or yours learned something on the way and may do something else
     assert.ok(Object.keys(TOOLS).some(t => usable(stopped, t))); assert.ok(!playRound(structuredClone(s), mine).some(e => e.type === 'cheer'), 'there was something left to use');
     for (const w of s.wild) s.known[w.key] = true;
     s.used = { taze: true, pull: true, haul: true };

@@ -63,9 +63,10 @@ test('investigating a certain one just shows how it differs, with nothing to gue
     assert.deepEqual(all.map(a => a.target).sort(), s.wild.filter(w => !s.known[w.key] || w.kind in s.shifts && !s.read[w.kind]).map(w => w.key).sort());
     // one step for a certain one, and two for the others, who have to be named first
     for (const act of all) assert.equal(whole(act), !!s.known[act.target]);
-    none += !usable(s, 'scan');
+    for (const w of s.wild) { s.known[w.key] = true; s.read[w.kind] = true; }
+    assert.ok(!usable(s, 'scan')); none++;
   }
-  often(found, 'finding out how one differs'); often(none, 'nothing left to investigate', 5);
+  often(found, 'finding out how one differs'); often(none, 'nothing left to investigate');
 });
 
 test('being broken teaches one thing: about whoever did it if there is any left, and what somebody is comes before how it differs', () => {

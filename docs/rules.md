@@ -81,7 +81,7 @@ The exception is the scavenger's snatch, which happens right after someone else'
 | **Attack in place:** strike, bite, peck | Always hits | Stopped. No damage, and the attacker loses its next beat |
 | **Bite out of another burrow** | Always hits | Goes under it. Full damage, and the brace is still up for the next attack |
 
-- **Evasion** works once a round, and once more after every taunt. A nimble prairie dog escapes to the farthest free burrow, unless it has already come up to bite this round. Any other animal steps to a neighboring hex. If there is nowhere to go, the hit lands.
+- **Evasion** works once a round. A cheeky prairie dog's is only ready once it has mocked somebody, and until then a charge hits it. A nimble prairie dog escapes to the farthest free burrow, unless it has already come up to bite this round. Any other animal steps to a neighboring hex. If there is nowhere to go, the hit lands.
 - **A brace** stops every attack in place until an attack in a line breaks it. It is back the next round.
 
 ## Damage
@@ -96,6 +96,7 @@ What each animal does by default. Each has a line of its own in `game/src/rules/
 | Thrower's stone or branch | 4 |
 | Nimble prairie dog's bites | 1 each, and it always bites twice |
 | Territorial prairie dog's bites | 1 each, twice. Both take 1 more for each time it worked itself up, up to 3 |
+| Cheeky prairie dog's bites | 1 each, twice on whoever it mocked and once on anybody else |
 | Scavenger snatch | 3 the first time in a round, then 2, and then 1 every time |
 | Restless hit back | 1, and nothing adds to it |
 
@@ -117,7 +118,7 @@ Each hit that lands gives its side 1 bravery, so two bites give 2, and a scaveng
 - It counts for everything its kind takes with an attack, never for less than 1 in total. Hitting back stays at 1. For the wary bison it is what each bellow gives, however many hear it: with 1 less and a single friend close, a bellow gives nothing. With nobody to hear it there is nothing to add to.
 - First each kind gets 1 more, 1 less or nothing, at random, and all of them add up to 0. With two kinds in the herd it is one of three ways, and with three, one of seven. **Then everybody that attacks gets 1 more** (`harder`). That way at least one kind differs in every fight. Without it, in one of every seven none did, and with two kinds in one of every three.
 - **Nobody says so.** You can investigate one you are certain of, which just shows it, be broken, or work it out from the numbers. Until you are certain of what an animal is, nothing even says there is something else to find out.
-- An animal with no values of its own, like the cheeky prairie dog, has nothing to find out.
+- An animal with no values of its own would have nothing to find out. Today all of them have some.
 
 **The numbers aren't decided:** how much they can differ (`vary`), how much harder all of them hit (`harder`), and the total (`total` in `shifts.js`), which can depend on the number of animals and the goal. It doesn't have to make every fight fair: only the campaign has to be.
 
@@ -138,12 +139,12 @@ Each hit that lands gives its side 1 bravery, so two bites give 2, and a scaveng
 - **Scavenger vulture.** Hovers just off the ground, so it can be hit, and passes over everything. **Whenever a beast on the other side is hurt within 4 hexes of it, it darts in and snatches bravery for its own side**, then goes back to where it was: 3 the first time in a round, then 2, and 1 from then on. One stopped by a brace doesn't count. A crash counts too. In its own beat it moves up to 3 hexes to stay about 4 away from every foe.
 - **Nimble prairie dog.** **Dashes up to 3 hexes in a clear straight line and bites twice, in the same beat.** That is half of what a bison charges. Without a line it runs 2 hexes closer, and prefers to end lined up. That bite is still an attack in place, so a brace stops it. **Once a round it uses a burrow, for one of two things.** If it is charged first, it drops into one and gets away. If not, from beat 2 on it comes up beside the closest one and bites, and no brace stops that. It needs a free burrow next to them, and prefers one you call wary.
 - **Territorial prairie dog.** Goes to the nearest burrow, and treats all of them as its own. **When a foe stands next to one, it comes out of that burrow and bites twice, in the same beat.** When nobody does, it works itself up, and its next two bites spend that. It doesn't evade. Something standing on a burrow plugs it, and a charge pushes it out of its own.
-- **Cheeky prairie dog.** Never attacks. It provokes others into charging it. It looks for a place within 2 steps, in line with one of them, where **stepping aside sends that charge into one of the herd, a tree or the boulder**, and prefers one of the herd. It goes there and taunts in the same beat.
+- **Cheeky prairie dog.** **Once a round it provokes somebody into charging it, steps aside, and from then on bites that one,** twice in each beat, running up to 2 hexes to get there. It waits for the charge before it goes near. It looks for a place within 2 steps, in line with one of them, where **stepping aside sends that charge into one of the herd, a tree or the boulder**, and prefers one of the herd. It goes there and taunts in the same beat.
   - **Whoever is provoked charges it next, whatever kind of beast it is.** It forgets its habits for that beat. It only stays put without room to run, or if somebody was pushed out of the line in between.
   - Beasts that charge hear it from 3 hexes away, an enraged dominant one too, and any other from 2.
-  - **Beasts that never attack can't be provoked:** the wary bison, the scavenger and another cheeky one. Neither can a vulture in the air.
-  - Nobody falls for it twice in a round.
-  - Without a good place within reach, it goes down a burrow if that takes it to one, or walks towards the closest. If beat 4 comes and it has provoked nobody, it does it anyway, only to waste somebody's beat. On the last beat it doesn't, because nobody would answer.
+  - **Beasts that never attack can't be provoked:** the wary bison and the scavenger. Neither can a vulture in the air.
+  - Nobody falls for it twice in a round, even with two of them around.
+  - Without a good place within reach, it goes down a burrow if that takes it to one. If not, **it bites whoever it can get to, only once,** and with nobody that close it walks towards the best place. It does the same when whoever it mocked is too far to bite. If beat 4 comes and it has provoked nobody, it does it anyway, only to waste somebody's beat. On the last beat it doesn't, because nobody would answer.
 - **Thrower vulture.** Lives on the ground. Beside a tree or the boulder, it takes off with something heavy. On the next beat it throws it at a foe within 3 hexes, or flies closer if there is none. **It prefers one you call wary,** because a throw breaks its brace, and otherwise the closest. Then it comes down beside a tree or the boulder. In the air it is out of reach, and on the ground it isn't. **Placed beside a tree or the boulder, it throws twice, on beats 2 and 5.** Anywhere else it has to walk first and throws once. It never ends a round in the air.
 
 A taunt at a beast that charges and a throw reach 3 hexes, which covers about 21 hexes around a beast. That is the same amount of ground the territorial prairie dog guards: 20 hexes are next to a burrow.

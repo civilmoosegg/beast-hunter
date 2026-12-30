@@ -12,7 +12,8 @@ import { thrower } from './habits/thrower.js';
 import { STATS } from './stats.js';
 
 // order: who acts first in a beat                            charges: attacks in a line along the ground, so a taunt works on it from farther away
-// evades: slips the first attack in a line each round        braces: stops attacks in place, until a line breaks it
+// evades: slips the first attack in a line each round, or with 'taunt', the first one after it has mocked somebody
+// braces: stops attacks in place, until a line breaks it
 // flies: starts the round out of reach                       burrows: escapes through burrows
 // hovers: moves over everything, but within reach            snatches: adds a hit whenever something near it is hurt
 // frail: takes more damage                                   supports: never attacks first, so nothing provokes it
@@ -24,7 +25,7 @@ export const KINDS = {
   wary: { species: 'bison', order: 2, braces: true, supports: true, habit: wary },
   nimble: { species: 'dog', order: 3, evades: true, burrows: true, frail: true, habit: nimble },
   territorial: { species: 'dog', order: 4, frail: true, habit: territorial },
-  cheeky: { species: 'dog', order: 5, evades: true, frail: true, supports: true, habit: cheeky },
+  cheeky: { species: 'dog', order: 5, evades: 'taunt', frail: true, habit: cheeky },
   finisher: { species: 'vulture', order: 6, flies: true, habit: finisher },
   scavenger: { species: 'vulture', order: 7, hovers: true, snatches: true, supports: true, habit: scavenger },
   thrower: { species: 'vulture', order: 8, habit: thrower },

@@ -7,7 +7,7 @@ export const STATS = {
   wary: { rally: 1 },                             // bravery its bellow gives its side for each of its own that hears it, and it does nothing else
   nimble: { bite: 1 },                            // each of its two bites
   territorial: { bite: 1, fury: 1 },              // each of its two bites, and what it adds to both of them
-  cheeky: {},                                     // it takes nothing itself
+  cheeky: { bite: 1 },                            // each of its two bites, or its only one on whoever it hasn't mocked
   finisher: { dive: 8, graze: 3 },                // dive: the most it takes, and only when that breaks the other side. graze: on the last beat, when it couldn't
   scavenger: { peck: 3 },                         // the first one in a round, and then less and less, see `fades` in tuning.js. Its own side gets what it takes
   thrower: { stone: 4 },                          // dropped from the air

@@ -449,3 +449,11 @@ Newest at the bottom.
 - A regular fight went from 55% to 61%, and every beast is inside its limits.
 - With more to join, the wild area was a bit busier, so 9% of the animals are up to something instead of 10%.
 - A tool that adds a burrow was tried in simulation: dug beside a wild one, it changed nothing, with 87% won instead of 89%. It is [parked](parked.md).
+
+**88. The cheeky prairie dog mocks once a round, and then it bites.** The designer's idea, so it isn't "an evasion god" and always has something to do. It used to dodge from the start and once more after every taunt, and to do nothing in many beats.
+
+- The dodge comes with the taunt. Whoever it mocked gets two bites each time, and anybody else only one. Two on everybody took it to 74% of fights won in a first simulation.
+- It waits for the charge before it goes near, because up close there is no room for one.
+- It attacks now, so another cheeky one can provoke it, and it has a bite that can differ in each fight.
+- A regular fight stays at 60%, and with it in the squad 68%. Rounds are fuller: 28 seconds instead of 24, and fights are half a round shorter.
+- **Its marked places help less:** against bison a round ends 1.3 bravery better on one than somewhere else, and it was 6.3. They are in line with a bison, and a restless one acts first, so in 71% of those rounds it is charged before it has mocked anybody. If it acted before everybody it would be 15%. It waits for the designer.

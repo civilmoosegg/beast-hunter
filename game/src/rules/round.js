@@ -30,14 +30,14 @@ export function table(s, cast, tricks = []) {
   const unit = ({ key, kind, side, pos, still = 0 }) => ({
     key, kind, side, pos, still,
     stats: { charge: TUNE.charge, ...STATS[kind] }, shift: side === 1 && !s.open ? s.shifts[kind] ?? 0 : 0,      // what it does by default, and how much more or less in this fight
-    evade: !!KINDS[kind].evades, brace: !!KINDS[kind].braces || side === 1 && tricks.includes('brace'), air: !!KINDS[kind].flies,
+    evade: KINDS[kind].evades === true, brace: !!KINDS[kind].braces || side === 1 && tricks.includes('brace'), air: !!KINDS[kind].flies,
     hears: KINDS[kind].supports ? 0 : charges(s, key, kind) ? TUNE.goad : TUNE.tease,      // from how far a taunt works on it. Whoever never attacks, never
     get span() { return s.span[key] || 0; },      // how many hexes more or less it moves
     raging: !!s.raging[key], landed: false,      // it is enraged this round, and it has hurt a foe in it
     out: false,       // out for the rest of the round
     dazed: false, turned: false, quiet: false, loaded: false,
     taunted: null,    // whoever taunted it, until it answers
-    fooled: false, mocked: false,      // it has been taunted, or has taunted somebody, this round
+    fooled: false, mocked: null,      // it has been taunted this round, and whom it has taunted
     answered: false,  // it has already hit back this round
     snatched: 0,      // times it has snatched something this round
   });
@@ -156,16 +156,17 @@ export function table(s, cast, tricks = []) {
 
   // Two bites, one right after the other, and each one counts as a hit: whatever makes them harder is in both, and whoever snatches does it
   // twice. A brace stops them at the first. Whoever hits back waits for the second. `more` and `again` say which one it is.
-  function bites(u, t, base, { worked, ...also } = {}) {
+  // once: only the first.
+  function bites(u, t, base, { worked, once, ...also } = {}) {
     let last;
-    for (const again of [false, true]) {
+    for (const again of once ? [false] : [false, true]) {
       const e = hit(u, t, base, { below: also.out !== undefined });
       if (last) last.more = true;
       last = log(u, 'nip', { target: t.key, ...e, ...(again ? { again } : also) });
       if (!e.dmg) break;
       scraps(t);
       if (done()) break;
-      if (again) answer(t, u);
+      if (again || once) answer(t, u);
     }
     if (worked !== undefined) last.worked = worked;      // spent, once it is over
   }
@@ -237,11 +238,11 @@ export function table(s, cast, tricks = []) {
     if (!sl) scraps(t);
   }
 
-  // Walks and calls out in the same beat. Whoever is taunted charges on its next beat, and the taunter is ready to step aside again.
+  // Walks and calls out in the same beat. Whoever is taunted charges on its next beat, and the taunter is ready to step aside, once.
   function taunt(u, t, path) {
     const from = u.pos;
     if (path.length) u.pos = path.at(-1);
-    u.evade = u.mocked = t.fooled = true; t.taunted = u;
+    u.evade = t.fooled = true; u.mocked = t.key; t.taunted = u;
     log(u, 'taunt', { from, path, target: t.key });
   }
 

@@ -18,18 +18,20 @@ All of them are fragile: when something does catch them, it hurts more.
 
 ### B. Territorial
 - When someone stands next to a burrow, any burrow, it comes out of it and bites.
-- When nobody does, it works itself up, and its next bite is stronger.
+- When nobody does, it works itself up, and its next two bites are stronger.
 - It doesn't evade.
 - **Tell:** stands tall on its burrow, and calls with a jump when it works itself up.
 - **Answer:** stay away from burrows, stand on one to plug it, or charge it out of its own.
 
 ### C. Cheeky
-- It never attacks. It provokes others into charging, from a place where stepping aside sends them into a tree, the boulder or another of the herd.
+- Once a round it provokes somebody into charging, from a place where stepping aside sends them into a tree, the boulder or another of the herd.
+- Mocking is what gets it ready to step aside. Before that, a charge hits it.
+- Then it goes after whoever it mocked, and bites twice each time.
 - That works on any beast that attacks, even if it never charges by itself. Those that do hear it from farther away.
-- Beasts that never attack don't care. Nobody falls for it twice in a round.
-- When there is no good place within reach, it walks or travels by burrow to one.
+- Beasts that never attack don't care.
+- With nobody to mock within reach, it travels by burrow to a place where there is, or bites whoever is close, but only once. With nobody close either, it walks.
 - **Tell:** hops from foot to foot, then turns its back on you and shakes its tail.
-- **Answer:** attack it in place, because it evades everything that comes in a line. Keep your own beasts out of the line behind it.
+- **Answer:** charge it before it has mocked anybody, or attack it in place, because after that it evades the first thing that comes in a line. Keep your own beasts out of the line behind it.
 
 ## On your side
 

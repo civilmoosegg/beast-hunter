@@ -37,7 +37,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 | Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later at one you call wary, or else the closest |
 | [Nimble prairie dog](beasts/prairie-dog.md) | Dashes in short straight lines, and comes up from a burrow to bite the closest, or one you call wary. A charge makes it use that to escape instead |
 | Territorial prairie dog | Guards the burrows and bites whoever stands next to one |
-| Cheeky prairie dog | Provokes any beast that attacks into charging, so it runs into things or into its own. Beasts that never attack ignore it |
+| Cheeky prairie dog | Once a round, provokes any beast that attacks into charging, so it runs into things or into its own, and then bites it. Beasts that never attack ignore it |
 
 ## Learning to tell them apart
 
@@ -90,6 +90,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **A random battle has 30 rounds, and running out of them is a loss.** Enough for nobody to be cut short, but nothing drags forever. A fight of the campaign can have its own number.
 - **Several beasts are never changed to fix one herd.** That moves all the others too. In the campaign, a herd that gives trouble is left out.
 - **Two bites are two hits.** It used to be one hit shown as two, so nothing could be made of it. Now whatever makes a bite harder is in both, and a scavenger joins both. It takes less each time in a round, or with a prairie dog beside it it would be in every squad.
+- **One taunt, one dodge.** The cheeky prairie dog could step aside from the start and once more after each taunt, so hardly anything in a line reached it. Now the dodge comes with its only taunt, and the rest of the round it bites. It is a bit better at everything and no longer a must.
 - **Actions are free.** They just happen, so a cost would feel like a fee. Only a crash hurts whoever charges.
 - **No beast does nothing for a whole round by design.** Two rounds on the map are too few for that, so waiting for the right moment always ends in something, even if it is small.
 - **Three against three.** Beasts that support, guard or combine need others around them.
