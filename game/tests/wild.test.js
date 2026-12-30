@@ -171,6 +171,21 @@ test('each step says its name when it begins, and nothing is missed meanwhile', 
   v.wild.leave(); assert.deepEqual([now().step, now().hush, v.world.hush], [0, 0, false]);
 });
 
+test('whoever does nothing is told what to do, and shown on whom, whatever they have caught', async () => {
+  const v = visit({ seed: 5, caught: ['wary', 'cheeky'] }), { signals } = v.wild, one = v.here('restless')[0].key, says = () => v.told.findLast(x => x[0] === 'remind')?.[1];
+  await v.live(5000); assert.ok(!signals.ask && !says(), 'it comes too soon');
+  await v.live(8000, () => signals.ask); assert.ok(says() && v.wild.field.has(signals.ask.key), 'it never comes');
+  // it goes away while there is a finger on the screen. A tap on an animal isn't enough, so it comes back at once
+  await v.go(one); const p = v.at(one); v.send('down', p); await v.live(40); assert.ok(!signals.ask && !says()); v.send('up', p); await v.live(40); assert.ok(says());
+  assert.equal(signals.ask, v.world.get(one), 'it is about the one that was just touched');
+  // while one is observed it only comes when something new goes by, and until something is tapped
+  await v.live(30000, () => v.wild.gaze.on, v.hold(one)); await v.live(40); assert.ok(!says());
+  const still = () => { v.world.camera.go(v.world.get(one).x, v.world.get(one).y); v.send('move', v.at(one)); }; v.send('down', v.at(one)); const seen = () => v.journal.who(one).seen.length, had = seen();      // a mark may be there already
+  assert.ok(await v.live(90000, () => says(), still), 'a mark went by and it said nothing'); assert.equal(seen(), had); assert.equal(signals.ask, null);
+  v.send('up', v.at(one)); await v.live(90000, () => seen() > had, v.hold(one)); await v.live(40); assert.ok(!says());
+  v.free(one); v.wild.leave(); assert.ok(!says() && !signals.ask);
+});
+
 test('the tokens go from the name of the step to the panel, and then a ring says which animals they can go on', async () => {
   for (const [kind, seed] of [['cheeky', 8], ['finisher', 14]]) {
     const v = visit({ seed, caught: kind === 'cheeky' ? [] : ['thrower'] }), one = v.here(kind)[0].key, { signals } = v.wild, { species } = KINDS[kind], deals = () => v.told.filter(x => x[0] === 'deal').length;

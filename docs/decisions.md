@@ -48,7 +48,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **The bet answers at the end, all at once.** Until then a token can be taken back, so it is worth thinking about.
 - **Being wrong costs the animals, not what you learned.** They run away, and if you find one again its cards are still there.
 - **The main menu has two doors:** the wild area, and fighting. Opponents and squad are chosen behind the second one, and nothing there shows the coat or the demo of a beast that hasn't been caught.
-- **Breaking the herd takes six kinds you have caught,** because that is what a squad takes. Other games will ask for other numbers.
+- **Breaking the herd takes six kinds you have caught,** because that is what a squad takes. A bar in the wild area says how many are left, and the sixth turns it into the way to the fight. Other games will ask for other numbers.
 - **What you have caught changes nothing in a fight.** Wild beasts still look alike there. If a caught kind showed itself, the mystery would be over before the first real fight.
 
 ## Combat
@@ -122,7 +122,7 @@ None of them is built. ([Game modes](modes.md))
 - **In English and Spanish.** It starts in the browser's language, and the settings change it at any moment, even in the middle of a round. The name stays the same in both.
 - **The demos are played by the rules,** on a small board for each beast, so they can't show something it wouldn't do.
 - **Phones count too.** It is a strategy game, so tapping should be enough. Screens have to work upright and sideways.
-- **Sideways, the map has the whole height of the phone.** What you use is in a column on the left, under your thumb: the squad while you place, and the tools when it is your turn. How it is going is on the right: the bars, the order from top to bottom, the round, and going on. The columns never move the map. In the wild area it is the same: what has been registered at the left, and the tokens and the taze at the right. The way back and the sound are inside the settings, so there is one button instead of three.
+- **Sideways, the map has the whole height of the phone.** What you use is in a column on the left, under your thumb: the squad while you place, and the tools when it is your turn, in half of that width. How it is going is on the right: the bars, the order from top to bottom, the round, and going on. The columns never move the map. In the wild area it is the same: what has been registered at the left, and the tokens and the taze at the right. The way back and the sound are inside the settings, so there is one button instead of three.
 - **The player says which way the game is, and not the phone.** On a phone the settings have Auto, Horizontal and Vertical. If the phone doesn't turn, the game turns itself inside the window.
 - **The pace is right:** like a fast auto-battler where you choose the troops and the strategy, and nothing is random. A round takes about 25 seconds, and up to 10 seconds a beat would still be fine.
 - **Bravery is shown where it is won or lost,** on a dial over the beast, so nobody has to look away from the fight. The bars on top stay. Winning and losing it use the same dial.

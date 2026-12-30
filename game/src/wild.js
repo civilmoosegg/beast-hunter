@@ -15,6 +15,7 @@ const MARK = 2300;            // how long the player has to tap something new
 const DEAL = 420, RING = 1400;        // how long before the name of the last step goes its tokens leave it, and how long it is shown who they can go on
 const FINGER = 46;            // how far above where it touches a finger still covers
 const TAP = 300, SLIP = 10;   // a tap is shorter than this, and moves less than this many pixels
+const IDLE = 5000;           // how long without doing anything before being told what to do
 const EDGE = 46;              // holding on to one this close to the edge moves the map
 const ROLL = [1100, 1100, 1750];      // how long each answer takes. The last one, longer
 const LEARN = 2600, NAME = 1500;      // how long the name of a step is on the screen: with what to do under it until the first kind is caught, and then alone
@@ -29,6 +30,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   let step = 0, hush = 0;     // 1 observe, 2 identify, 3 recognize, and how long its name will still be on the screen
   let undealt = false, spots = null;      // the tokens are still in the name of the step, and who they can go on while that is shown
   let tokens = [], mark = null, armed = false, coming = [], going = [], shift = 0, extra = [], shown = null, asked = false;
+  let idle = 0, missed = false;      // how long the player has done nothing, and whether the last mark closed without being tapped
   const absent = new Map();   // since when those that went away have
   const kindOf = key => journal.who(key).kind, known = a => a.sure, subject = () => gaze.key ?? found;
   const roam = createRoam(world, { watched: subject });
@@ -69,6 +71,16 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     if (key) { going = going.filter(k => k !== key); expel([key], true); }
   }
   // Those that look like it, and nothing is certain about yet: a token can go on them
+  // Who to hold on to, for whoever doesn't know: the one that is slipping away, or the closest to the middle that could be observed
+  function invite() {
+    if (gaze.key) return gaze.on ? null : world.get(gaze.key);
+    // in full view: not behind a panel, nor down a burrow
+    const { view } = camera, fine = a => {
+      if (!a || !field.has(a.key) || known(a) || a.sink > 0.3 || a.alpha < 0.9) return false;
+      const f = a.foot(), p = camera.toScreen(f.x, f.y - a.z - a.rig.tall * 0.45); return p.x > view.left + EDGE && p.x < view.w - view.right - EDGE && p.y > view.top + EDGE && p.y < view.h - view.bottom - EDGE;
+    };
+    return fine(signals.ask) ? signals.ask : world.get(middle(fine)) ?? null;
+  }
   const looks = () => { const { species } = KINDS[kindOf(found)]; return [...world.actors.values()].filter(a => a.key !== found && !a.sure && field.has(a.key) && KINDS[a.kind].species === species); };
   // From the moment one is identified until the bet is over, nobody of its species is idle, whatever it is. One that sleeps can't be compared with anything
   const alike = () => { const { species } = KINDS[kindOf(found)]; return field.here.filter(h => KINDS[h.kind].species === species).map(h => h.key); };
@@ -85,7 +97,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
 
   // --- time goes by ---
   // whoever is closest to the middle of the window
-  const middle = () => { const p = centre(), c = camera.toWorld(p.x, p.y); return [...world.actors.values()].sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]?.key; };
+  const middle = fine => { const p = centre(), c = camera.toWorld(p.x, p.y); return [...world.actors.values()].filter(fine).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]?.key; };
   async function live(mine) {
     let before = null;
     while (mine === turn) {
@@ -115,7 +127,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   const rest = ms => clock.wait(ms).then(() => { if (mode === 'watch' && !gaze.key) { panel.look(); begin(1); } });
   function register() {
     const { key, trait } = mark, seen = journal.note(key, trait), a = world.get(key);
-    mark.hit = performance.now(); beep('note'); world.fx.motes(a.foot(), a, { n: 4, color: GLOW });
+    mark.hit = performance.now(); missed = false; beep('note'); world.fx.motes(a.foot(), a, { n: 4, color: GLOW });
     panel.cards(kindOf(key), seen, trait); panel.say(text.TRAIT[trait]);
     if (seen.length >= ENOUGH) name(key);
   }
@@ -195,6 +207,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   }
   const onMark = at => mark && !mark.hit && (signals.near(camera.toWorld(at.x, at.y)) || under(at)?.key === mark.key);
   function down(at) {
+    idle = 0;
     if (hush) skip();
     const a = under(at), far = mode === 'watch' && signals.arrowAt(at);
     if (far) { camera.go(far.x, far.y); press = { ...at, spent: true, far: 0, t: performance.now() }; return; }      // an arrow takes there
@@ -210,7 +223,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     const p = press; press = null;
     if (!p || p.spent || p.far > SLIP || !p.a || !field.has(p.a.key)) return;
     if (armed) return zap(p.a);
-    if (mode === 'bet') bet(p.a); else if (mode === 'watch' && performance.now() - p.t < TAP && !gaze.on) panel.nudge();      // a tap isn't enough
+    if (mode === 'bet') bet(p.a); else if (mode === 'watch' && performance.now() - p.t < TAP && !gaze.on) { panel.nudge(); idle = IDLE; }      // a tap isn't enough
   }
   function pinched() { const [a, b] = [...points.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, far: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; }
   const busy = () => mode === 'off' || mode === 'judge';
@@ -275,7 +288,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     },
     leave() {
       if (mode === 'off') return;
-      turn++; mode = 'off'; world.clear(); show.reset(); roam.clear(); signals.clear(); gaze.drop(); points.clear(); press = pinch = mark = found = shown = last = null; tokens = []; coming = []; going = []; extra = []; absent.clear(); armed = undealt = false; spots = null; step = 0; skip(); panel.show(false);
+      turn++; mode = 'off'; world.clear(); show.reset(); roam.clear(); signals.clear(); gaze.drop(); points.clear(); press = pinch = mark = found = shown = last = null; tokens = []; coming = []; going = []; extra = []; absent.clear(); armed = undealt = false; spots = null; step = idle = 0; missed = false; panel.remind(false); skip(); panel.show(false);
     },
     // starts close enough to tell what they are doing, over the middle of the field
     refit(fresh = false) {
@@ -292,10 +305,13 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
       if (hush && (hush -= real) <= 0) skip(); else if (undealt && hush <= DEAL) deal();
       if (spots && ((spots.t += real) > RING || mode !== 'bet')) spots = null;
       hold(real);
-      if (mark) { if (!hush) mark.t += real; if (mark.hit ? performance.now() - mark.hit > 320 : mark.t >= MARK) mark = null; }
+      if (mark) { if (!hush) mark.t += real; if (mark.hit ? performance.now() - mark.hit > 320 : mark.t >= MARK) { missed = !mark.hit; mark = null; } }
       const a = gaze.key && world.get(gaze.key);
       if (mode === 'watch') { if (a) { visitor.over(a); visitor.shine(a, 0.35 + 0.65 * gaze.level); } else if (!visitor.job?.tazed) { visitor.shine(null, 0); visitor.over(null); } }
-      if (!asked && mode === 'watch') { const m = signals.ask && field.has(signals.ask.key) ? signals.ask : world.get(middle()); signals.ask = gaze.key ? null : m; } else signals.ask = null;
+      // whoever does nothing is told what to do, and shown on whom. The first time, at once
+      const stuck = !press && !hush && !armed && (mode === 'watch' && !gaze.on || mode === 'bet' && tokens.length < WILDS.tokens); idle = stuck ? idle + real : 0;
+      if (!gaze.on) missed = false;
+      signals.ask = mode === 'watch' && !press && (idle >= IDLE || !asked && !gaze.key) ? invite() : null; panel.remind(idle >= IDLE || missed);
       signals.hold = a ? { a, level: gaze.level, on: gaze.on } : null;
       const to = gaze.next && world.get(gaze.next); signals.next = to ? { a: to, k: gaze.turning } : null;
       signals.last = last !== gaze.key && mode === 'watch' && world.get(last) || null;

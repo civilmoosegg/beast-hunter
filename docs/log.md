@@ -427,3 +427,11 @@ Newest at the bottom.
 - The behavior cards are a column at the left, and an empty one lets the field through. They were as wide as the squad in a fight at first, and the designer cut them in half: the field is what there is to look at. The tokens, the reveal and the taze are at the right, and the taze never changes place.
 - The nine kinds are three by three, one row for each species.
 - The arrows that point at whoever is out of sight stay out of the columns.
+
+**83. The way to the fights is in the wild area.** The six dots were only on the menu, and nobody saw them while catching. Now a bar under the nine kinds fills with each new one, and the sixth turns it into the button to the fight.
+
+**84. Whoever does nothing is told what to do.** "Observe" didn't say that an animal has to be pressed, and the ring that showed it was gone for good after the first one was observed. Now it comes back after five seconds of nothing, with the words, and also when something new went by without a tap.
+
+- Upright, the name of the step covered the animals at the bottom. Making it see-through was the other option, but then it is hard to read over them. It went to the empty corner on top.
+
+**85. The tools are half as wide sideways,** like the cards of the wild area, with the name under the symbol. The map doesn't move, or it would jump between placing and your turn.

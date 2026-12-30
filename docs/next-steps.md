@@ -28,20 +28,12 @@ Then, one at a time:
 
 ## Pending, asked for by the designer
 
-Written down on 2026-12-29 and not started. The first two are small and don't depend on anything else.
+**Decide where the game lives,** and whether it leaves JavaScript. The pros and cons, and a recommendation, are in [Where the game lives](platform.md). The first step is a list of the gestures that fail.
 
-1. **Show how close the fights are.** Fights open with the sixth kind caught, and the player has to know it while catching.
-   - The menu already has six dots on the fight's button, but nobody sees them from the wild area, where the only count is the nine kinds.
-   - Proposed: a bar of six steps in the wild area, ending in the fight's symbol. It fills when something is caught, right after "Caught!", which is when the player asks what it was for. No sentence is needed.
-   - The sixth one deserves a moment of its own, with a button that goes straight to the fight. After that the bar goes away.
-   - Six and nine side by side could be confusing. To try first: the bar as part of the nine kinds, instead of one more thing on the screen. Sideways there is little room, because they are three by three.
-   - It counts kinds and not catches, and takes the number from `WILDS.squad`.
-2. **Half the width for the tools on a phone held sideways.** The column of beat 3 covers map that you have to tap.
-   - The wild area's cards were already cut in half for the same reason, so it can use the same width, `--thin`, from 76 to 88 pixels.
-   - The name doesn't fit beside the symbol at that width, so it goes under it. Check the Spanish ones, and that they are still easy to tap.
-   - Only the tools: the squad needs its two columns while you place, and the names to guess are in the same column and have to be looked at apart.
-   - The map stays where it is, or it would jump between placing and beat 3.
-3. **Decide where the game lives,** and whether it leaves JavaScript. The pros and cons, and a recommendation, are in [Where the game lives](platform.md). The first step is a list of the gestures that fail.
+The bar to the fights, the narrower tools, and the hint for whoever does nothing are done. To watch when somebody plays:
+
+- Do they notice the bar before the sixth catch, and do they press the fight button when it appears?
+- Does the hint come too soon, or too late? It is `IDLE` in `game/src/wild.js`.
 
 ## Before that: put the player in the round
 

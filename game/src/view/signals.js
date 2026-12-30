@@ -21,7 +21,7 @@ export function createSignals(world) {
     kind: null,       // what the tokens say they are
     aim: false,       // the taze is in hand
     rising: [],       // whoever the ship is taking, each in its own light
-    ask: null,        // whoever asks to be held, until the player has done it once
+    ask: null,        // whoever asks to be held, when the player doesn't seem to know
     cross: false,     // the middle of the window, for whoever plays with the keyboard
   };
   const size = () => readable(world.camera.scale, R, LEAST), head = (a, up) => { const f = a.foot(); return { x: f.x, y: f.y - Math.min(a.z, 90) - a.rig.tall - up }; };
@@ -101,10 +101,10 @@ export function createSignals(world) {
     ctx.save(); ctx.globalAlpha = Math.min(1, k * 6, (1 - k) * 4); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(f.x - wide * 0.4, top); ctx.lineTo(f.x + wide * 0.4, top); ctx.lineTo(f.x + wide, f.y); ctx.ellipse(f.x, f.y, wide, wide * 0.42, 0, 0, Math.PI); ctx.closePath(); ctx.fill();
     ctx.lineWidth = 5; ctx.strokeStyle = GLOW; ctx.beginPath(); ctx.ellipse(f.x, f.y, wide, wide * 0.42, 0, 0, TAU); ctx.stroke(); ctx.restore();
   }
-  // press here and stay: a ring that fills over and over
+  // press here and stay: a ring that fills over and over, unless it already has its own
   function ask(ctx, a) {
     const f = a.foot(), t = performance.now() / 1000 % 2.2 / 2.2, k = size();
-    hold(ctx, { a, level: clamp(t * 1.25), on: false });
+    if (s.hold?.a !== a) hold(ctx, { a, level: clamp(t * 1.25), on: false });
     ctx.save(); ctx.translate(f.x, f.y - a.rig.tall * 0.45 - a.z); ctx.scale(k, k); ctx.globalAlpha = clamp((1 - t) * 5) * clamp(t * 8);
     ctx.beginPath(); ctx.arc(0, 0, 15 + 13 * (1 - clamp(t * 6)), 0, TAU); shade(ctx, { ink: NIGHT }); ctx.fillStyle = '#74f1ffb0'; ctx.fill(); bare(ctx); ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
   }
