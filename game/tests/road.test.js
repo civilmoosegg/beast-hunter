@@ -38,9 +38,9 @@ test('each win opens the next two, and passes the places that have nobody yet', 
   assert.deepEqual(after('each', 'colony', 'throwers', 'stampede'), ['mixed', 'shelter', 'tricksters']);
 });
 
-test('the hard fights and the boss are not ready, not even in free roam, which opens everything else', () => {
+test('the hard fights, the boss and the other modes are not ready, not even in free roam, which opens everything else', () => {
   const s = at({ free: true });
-  for (const n of NODES) assert.equal(s[n.id], n.type === 'hard' || n.type === 'boss' || n.type === 'mode' ? 'soon' : 'open', n.id);
+  for (const n of NODES) assert.equal(s[n.id], ['hard', 'boss', 'dummy', 'race'].includes(n.type) ? 'soon' : 'open', n.id);
 });
 
 test('what was won and looked at is remembered, and the random fight is counted', () => {

@@ -21,7 +21,7 @@ Each folder has one job and one way in.
 | `src/rules/` | Decides everything. No page, no chance | Nothing else |
 | `src/cues/` | Turns the events of a round into a performance: what happens, and when | World, body, words |
 | `src/body/` | How each personality stands, moves and reacts, and which sound goes with it | Rig joints, sound names |
-| `src/view/` | Draws. World, camera, effects, scenery, `rigs/` for the beasts, `things/` for what stands and grows, and `roadmap.js` and `life.js` for the map between everything | Poses |
+| `src/view/` | Draws. World, camera, effects, scenery, `rigs/` for the beasts, `things/` for what stands and grows, and `roadmap.js`, `areas.js` and `life.js` for the map between everything | Poses |
 | `src/audio/` | Makes the sounds, by name | Nothing else |
 | `src/ui/` | Bars, buttons, screens. `map.js` is the first one. The symbols are in `icons.js` | What it is told, words |
 | `src/text/` | Every word, with one file for each language | The numbers in the rules |
@@ -72,7 +72,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | What the training looks like | `ui/training.js` and `css/training.css` for what is over the map, `view/spotlight.js` for the light, `cues/yard.js` for the dummy coming down and the surprise inside it |
 | How every training is remembered | `core/records.js`. How many are shown is `ROWS` in `ui/training.js` |
 | Where each thing is on the map, who is in each fight, and what opens what | `core/road.js`. What has been won is kept by `core/progress.js` |
-| What the map looks like, and who lives on it | `view/roadmap.js` and `view/life.js`, with `css/map.css` for the card and the arrows, and `view/backdrop.js` for the land behind a herd |
+| What the map looks like, and who lives on it | `view/roadmap.js`, `view/life.js` and `view/areas.js` (the lands of the other modes), with `css/map.css` for the card and the arrows, and `view/backdrop.js` for the land behind a herd |
 | The wild area | See the table in [The wild area](../docs/wild-area.md#where-it-is-in-the-code) |
 
 **Adding a beast:** a line in `rules/kinds.js`, its habit, what gives it away in `rules/traits.js` with a picture for each in `ui/acts.js`, what it reaches in `rules/reach.js`, its demo in `rules/demos.js`, its body, its texts in every file of `text/`, and a rig if the species is new. The tests say what is missing.

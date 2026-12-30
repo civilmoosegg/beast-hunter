@@ -12,7 +12,9 @@ import { icon } from './icons.js';
 
 const $ = id => document.getElementById(id);
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
-const VIOLET_CARDS = ['wild', 'training', 'anomaly'];
+const VIOLET_CARDS = ['wild', 'training', 'anomaly', 'dummy', 'race'];
+// what is off the road with a land of its own, which the camera leans to, and the modes among them
+const LANDS = ['unknown', 'dummy', 'race'], MODES = ['dummy', 'race'];
 const claws = n => (n.type === 'boss' ? 3 : n.type === 'hard' ? 2 : 0);
 // in the picture of the wild area, always in the coat all wild ones share: a bit of everything
 const WILD = ['restless', 'scavenger', 'cheeky'];
@@ -34,8 +36,11 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
   const middle = () => ({ x: W / 2, y: tall ? (H - 190) / 2 + 40 : (H - (H < 520 ? 90 : 150)) / 2 + 30 });
   const toScreen = p => { const m = middle(); return tall ? { x: m.x + (p.x - aside) * K, y: m.y + (p.y - cam) * K } : { x: m.x + (p.x - cam) * K, y: m.y + (p.y - aside) * K }; };
   function lean() {
-    const far = road.pos(byId.unknown), across = tall ? far.x : far.y, near = clamp(1.6 - Math.abs(cam - along(far)) / 420);
-    return across * (chosen === 'unknown' ? 0.6 : 0.4 * near);
+    return LANDS.reduce((sum, id) => {
+      const far = road.pos(byId[id]), across = tall ? far.x : far.y, near = clamp(1.6 - Math.abs(cam - along(far)) / 420);
+      // the one the ship is over comes well into sight, and while it is there the others don't pull
+      return sum + across * (chosen === id ? (tall ? (id === 'unknown' ? 0.85 : 1) : 0.6) : LANDS.includes(chosen) ? 0 : 0.4 * near);
+    }, 0);
   }
   // what is in sight, in the map's own measure, so that a scene comes where it is seen
   function view() {
@@ -80,8 +85,8 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
   const first = () => nextFight()?.id ?? (['new', 'open'].includes(state.training) ? 'training' : 'wild');
 
   // --- the card of what the ship is over ---
-  const nameOf = n => (n.type === 'wild' ? text.WILDS.roam : n.type === 'training' ? text.TRAINS.name : n.type === 'hard' ? text.ROAD.hard : n.type === 'boss' ? text.ROAD.boss : n.type === 'mode' ? text.ROAD.mode : text.HERDS[n.id].name);
-  const tagOf = n => (n.type === 'mode' ? text.ROAD.later : text.ROAD[state[n.id]]);
+  const nameOf = n => (n.type === 'wild' ? text.WILDS.roam : n.type === 'training' ? text.TRAINS.name : n.type === 'hard' ? text.ROAD.hard : n.type === 'boss' ? text.ROAD.boss : MODES.includes(n.type) ? text.ROAD[n.type] : text.HERDS[n.id].name);
+  const tagOf = n => text.ROAD[state[n.id]];
   const slots = (have, all, says) => `<i class="slots" role="img" aria-label="${says}">${Array.from({ length: all }, (_, i) => `<u class="${i < have ? '' : 'out'}"></u>`).join('')}</i>`;
   const tag = (kind, words) => `<span class="tag ${kind}">${words}</span>`;
   // what a locked place still asks for, and where to go for it
@@ -101,17 +106,17 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
     const marks = claws(n) ? `<span class="claws" aria-hidden="true">${icon('hit').repeat(claws(n))}</span>` : '';
     const scores = n.type === 'training' && records.top[0] ? `<button class="scores" aria-label="${text.UI.scores}" title="${text.UI.scores}">${icon('cup')}<em>${records.top[0].n}</em></button>` : '';
     const extra = n.type === 'wild' ? slots(caught(), ROSTER.length, text.WILDS.need(caught(), ROSTER.length).split('.')[0])
-      : n.type === 'mode' || n.type === 'hard' || n.type === 'boss' ? tag('locked', tagOf(n))
+      : MODES.includes(n.type) || n.type === 'hard' || n.type === 'boss' ? tag('locked', tagOf(n))
       : locked ? `${tag('locked', tagOf(n))}${lack.shows}`
       : n.type === 'anomaly' ? `${tag('open', text.ROAD.random)}${progress.random ? `<span class="tag won" aria-label="${text.ROAD.wins(progress.random)}">✓ ${progress.random}</span>` : ''}`
       : `${s === 'open' ? '' : tag(s, tagOf(n))}${scores}`;
     // who is in it. A list in a herd only shows its species, and three at random nobody
     const who = n.type === 'wild' ? WILD : n.type === 'training' ? ['dummy'] : herd ? (herd.of ?? [null, null, null]) : [];
     const button = n.type === 'wild' ? `<button class="go ship">${text.ROAD.go}</button>`
-      : n.type === 'mode' || n.type === 'hard' || n.type === 'boss' ? ''
+      : MODES.includes(n.type) || n.type === 'hard' || n.type === 'boss' ? ''
       : locked ? `<button class="go lock" aria-label="${text.ROAD.locked}. ${lack.says}">${icon('lock')}</button>`
       : `<button class="go ${s === 'won' ? 'again' : VIOLET_CARDS.includes(n.type) ? 'ship' : ''}">${s === 'won' ? text.UI.again : n.type === 'training' ? text.ROAD.start : text.UI.fight}</button>`;
-    card.innerHTML = `<header>${marks}<h2>${n.type === 'mode' ? '?' : nameOf(n)}</h2>${extra}</header>${who.length ? `<div class="who ${who.length > 3 ? 'many' : ''}${herd?.hidden ? ' dim' : ''}" aria-hidden="true"><canvas class="flair"></canvas>${who.map(k => (k ? '<canvas></canvas>' : '<span class="q">?</span>')).join('')}</div>` : ''}${button}`;
+    card.innerHTML = `<header>${marks}<h2>${nameOf(n)}</h2>${extra}</header>${who.length ? `<div class="who ${who.length > 3 ? 'many' : ''}${herd?.hidden ? ' dim' : ''}" aria-hidden="true"><canvas class="flair"></canvas>${who.map(k => (k ? '<canvas></canvas>' : '<span class="q">?</span>')).join('')}</div>` : ''}${button}`;
     const kinds = who.filter(Boolean);
     card.querySelectorAll('.who canvas:not(.flair)').forEach((c, i) => {
       const k = kinds[i], one = Array.isArray(k) ? k[0] : k;
@@ -155,7 +160,10 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
   canvas.addEventListener('pointerup', e => {
     if (dragged || held?.on !== canvas) return;
     const p = under(e), c = life.at(p.x, p.y);
+    // a land is as big as it looks, and not only its middle
+    const land = LANDS.find(id => { const q = road.pos(byId[id]); return Math.hypot(p.x - q.x, (p.y - q.y) * 1.6) < 190; });
     if (c) { life.react(c, clamp(screen.at(e).x / W * 2 - 1, -1, 1)); watched = { c, until: t + 2.5 }; }
+    else if (land) { sound.play('tap'); select(land); }
     else if (road.wild(p)) { sound.play('tap'); select('wild'); }
   });
   canvas.addEventListener('pointermove', e => { const p = under(e); canvas.style.cursor = !held && life.at(p.x, p.y) ? 'pointer' : ''; });

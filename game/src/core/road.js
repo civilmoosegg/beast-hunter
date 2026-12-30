@@ -29,10 +29,9 @@ export const NODES = [
   { id: 'boss', type: 'boss', s: 11.7, a: 0.05 },
   // the random fights: off the road
   { id: 'unknown', type: 'anomaly', s: 3.75, a: -1.8, from: 'colony' },
-  // room for what isn't built
-  { id: 'mode1', type: 'mode', s: 1.9, a: 1.15, from: 'training' },
-  { id: 'mode2', type: 'mode', s: 6.75, a: -1.15, from: 'stampede' },
-  { id: 'mode3', type: 'mode', s: 4.95, a: 1.2, from: 'throwers' },
+  // the other modes: off the road, each with a land of its own
+  { id: 'dummy', type: 'dummy', s: 1.55, a: 1.8, from: 'training' },
+  { id: 'race', type: 'race', s: 5.55, a: 1.9, from: 'mixed' },
 ];
 export const ROAD = NODES.filter(n => !n.from);
 export const FIGHTS = NODES.filter(n => n.type === 'fight');
@@ -44,7 +43,8 @@ export function states({ free, caught, trained, won, seen, brings, squad }) {
   const ready = free || (trained && caught >= squad), open = id => (free || seen.has(id) ? 'open' : 'new');
   return Object.fromEntries(NODES.map(({ id, type }) => {
     if (type === 'wild') return [id, 'open'];
-    if (type === 'hard' || type === 'boss' || type === 'mode') return [id, 'soon'];
+    // the harder ones, the boss and the other modes aren't made yet
+    if (['hard', 'boss', 'dummy', 'race'].includes(type)) return [id, 'soon'];
     if (type === 'training') return [id, trained ? 'won' : free || caught >= brings ? open(id) : 'locked'];
     if (type === 'anomaly') return [id, ready ? open(id) : 'locked'];
     if (won.has(id)) return [id, 'won'];

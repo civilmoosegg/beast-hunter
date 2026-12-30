@@ -113,8 +113,8 @@ export const TRAINS = {
 
 // --- the map that goes between everything ---
 export const ROAD = {
-  new: 'New', open: 'Not won', won: 'Won', locked: 'Locked', soon: 'Not ready', later: 'Later',
-  go: 'Go', start: 'Start', hard: 'Hard fight', boss: 'Boss', random: 'Random', mode: 'Another mode', wins: n => `${n} won`,
+  new: 'New', open: 'Not won', won: 'Won', locked: 'Locked', soon: 'Not ready',
+  go: 'Go', start: 'Start', hard: 'Hard fight', boss: 'Boss', random: 'Random', dummy: 'Dummy', race: 'Race', wins: n => `${n} won`,
 };
 
 // --- the screen around the map. index.html asks for some of these by name ---

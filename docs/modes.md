@@ -1,6 +1,6 @@
 # Game modes
 
-Other things to do with the beasts you have caught, besides breaking a herd. Agreed with the designer on 2026-12-29. **Only the training is built.**
+Other things to do with the beasts you have caught, besides breaking a herd. Agreed with the designer on 2026-12-29. **Only the training is built.** On the map, the dummy and [the race](#the-race) have a land of their own: both are locked until each is connected to the game.
 
 | Order | Mode | In one line |
 |---|---|---|

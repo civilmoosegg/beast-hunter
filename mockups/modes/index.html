@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beast hunter · modes on the map mockup</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../../game/css/style.css">
+<link rel="stylesheet" href="../../game/css/map.css">
+<style>
+  #card{grid-template-areas:"head go"}
+  #card header{min-height:52px}
+  #card .needs .icon{width:30px;height:30px}
+  #card .slots u{width:22px;height:22px;border-radius:6px}
+  #card.ship .slots u.out{box-shadow:inset 0 0 0 3px var(--glow);opacity:1}
+  #mock{position:fixed;left:10px;top:10px;z-index:5;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  #mock div{display:flex;gap:4px;padding:4px;border-radius:14px;background:#2a150bd9}
+  #mock button{background:transparent;color:#fff;font-weight:700;font-size:14px;padding:0 10px;min-height:36px}
+  #mock button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+</style>
+</head>
+<body>
+<main id="menu">
+  <canvas id="road" aria-label="Map"></canvas>
+  <section id="card" aria-live="polite"></section>
+</main>
+<nav id="mock" aria-label="Mockup">
+  <div><button data-land="dummy">Dummy</button><button data-land="race">Race</button><button data-land="unknown">Anomaly</button></div>
+  <div><button data-state="open">Open</button><button data-state="new">New</button><button data-state="locked">Locked</button></div>
+</nav>
+<script type="module" src="mock.js"></script>
+</body>
+</html>

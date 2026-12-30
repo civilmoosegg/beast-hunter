@@ -107,8 +107,8 @@ export const TRAINS = {
 
 // --- the map that goes between everything ---
 export const ROAD = {
-  new: 'Nueva', open: 'Sin ganar', won: 'Ganada', locked: 'Cerrada', soon: 'En camino', later: 'Luego',
-  go: 'Ir', start: 'Empezar', hard: 'Pelea difícil', boss: 'Jefe', random: 'Al azar', mode: 'Otro modo', wins: n => `${n} ganadas`,
+  new: 'Nueva', open: 'Sin ganar', won: 'Ganada', locked: 'Cerrada', soon: 'En camino',
+  go: 'Ir', start: 'Empezar', hard: 'Pelea difícil', boss: 'Jefe', random: 'Al azar', dummy: 'Muñeco', race: 'Carrera', wins: n => `${n} ganadas`,
 };
 
 // --- the screen around the map ---
