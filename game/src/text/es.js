@@ -16,18 +16,18 @@ const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
   restless: 'No para de correr. Embiste todo lo que tenga en línea recta, y luego necesita correr antes de la siguiente. Una vez por ronda le devuelve un golpecito a quien lo hiera desde al lado.',
   wary: 'Nunca ataca. Da ánimo a los suyos: cuantos más tenga cerca, más valentía ganas. Sabe ponerse en guardia.',
-  dominant: 'Va por lo que tenga más cerca: un enemigo para golpearlo, o un árbol o la roca para enfurecerse, y así su próximo golpe es mucho más fuerte. Enfurecido dos veces, va por el enemigo más cercano. Si pasa una ronda entera sin herir a nadie, se llena de rabia: la próxima vez que juegue, también embiste en línea recta. Evita al que tú llames cauteloso.',
+  dominant: 'Va por lo que tenga más cerca: un enemigo para golpearlo, o un árbol o una roca para enfurecerse, y así su próximo golpe es mucho más fuerte. Enfurecido dos veces, va por el enemigo más cercano. Si pasa una ronda entera sin herir a nadie, se llena de rabia: la próxima vez que juegue, también embiste en línea recta. Evita al que tú llames cauteloso.',
   finisher: `Vuela en círculos, fuera de alcance, y se lanza en picada una vez por ronda: desde el tiempo ${TUNE.hunt} en cuanto eso doblegue a la manada, o si no en el último. Quita ${STATS.finisher.graze}, y más cuanta más valentía le falte a la manada, hasta ${STATS.finisher.dive}. Después de golpear, se encoge lejos de la manada.`,
   scavenger: 'Nunca empieza nada. Vuela bajo, al alcance, y cada vez que algo cerca sale herido le da un picotazo. Tú ganas la valentía que quita.',
-  thrower: 'Despega junto a un árbol o a la roca, un tiempo después le lanza algo al que tú llames cauteloso o, si no, al más cercano, y vuelve a posarse junto a uno de ellos. Si empieza junto a uno, lanza dos veces.',
+  thrower: 'Despega junto a un árbol o a una roca, un tiempo después le lanza algo al que tú llames cauteloso o, si no, al más cercano, y vuelve a posarse junto a uno de ellos. Si empieza junto a uno, lanza dos veces.',
   nimble: 'Una vez por ronda sale de una madriguera junto al que tú llames cauteloso o, si no, al más cercano, y lo muerde, y ninguna guardia lo frena. O se mete en una para esquivar una embestida. Si no, corre un tramo corto en línea recta y muerde. Frágil.',
   territorial: 'Muerde a quien se ponga junto a cualquier madriguera. Mientras nadie lo haga, su próxima mordida crece. Frágil.',
-  cheeky: 'Una vez por ronda provoca a alguien para que lo embista, incluso a uno que nunca embiste, y se aparta para que choque contra un árbol, la roca o su propia manada. Luego muerde a ese, dos veces cada vez. A los demás los muerde solo una. Las bestias que nunca atacan ignoran sus burlas. Frágil.',
+  cheeky: 'Una vez por ronda provoca a alguien para que lo embista, incluso a uno que nunca embiste, y se aparta para que choque contra un árbol, una roca o su propia manada. Luego muerde a ese, dos veces cada vez. A los demás los muerde solo una. Las bestias que nunca atacan ignoran sus burlas. Frágil.',
 };
 export const PLACE = {
   restless: 'Inquieto: embiste en línea recta al más cercano dentro del borde.',
   wary: 'Cauteloso: cada compañero dentro del borde te da más valentía. Si no hay ninguno, primero caminará hacia uno.',
-  dominant: 'Dominante: mejor en un sitio marcado, junto a un árbol o a la roca, donde se enfurece. Golpea dentro del borde, y con rabia también embiste a lo largo de él.',
+  dominant: 'Dominante: mejor en un sitio marcado, junto a un árbol o a una roca, donde se enfurece. Golpea dentro del borde, y con rabia también embiste a lo largo de él.',
   finisher: 'Rematador: vuela en círculos sobre la manada, y puede lanzarse sobre cualquiera. No tiene un lugar mejor que otro.',
   scavenger: 'Carroñero: da un picotazo cada vez que algo sale herido dentro del borde.',
   nimble: 'Ágil: muerde enseguida a cualquiera dentro del borde. Si está más lejos, primero se acerca corriendo.',
@@ -56,7 +56,7 @@ const times = n => ['nunca', 'una vez'][n] ?? `${word(n)} veces`;
 export const GOAL = {
   title: 'Doblega a la manada',
   times: times(TUNE.breaks[1]),
-  about: `Tienes ${word(TUNE.limit)} rondas. Si antes doblegan a tu bando ${times(TUNE.breaks[0])}, pierdes.`,
+  about: breaks => `Tienes ${word(TUNE.limit)} rondas. Si antes doblegan a tu bando ${times(breaks)}, pierdes.`,
   how: `Elige ${word(TUNE.bring)} bestias. En cada ronda pones ${word(TUNE.field)} en el mapa, y actúan por su cuenta. Después de ${word(TUNE.stay)} rondas seguidas, una bestia descansa una.`,
   place: `Elige una bestia y luego un sitio, ${times(TUNE.field)}. Las flechas rojas muestran por dónde puede embestir un bisonte del que ya estás seguro.`,
   again: `Pon ${word(TUNE.field)} bestias otra vez. Toca una transparente para devolverla a donde estaba.`,
@@ -128,7 +128,7 @@ export const USE = {
   scan: 'Investigar: elige una bestia salvaje, y después lo que dices que es. Si aciertas ganas valentía, y en cualquier caso descubres qué es. Investígala otra vez para ver cuánto más o menos que siempre hace.',
   taze: 'Paralizar: elige una bestia salvaje. Queda fuera el resto de la ronda, y desde entonces avanza un paso menos. Una vez por combate.',
   pull: 'Arrastrar: elige una de tus bestias y luego a dónde, atrás o adelante. Desde entonces avanza un paso más. Una vez por combate.',
-  haul: 'Levantar: elige un árbol o la roca, y luego a dónde. Ahí se queda. Una vez por combate.',
+  haul: 'Levantar: elige un árbol o una roca, y luego a dónde. Ahí se queda. Una vez por combate.',
 };
 // el nombre de cada paso de un combate cuando empieza, y qué hacer, solo la primera vez
 export const STEP = { place: 'Colocación', tap: 'Toca para colocar', fight: '¡A luchar!', turn: 'Tu turno', pick: 'Elige una', over: 'Fin de ronda' };

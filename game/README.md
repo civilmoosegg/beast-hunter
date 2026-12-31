@@ -49,6 +49,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | How a species is drawn | Its line in `view/rigs/index.js`. A new rig needs `scale`, `tall`, `mouth`, `rest`, `looks` and `draw(ctx, pose, look)`, and `hold` if it can carry things |
 | What a beast can carry and throw | `view/loads.js` |
 | What a tree, the boulder or a burrow can look like | `view/things/`. A new look is one more entry in its list, and the tests say what it is missing. Who gets which, `deal` in `things/index.js`, and how many looks a map has, `few` |
+| What stands on the ground of each fight, and in its preview | `rules/areas.js` for where, `view/lands.js` for the preview and the looks. The tests check that both have the same |
 | Grass and flowers, and how many there are | `view/meadow.js`: `FEW`, `MANY` and `CLINGS`. How they are drawn, `view/things/meadow.js` |
 | What happens on an event | Its cue in `cues/handlers.js` |
 | A word, in any language | Its file in `text/`. Every language has the same names in it |

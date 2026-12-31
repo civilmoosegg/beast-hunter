@@ -20,7 +20,7 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
     const of = HERDS[herd].of;
     $('herds').querySelectorAll('canvas:not(.flair)').forEach((c, n) => { if (drawn.has(c)) return; drawn.set(c, false); const kind = of?.[n]; portraits.show(c, (Array.isArray(kind) ? kind[0] : kind) ?? 'restless', { wild: true }); });
     const flair = $('herds').querySelector('.flair');
-    if (flair) backdrop(flair, of?.flat() ?? ['restless'], NODES.findIndex(n => n.id === herd) + 3);
+    if (flair) backdrop(flair, HERDS[herd].area, NODES.findIndex(n => n.id === herd) + 3);
     cards().forEach((b, i) => {
       const { id, kind } = ROSTER[i], has = owns(kind);
       b.setAttribute('aria-pressed', squad.includes(id)); b.disabled = !has; b.setAttribute('aria-label', has ? `${text.NAMES[kind]}. ${text.ABOUT[kind]}` : text.WILDS.unknown); b.querySelector('b').textContent = has ? text.SHORT[kind] : '?';
@@ -42,7 +42,8 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
 
   // who it is against
   function against() {
-    const h = HERDS[herd], { name, about } = text.HERDS[herd], needed = breaksIn(h.area ?? 'plains')[1];
+    const h = HERDS[herd], { name, about } = text.HERDS[herd], [mine, needed] = breaksIn(h.area);
+    $('goal-about').textContent = `${text.GOAL.about(mine)} ${text.GOAL.how}`;
     $('goal-pips').innerHTML = '<i></i>'.repeat(needed); $('goal-pips').setAttribute('aria-label', text.BROKEN(0, needed));
     $('herds').innerHTML = `<div class="${h.hidden ? 'hidden' : ''}${h.of?.length > 3 ? ' many' : ''}" role="img" aria-label="${name}. ${about}"><span><canvas class="flair"></canvas>${'<canvas></canvas>'.repeat(h.of?.length ?? TUNE.field)}</span><b>${name}</b></div>`;
   }
@@ -52,7 +53,7 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
   // the words, again for each language
   function write() {
     const { GOAL } = text, put = (b, name, about) => { b.querySelector('b').textContent = name; b.setAttribute('aria-label', about); };
-    $('goal-title').textContent = GOAL.title; $('goal-about').textContent = `${GOAL.about} ${GOAL.how}`;
+    $('goal-title').textContent = GOAL.title;
     against();
     [...$('levels').children].forEach((b, i) => { const { name, about } = text.LEVELS[levels[i]]; put(b, name, `${name}. ${about}`); b.title = about; });
     sync();

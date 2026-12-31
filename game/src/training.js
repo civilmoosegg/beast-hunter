@@ -47,7 +47,7 @@ export function createTraining({ canvas, world, stage, light, sound, settings, s
     const { s, act } = visiting, hex = board.hover >= 0 ? board.hover : board.cursor;
     board.aims = act ? aims(s, act).map(a => a.hex) : null; board.after = act ? { haul: 'things' }[act.type] ?? 'wild' : null; board.open = false;
     board.held = act?.target === undefined ? null : board.after === 'things' ? s.solids[act.target] : s.now.find(u => u.key === act.target).pos;
-    board.lift = act?.type === 'haul' && act.target !== undefined && board.aims.includes(hex) ? { kind: act.target ? 'tree' : 'boulder', hex } : null;
+    board.lift = act?.type === 'haul' && act.target !== undefined && board.aims.includes(hex) ? { kind: map.what(act.target), hex } : null;
   }
   function point(hex) {
     const { s, act } = visiting; if (!act) return;

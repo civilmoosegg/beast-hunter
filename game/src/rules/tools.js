@@ -58,7 +58,7 @@ export const TOOLS = {
       if (target === undefined) return s.solids.map((hex, i) => ({ hex, act: { target: i } }));
       return [...Array(cells).keys()].filter(p => dist(p, s.solids[target]) <= TUNE.haul && !solid(p) && !s.now.some(u => !u.air && u.pos === p)).map(p => ({ hex: p, act: { target, to: p } }));
     },
-    use({ target, to }, R) { const from = R.s.solids[target]; R.haul(target, to); R.log(null, 'haul', { side: 0, target, from, to, on: target ? 'tree' : 'boulder' }); },
+    use({ target, to }, R) { const from = R.s.solids[target]; R.haul(target, to); R.log(null, 'haul', { side: 0, target, from, to, on: R.map.what(target) }); },
   },
 };
 const on = u => ({ hex: u.pos, act: { target: u.key } });

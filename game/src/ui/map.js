@@ -137,9 +137,9 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
       // nobody's own coat: what they are like is found out in the fight
       portraits.show(c, one, { wild: true, zoom: one === 'dummy' ? 0.72 : kinds.length > 3 ? 0.78 : 1 });
     });
-    // and behind them, the land of their species. Three at random that nobody knows are bison
-    const flair = card.querySelector('.flair'), shown = n.type === 'training' ? [] : herd && !herd.of ? ['restless'] : kinds.flat();
-    if (flair) backdrop(flair, shown, NODES.indexOf(n) + 3);
+    // and behind them, the ground they are fought on
+    const flair = card.querySelector('.flair');
+    if (flair) backdrop(flair, herd?.area, NODES.indexOf(n) + 3);
     const b = card.querySelector('.go');
     if (b) b.onclick = () => {
       if (locked) { sound.play('back'); return select(lack.to); }

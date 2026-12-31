@@ -8,14 +8,14 @@ export function mapOf(area) {
   return made[area] ??= build(AREAS[area]);
 }
 
-// The map as it is in a fight, with its trees and its boulder wherever they are by now.
+// The map as it is in a fight, with its trees and its boulders wherever they are by now.
 export function groundOf(s) {
   const base = mapOf(s.area);
   if (s.solids.every((p, i) => p === base.solids[i])) return base;
   return made[`${s.area} ${s.solids}`] ??= stand(base, [...s.solids]);
 }
-// solids: the boulder first, and then the trees
-const stand = (map, solids) => ({ ...map, solids, boulder: solids[0], trees: solids.slice(1), solid: p => solids.includes(p) });
+// solids: the boulders first, and then the trees. what: which of the two the one in that place of the list is
+const stand = (map, solids) => ({ ...map, solids, boulders: solids.slice(0, map.rocks), trees: solids.slice(map.rocks), solid: p => solids.includes(p) });
 
 function build(a) {
   const { cols, rows } = a, cells = cols * rows;
@@ -39,5 +39,6 @@ function build(a) {
     }
     return null;
   };
-  return stand({ cols, rows, cells, burrows, next, dist, line, wildStart: a.wildStart.map(at) }, [a.boulder, ...a.trees].map(at));
+  const rocks = a.boulders.length, what = i => (i < rocks ? 'boulder' : 'tree');
+  return stand({ cols, rows, cells, burrows, next, dist, line, rocks, what, wildStart: a.wildStart.map(at) }, [...a.boulders, ...a.trees].map(at));
 }

@@ -105,7 +105,7 @@ test('everyone else enters the rules through the front door, and only the fight 
 });
 
 test('areas fit on their map', () => {
-  for (const [name, a] of Object.entries(AREAS)) for (const [c, r] of [a.boulder, ...a.trees, ...a.burrows, ...a.wildStart]) assert.ok(c >= 0 && c < a.cols && r >= 0 && r < a.rows, `${name}: ${c},${r}`);
+  for (const [name, a] of Object.entries(AREAS)) for (const [c, r] of [...a.boulders, ...a.trees, ...a.burrows, ...a.wildStart]) assert.ok(c >= 0 && c < a.cols && r >= 0 && r < a.rows, `${name}: ${c},${r}`);
 });
 
 test('the border of a range is drawn on the side it belongs to', () => {

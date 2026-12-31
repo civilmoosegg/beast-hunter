@@ -1,4 +1,4 @@
-// What a tree, the boulder or a burrow can look like. Which one it gets is chance, and never means anything.
+// What a tree, a boulder or a burrow can look like. Which one it gets is chance, and never means anything.
 import { BURROWS } from './burrows.js';
 import { STONES } from './stones.js';
 import { TREES } from './trees.js';
@@ -13,10 +13,11 @@ const LOW = 150;      // where there is little room over the ground, nothing is 
 export function few(list, rnd = Math.random) { const left = [...list]; return Array.from({ length: Math.min(left.length, 1 + Math.floor(rnd() * 2)) }, () => left.splice(Math.floor(rnd() * left.length), 1)[0]); }
 
 // A look for each of these, all on the same map: one or two for each kind, and with two there are as many of one as of the other.
-export function deal(kinds, { small = false, rnd = Math.random } = {}) {
+// of: the looks a kind can have there
+export function deal(kinds, { small = false, rnd = Math.random, of = kind => LOOKS[kind] } = {}) {
   const picked = {}, decks = {};
   return kinds.map(kind => {
-    picked[kind] ??= few(LOOKS[kind].filter(l => !small || !(l.tall > LOW)), rnd);
+    picked[kind] ??= few(of(kind).filter(l => !small || !(l.tall > LOW)), rnd);
     const deck = decks[kind]?.length ? decks[kind] : decks[kind] = [...picked[kind]];
     return deck.splice(Math.floor(rnd() * deck.length), 1)[0];
   });

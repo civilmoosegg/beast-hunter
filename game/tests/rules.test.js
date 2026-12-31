@@ -322,7 +322,7 @@ test('running into one of its own hurts its own side, and nobody wins bravery fo
   often(n, 'a clash');
 });
 
-test('a thrower takes off beside a tree or the boulder, drops, and comes down beside one', () => {
+test('a thrower takes off beside a tree or a boulder, drops, and comes down beside one', () => {
   let drops = 0, twice = 0;
   for (const r of ROUNDS) {
     const { kind, events } = r, count = {}, loaded = new Set(), first = {};
@@ -453,11 +453,11 @@ test('one of yours is pulled along its row, and goes one hex more from then on',
   often(n, 'a pull'); often(farther, 'going farther than ever');
 });
 
-test('a tree or the boulder can be moved to a free hex, and stays there for the rest of the fight', () => {
+test('a tree or a boulder can be moved to a free hex, and stays there for the rest of the fight', () => {
   let n = 0, later = 0;
   for (const r of ROUNDS) {
     follow(r, (e, { pos, air, map }) => {
-      if (e.into !== undefined) { assert.ok(map.solid(e.into)); assert.equal(e.on, e.into === map.boulder ? 'boulder' : 'tree'); later += !mapOf('plains').solid(e.into); }
+      if (e.into !== undefined) { assert.ok(map.solid(e.into)); assert.equal(e.on, map.boulders.includes(e.into) ? 'boulder' : 'tree'); later += !mapOf('plains').solid(e.into); }
       if (e.type !== 'haul') return;
       n++; assert.equal(map.solids[e.target], e.from); assert.ok(map.dist(e.from, e.to) <= TUNE.haul && !map.solid(e.to) && !Object.keys(pos).some(k => pos[k] === e.to && !air.has(k)));
       assert.equal(r.after.solids[e.target], e.to); assert.ok(!r.before.used.haul && r.after.used.haul);

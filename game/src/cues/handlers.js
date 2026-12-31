@@ -534,7 +534,7 @@ async function taze(w, e, hud) {
   visitor.go();
 }
 
-// Takes something off the ground, carries it and puts it down. thing: a beast, or a tree or the boulder
+// Takes something off the ground, carries it and puts it down. thing: a beast, or a tree or a boulder
 async function carry(w, thing, to, { up, wide, down }) {
   const { visitor } = w, from = { x: thing.x, y: thing.y }, z0 = thing.z, far = Math.hypot(to.x - from.x, to.y - from.y), under = () => ({ x: thing.x, y: thing.y, z: 0 });
   await approach(w, thing);

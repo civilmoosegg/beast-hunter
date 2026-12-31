@@ -21,7 +21,7 @@ const SLOW = 0.07, SOUNDS_SLOW = 2.6, HUSH = 140;
 export function createWorld({ clock, sound, settings, area = 'plains', small = false, heeds = null }) {
   let map = mapOf(area), props, meadow;
   const layout = createLayout(map), camera = createCamera(settings), fx = createFx();
-  const stock = () => { props = createProps(map, layout, small); meadow = small ? null : createMeadow(map, layout); };      // a demo has only what it is about
+  const stock = () => { props = createProps(map, layout, small, area); meadow = small ? null : createMeadow(map, layout, area); };      // a demo has only what it is about
   stock();
   camera.bounds = layout.bounds;
   const breaks = [...breaksIn(area)];
@@ -51,7 +51,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
       }
       a.alpha = o.alpha; a.sign = o.sign ?? null; a.name = o.name ?? ''; w.put(a, o.hex);
     },
-    // Another ground of the same size, for the next fight: its burrows and trees.
+    // Another ground of the same size, for the next fight: its rocks, trees and burrows.
     use(name) {
       if (name === area) return;
       area = name; map = mapOf(name); stock(); breaks.splice(0, 2, ...breaksIn(name));

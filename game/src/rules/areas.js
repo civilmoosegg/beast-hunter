@@ -3,7 +3,7 @@ export const AREAS = {
   // The training: the dummy in the center, something for everybody around it, and where the one that spars comes in.
   yard: {
     cols: 9, rows: 7,
-    boulder: [6, 1],
+    boulders: [[6, 1]],
     trees: [[2, 2], [5, 5]],
     burrows: [[3, 3], [7, 3], [1, 5]],
     wildStart: [[4, 3], [5, 0]], wild: [],
@@ -11,7 +11,7 @@ export const AREAS = {
   // Nobody goes there: a strip of ground for the demos, with room for one of them around each thing on it.
   clearing: {
     cols: 34, rows: 3,
-    boulder: [11, 1],
+    boulders: [[11, 1]],
     trees: [[20, 1]],
     burrows: [[26, 1], [29, 1]],
     wildStart: [[4, 1], [5, 1], [6, 1]],
@@ -20,7 +20,7 @@ export const AREAS = {
   // Nor here: the workshop's, small and with everything at hand.
   bench: {
     cols: 9, rows: 7,
-    boulder: [4, 3],
+    boulders: [[4, 3]],
     trees: [[6, 1], [2, 5], [6, 5]],
     burrows: [[1, 2], [4, 0], [7, 3], [4, 6]],
     wildStart: [[7, 2], [7, 4], [8, 3]],
@@ -29,14 +29,14 @@ export const AREAS = {
   // The wild area. Nobody fights there: who lives in it is in field.js.
   wilds: {
     cols: 20, rows: 20,
-    boulder: [10, 9],
+    boulders: [[10, 9]],
     trees: [[4, 1], [7, 4], [12, 4], [16, 4], [1, 7], [6, 8], [15, 8], [2, 11], [17, 11], [14, 12], [8, 13], [4, 15], [17, 15], [1, 17], [8, 17], [13, 18]],
     burrows: [[1, 2], [8, 2], [13, 2], [18, 2], [5, 5], [9, 6], [14, 6], [18, 7], [8, 11], [4, 13], [18, 13], [0, 14], [11, 14], [14, 15], [0, 19], [5, 19], [17, 19]],
     wildStart: [], wild: [],
   },
   plains: {
     cols: 11, rows: 9,
-    boulder: [5, 4],
+    boulders: [[5, 4]],
     trees: [[7, 2], [3, 6], [8, 6], [2, 2], [6, 7]],
     burrows: [[1, 3], [5, 0], [9, 4], [5, 8], [4, 2]],
     wildStart: [[9, 2], [9, 6], [10, 4], [10, 1], [10, 7], [8, 4]],      // the first three, and more for the bigger herds
@@ -45,10 +45,19 @@ export const AREAS = {
     unfair: [['restless', 'restless', 'dominant'], ['wary', 'wary', 'dominant'], ['restless', 'wary', 'wary'], ['restless', 'dominant', 'dominant']],
   },
 };
-// A fight of the road can have ground of its own, and its own answer to breaks. breaks: how many it takes, yours and the herd's,
-// instead of the ones in tuning.js. extra: what every hit of the herd takes on top,
-// and rage: how much more for each break, instead of the level's.
-// The prairie dogs' colony: the plains, with one burrow in from each corner, and a herd that never hits harder.
-AREAS.colony = { ...AREAS.plains, burrows: [[1, 1], [9, 1], [1, 7], [9, 7]], wild: [], unfair: [], breaks: [3, 4], extra: 0, rage: 0 };
-// The vultures' woods: the plains with three more trees to take off from, and a herd of throwers that never hits harder.
-AREAS.throwers = { ...AREAS.plains, trees: [...AREAS.plains.trees, [6, 1], [4, 6], [1, 7]], wild: [], unfair: [], extra: 0, rage: 0 };
+// Each fight of the road has ground of its own, with nothing on it that its preview doesn't show, see view/lands.js. All of them have
+// burrows, so prairie dogs are worth bringing anywhere. It can also have its own answer to breaks. breaks: how many it takes, yours and the
+// herd's, instead of the ones in tuning.js. extra: what every hit of the herd takes on top, and rage: how much more for each break, instead of the level's.
+const { plains } = AREAS, own = { wild: [], unfair: [] }, calm = { extra: 0, rage: 0 };
+// Where bison live, one of each or three at random: the plains as they are.
+AREAS.meadow = { ...plains };
+// The prairie dogs' colony: trees and no rocks, and one burrow in from each corner.
+AREAS.colony = { ...plains, ...own, ...calm, boulders: [], trees: [[5, 4], ...plains.trees], burrows: [[1, 1], [9, 1], [1, 7], [9, 7]], breaks: [3, 4] };
+// The vultures' woods: three more trees to take off from.
+AREAS.throwers = { ...plains, ...own, ...calm, trees: [...plains.trees, [6, 1], [4, 6], [1, 7]] };
+// An open field, with hardly anything to stop a charge.
+AREAS.steppe = { ...plains, ...own, ...calm, extra: 2, trees: [], boulders: [[5, 4], [7, 2], [3, 6]], breaks: [4, 3] };
+// The same with more rocks, for bison and vultures.
+AREAS.rocks = { ...plains, ...own, ...calm, trees: [], boulders: [[5, 4], [7, 2], [3, 6], [8, 6], [2, 2], [6, 7]], breaks: [3, 2] };
+// In between, for prairie dogs and bison.
+AREAS.hills = { ...plains, ...own, ...calm, trees: [], boulders: [[5, 4], [7, 2], [3, 6], [8, 6]] };

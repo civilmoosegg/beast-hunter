@@ -146,7 +146,7 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
       // where what it holds would go
       const mine = aimed && act.type === 'pull' && act.target;
       world.ghost('try', mine && { kind: kindOf(mine), hex, alpha: 0.7 });
-      board.lift = aimed && act.type === 'haul' && act.target !== undefined ? { kind: act.target ? 'tree' : 'boulder', hex } : null;
+      board.lift = aimed && act.type === 'haul' && act.target !== undefined ? { kind: map.what(act.target), hex } : null;
       return;
     }
     const on = planning(), hex = board.hover >= 0 ? board.hover : board.cursor, o = on && hex >= 0 ? intent(hex) : {}, trying = o.id && !o.select;

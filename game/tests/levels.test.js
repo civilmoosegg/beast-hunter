@@ -120,10 +120,10 @@ test('what a regular herd adds to its hits is only said once it has been investi
   assert.deepEqual([breaksIn('plains'), breaksIn('colony')], [[3, 3], [3, 4]]);
 });
 
-test('the throwers have more trees than the plains and never hit harder', () => {
+test('the throwers have a wood of their own and never hit harder', () => {
   const s = newFight(['thrower', 'thrower', 'thrower'], SQUADS[0], { area: 'throwers', shifts: { thrower: 1 } });
   assert.equal(beyond(s, 'thrower'), 1); s.breaks[1] = 2; assert.equal(might(s)[1], 0);
-  assert.equal(s.solids.length, 9);
+  assert.ok(groundOf(s).trees.length > groundOf(newFight([], SQUADS[0])).trees.length);
 });
 
 test('the colony never hits harder', () => {

@@ -33,12 +33,15 @@ const LIMITS = {
 const HERE = fileURLToPath(new URL('..', import.meta.url));
 const load = (dir, f) => import(pathToFileURL(join(dir, 'src', f)));
 
+// Where a regular herd is fought. Before each fight had ground of its own, all of them were on the plains
+const groundOf = ({ AREAS }) => (AREAS.meadow ? 'meadow' : 'plains');
+
 const JOBS = {
   // whole fights against one herd
   async fights({ herd, n, seed, K, tools, level = 'regular' }, rules) {
     const { TUNE, ROSTER, AREAS, LEVELS, newFight, playRound, resting } = rules, p = player(rules, seed, K), r = { n, won: 0, late: 0, stuck: 0, rounds: 0, beasts: {} };
     for (let i = 0; i < n; i++) {
-      const squad = p.draw(ROSTER.map(b => b.id), TUNE.bring), wild = p.draw(herd, herd.length), spare = LEVELS?.[level].joins ? p.draw(AREAS.plains.wild, 1)[0] : null, s = newFight(wild, squad, { level, spare, shifts: p.deal(spare ? [...wild, spare] : wild) });
+      const squad = p.draw(ROSTER.map(b => b.id), TUNE.bring), wild = p.draw(herd, herd.length), spare = LEVELS?.[level].joins ? p.draw(AREAS.plains.wild, 1)[0] : null, s = newFight(wild, squad, { area: groundOf(rules), level, spare, shifts: p.deal(spare ? [...wild, spare] : wild) });
       while (!s.over) {
         for (const id of squad) if (!resting(s, id)) (r.beasts[id] ??= [0, 0, 0, 0])[3]++;
         const mine = p.choose(s); if (K) p.round(s, mine, tools); else playRound(s, mine); r.rounds++;
@@ -54,7 +57,7 @@ const JOBS = {
     const { TUNE, ROSTER, newFight, playRound } = rules, p = player(rules, seed), full = TUNE.start[1] + TUNE.reset[1] * TUNE.breaks[1], out = [];
     for (const [i, trio] of combos(ROSTER.map(b => b.id), TUNE.field).entries()) if (i % parts === part) for (const herd of herds) {
       let took = 0;
-      for (let k = 0; k < 20; k++) { const s = newFight(herd, trio); playRound(s, p.choose(s)); took += (full - p.life(s, 1)) / 20; }
+      for (let k = 0; k < 20; k++) { const s = newFight(herd, trio, { area: groundOf(rules) }); playRound(s, p.choose(s)); took += (full - p.life(s, 1)) / 20; }
       out.push({ trio, herd, took });
     }
     return out;
@@ -63,9 +66,9 @@ const JOBS = {
   async seconds({ dir, herds, seed }, rules) {
     const [{ Clock }, { createSettings }, { createWorld }, { playback }] = await Promise.all(['core/clock.js', 'core/settings.js', 'view/world.js', 'cues/index.js'].map(f => load(dir, f)));
     const { TUNE, ROSTER, KINDS, kindOf, newFight, playRound } = rules, p = player(rules, seed), clock = new Clock(), times = [];
-    const world = createWorld({ clock, sound: { play() {}, hush() {} }, settings: createSettings(null) }), hud = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {}, judge() {} };
+    const world = createWorld({ clock, sound: { play() {}, hush() {} }, settings: createSettings(null), area: groundOf(rules) }), hud = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {}, judge() {} };
     for (const herd of [...herds, ...herds]) {
-      const s = newFight(herd, p.draw(ROSTER.map(b => b.id), TUNE.bring));
+      const s = newFight(herd, p.draw(ROSTER.map(b => b.id), TUNE.bring), { area: groundOf(rules) });
       while (!s.over) {
         const mine = p.choose(s); world.clear();
         mine.forEach(m => world.add({ key: m.id, kind: kindOf(m.id), side: 0, hex: m.pos })); s.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
@@ -83,7 +86,7 @@ const JOBS = {
 const harderOf = ({ LEVELS = {}, OFFERED = Object.keys(LEVELS) }) => OFFERED.filter(l => l !== 'regular');
 
 async function measure(dir, fights) {
-  const rules = await load(dir, 'rules/index.js'), herds = herdsOf(rules), lists = herds.filter(h => h.share).map(h => h.herd), one = lists.find(h => new Set(h).size === h.length);
+  const rules = await load(dir, 'rules/index.js'), herds = herdsOf(rules, groundOf(rules)), lists = herds.filter(h => h.share).map(h => h.herd), one = lists.find(h => new Set(h).size === h.length);
   const jobs = [
     // herds that aren't fair don't count in the averages, so half of the fights are enough
     ...herds.flatMap(({ herd, share }, h) => (share ? [0, 1, 2, 3] : [0, 1]).map(part => ({ type: 'fights', h, herd, n: Math.ceil(fights / 4), seed: 100 * h + part, K: 6 }))),

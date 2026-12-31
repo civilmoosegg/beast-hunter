@@ -191,7 +191,7 @@ export function table(s, cast, tricks = []) {
     v.pos = to; return { key: v.key, from, to };
   });
 
-  const what = p => (p === map.boulder ? 'boulder' : 'tree');
+  const what = p => map.what(map.solids.indexOf(p));
   // In a line: runs straight until something stops it. Trees and the boulder hurt.
   function charge(u, d, base) {
     const from = u.pos, path = [], slips = [];

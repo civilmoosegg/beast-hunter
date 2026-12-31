@@ -52,7 +52,16 @@ A brace you have already seen breaking counts for nothing. **A named beast also 
 
 **A side that breaks is protected.** Its bravery drops to 0, and **nothing hurts it until it has back what it restarts with** (15 for you, 21 for the herd): a third at the end of each beat after the one it broke in, and sooner if a rally, a snatch or a bite gives it more. It acts as usual, and can be dazed, taunted and pushed. Hitting it wins the attacker the same bravery as always, and the scavenger what it would have taken. A finisher waits instead of diving on it, unless it is the last beat. In the game it is a "Protected" sign under the side's bar, until it gets its own look and sound.
 
-**A fight of the road can have its own ground, number of breaks and damage** (`breaks`, `extra` and `rage`, in `game/src/rules/areas.js`). Two do. The prairie dogs' colony: the plains with four burrows, one in from each corner, one nimble and five territorial prairie dogs, four breaks for the herd, and no extra damage. The three thrower vultures: the plains with eight trees instead of five, and no extra damage.
+**A fight of the road can have its own ground, number of breaks and damage** (`breaks`, `extra` and `rage`, in `game/src/rules/areas.js`). None of them hits harder after a break:
+
+| Fight | Rocks | Trees | Burrows | Breaks, yours and the herd's | Extra damage |
+|---|---|---|---|---|---|
+| **The meadow, the crossing and the anomaly** | 1 | 5 | 5 | 3 and 3 | 3 |
+| **Dog town** | 0 | 6 | 4, one in from each corner | 3 and 4 | 0 |
+| **Bare trees** | 1 | 8 | 5 | 3 and 3 | 0 |
+| **The steppe** | 3 | 0 | 5 | 4 and 3 | 2 |
+| **The rocks** | 6 | 0 | 5 | 3 and 2 | 0 |
+| **The hills** | 4 | 0 | 5 | 3 and 3 | 0 |
 
 **Only regular fights can be chosen for now.** The other two are built and tested, and come back once a regular one is right (`OFFERED`, in the same file).
 

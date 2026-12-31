@@ -2,6 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mapOf } from '../src/rules/index.js';
+import { HERDS } from '../src/core/road.js';
+import { LANDS, looksOf } from '../src/view/lands.js';
+import { TREES } from '../src/view/things/trees.js';
 import { FEW, MANY, sow } from '../src/view/meadow.js';
 import { FLOWERS, GRASS } from '../src/view/things/meadow.js';
 import { LOOKS, deal } from '../src/view/things/index.js';
@@ -51,4 +54,22 @@ test('a new fight looks different, and in the middle of one a tree the ship move
   const { world } = setup(true, 'plains'), looks = () => world.props.all.map(p => p.look), was = looks();
   world.props.stand([49, ...mapOf('plains').trees]); assert.deepEqual(looks(), was);
   let other = 0; for (let i = 0; i < 20; i++) { const before = looks(); world.clear(); other += looks().some((l, j) => l !== before[j]); } assert.ok(other > 15);
+});
+
+test('every fight has on its ground what its preview shows, and nothing else', () => {
+  const bare = [TREES.cottonBare, TREES.oakBare];
+  for (const [id, { area }] of Object.entries(HERDS)) {
+    const land = LANDS[area], map = mapOf(area), shown = new Set(land.things.map(([what]) => what)), { world } = setup(true, area);
+    assert.ok(map.burrows.length, `${id}: nowhere for a prairie dog to live`);
+    assert.ok(land.things.length <= 6, `${id}: a narrow preview would leave something out`);
+    for (let i = 0; i < 12; i++) {
+      world.clear();
+      const there = new Set([...world.props.all.map(p => p.kind), ...world.meadow.all.map(o => (o.grass ? 'grass' : 'flowers'))]);
+      assert.deepEqual([...there].sort(), [...shown].sort(), id);
+      for (const p of world.props.all) assert.ok(looksOf(p.kind, area).includes(p.look), `${id}: a ${p.kind} that isn't from there`);
+      if (area === 'throwers') assert.ok(world.props.all.every(p => p.kind !== 'tree' || bare.includes(p.look)), 'a tree with leaves');
+    }
+    for (const w of map.wildStart) assert.ok(!map.solid(w) && !map.burrows.includes(w), `${id}: one of the herd starts on top of something`);
+    assert.equal(new Set([...map.solids, ...map.burrows]).size, map.solids.length + map.burrows.length, `${id}: two things in one place`);
+  }
 });

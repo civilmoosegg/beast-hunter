@@ -546,3 +546,5 @@ Newest at the bottom.
 **114. Scan, not observe.** The first thing the wild area says is what to do, and "observe" sounded like waiting and watching. Now it says "Scan", and "Escanea" in Spanish. Nothing else about the step changed.
 
 **115. The vultures' woods.** Three throwers were almost never beaten, because each stone did 8. Their fight now has its own ground, with no extra damage and three more trees, and a simulated casual player wins it 66% of the time.
+
+**116. The ground its preview shows.** The fight called "Bare trees" had trees in leaf, so each fight now has only what its preview shows, and both read it from the same list. The steppe, the rocks and the hills lost their trees and got more rocks. Without burrows prairie dogs were useless and most fights got much harder, so the designer put them on every map, and the trees back in the meadow. The three open grounds got easier numbers to make up for it.

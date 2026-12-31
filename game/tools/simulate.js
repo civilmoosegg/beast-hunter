@@ -8,13 +8,13 @@ import { player, tune, pc, LONG } from './player.js';
 
 const { TUNE, ROSTER, AREAS, canCome, kindOf, newFight, playRound } = rules, N = +process.argv[2] || 600, HERD = process.argv[3] || 'restless,wary,dominant', K = +process.env.K || 6, TOOLS = +process.env.TOOLS || 0;
 tune(rules, process.env.TUNE);
-const { draw, deal, choose, option, round } = player(rules, Date.now() | 0, K), kinds = AREAS.plains.wild;
+const { draw, deal, choose, option, round } = player(rules, Date.now() | 0, K), area = 'meadow', kinds = AREAS[area].wild;
 const herd = () => { if (HERD !== 'any') return draw(HERD.split(','), 3); let h; do h = Array.from({ length: 3 }, () => draw(kinds, 1)[0]); while (!canCome(h)); return h; };
 
 const did = {}, beasts = {}, herds = {}, add = (o, k, won) => { (o[k] ??= [0, 0, 0])[0] += won; o[k][1]++; };
 let won = 0, luck = 0, late = 0, rounds = 0;
 for (let i = 0; i < N; i++) {
-  const wild = herd(), squad = draw(ROSTER.map(b => b.id), TUNE.bring), shifts = deal(wild), s = newFight(wild, squad, { shifts }), r = newFight(wild, squad, { shifts });
+  const wild = herd(), squad = draw(ROSTER.map(b => b.id), TUNE.bring), shifts = deal(wild), s = newFight(wild, squad, { area, shifts }), r = newFight(wild, squad, { area, shifts });
   while (!s.over) {
     const mine = choose(s), events = round(s, mine, TOOLS);
     rounds++;

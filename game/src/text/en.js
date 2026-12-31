@@ -15,19 +15,19 @@ const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
   restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one. Once a round, it hits back a little at whoever hurts it from beside it.',
   wary: 'Never attacks. Rallies its side: the more friends close to it, the more bravery you win. Has a brace.',
-  dominant: 'Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on, which makes its next strike much harder. Worked up twice, it goes for the closest enemy. If a whole round goes by and it hurts nobody, it is enraged: the next time it plays, it also charges in a straight line. It stays away from one you call wary.',
+  dominant: 'Goes for whatever is closer: an enemy to strike, or a tree or a boulder to work itself up on, which makes its next strike much harder. Worked up twice, it goes for the closest enemy. If a whole round goes by and it hurts nobody, it is enraged: the next time it plays, it also charges in a straight line. It stays away from one you call wary.',
   finisher: `Circles out of reach, and dives once a round: from beat ${TUNE.hunt} on as soon as that breaks the herd, or else on the last one. It hits for ${STATS.finisher.graze}, and harder the more bravery the herd is missing, up to ${STATS.finisher.dive}. Once it has landed, it cowers away from the herd.`,
   scavenger: 'Never starts anything. Hovers low, within reach, and whenever something near it gets hurt it adds a hit. You win the bravery it takes.',
-  thrower: 'Takes off beside a tree or the boulder, throws a beat later at whoever you call wary or else the closest, and lands beside one again. Placed beside one, it throws twice.',
+  thrower: 'Takes off beside a tree or a boulder, throws a beat later at whoever you call wary or else the closest, and lands beside one again. Placed beside one, it throws twice.',
   nimble: 'Once a round, it comes up from a burrow beside one you call wary, or else the closest, and bites, which no brace stops. Or it drops into one to dodge a charge. Otherwise it dashes in a short straight line and bites. Fragile.',
   territorial: 'Bites whoever stands next to any burrow. While nobody does, its next bite grows. Fragile.',
-  cheeky: 'Once a round it taunts somebody into charging it, even one that never charges, and steps aside so it runs into a tree, the boulder or its own herd. Then it bites that one, twice each time. Bites anybody else only once. Beasts that never attack ignore its taunts. Fragile.',
+  cheeky: 'Once a round it taunts somebody into charging it, even one that never charges, and steps aside so it runs into a tree, a boulder or its own herd. Then it bites that one, twice each time. Bites anybody else only once. Beasts that never attack ignore its taunts. Fragile.',
 };
 // what the marks on the ground mean for the beast in hand
 export const PLACE = {
   restless: 'Restless: charges in a line at the closest target inside the border.',
   wary: 'Wary: each friend inside the border wins you more bravery. With nobody there, it walks to one first.',
-  dominant: 'Dominant: best on a marked spot, beside a tree or the boulder, where it works itself up. It strikes inside the border, and charges along it when it is enraged.',
+  dominant: 'Dominant: best on a marked spot, beside a tree or a boulder, where it works itself up. It strikes inside the border, and charges along it when it is enraged.',
   finisher: 'Finisher: circles above the herd, and can dive on any of them. It has no best place.',
   scavenger: 'Scavenger: adds a hit whenever something is hurt inside the border.',
   nimble: 'Nimble: bites anyone inside the border right away. Farther than that, it runs closer first.',
@@ -59,7 +59,7 @@ const times = n => ['never', 'once', 'twice'][n] ?? `${word(n)} times`;
 export const GOAL = {
   title: 'Break the herd',
   times: times(TUNE.breaks[1]),
-  about: `You have ${word(TUNE.limit)} rounds. If your side is broken ${times(TUNE.breaks[0])} first, you lose.`,
+  about: breaks => `You have ${word(TUNE.limit)} rounds. If your side is broken ${times(breaks)} first, you lose.`,
   how: `Pick ${word(TUNE.bring)} beasts. Each round you place ${word(TUNE.field)} on the map, and they act for themselves. After ${word(TUNE.stay)} rounds in a row, a beast rests for one.`,
   place: `Choose a beast and then a spot, ${times(TUNE.field)}. Red arrows show where a bison you are sure about can charge.`,
   again: `Place ${word(TUNE.field)} beasts again. Tap a see-through one to put it back where it was.`,
@@ -134,7 +134,7 @@ export const USE = {
   scan: 'Investigate: choose a wild beast, and then what you say it is. If you are right you win bravery, and either way you learn what it is. Investigate it again to see how much more or less than usual it does.',
   taze: 'Taze: choose a wild beast. It is out for the rest of the round, and from then on it goes one step less. Once a fight.',
   pull: 'Pull: choose one of your beasts, and then where to, back or forward. From then on it goes one step more. Once a fight.',
-  haul: 'Lift: choose a tree or the boulder, and then where to. It stays there. Once a fight.',
+  haul: 'Lift: choose a tree or a boulder, and then where to. It stays there. Once a fight.',
 };
 // the name of each step of a fight as it begins, and what to do, only the first time
 export const STEP = { place: 'Placement', tap: 'Tap to place', fight: 'Fight!', turn: 'Your turn', pick: 'Pick one', over: 'Round over' };

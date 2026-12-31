@@ -3,6 +3,7 @@ import { TAU, dice, rand } from '../core/math.js';
 import { area } from './soft.js';
 import { stamp } from './stamp.js';
 import { deal } from './things/index.js';
+import { looksOf } from './lands.js';
 
 // What is painted, for a map of this size, with plenty around it
 const around = ({ width, height }) => ({ x: -700, y: -360, w: Math.max(2450, width + 1390), h: Math.max(1420, height + 470) }), TUFTS = 420 / (2450 * 1420);
@@ -72,16 +73,16 @@ export function paintGround(map, layout, { green = false } = {}) {
 
 const FOOT = 28, LOW = 12;      // how far below the middle of its place a solid thing stands, and a burrow is
 
-// Things on the map. `hit` makes them react. small: there is little room over the ground, so nothing on it is very tall
-export function createProps(map, layout, small) {
+// Things on the map. `hit` makes them react. area: which one it is, because some only have a few looks. small: there is little room over the ground, so nothing on it is very tall
+export function createProps(map, layout, small, area) {
   const make = (kind, hex) => ({ kind, hex, ...layout.spot(hex), z: 0, jolt: 0, dir: 1, phase: rand(0, TAU), stir: 0, fade: 1, look: null });
-  const solids = map.solids.length, all = [make('boulder', map.boulder), ...map.trees.map(t => make('tree', t)), ...map.burrows.map(b => make('burrow', b))];
+  const solids = map.solids.length, all = [...map.boulders.map(b => make('boulder', b)), ...map.trees.map(t => make('tree', t)), ...map.burrows.map(b => make('burrow', b))];
   const props = {
     all,
     at: hex => all.find(p => p.hex === hex),
     // each one gets another look
-    dress() { const looks = deal(all.map(p => p.kind), { small }); all.forEach((p, i) => { p.look = looks[i]; }); },
-    // the boulder first, and then the trees. Without a list, back to where they were at the start
+    dress() { const looks = deal(all.map(p => p.kind), { small, of: kind => looksOf(kind, area) }); all.forEach((p, i) => { p.look = looks[i]; }); },
+    // the boulders first, and then the trees. Without a list, back to where they were at the start
     stand(list = map.solids) { for (let i = 0; i < solids; i++) Object.assign(all[i], { hex: list[i], z: 0, ...layout.spot(list[i]) }); },
     // trees turn see-through while someone stands behind them
     update(dt, actors = []) { for (const p of all) {
