@@ -238,7 +238,7 @@ export async function look(id = language()) {
   $('gear').click(); note('settings'); $('gear').click();
   // what announces each step, held still when it has just arrived
   const still = k => { for (const e of [$('goal'), $('band')]) for (const a of e.getAnimations({ subtree: true })) { a.pause(); a.currentTime = 1000; } note(k); steps.skip(); }, name = STEP => ({ place: [STEP.place, STEP.tap], fight: [STEP.fight], turn: [STEP.turn, STEP.pick] });
-  await start(['restless', 'wary', 'dominant']); steps.off = false; steps.goal(); still('the goal');
+  await start(['restless', 'wary', 'dominant']); steps.off = false; steps.goal(fight.state.fight.area); still('the goal');
   for (const [k, [title, sub]] of Object.entries(name(text.STEP))) { steps.band(k, { title, sub, ms: 3000 }); still('the name of a step: ' + k); }
   steps.off = true; note('placing, nothing in hand');
   fight.pick('d'); fight.choose(hex(3, 3)); await run(300); note('placing, a beast in hand');
