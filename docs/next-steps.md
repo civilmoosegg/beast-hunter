@@ -53,7 +53,8 @@ Then the second hard fight, and the boss, which opens with both won.
 
 [It can be played](stampede.md), right after the briar. To watch when somebody plays it:
 
-- Do they understand without being told that the ship is being fixed, and that this is what they are waiting for?
+- Do they understand, from the scene and the bar, that the ship is being fixed and that they only have to hold on?
+- Does the second turn still cut the run short? If it does, both tools go at the start.
 - Does anybody go on without a tool on purpose, to fix it faster?
 - Does the first kick read as a kick, and does it feel fair?
 - On an upright phone, do they bring the map closer with two fingers, or miss the place they wanted?

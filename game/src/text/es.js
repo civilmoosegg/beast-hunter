@@ -117,7 +117,7 @@ export const UI = { safe: 'Protegido',
   name: 'Beast hunter', menu: 'Mapa',
   road: 'El mapa. Las flechas avanzan por el camino, e Inicio va a la zona salvaje.',
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
-  scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.', range: 'La estampida. Las flechas mueven un cursor, y Enter pone la bestia elegida o usa la herramienta.',
+  scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.', ship: 'Nave', range: 'La estampida. Las flechas mueven un cursor, y Enter pone la bestia elegida o usa la herramienta.',
   wilds: 'La zona salvaje. Mantén presionado un animal para escanearlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Modo libre', 
   settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', screen: 'Pantalla', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
   you: 'Tú', herd: 'Ellos',        // "Manada" leaves no room for the number on a phone
@@ -133,7 +133,7 @@ export const USE = {
 };
 // la estampida. goal: qué hay que hacer, sin decir por cuánto tiempo
 export const STAMPEDE = {
-  name: '¡Estampida!', goal: '¡Aguanta!', about: 'Tu nave está dañada. Que tus bestias no pierdan el valor hasta que esté reparada.', won: '¡Nave reparada!', lost: 'Te arrollaron',
+  name: '¡Estampida!', goal: '¡Aguanta!', ship: 'Nave', about: 'Tu nave está dañada. Que tus bestias no pierdan el valor hasta que esté reparada.', won: '¡Nave reparada!', lost: 'Te arrollaron',
   place: 'Coloca a las cinco. Se quedan ahí hasta que la nave esté reparada.', tools: 'La manada se detiene. Usa una herramienta, o sigue y la nave se repara más rápido.',
   tool: { bait: 'Cebo', taze: 'Paralizar', haul: 'Levantar' },
   use: {

@@ -18,7 +18,7 @@ import { Actor } from './actor.js';
 // While the ship is there and the round waits for the player, time almost stops for the beasts and the dust: this much of it goes by.
 const SLOW = 0.07, SOUNDS_SLOW = 2.6, HUSH = 140;
 
-// brisk: when it is the player's turn, time winds down in half the time
+// brisk: when it is the player's turn, time winds down almost at once
 // small: a stage in a corner of the screen. Only their dial is shown on it, and nothing gets much bigger to be readable
 // heeds: only in the wild area, where all of them are wild and nothing may show who is with whom. How much of one is heard and felt, 0 to 1
 export function createWorld({ clock, sound, settings, area = 'plains', small = false, brisk = false, heeds = null }) {
@@ -121,7 +121,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
 
     update(dt, real) {
       const { waits } = visitor;
-      if (waits !== waited) { waited = waits; w.play(waits ? 'slowing' : 'leave', null, heeds && waits ? { slow: 0.7 } : {}); }
+      if (waits !== waited) { waited = waits; w.play(waits ? 'slowing' : 'leave', null, waits && (heeds || brisk) ? { slow: brisk ? 0.35 : 0.7 } : {}); }
       still = clamp(still + (w.hush ? real : -real) / HUSH);
       pace = SLOW ** Math.max(visitor.dusk, still);       // time goes by slower as everything turns violet
       for (const a of actors.values()) {

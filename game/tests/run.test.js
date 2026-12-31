@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { ROSTER, stampede as S } from '../src/rules/index.js';
 import { createStampede } from '../src/stampede.js';
 import { createHerd } from '../src/view/stampede.js';
+import { HORIZON } from '../src/view/scenery.js';
 import { SOUNDS } from '../src/audio/sounds.js';
 import { rng } from './helpers.js';
 import { setup } from './stage.js';
@@ -14,7 +15,7 @@ const { STAMPEDE, range } = S, IDS = ROSTER.map(b => b.id), pick = (l, rand) => 
 function room(seed, body = true) {
   const rand = rng(seed), { world, heard, settings } = setup(body, 'range'), told = [], ended = [], herd = createHerd(world), board = {};
   const panel = new Proxy({}, { get: (_, name) => (name === 'insets' ? () => ({ top: 80, bottom: 90 }) : (...o) => { told.push([name, ...o]); }) });
-  const run = createStampede({ canvas: {}, world, stage: { board, fit() {}, draw() {} }, herd, sound: { play: n => heard.add(n) }, settings, steps: { band() {}, skip() {} }, panel, over: (o, how) => ended.push([o, how]), rand });
+  const run = createStampede({ canvas: {}, world, stage: { board, fit() {}, draw() {} }, herd, sound: { play: n => heard.add(n) }, settings, steps: { band() {}, skip() {}, mission: async () => {} }, panel, over: (o, how) => ended.push([o, how]), rand });
   const last = name => told.findLast(x => x[0] === name)?.slice(1);
   const live = async until => { for (let t = 0; t < 120000 && !until(); t += 20) { run.update(20); for (const a of world.actors.values()) for (const v of [a.x, a.y, a.z, a.flip, ...Object.values(a.pose)]) assert.ok(Number.isFinite(v), `${a.key} has a broken pose`); await new Promise(setImmediate); } assert.ok(until(), 'it stopped for good'); };
   const place = () => { for (let i = 0; i < 5000 && run.state.placing.hand; i++) run.choose(Math.floor(rand() * range.cells)); run.begin(); };
@@ -39,7 +40,8 @@ test('what is performed ends where the rules say, with every tool, and all of it
     run.start(o); await live(() => run.state.placing); r.place();
     while (!r.ended.length) {
       await live(() => run.state.visiting || r.ended.length); if (r.ended.length) break;
-      const { s } = run.state; matches(r); stops++;
+      // half the time whoever plays is in no hurry, and everything has come to rest. The other half they choose while the last thing is still going on
+      const { s } = run.state; if (rand() < 0.5) { let t = 0; await live(() => ++t > 100); matches(r); } stops++;
       const all = S.choices(s), types = [...new Set(all.map(a => a.type))], type = rand() < 0.8 && types.length ? pick(types, rand) : null; if (!type) { run.begin(); continue; }
       const act = pick(all.filter(a => a.type === type), rand); run.tool(type); did.add(type);
       if (type === 'haul') run.choose(s.solids[act.target].pos);
@@ -71,4 +73,13 @@ test('a finger sees what a tool would do before it does it, and leaving in the m
   run.hover(to); run.choose(to); assert.equal(run.state.visiting, null, 'a mouse has already seen it');
   await live(() => herd.bait); run.leave(); assert.equal(world.actors.size, 0); assert.equal(herd.lane, null); assert.ok(!run.active && !board.aims && !run.state);
   for (let i = 0; i < 200; i++) { run.update(20); await new Promise(setImmediate); } assert.equal(world.actors.size, 0, 'what was going on went on'); assert.equal(r.ended.length, 0);
+});
+
+test('nobody of the herd is ever in the sky, and any point of the ground belongs to a column, also outside of the map', () => {
+  const { world, herd } = room(3), rand = rng(5), mine = [...Array(range.cells).keys()].filter(S.canStand);
+  for (let i = 0; i < 40; i++) {
+    const s = S.newStampede(IDS.slice(0, STAMPEDE.field), [...mine].sort(() => rand() - 0.5).slice(0, STAMPEDE.field)), { lane } = S.plan(s, rand), { from, to } = S.ends(lane);
+    for (const at of [from - 2, (from + to) / 2, to + 2, to + 14]) { herd.set(lane, [at, at, at]); for (const [key, a] of world.actors) if (key[0] === 'h') assert.ok(a.y > HORIZON, `one is ${HORIZON - a.y} up in the sky`); }
+    herd.set(lane, [from, from, from]); for (let k = 0; k < 3; k++) { const a = herd.lead(k); assert.equal(herd.columnAt({ x: a.x, y: a.y + 10 }), k, 'touching one takes another'); }
+  }
 });

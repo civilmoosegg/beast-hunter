@@ -1,6 +1,6 @@
 // What only the stampede has on its ground: the lane, everybody that runs along it, the bait, and what the ship is pointed at.
 // It is told how far each column has got, and never decides anything.
-import { TAU, rand } from '../core/math.js';
+import { TAU, clamp, rand } from '../core/math.js';
 import { stampede as rules } from '../rules/index.js';
 import { bodyOf } from '../body/index.js';
 import { SLANT, WIDE, readable } from './layout.js';
@@ -8,28 +8,44 @@ import { GLOW } from './visitor.js';
 import { Actor } from './actor.js';
 import { shade, wide, NIGHT } from './soft.js';
 import { frame } from './badges.js';
+import { HORIZON } from './scenery.js';
 
 const { STAMPEDE } = rules, LOW = 10;       // how far below the middle of a place its beast stands
 const ROWS = 12, GAP = 1.75, NOSE = 0.35;      // how many run in each column, how far apart, in places, and how much of the first one is past the front
-const RED = '#cf3a10';
+const RED = '#cf3a10', DARK = '#22124f', BOLT = globalThis.Path2D && new Path2D('M3-16L-10 3H-2L-4 16 10-4H2Z');
 
-// One of the herd. All of them look alike, and nothing is drawn of those that are out of sight
-class Runner extends Actor { draw(ctx) { if (this.seen) super.draw(ctx); } drawShadow(ctx) { if (this.seen) super.drawShadow(ctx); } }
+// Behind the map the ground goes on to the horizon, and whoever is there is farther away: smaller, and closer together, and never in the sky.
+const EDGE = -30, DEEP = EDGE - HORIZON, BEYOND = 16;      // where that begins, how high it is on the screen, and how far the lane goes on into it, in places
+// middle: where the lane crosses that edge, because everything gets closer to it. Without one it runs along the edge
+export function recede({ x, y }, middle = null) {
+  if (y >= EDGE) return { x, y, size: 1 };
+  const t = (EDGE - y) / (DEEP + EDGE - y), size = 1 - t ** 1.5;
+  return { x: middle === null ? x : middle + (x - middle) * size, y: EDGE - DEEP * t, size };
+}
+
+// One of the herd. All of them look alike, and nothing is drawn of those that are out of sight. size: how big it looks from here
+class Runner extends Actor {
+  size = 1;
+  #far(ctx, draw) { if (!this.seen) return; const f = this.foot(); ctx.save(); ctx.translate(f.x, f.y); ctx.scale(this.size, this.size); ctx.translate(-f.x, -f.y); draw(); ctx.restore(); }
+  draw(ctx) { this.#far(ctx, () => super.draw(ctx)); }
+  drawShadow(ctx) { this.#far(ctx, () => super.drawShadow(ctx)); }
+}
 
 export function createHerd(world) {
   const { layout, camera, settings } = world;
-  // at: how far each column has got. going: which ones run. show: how much of the lane is seen, 0 to 1. there: how much of the herd is
-  const herd = { lane: null, at: [0, 0, 0], going: [false, false, false], show: 0, there: 0, bait: null, aim: null };
-  let all = [], t = 0, face = 1;      // the way they run
-  const px = ({ x, y }) => ({ x: x * WIDE, y: y * WIDE * SLANT });
+  // at: how far each column has got. ahead: and how much farther it has crept while the player thinks. room: how far it may. going: which ones run. show: how much of the lane is seen, 0 to 1. there: how much of the herd is
+  const herd = { lane: null, at: [0, 0, 0], ahead: [0, 0, 0], room: null, going: [false, false, false], show: 0, there: 0, bait: null, aim: null };
+  let all = [], t = 0, face = 1, middle = null;      // face: the way they run
+  const flat = ({ x, y }) => ({ x: x * WIDE, y: y * WIDE * SLANT }), px = (at, side = 0) => recede(flat(rules.ground(herd.lane, at, side)), middle);
   herd.lead = k => all.find(m => m.k === k && !m.j)?.a;
   // whoever of the herd is closest to a point of the ground, and in sight
-  herd.closest = p => all.filter(m => m.a.seen && !m.a.tazed).sort((m, n) => Math.hypot(m.a.x - p.x, m.a.y - p.y) - Math.hypot(n.a.x - p.x, n.a.y - p.y))[0];
+  herd.closest = p => all.filter(m => m.a.seen && m.a.size > 0.8 && !m.a.tazed).sort((m, n) => Math.hypot(m.a.x - p.x, m.a.y - p.y) - Math.hypot(n.a.x - p.x, n.a.y - p.y))[0];
   // how far along the lane a place is
   herd.along = hex => rules.along(herd.lane, hex);
 
   herd.set = (lane, fronts) => {
     herd.clear(); Object.assign(herd, { lane, at: [...fronts], going: [false, false, false], there: 1 });
+    const o = flat(rules.ground(lane, 0)), u = flat(rules.ground(lane, 1)), dy = u.y - o.y; middle = Math.abs(dy) > WIDE * 0.15 ? o.x + (u.x - o.x) * (EDGE - o.y) / dy : null;
     face = rules.ground(lane, 1).x >= rules.ground(lane, 0).x ? 1 : -1;
     for (let k = 0; k < 3; k++) for (let j = 0; j < ROWS; j++) {
       const a = new Runner({ key: `h${k}-${j}`, kind: 'restless', side: 1 }); a.face = a.flip = face; a.seen = false;
@@ -37,35 +53,50 @@ export function createHerd(world) {
     }
     place(0);
   };
-  herd.clear = () => { for (const { a } of all) world.actors.delete(a.key); all = []; Object.assign(herd, { lane: null, show: 0, there: 0, bait: null, aim: null }); };
+  herd.clear = () => { for (const { a } of all) world.actors.delete(a.key); all = []; Object.assign(herd, { lane: null, ahead: [0, 0, 0], room: null, show: 0, there: 0, bait: null, aim: null }); };
 
   function place(dt) {
     const { charge } = bodyOf('restless', settings.get('body')).shown.gaits;
     // only some of them raise dust and are heard, or there would be nothing else
     const loud = { ...charge, beats: [0, 0.42] }, dusty = { ...charge, beats: [0], step: { fx: 'dust', n: 1 } }, quiet = { ...charge, beats: [] };
     for (const m of all) {
-      const { a, k, j } = m, p = px(rules.ground(herd.lane, herd.at[k] - NOSE - m.back, m.side));
+      const { a, k, j } = m, p = px(herd.at[k] + herd.ahead[k] - NOSE - m.back, m.side);
       if (!dt) { a.px = p.x; a.py = p.y; }
       if (!a.clip) a.face = face;      // nobody looks back while they run
-      a.x = p.x + m.dx; a.y = p.y + m.dy; a.alpha = herd.there; a.seen = herd.there > 0.02 && camera.sees(a.x, a.y, 120);
-      a.gait = !herd.going[k] || a.tazed ? null : j === 0 ? loud : j % 3 ? quiet : dusty;
+      a.x = p.x + m.dx; a.y = p.y + m.dy; a.size = p.size; a.alpha = herd.there * clamp(p.size * 4); a.seen = a.alpha > 0.02 && camera.sees(a.x, a.y, 120);
+      a.gait = !(herd.going[k] || herd.room?.[k] > 0) || a.tazed ? null : a.size < 0.8 ? quiet : j === 0 ? loud : j % 3 ? quiet : dusty;
     }
   }
-  herd.update = real => { t += real; if (herd.lane) place(real); };
+  herd.update = real => {
+    t += real; if (!herd.lane) return;
+    // while the player thinks they never quite stop
+    if (herd.room) herd.room.forEach((n, k) => { herd.ahead[k] += (n - herd.ahead[k]) * (1 - Math.exp(-real / 3200)); });
+    place(real);
+  };
+  // where the lane is drawn from and to. On the side of the horizon it goes all the way there
+  const reaches = () => { const { from, to } = rules.ends(herd.lane), behind = at => flat(rules.ground(herd.lane, at)).y < EDGE + 40 && middle !== null; return { from: from - (behind(from - 1) ? BEYOND : 1.4), to: to + (behind(to + 1) ? BEYOND : 1.4) }; };
+  // the column that is closest to a point of the ground, anywhere on it
+  herd.columnAt = p => { const { from, to } = reaches(); let best = 0, least = Infinity; for (let k = 0; k < 3; k++) for (let at = from; at <= to; at += 0.4) { const q = px(at, k - 1), d = Math.hypot(q.x - p.x, q.y + LOW - p.y); if (d < least) { least = d; best = k; } } return best; };
 
   // --- on the ground, under everybody ---
-  const onGround = (ctx, draw) => { const o = px(rules.ground(herd.lane, 0)), u = px(rules.ground(herd.lane, 1)), v = px(rules.ground(herd.lane, 0, 1)); ctx.save(); ctx.transform(u.x - o.x, u.y - o.y, v.x - o.x, v.y - o.y, o.x, o.y + LOW); draw(ctx); ctx.restore(); };
+  // a band of the lane, from one side to another
+  function strip(ctx, { from, to }, a, b) {
+    const n = Math.ceil((to - from) / 0.5), edge = (side, i) => { const p = px(from + (to - from) * i / n, side); return [p.x, p.y + LOW * p.size]; };
+    ctx.beginPath(); for (let i = 0; i <= n; i++) ctx[i ? 'lineTo' : 'moveTo'](...edge(a, i)); for (let i = n; i >= 0; i--) ctx.lineTo(...edge(b, i)); ctx.closePath(); ctx.fill();
+  }
   function drawLane(ctx) {
-    const { from, to } = rules.ends(herd.lane), a = from - 1.4, b = to + 1.4, calm = settings.calm?.(), STEP = 1.7, on = herd.aim?.column ?? -1;
-    onGround(ctx, () => {
-      const fade = (color, k) => { const g = ctx.createLinearGradient(a, 0, b, 0), hex = n => Math.round(255 * n * k * herd.show).toString(16).padStart(2, '0'); g.addColorStop(0, color + hex(0.5)); g.addColorStop(0.08, color + hex(1)); g.addColorStop(0.92, color + hex(1)); g.addColorStop(1, color + '00'); return g; };
-      ctx.fillStyle = fade(RED, 0.3); ctx.fillRect(a, -1.5, b - a, 3);
-      if (on >= 0) { ctx.fillStyle = fade(GLOW, 0.55); ctx.fillRect(a, on - 1.5, b - a, 1); }
-      ctx.fillStyle = fade(RED, 0.95); for (const y of [-1.5, 1.5]) ctx.fillRect(a, y - 0.045, b - a, 0.09);
-      ctx.lineWidth = 0.13; ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = fade(RED, 0.8);
-      const shift = calm ? 0 : t / 900 * STEP % STEP;
-      ctx.beginPath(); for (let k = -1; k <= 1; k++) for (let x = a + 0.3 + shift; x < b - 0.5; x += STEP) { ctx.moveTo(x - 0.24, k - 0.2); ctx.lineTo(x + 0.16, k); ctx.lineTo(x - 0.24, k + 0.2); } ctx.stroke();
-    });
+    const it = reaches(), { from, to } = it, calm = settings.calm?.(), STEP = 1.7, on = herd.aim?.column ?? -1, a = px(from), b = px(to);
+    const fade = (color, k) => { const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y), hex = n => Math.round(255 * n * k * herd.show).toString(16).padStart(2, '0'); g.addColorStop(0, color + hex(0.5)); g.addColorStop(0.08, color + hex(1)); g.addColorStop(0.92, color + hex(1)); g.addColorStop(1, color + '00'); return g; };
+    ctx.save(); ctx.fillStyle = fade(RED, 0.3); strip(ctx, it, -1.5, 1.5);
+    if (on >= 0) { ctx.fillStyle = fade(GLOW, 0.55); strip(ctx, it, on - 1.5, on - 0.5); }
+    ctx.fillStyle = fade(RED, 0.95); for (const y of [-1.5, 1.5]) strip(ctx, it, y - 0.045, y + 0.045);
+    ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = fade(RED, 0.8);
+    const shift = calm ? 0 : t / 900 * STEP % STEP;
+    for (let k = -1; k <= 1; k++) for (let x = from + 0.3 + shift; x < to - 0.5; x += STEP) {
+      const { size } = px(x, k); if (size < 0.25) continue;
+      ctx.lineWidth = 0.13 * WIDE * size; ctx.beginPath(); for (const [dx, dk] of [[-0.24, -0.2], [0.16, 0], [-0.24, 0.2]]) { const p = px(x + dx, k + dk); ctx.lineTo(p.x, p.y + LOW * p.size); } ctx.stroke();
+    }
+    ctx.restore();
   }
   const round = (ctx, { x, y }, r) => { ctx.beginPath(); ctx.ellipse(x, y + LOW, r, r * SLANT, 0, 0, TAU); };
   // what yours stand on. lit: the bait would reach them
@@ -87,8 +118,24 @@ export function createHerd(world) {
   // --- and over everything ---
   herd.over = ctx => {
     if (herd.aim?.bait >= 0) drawBait(ctx, { ...layout.spot(herd.aim.bait), z: 0 }, 0.7);
-    if (herd.aim?.leads) for (let k = 0; k < 3; k++) { const a = herd.lead(k); if (!a?.seen || !herd.aim.leads.includes(k)) continue; const f = a.foot(); ctx.save(); ctx.translate(f.x, f.y); frame(ctx, t, a.rig.tall, herd.aim.column === k); ctx.restore(); }
+    if (herd.aim?.leads) for (const k of herd.aim.leads) {
+      const a = herd.lead(k), on = herd.aim.column === k;
+      if (a?.seen && a.size > 0.8) { const f = a.foot(); ctx.save(); ctx.translate(f.x, f.y); frame(ctx, t, a.rig.tall, on); ctx.restore(); }
+      drawBolt(ctx, target(k), on);
+    }
   };
+  // Where each column can be touched, always in the clear: the first place in front of it that no bar covers, and where none of yours stands
+  function target(k) {
+    const { w, h, top, bottom, left, right } = camera.view, { to } = rules.ends(herd.lane), spare = 0.5 * WIDE * camera.scale, from = Math.max(...herd.at) + 1.2;
+    const clear = (at, n) => { const p = px(at, n - 1), q = camera.toScreen(p.x, p.y); return p.size === 1 && q.x > left + spare && q.x < w - right - spare && q.y > top + spare && q.y < h - bottom - spare && world.side(0).every(a => Math.hypot(a.x - p.x, (a.y - p.y) / SLANT) > WIDE * 1.25); };
+    for (let at = from; at < to; at += 0.25) if ([0, 1, 2].every(n => clear(at, n))) return px(at, k - 1);
+    return px(from, k - 1);
+  }
+  function drawBolt(ctx, { x, y }, on) {
+    const r = WIDE * (on ? 0.44 : 0.37) + (on ? 0 : 2 * Math.sin(t / 170));
+    ctx.save(); ctx.translate(x, y + LOW); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = on ? GLOW : DARK; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = on ? '#fff' : GLOW; ctx.stroke();
+    ctx.scale(r / 24, r / 24); ctx.fillStyle = on ? DARK : GLOW; if (BOLT) ctx.fill(BOLT); ctx.restore();
+  }
   // Something round and lit from inside, that the ship has grown. Its smell goes up in curls
   function drawBait(ctx, { x, y, z }, k) {
     const big = readable(camera.scale, 26, 9);

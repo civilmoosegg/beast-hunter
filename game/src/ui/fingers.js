@@ -5,7 +5,7 @@ import { screen } from '../core/screen.js';
 import { clamp } from '../core/math.js';
 
 const SLIP = 10, ABOVE = 58;      // pixels: how far a tap may move, and how far above the finger it carries
-// game: { yours: whether it is the player's turn to touch the map, own(hex): who of theirs can be carried from there, held: whom they have in hand, pick(id), choose(hex), hover(hex) }
+// game: { yours: whether it is the player's turn to touch the map, own(hex): who of theirs can be carried from there, held: whom they have in hand, pick(id), choose(hex), hover(hex) }. Both also get the point of the ground, because not everything that can be touched is on a hex
 // cards: the element whose [data-id] are the cards
 export function createFingers({ canvas, stage, camera, layout, game, cards }) {
   const points = new Map();
@@ -38,14 +38,14 @@ export function createFingers({ canvas, stage, camera, layout, game, cards }) {
     if (points.size === 1) begin(e, game.yours ? game.own(under(spot(e))) : null); else { drop(); spent = true; pinch = points.size === 2 ? both() : null; }
   };
   canvas.onpointermove = e => {
-    if (!points.has(e.pointerId)) { stage.ask(e); canvas.style.cursor = game.hover(stage.pick(e).hex) ? 'pointer' : ''; return; }
+    if (!points.has(e.pointerId)) { stage.ask(e); const p = stage.pick(e); canvas.style.cursor = game.hover(p.hex, p) ? 'pointer' : ''; return; }
     points.set(e.pointerId, spot(e));
     if (!game.yours) return;
     if (pinch && points.size === 2) { const now = both(); if (camera.roams) camera.pan(now.x - pinch.x, now.y - pinch.y); zoom(now.far / pinch.far, now.x, now.y); pinch = now; } else if (press && press.by === e.pointerId) move(e);
   };
   canvas.onpointerup = canvas.onpointercancel = e => { if (!points.delete(e.pointerId)) return; pinch = null; if (press?.by === e.pointerId) end(e, e.type === 'pointerup'); };
   canvas.onpointerleave = e => { if (points.has(e.pointerId)) return; stage.ask(null); game.hover(-1); };
-  canvas.onclick = e => { if (spent) { spent = false; return; } stage.tap(e); game.choose(stage.pick(e).hex); };
+  canvas.onclick = e => { if (spent) { spent = false; return; } stage.tap(e); const p = stage.pick(e); game.choose(p.hex, p); };
   canvas.onwheel = e => { if (!game.yours) return; e.preventDefault(); const at = spot(e); zoom(Math.exp(-clamp(e.deltaY, -120, 120) / 420), at.x, at.y); };
   // The cards are drawn again as soon as one is in hand, so whoever carries one is followed all over the page
   const on = (what, does) => globalThis.addEventListener?.(what, does);

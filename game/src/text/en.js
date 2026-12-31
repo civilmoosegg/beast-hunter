@@ -123,7 +123,7 @@ export const UI = { safe: 'Protected',
   name: 'Beast hunter', menu: 'Map',
   road: 'The map. Arrow keys move along the road, and Home goes to the wild area.',
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
-  scores: 'High scores', yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.', range: 'The stampede. Arrow keys move a cursor, Enter places the selected beast or uses the tool.',
+  scores: 'High scores', yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.', ship: 'Ship', range: 'The stampede. Arrow keys move a cursor, Enter places the selected beast or uses the tool.',
   wilds: 'The wild area. Hold on to an animal to scan it. Arrow keys move the map, plus and minus zoom, and the space bar presses in the middle.', caught: 'Caught', all: 'Free roam', 
   settings: 'Settings', language: 'Language', speed: 'Speed', screen: 'Screen', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
   you: 'You', herd: 'Herd', last: 'Last round', result: 'Result', which: 'Which one?',
@@ -139,7 +139,7 @@ export const USE = {
 };
 // the stampede. goal: what to do, without saying for how long
 export const STAMPEDE = {
-  name: 'Stampede!', goal: 'Hold on!', about: 'Your ship is damaged. Keep your beasts brave until it is fixed.', won: 'Ship fixed!', lost: 'You were run over',
+  name: 'Stampede!', goal: 'Hold on!', ship: 'Ship', about: 'Your ship is damaged. Keep your beasts brave until it is fixed.', won: 'Ship fixed!', lost: 'You were run over',
   place: 'Place all five. They stay there until the ship is fixed.', tools: 'The herd stops. Use one tool, or go on and the ship gets fixed faster.',
   tool: { bait: 'Bait', taze: 'Taze', haul: 'Lift' },
   use: {

@@ -11,12 +11,12 @@ The ship breaks after the first hard fight and can't pick anybody up. A herd run
 - **Yours are placed once** and stay for good. Nobody rests, nobody is swapped, and nothing is investigated.
 - **Each round the herd plans a straight lane, three columns wide,** along which it would run into the most of yours, and the player sees it. With nothing in the way it always catches at least two of those on the ground.
 - **All of them run at the same time, like a beam.** The front gets farther on each beat, and behind it they keep coming.
-- **Two moments to use a tool:** right before they come, and halfway. The time it takes to slow down is half of what it is in a fight.
+- **Two moments to use a tool:** right before they come, and halfway. Nothing ever stops for them, see [the rhythm](#the-rhythm).
 - **Each tool works once a round, and it is back in the next one.** Bait, taze and lift. There is no pull here, or it would be too easy.
 - **Bait instead of investigating.** It is a lure and not an order: whoever is close enough goes for it, also into the lane.
 - **Obstacles break.** One only holds the column it stands in, so where it goes has to be thought about. They keep their cracks.
 - **One bar of bravery that can't be broken,** much bigger than in a fight. When it is gone, it is lost.
-- **Not using a tool is a gamble:** the ship gets fixed faster. It is counted in beats, and the player only sees the ship getting fixed, never a number.
+- **Not using a tool is a gamble:** the ship gets fixed faster. It is counted in beats, and the player sees a bar that fills up, never a number. Without the bar nobody could tell that this is about holding on.
 - **Sometimes one of the herd kicks back** at a finisher that flies close to them, or at a prairie dog that has just dodged, like the restless bison with a bramble in the race. It hurts as much as being run over, but they aren't thrown out of the lane. It is hidden: the game never says it can happen.
 - **A burrow falls in after two uses, or when the herd runs over it.** It stops nobody on the way. About three of the five are gone by the end.
 - **Bait only works from close by.**
@@ -52,14 +52,26 @@ The ship breaks after the first hard fight and can't pick anybody up. A herd run
 
 ## What is seen
 
+- **What it is about** comes first, in a scene of under five seconds, the way the goal does in a fight. The ship is broken, the alien gets out, the herd goes by three times while a bar fills up, and the ship works again. Then the bar flies to its place. It is only seen the first time after opening the game, and a tap skips it.
 - **The lane** is a red band on the ground, with arrows that run the way the herd will. It is there from the moment they gather at the edge until they are gone.
+- **They come from the horizon.** Above the map the ground goes on to it, and whoever is there is smaller and closer together. Nobody is ever in the sky, and a lane that leaves upwards ends there too.
 - **The herd** is thirty-six bison, twelve in each column, all with the coat of any wild one. Whatever stands in the way holds its column, and those behind wait in line.
 - **A thing about to break** has more and more cracks, and leaves a stump or some rubble. A burrow that fell in is a dent in the ground.
 - **Bait** glows like everything the alien makes. Before it is dropped, a circle shows how far it is noticed from, and those of yours it would reach light up. Nothing says who will be run over with it: that is for the player to work out.
-- **Taze** takes any place, and lights the closest column. **Lift** takes a thing first, and then a place.
+- **Taze** has a round button for each column, on a clear part of the lane, and any other place lights the closest column, also outside of the map where they come from. **Lift** takes a thing first, and then a place.
 - **With a finger, the first tap shows and the second one does it,** or the big button. With a mouse, passing over a place already shows it.
-- **The ship** hangs crooked, cracked and smoking. Its five lights come back one at a time, and it straightens up and smokes less as it gets fixed. There is no number.
+- **The ship** is broken, and it isn't on the field: it is in a bar of its own, in the colors of the alien, next to the bravery. It is crooked, cracked and smoking. As the bar fills, its lights come back one at a time, and in the end it takes off. When no tool is used the bar jumps, with sparks.
+- **The alien** is out of it, on a disc that floats, and everything the player does comes from the tool in its hand.
 - **The kick** is the same one any restless bison answers with in a fight. One of the herd steps to the side, turns its back and kicks, with the same word over it as in a fight, and the bar goes down with a number, like any other hit.
+
+## The rhythm
+
+The first version stopped for everything: a tool, a bellow, each time the player had to choose. A round took 10.7 seconds without counting what the player thought about, and now it takes 5.5.
+
+- **The first turn doesn't slow anything down,** because they are still gathering at the horizon.
+- **At the second they don't stop.** Time winds down in 0.3 seconds instead of a whole one, and they keep creeping forward, never into anybody.
+- **A tool works while they run.** Only something that is lifted has to land before they go on, and it is carried much faster than in a fight.
+- **A bellow, and whoever is getting up,** happen while the last of the herd goes by.
 
 ## Measured
 
@@ -91,6 +103,7 @@ The ship breaks after the first hard fight and can't pick anybody up. A herd run
 
 ## To decide
 
+- **Whether the second turn should go.** The designer's idea: both tools at the start, and then nothing in between. It would be the smoothest, but nobody could answer to what the first tool did. If they still feel cut short, this is next, and it has to be measured again.
 - **What happens when it is lost.** For now it is played again.
 - **Whether an upright phone needs help.** The whole map fits, and there a place is 22 pixels wide. Two fingers bring it closer.
 - When to make hard fights something that has to be won.

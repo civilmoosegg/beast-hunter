@@ -58,7 +58,7 @@ function makeTraining() {
 }
 // And the stampede
 let run = null;
-const rail = createStampedePanel({ portraits, on: { pick: id => run.pick(id), tool: t => run.tool(t), begin: () => run.begin(), again: () => run.again(), squad: () => back(), map: () => home() } });
+const rail = createStampedePanel({ portraits, calm: settings.calm, on: { pick: id => run.pick(id), tool: t => run.tool(t), begin: () => run.begin(), again: () => run.again(), squad: () => back(), map: () => home() } });
 function makeStampede() {
   const on = $('range'), place = createWorld({ clock: new Clock(), sound, settings, area: 'range', brisk: true }), herd = createHerd(place), ground = createStage(on, place, { rings: false, under: c => herd.under(c, ground.board.selected), over: herd.over });
   return createStampede({ canvas: on, world: place, stage: ground, herd, sound, settings, steps, panel: rail, over: ended });

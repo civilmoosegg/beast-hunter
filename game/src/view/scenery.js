@@ -8,7 +8,8 @@ import { looksOf } from './lands.js';
 
 // What is painted, for a map of this size, with plenty around it
 const around = ({ width, height }) => ({ x: -700, y: -360, w: Math.max(2450, width + 1390), h: Math.max(1420, height + 470) }), TUFTS = 420 / (2450 * 1420);
-const DETAIL = 1.4, HORIZON = -170;
+const DETAIL = 1.4;
+export const HORIZON = -170;      // where the sky begins
 export const SKY = '#8ccbc9', SOIL = '#dd9b20';
 // What the ground is painted in. The wild area is green. Where the fights are is less friendly: yellow and brown.
 export const DRY = {

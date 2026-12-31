@@ -5,10 +5,8 @@ import { stampede as rules } from '../rules/index.js';
 import { bodyOf } from '../body/index.js';
 import { text } from '../text/index.js';
 import { GLOW } from '../view/visitor.js';
-import { CUES } from './handlers.js';
 
 const { STAMPEDE } = rules, BEAT = 860;      // how long a beat of running takes
-const nobody = { tell() {}, judge() {} };
 
 // brave(n): the bar has this much from now on. mended(k): how much of the ship works
 export function createRush(w, herd, { brave, mended }) {
@@ -18,21 +16,28 @@ export function createRush(w, herd, { brave, mended }) {
   const lose = (a, n) => { left = Math.max(0, left - n); brave(left); const f = a.foot(); fx.word(f.x, f.y, `−${n}`, { style: 'hurt', z: a.rig.tall + 30 + a.z }); };
   const leaves = (p, n, power) => { const { bits: colors, high } = p.look; if (p.kind === 'tree') fx.leaves(p.x, p.y + 10, { n, power, z: high, colors }); else fx.chips(p.x, p.y + 10, { n, power, z: 34, colors }); };
 
-  // --- what the ship does. The herd waits for as long as it takes ---
-  const ship = {
-    taze: e => CUES.taze(w, { target: herd.lead(e.target).key }, nobody),
-    haul: e => CUES.haul(w, e, nobody),
-    async bait({ to }) {
-      const at = w.spot(to), light = { ...at, z: 0 }; visitor.come(true); visitor.over(at); w.play('blip', at); await clock.wait(520 * clock.speed);
-      const b = herd.bait = { ...at, z: 170 }; w.play('lift', at);
-      await clock.tween(420, k => { b.z = 170 * (1 - k * k); visitor.shine(light, Math.min(1, k * 3), { wide: 40 }); });
-      b.z = 0; w.play('eureka', at, { power: 0.6 }); fx.ring(at.x, at.y + 14, { size: 96, color: GLOW, width: 9, life: 620 }); visitor.feel(1);
-      await clock.tween(260, k => visitor.shine(light, 1 - k, { wide: 40 })); visitor.shine(light, 0); await clock.wait(200); visitor.go();
+  // --- what the player does. It is quick, and the herd is already on its way: only something that is lifted has to be there before they are ---
+  const DROP = 240;      // how long bait takes to fall
+  const beam = (at, ms, from, to, wide) => clock.tween(ms, k => visitor.shine(at(), mix(from, to, k), { wide }));
+  const tools = {
+    async taze(e) {
+      const a = herd.lead(e.target), f = a.foot(); visitor.over(a); visitor.spark(1); w.play('taze', a); a.tazed = true; a.state = 'dazed'; a.flash = 1; w.camera.shake(0.45);
+      w.perform(a, 'hurt', { wait: false }); fx.ring(f.x, f.y, { size: 92, color: GLOW, width: 11, life: 560 }); w.say(a, text.SAY.dazed, 'sure');
+      for (let i = 0; i < 4; i++) { visitor.shine(a, 1, { wide: 34 }); visitor.spark(i % 2 ? 0.4 : 1); await clock.wait(85); a.flash = i % 2 ? 1 : 0; }
+      visitor.spark(0); visitor.feel(1); await beam(() => a, 160, 1, 0, 34); visitor.shine(a, 0);
     },
-    // the alien gets out its tools: sparks, and something works again. The herd doesn't wait for this
-    async spare() {
-      visitor.feel(1);
-      for (let i = 0; i < 3; i++) { const f = visitor.foot(); w.play('block', null, { power: 0.45 }); fx.chips(f.x, f.y, { n: 5, power: 0.6, z: 6, colors: [GLOW, '#fff', '#8d6bff'] }); await clock.wait(170); }
+    async haul(e) {
+      const p = w.props.at(e.from), from = { x: p.x, y: p.y }, to = w.spot(e.to), under = () => ({ x: p.x, y: p.y, z: 0 }), s = k => k * k * (3 - 2 * k);
+      p.jolt = 0.6; leaves(p, 8, 0.5); visitor.over(p); w.play('lift', p); visitor.shine(under(), 1, { wide: 66 });
+      await clock.tween(140, k => { p.z = 84 * s(k); visitor.shine(under(), 1, { wide: 66 }); });
+      await clock.tween(150 + Math.hypot(to.x - from.x, to.y - from.y) * 0.35, k => { p.x = mix(from.x, to.x, s(k)); p.y = mix(from.y, to.y, s(k)); visitor.shine(under(), 1, { wide: 66 }); });
+      await clock.tween(110, k => { p.z = 84 * (1 - k * k); });
+      p.z = 0; p.hex = e.to; Object.assign(p, to); p.jolt = 1.2; w.play(p.kind === 'tree' ? 'crack' : 'boom', p, { power: 0.7 }); w.camera.shake(0.4); fx.dust(p.x, p.y + 24, { n: 11, power: 0.9 }); fx.ring(p.x, p.y + 20, { size: 104, color: GLOW, width: 9, life: 560 }); visitor.shine(p, 0); visitor.feel(1);
+    },
+    async bait({ to }) {
+      const at = w.spot(to), light = { ...at, z: 0 }, b = herd.bait = { ...at, z: 170 }; visitor.over(at); w.play('lift', at);
+      await clock.tween(DROP, k => { b.z = 170 * (1 - k * k); visitor.shine(light, 1, { wide: 40 }); });
+      b.z = 0; w.play('eureka', at, { power: 0.6 }); fx.ring(at.x, at.y + 14, { size: 96, color: GLOW, width: 9, life: 560 }); visitor.feel(1); await beam(() => light, 180, 1, 0, 40); visitor.shine(light, 0);
     },
   };
 
@@ -47,7 +52,7 @@ export function createRush(w, herd, { brave, mended }) {
 
   async function trample(e) {
     const a = w.get(e.key), home = { x: a.x, y: a.y }, to = w.spot(e.to), f = a.foot(), top = a.z;
-    a.flash = 1; a.state = null; w.play('thud', a, { power: 1 }); w.play('yelp', a, { power: 0.5 }); w.camera.shake(0.45); fx.ring(f.x, f.y, { size: 82 }); fx.dust(f.x, f.y, { n: 9, power: 0.9 }); clock.freeze(50); lose(a, e.dmg);
+    a.flash = 1; a.state = null; w.play('thud', a, { power: 1 }); w.play('yelp', a, { power: 0.5 }); w.camera.shake(0.45); fx.ring(f.x, f.y, { size: 82 }); fx.dust(f.x, f.y, { n: 9, power: 0.9 }); clock.freeze(30); lose(a, e.dmg);
     w.perform(a, 'hurt', { wait: false }); a.held = true;
     await clock.tween(440, k => { a.x = mix(home.x, to.x, k); a.y = mix(home.y, to.y, k); a.z = top * (1 - k) + hump(k) * 130; });
     w.put(a, e.to); a.z = 0; a.held = false; const g = a.foot(); fx.dust(g.x, g.y, { n: 6, power: 0.6 }); w.play('thud', a, { power: 0.35 });
@@ -60,7 +65,7 @@ export function createRush(w, herd, { brave, mended }) {
       const dx = (a.x - m.a.x) * 0.55, dy = (a.y - m.a.y) * 0.55; m.a.turnTo(2 * m.a.x - a.x); w.say(m.a, text.SAY.counter); w.perform(m.a, 'kick', { wait: false });
       await clock.tween(lands, k => { m.dx = dx * k; m.dy = dy * k; }); clock.tween(280, k => { m.dx = dx * (1 - k); m.dy = dy * (1 - k); });
     }
-    const f = a.foot(); a.flash = 1; w.play('thud', a, { power: 0.8 }); w.play('crack', a, { power: 0.5 }); fx.ring(f.x, f.y - a.z, { size: 70 }); w.camera.shake(0.35); clock.freeze(70); lose(a, e.dmg);
+    const f = a.foot(); a.flash = 1; w.play('thud', a, { power: 0.8 }); w.play('crack', a, { power: 0.5 }); fx.ring(f.x, f.y - a.z, { size: 70 }); w.camera.shake(0.35); clock.freeze(40); lose(a, e.dmg);
     w.perform(a, 'hurt', { wait: false }); await clock.wait(260);
   }
   async function slip(e, kicked) {
@@ -73,35 +78,41 @@ export function createRush(w, herd, { brave, mended }) {
   }
   async function lured(e) { const a = w.get(e.key); a.turnTo(herd.bait?.x ?? a.x); await w.travel(a, e.path.map(w.spot), 250 * e.path.length, { by: 'both' }); w.put(a, e.path.at(-1)); w.perform(a, 'glance', { wait: false }); }
   async function bellow(e) {
-    const a = w.get(e.key), friends = e.heard.map(w.get), color = '#ffe27a'; w.say(a, text.SAY.rally); w.perform(a, 'bellow', { wait: false }); await clock.wait(500);
+    const a = w.get(e.key), friends = e.heard.map(w.get), color = '#ffe27a'; w.say(a, text.SAY.rally); w.perform(a, 'bellow', { wait: false }); await clock.wait(220);
     if (!e.heal) return;
-    for (const f of friends) fx.motes(a.foot(), f, { n: 4, color }); await clock.wait(380);
+    for (const f of friends) fx.motes(a.foot(), f, { n: 4, color }); await clock.wait(260);
     for (const x of [a, ...friends]) { const f = x.foot(); fx.ring(f.x, f.y, { color, size: 56 }); }
     left += e.heal; brave(left); w.play('brave', a, { power: 0.6 });
   }
 
   return {
-    ship, settle: () => Promise.all(busy.values()), start() { left = STAMPEDE.bravery; busy.clear(); },
+    // what the player did. It comes back as soon as the herd can go on
+    act(e) { const done = then('ship', () => tools[e.type](e)).then(() => { visitor.go(); visitor.come(); }); return e.type === 'haul' ? done : Promise.resolve(); },
+    // without a tool it gets to work on the ship, that isn't here but in its bar
+    spare() { visitor.feel(1); w.play('block', null, { power: 0.6 }); w.play('eureka', null, { power: 0.4 }); },
+    settle: () => Promise.all(busy.values()), start() { left = STAMPEDE.bravery; busy.clear(); },
     // they gather at the edge, and the lane shows where they are headed
     async gather(lane, fronts) {
       herd.set(lane, fronts.map(f => f.at - 2.6)); herd.there = 0; herd.going = [true, true, true];
       w.play('gust', null); w.play('rumble', null); w.camera.shake(0.35);
-      await clock.tween(700, k => { herd.show = clamp(k * 2); herd.there = clamp(k * 1.6); herd.at = fronts.map(f => f.at - 2.6 * (1 - k)); });
+      await clock.tween(600, k => { herd.show = clamp(k * 3); herd.there = clamp(k * 1.6); herd.at = fronts.map(f => f.at - 2.6 * (1 - k)); });
       herd.going = [false, false, false]; for (let k = 0; k < 3; k++) w.perform(herd.lead(k), 'bellow', { wait: false });
-      await clock.wait(260);
     },
     // events: those of one beat, without what the ship did
     async beat(events) {
+      herd.room = null;
       const rush = events.find(e => e.type === 'rush'), kicks = events.filter(e => e.type === 'kick'), { lane } = herd;
-      for (const e of events) if (e.type === 'lured') then(e.key, () => lured(e));
+      const fresh = events.some(e => e.type === 'bait') ? DROP : 0;
+      for (const e of events) if (e.type === 'lured') then(e.key, () => clock.wait(fresh).then(() => lured(e)));
       if (rush) {
         w.play('rumble', null, { power: 0.8 });
         const from = rush.moves.map(m => m.from), speed = BEAT / STAMPEDE.pace, when = (hex, k = rules.nearest(lane, hex)) => clamp((herd.along(hex) - from[k]) * speed, 0, BEAT * 0.92), at = (ms, does) => clock.wait(ms).then(does);
         rush.moves.forEach(async (m, k) => {
           const a = herd.lead(k); if (m.held) { herd.going[k] = false; return; }
           if (a.tazed) { a.tazed = false; a.state = null; w.perform(a, 'recover', { wait: false }); }
-          const ms = (m.to - m.from) * speed; herd.going[k] = ms > 0;
-          await clock.tween(ms, q => { herd.at[k] = mix(m.from, m.to, q); });
+          // from wherever it had crept to
+          const ms = (m.to - m.from) * speed, crept = herd.ahead[k]; herd.going[k] = ms > 0;
+          await clock.tween(ms, q => { herd.at[k] = mix(m.from, m.to, q); herd.ahead[k] = crept * (1 - q); });
           if (m.into === undefined) return;
           herd.going[k] = false; meets(k, m); if (!m.left) { await clock.wait(Math.max(0, BEAT * 0.9 - ms)); breaks(m); }
         });
@@ -112,14 +123,15 @@ export function createRush(w, herd, { brave, mended }) {
         }
         for (const e of kicks) if (!events.some(x => x.type === 'slip' && x.key === e.key)) then(e.key, () => at(when(w.get(e.key).hex), () => kick(e)));
       }
-      await clock.wait(BEAT);
+      // before they come there is only what the player did to look at
+      await clock.wait(rush ? BEAT : events.some(e => e.type === 'lured') ? 560 : events.some(e => e.type === 'taze') ? 260 : 1);
       for (const e of events) if (e.type === 'bellow') then(e.key, () => bellow(e));
       mended();
     },
     // the last of them go by, and the dust settles
     async pass() {
       const from = [...herd.at]; herd.going = [true, true, true]; for (let k = 0; k < 3; k++) { const a = herd.lead(k); a.tazed = false; a.state = null; }
-      w.play('rumble', null, { power: 0.5 }); await clock.tween(1100, k => { herd.at = from.map(f => f + 12 * k); herd.show = 1 - clamp(k * 1.6); herd.there = 1 - clamp(k * 2 - 1); });
+      w.play('rumble', null, { power: 0.5 }); await clock.tween(850, k => { herd.at = from.map(f => f + 10 * k); herd.show = 1 - clamp(k * 1.6); herd.there = 1 - clamp(k * 2 - 1); });
       herd.clear();
     },
   };
