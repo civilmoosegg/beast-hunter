@@ -23,6 +23,8 @@ It shows how combat works, with a dummy that never breaks. It isn't the game wit
 - **The dummy can't be broken,** and what it has taken adds up from round to round.
 - **It has its turn like everybody else,** and spends it stretching, signaling or spinning. That is what explains the order. Tazed, it only sparks and spins, so it can be seen that nothing is played.
 - **The order of the turns is shown after placing.** Slowly in round 1, with the beats, in round 4, the first one with two animals, and in round 7, with three. In the others it is short.
+- **The order is a strip with one turn in the middle,** everybody in it and the next turn looking in from the edge. It moves five times a round. All five turns at once took a quarter of a phone, with 25 portraits.
+- **When the game stops, the strip can be swiped,** before the third turn and in "Round over". A tapped symbol is done again, together with whoever it needed or whatever it caused. It never moves by hand while there is something to watch.
 - **In the first three rounds everything is about one animal:** it is lit, and the cards of the wild area light up as it does each thing. A round where it does no damage is fine.
 - **With an animal that dodges or braces there is also a wild prairie dog,** that only attacks and charges. Without it there would be nothing to dodge or brace against.
 - **From round 4, what an animal did because of another one is shown with both cards together.**

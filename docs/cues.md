@@ -109,9 +109,10 @@ The same as a fight, with these on top. What is decided about it is in [Game mod
 | The one that spars | It digs its way up at the edge of the map, in red like a wild one | Dirt, and a yip |
 | The first three rounds | Everything darkens a little, and a warm light follows the one that plays. Its cards of the wild area light up as it does each thing | Each one's own |
 | Because of somebody else | Both cards together with a plus between them, and what it was worth | |
-| The order | It is built after placing, with the beats, slowly in rounds 1, 4 and 7. Each portrait turns into what that one did, with what it was worth | Taps |
+| The order | It is built after placing, with the beats, slowly in rounds 1, 4 and 7. Each portrait turns into what that one did, with what it was worth. Only one turn is in the middle, and the strip slides to the next as it begins | Taps |
+| Swiping the order | Only when the game has stopped. The strip follows the finger and stops at a turn. A tapped symbol gets a gold ring, and its card does it again under it for two seconds. The first times a round is over, the strip moves a little by itself | A tap for each turn, and a blip |
 | Damage and bravery | A number in the ship's colors, and a bar with a gold number | |
-| Round over | Each animal with its five beats, and then both numbers go up. The button waits until they have been counted | Taps, and a coin |
+| Round over | Each animal with its five beats, under the strip, and then both numbers go up. The button waits until they have been counted | Taps, and a coin |
 | The end | How much each one did, damage plus bravery three times, and one big number | A coin |
 | Investigating it | Something moves inside, the lid opens, and a pale prairie dog looks out, jumps and is gone down the farthest burrow. Nobody explains it | The alien's surprise, a yip and dirt |
 

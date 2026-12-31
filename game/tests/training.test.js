@@ -163,6 +163,9 @@ test('a whole training: what the panel is told is what each one did, and what it
     assert.equal(run.n, end.total); assert.deepEqual([...run.kinds].sort(), [...squad].sort()); assert.ok(top.includes(run)); totals.push(run.n); on.leave(); assert.equal(r.left, 1);
     // what is stamped on a turn is something that kind does, once
     const stamps = r.all('stamp'); assert.ok(stamps.length > 60); for (const [b, key, trait] of stamps) { assert.ok(b >= 0 && b < TUNE.beats); if (trait) assert.ok(trait in TRAITS[key === SPAR ? 'sparring' : kindOf(key)], `${key} did ${trait}`); }
+    // and what is shown when it is tapped is what somebody did in that turn
+    for (const [b, keys, list] of r.all('tie')) { assert.ok(b >= 0 && b < TUNE.beats); for (const k of keys) assert.ok(list.some(x => x.id === k && x.trait in TRAITS[x.kind])); }
+    for (const [, key, list, join] of r.all('because')) { assert.equal(key, SPAR); assert.equal(join, 'to'); assert.ok(list[1].trait in TRAITS[list[1].kind]); }
     assert.ok(stamps.some(([, key, , how]) => key === DUMMY && how === 'fizz'), 'nobody saw it spark'); assert.ok(r.all('light').some(([t]) => t));
     assert.ok(r.heard.has('eureka') && !r.world.get('pale'), 'somebody was still out of the dummy');
   }
