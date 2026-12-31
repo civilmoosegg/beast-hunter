@@ -20,7 +20,7 @@ function field(who, solids = []) {
   s.lane = lane; s.fronts = [0, 1, 2].map(() => ({ at: -0.5, held: 0 }));
   return s;
 }
-const go = (s, acts = {}) => { const all = [], { round } = s; while (!s.over && s.round === round) all.push(...S.beat(s, acts[s.beat] ?? null)); return all; };
+const go = (s, ...acts) => { const all = acts.map(a => S.use(s, a)), { round } = s; while (!s.over && s.round === round) all.push(...S.beat(s)); return all; };
 const hits = (events, key) => events.filter(e => e.type === 'trample' && (!key || e.key === key));
 
 test('the lane is straight, three columns wide, and with nothing in the way it always catches two of those on the ground', () => {
@@ -109,37 +109,38 @@ test('the herd breaks any burrow it runs over, and it doesn\'t stop anybody', ()
 });
 
 test('a tazed column stands still for a while, and the others don\'t', () => {
-  const s = field({ r: at(3, 6), d: at(3, 5) }), k = S.columnOf(s.lane, at(3, 6)), events = go(s, { 0: { type: 'taze', target: k } });
+  const s = field({ r: at(3, 6), d: at(3, 5) }), k = S.columnOf(s.lane, at(3, 6)), events = go(s, { type: 'taze', target: k });
   assert.equal(hits(events, 'd')[0].beat, 1); assert.equal(hits(events, 'r')[0].beat, 1 + STAMPEDE.hold);
 });
 
 test('bait brings whoever is close enough, a little each beat, and nobody else', () => {
-  const s = field({ r: at(8, 6), d: at(1, 12) }), events = go(s, { 0: { type: 'bait', to: at(8, 9) } });
+  const s = field({ r: at(8, 6), d: at(1, 12) }), events = go(s, { type: 'bait', to: at(8, 9) });
   assert.equal(hits(events).length, 0, 'it was out of there before they came');
   assert.ok(events.filter(e => e.type === 'lured').every(e => e.key === 'r' && e.path.length <= STAMPEDE.trot));
   assert.equal(range.dist(s.mine[0].pos, at(8, 9)), 0); assert.equal(s.mine[1].pos, at(1, 12));
   assert.equal(s.bait, null, 'it is gone when the round is over');
 });
 
-test('something can be lifted into the lane, but not to where they already run', () => {
+test('something can be lifted into the lane, and once they run nothing can be done', () => {
   const s = field({ r: at(8, 6) }, [['boulder', at(6, 9)]]), act = S.choices(s).find(a => a.type === 'haul' && a.to === at(7, 6));
-  assert.ok(act); assert.equal(hits(go(structuredClone(s), { 0: act })).length, 0);
-  while (s.beat < 2) S.beat(s, null);
-  assert.ok(S.choices(s).length && S.choices(s).every(a => a.to === undefined || !S.swept(s, a.to)));
+  assert.ok(act); assert.equal(hits(go(structuredClone(s), act)).length, 0);
+  S.beat(s); assert.equal(S.choices(s).length, 0); assert.throws(() => S.use(s, act));
 });
 
-test('there are two moments to do something, before the herd comes and halfway. Each tool works once a round, and there is no pull', () => {
+test('two tools can be used before the herd comes, each of them once a round, and there is no pull', () => {
   assert.deepEqual(Object.keys(S.HANDS), ['bait', 'taze', 'haul']);
-  const s = someone(rng(3)); S.plan(s, rng(3)); const stops = [];
-  for (let i = 0; i < STAMPEDE.beats; i++) { if (S.stopped(s)) stops.push(s.beat); else assert.equal(S.choices(s).length, 0); S.beat(s, s.beat === 0 ? S.choices(s)[0] : null); if (s.beat === 2) { assert.ok(!S.choices(s).some(a => a.type === 'bait')); assert.throws(() => S.beat(s, { type: 'bait', to: 0 })); } }
-  assert.deepEqual(stops, [0, 2]); assert.equal(s.round, 2); assert.deepEqual(s.used, {});
+  const s = someone(rng(3)); S.plan(s, rng(3)); assert.equal(S.spare(s), STAMPEDE.uses);
+  S.use(s, S.choices(s)[0]); assert.equal(S.spare(s), 1); assert.ok(S.choices(s).length && !S.choices(s).some(a => a.type === 'bait')); assert.throws(() => S.use(s, { type: 'bait', to: 0 }));
+  S.use(s, S.choices(s)[0]); assert.equal(S.spare(s), 0); assert.equal(S.choices(s).length, 0); assert.throws(() => S.use(s, { type: 'haul', target: 0, to: 0 }));
+  const { bravery } = s; s.bravery = 1e6; go(s); s.bravery = bravery; assert.equal(s.round, 2); assert.equal(S.spare(s), STAMPEDE.uses); assert.deepEqual(s.used, {});
 });
 
-test('the ship gets fixed a beat at a time, and faster each time no tool is used. It leaves on the beat it is ready', () => {
+test('the ship gets fixed a beat at a time, and faster for each tool that isn\'t used. It leaves on the beat it is ready', () => {
   const far = { r: at(8, 0) }, idle = field(far), busy = field(far);
-  go(idle); go(busy, { 0: { type: 'taze', target: 0 }, 2: { type: 'bait', to: at(0, 12) } });
+  const both = [{ type: 'taze', target: 0 }, { type: 'bait', to: at(0, 12) }], one = field(far);
+  go(idle); go(busy, ...both); go(one, both[0]); assert.equal(one.repaired, STAMPEDE.beats + STAMPEDE.spare);
   assert.equal(busy.repaired, STAMPEDE.beats); assert.equal(idle.repaired, STAMPEDE.beats + 2 * STAMPEDE.spare);
-  const s = field(far); s.repaired = STAMPEDE.repairs - 3; const events = go(s, { 0: { type: 'taze', target: 0 }, 2: { type: 'bait', to: at(0, 12) } });
+  const s = field(far); s.repaired = STAMPEDE.repairs - 3; const events = go(s, ...both);
   assert.equal(s.over, 'won'); assert.equal(events.at(-1).beat, 2);
 });
 
@@ -158,8 +159,8 @@ test('with any choices at all, nobody ends inside anything, bravery adds up, and
     while (!s.over) {
       assert.ok(s.round < 40, 'it never ends');
       if (s.beat === 0) S.plan(s, rand);
-      const all = S.choices(s), act = all.length && rand() < 0.6 ? pick(all.filter((a, _, l) => a.type === pick(l, rng(seed + s.round)).type), rand) : null;
-      for (const e of S.beat(s, act)) { if (e.type === 'trample' || e.type === 'kick') had = Math.max(0, had - e.dmg); if (e.type === 'bellow') had += e.heal; }
+      while (S.spare(s) && rand() < 0.6) { const all = S.choices(s), { type } = pick(all, rand); S.use(s, pick(all.filter(a => a.type === type), rand)); }
+      for (const e of S.beat(s)) { if (e.type === 'trample' || e.type === 'kick') had = Math.max(0, had - e.dmg); if (e.type === 'bellow') had += e.heal; }
       assert.equal(s.bravery, had); assert.ok(had <= STAMPEDE.bravery);
       const where = [...s.mine.map(u => u.pos), ...s.solids.filter(o => o.left > 0).map(o => o.pos)];
       assert.equal(new Set(where).size, where.length, `seed ${seed}: two in the same place`);

@@ -133,8 +133,8 @@ export const USE = {
 };
 // la estampida. goal: qué hay que hacer, sin decir por cuánto tiempo
 export const STAMPEDE = {
-  name: '¡Estampida!', goal: '¡Aguanta!', ship: 'Nave', about: 'Tu nave está dañada. Que tus bestias no pierdan el valor hasta que esté reparada.', won: '¡Nave reparada!', lost: 'Te arrollaron',
-  place: 'Coloca a las cinco. Se quedan ahí hasta que la nave esté reparada.', tools: 'La manada se detiene. Usa una herramienta, o sigue y la nave se repara más rápido.',
+  name: '¡Estampida!', goal: '¡Aguanta!', ship: 'Nave', about: 'Tu nave está dañada. Que tus bestias no pierdan el valor hasta que esté reparada.', won: '¡Nave reparada!', lost: '¡Se escaparon!', done: ['reparada', '¡Ya casi!'],
+  place: 'Coloca a las cinco. Se quedan ahí hasta que la nave esté reparada.', tools: 'Usa hasta dos herramientas antes de que venga la manada. La nave se repara más rápido con cada una que no uses.',
   tool: { bait: 'Cebo', taze: 'Paralizar', haul: 'Levantar' },
   use: {
     bait: 'Cebo: elige un lugar. Tus bestias que estén cerca van hacia él. Una vez por ronda.',

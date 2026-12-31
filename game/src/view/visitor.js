@@ -69,11 +69,10 @@ function drawAlien(ctx, { t, look, mood }) {
 
 // Seconds it takes for time to wind down and for everything to turn violet, both at once. They come back much faster.
 const WINDS = 2;      // seconds until time has almost stopped. Half of that in the wild area, where it only stops to say who was right
-const BRISK = 0.3;      // and in the stampede, that never really stops
 
-// corner: it waits in a corner of the window, because the map moves under it. brisk: time winds down almost at once
+// corner: it waits in a corner of the window, because the map moves under it. brisk: time winds down in half of that too, and it is out of its ship
 export function createVisitor({ camera, corner = false, brisk = false }) {      // brisk is the stampede, and there its ship is broken: it is out of it, with its tools in its hand
-  const winds = brisk ? BRISK : corner ? WINDS / 2 : WINDS, v = { side: 1, here: 0, wants: false, t: 0, mood: 0, dusk: 0, stops: false, look: { x: -0.6, y: 0.6 }, eye: null, job: null, beam: null, zap: 0, at: { x: 0, y: 0 }, k: 1 };
+  const winds = brisk || corner ? WINDS / 2 : WINDS, v = { side: 1, here: 0, wants: false, t: 0, mood: 0, dusk: 0, stops: false, look: { x: -0.6, y: 0.6 }, eye: null, job: null, beam: null, zap: 0, at: { x: 0, y: 0 }, k: 1 };
   // Beside the board if there is room, and otherwise above it, away from the plate that hangs from the herd's bar. In pixels, because it isn't on the ground.
   function perch() {
     const { w, h, top } = camera.view, b = camera.bounds, k = clamp(Math.min(w / 700, h / 640), 0.6, 1), edge = camera.toScreen(b.right, b.top), half = SIZE * k / 2;

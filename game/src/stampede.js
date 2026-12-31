@@ -28,7 +28,7 @@ export function createStampede({ canvas, world, stage, herd, sound, settings, st
   }
   function placed() { const { mine, then } = placing; placing = null; clean(); panel.team(null); then(mine); }
 
-  // --- the player's turn. They never quite stop: first they gather, and later on they go very slowly ---
+  // --- the player's turn, before they come. They never quite stop: they gather, and then they go very slowly ---
   const visit = () => new Promise(then => { visiting = { tool: null, target: null, ready: null, then }; panel.kit(st.s, visiting); look(); panel.say(text.STAMPEDE.tools); });
   // what pointing at a place would do with the tool in hand: a whole act, only what to lift, or nothing
   // at: the same place as a point of the ground. A column can be touched anywhere, also where they come from, outside of the map
@@ -71,22 +71,21 @@ export function createStampede({ canvas, world, stage, herd, sound, settings, st
   // how far each column may creep while the player thinks: never into anybody, or anything
   const room = ({ lane, fronts, mine, solids }) => fronts.map(({ at, held }, k) => (held ? 0 : Math.max(0, Math.min(1, ...[...mine, ...solids.filter(o => o.left > 0)].filter(o => rules.columnOf(lane, o.pos) === k).map(o => rules.along(lane, o.pos) - at).filter(far => far > 0).map(far => far - 0.9)))));
   async function round(ok) {
-    const { s } = st, plan = rules.plan(s, rand);
-    visitor.come(); refit();
-    if (s.round === 1) steps.band('fight', { title: text.STAMPEDE.name, ms: 1300, hard: true, sound: 'drums' });
-    const there = rush.gather(plan.lane, s.fronts);
-    while (!s.over && s.lane) {
-      let act = null; const stops = rules.stopped(s);
-      if (stops) {
-        // the first time they aren't running yet, so nothing has to slow down
-        if (s.beat) { herd.room = room(s); visitor.come(true); } else beep('arrive', 0.6);
-        act = await visit(); if (!ok()) return; refit(); visitor.come(); await there; if (!ok()) return;
-      }
-      const events = rules.beat(s, act);
-      if (act) { await rush.act(events[0]); if (!ok()) return; } else if (stops) { rush.spare(); mended(true); }
-      if (events.length > 1 || !stops) { await rush.beat(events); if (!ok()) return; }
+    const { s } = st, plan = rules.plan(s, rand), had = s.repaired;
+    refit(); if (s.round === 1) steps.band('fight', { title: text.STAMPEDE.name, ms: 1300, hard: true, sound: 'drums' });
+    const there = rush.gather(plan.lane, s.fronts); rush.waits(true); beep('arrive', 0.6);
+    // everything the player does in the round, one tool after the other. After this it plays out
+    while (rules.spare(s)) {
+      herd.room = room(s); const act = await visit(); if (!ok()) return;
+      if (!act) break;
+      const e = rules.use(s, act); if (!rules.spare(s)) rush.waits(false);
+      await rush.act(e); if (!ok()) return;
     }
-    // the last of them go by while yours get up and take heart
+    refit(); rush.waits(false); await there; if (!ok()) return;
+    if (rules.spare(s)) { rush.spare(); mended(true); }
+    while (!s.over && s.lane) { const events = rules.beat(s); if (events.length) await rush.beat(events); if (!ok()) return; }
+    // how far the ship is, and how little is left. The last of them go by while yours get up and take heart
+    [0.5, 0.75].forEach((k, i) => { const at = k * STAMPEDE.repairs; if (!s.over && had < at && s.repaired >= at) steps.band('mend', { on: text.STAMPEDE.ship, title: k * 100 + '%', sub: text.STAMPEDE.done[i], ms: i ? 1700 : 1400, sound: 'drums', hard: true }); });
     await Promise.all([rush.settle(), rush.pass()]);
   }
 
@@ -99,9 +98,9 @@ export function createStampede({ canvas, world, stage, herd, sound, settings, st
     const mine = await place(); if (!ok()) return;
     refit(); st.s = rules.newStampede(st.squad, st.squad.map(id => mine[id])); await clock.wait(250); if (!ok()) return;
     while (!st.s.over) { await round(ok); if (!ok()) return; }
-    const won = st.s.over === 'won'; visitor.come(); beep(won ? 'won' : 'lost'); visitor.feel(won ? 1 : -1);
-    if (won) { panel.mend(1); for (const a of world.side(0)) world.perform(a, 'recover', { wait: false }); } else for (const a of world.side(0)) world.perform(a, 'hurt', { wait: false });
-    await clock.wait(900); if (!ok()) return;
+    const won = st.s.over === 'won'; beep(won ? 'won' : 'lost');
+    if (won) { panel.mend(1); await clock.wait(700); if (!ok()) return; const dock = panel.dock(true); await rush.leave(dock && world.camera.toWorld(dock.x, dock.y)); } else await rush.flee();
+    if (!ok()) return;
     over(o, st.s.over); panel.end(won);
   }
   function stop() { turn++; active = false; steps.skip(); placing = visiting = st = null; herd.clear(); world.clear(); clean(); clock.speed = 1; panel.show(false); }

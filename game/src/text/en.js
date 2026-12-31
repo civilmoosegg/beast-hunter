@@ -139,8 +139,8 @@ export const USE = {
 };
 // the stampede. goal: what to do, without saying for how long
 export const STAMPEDE = {
-  name: 'Stampede!', goal: 'Hold on!', ship: 'Ship', about: 'Your ship is damaged. Keep your beasts brave until it is fixed.', won: 'Ship fixed!', lost: 'You were run over',
-  place: 'Place all five. They stay there until the ship is fixed.', tools: 'The herd stops. Use one tool, or go on and the ship gets fixed faster.',
+  name: 'Stampede!', goal: 'Hold on!', ship: 'Ship', about: 'Your ship is damaged. Keep your beasts brave until it is fixed.', won: 'Ship fixed!', lost: 'They ran away!', done: ['complete', 'Almost there!'],
+  place: 'Place all five. They stay there until the ship is fixed.', tools: 'Use up to two tools before the herd comes. The ship gets fixed faster with each one you don\'t use.',
   tool: { bait: 'Bait', taze: 'Taze', haul: 'Lift' },
   use: {
     bait: 'Bait: choose a place. Whichever of your beasts are close to it go there. Once a round.',

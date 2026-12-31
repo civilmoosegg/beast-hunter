@@ -3,16 +3,14 @@
 //
 // Each round the herd plans a lane, straight and three columns wide, along which it would run into the most of yours. The player sees it.
 // Then five beats:
-//   1  the player does something            nobody runs yet
-//   2  the herd comes in, and gets `pace` farther on each beat. Behind the front they keep coming, so the whole lane is theirs
-//   3  the player does something else       and it runs on
-//   4  and 5                               what came of it
+//   1       the player uses up to two tools, one after the other. Nobody runs yet, and nothing can be done after this
+//   2 to 5  the herd comes in, and gets `pace` farther on each beat. Behind the front they keep coming, so the whole lane is theirs
 // Each column runs on its own. An obstacle holds only the column it stands in, for as many beats as it takes to break it, and whoever is behind it is
 // safe for that long. Whoever is run over is hurt once a round and thrown out of the lane. Whoever flies, or gets into a burrow, isn't, but sometimes
 // one of the herd kicks back at them: it hurts as much, and they stay where they are. The player is never told that it can happen.
 // Any burrow they run over falls in.
 //
-// The ship gets one beat of repairs done in each beat, and `spare` more each time the player uses no tool.
+// The ship gets one beat of repairs done in each beat, and `spare` more for each tool the player could have used and didn't.
 // No chance here: it is handed in as `rand`, and only plan() uses it, to choose between lanes that are just as bad and for who would be kicked.
 import { TUNE } from './tuning.js';
 import { KINDS, kindOf } from './kinds.js';
@@ -21,10 +19,11 @@ import { mapOf } from './map.js';
 
 export const STAMPEDE = {
   field: 5,                                   // how many of yours are out there. All of them stay from start to end
-  bravery: 60,                                // how much yours start with, and the most they can have. When it is gone, it is over
+  bravery: 62,                                // how much yours start with, and the most they can have. When it is gone, it is over
   hurt: 6,                                    // what being run over takes. It is more than one charge
-  repairs: 40, spare: 2,                      // beats of work on the ship, and how many more get done each time no tool is used
-  beats: 5, stops: [0, 2], comes: 1,          // the beats before which the player does something, and the first one in which the herd runs. Counting from 0
+  repairs: 40, spare: 2,                      // beats of work on the ship, and how many more get done for each tool that isn't used
+  beats: 5, comes: 1,                         // how many there are in a round, and the first one in which the herd runs, counting from 0
+  uses: 2,                                    // how many tools the player can use before they come
   pace: 5,                                    // how far the front gets in a beat
   lasts: { boulder: 5, tree: 3, stone: 1 },   // beats of being run into until it breaks. It keeps the cracks from one round to the next
   hold: 2,                                    // beats a column stands still once whoever leads it is tazed
@@ -103,7 +102,7 @@ export function doomed(s, lane = s.lane) {
   return hurt.slice(before);
 }
 
-// --- what the player does, twice a round. Each tool once a round, and it is back in the next one ---
+// --- what the player does before they come. Each tool once a round, and it is back in the next one ---
 // Every way to use one, as plain acts: { type, target, to }
 export const HANDS = {
   // Something that smells good. Whoever of yours is close enough goes for it, a little each beat, until the round ends
@@ -122,20 +121,23 @@ export const HANDS = {
     use(s, { target, to }) { const from = s.solids[target].pos; s.solids[target].pos = to; return { from, what: s.solids[target].what }; },
   },
 };
-export const stopped = s => !s.over && STAMPEDE.stops.includes(s.beat);
-export const choices = s => (stopped(s) ? Object.keys(HANDS).filter(t => !s.used[t]).flatMap(t => HANDS[t].acts(s)) : []);
+// how many more can be used in this round
+export const spare = s => (s.over || s.beat ? 0 : STAMPEDE.uses - Object.keys(s.used).length);
+export const choices = s => (spare(s) ? Object.keys(HANDS).filter(t => !s.used[t]).flatMap(t => HANDS[t].acts(s)) : []);
 
-// --- one beat. act: what the player does, if the round stops before it. It changes `s` and says what happened, in order ---
-export function beat(s, act = null) {
-  const events = [], tell = (type, o = {}) => events.push({ beat: s.beat, type, bravery: s.bravery, repaired: s.repaired, ...o });
+const said = (s, type, o) => ({ beat: s.beat, type, bravery: s.bravery, repaired: s.repaired, ...o });
+// Uses one of them, right now. It changes `s` and says what happened
+export function use(s, act) {
+  if (!spare(s) || s.used[act.type]) throw new Error(`${act.type} can't be used now`);
+  s.used[act.type] = true; const more = HANDS[act.type].use(s, act); return said(s, act.type, { ...act, ...more });
+}
+
+// --- one beat. It changes `s` and says what happened, in order. The first one is when the player has nothing more to do ---
+export function beat(s) {
+  const events = [], tell = (type, o = {}) => events.push(said(s, type, o));
   const fix = n => { s.repaired = Math.min(STAMPEDE.repairs, s.repaired + n); if (s.repaired >= STAMPEDE.repairs) s.over = 'won'; };
   if (s.over) return events;
-  if (stopped(s)) {
-    if (act) {
-      if (s.used[act.type]) throw new Error(`${act.type} was already used in this round`);
-      s.used[act.type] = true; const more = HANDS[act.type].use(s, act); tell(act.type, { ...act, type: act.type, ...more });
-    } else { fix(STAMPEDE.spare); tell('spare'); if (s.over) { tell('over', { how: s.over }); return events; } }
-  }
+  const kept = spare(s); if (kept) { fix(kept * STAMPEDE.spare); tell('spare', { kept }); if (s.over) { tell('over', { how: s.over }); return events; } }
   if (s.bait !== null) lured(s, tell);
   if (s.beat >= STAMPEDE.comes) rush(s, tell);
   if (!s.over && s.beat === STAMPEDE.beats - 1) bellow(s, tell);

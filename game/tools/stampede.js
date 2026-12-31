@@ -1,6 +1,6 @@
 // Plays many stampedes with pretend players, using the game's own rules.
 //   node game/tools/stampede.js [how many] [which lines, like 'casual|beasts']
-// Each player is how many ways to use a tool it weighs at each stop, and how many ways to place its beasts at the start. It sees how the round would
+// Each player is how many ways to use a tool it weighs each time, up to twice a round, and how many ways to place its beasts at the start. It sees how the round would
 // end with each one, so it knows more than a person who weighs as many. TUNE='{"bravery":80,"lasts":{"tree":2}}' tries other numbers.
 import { ROSTER, stampede as S } from '../src/rules/index.js';
 import { rng } from '../tests/helpers.js';
@@ -33,7 +33,8 @@ function placed(ids, how, rand) {
 // what is left at the end of the round, if nothing more is done after this
 function worth(s, act, saves) {
   const c = structuredClone(S.unsuspecting(s)), { round } = c;
-  while (!c.over && c.round === round) { S.beat(c, act); act = null; }
+  if (act) S.use(c, act);
+  while (!c.over && c.round === round) S.beat(c);
   return c.over === 'lost' ? -1e6 : c.over === 'won' ? 1e6 : c.bravery + (saves ?? 0) * c.repaired;
 }
 function decide(s, how, rand) {
@@ -54,9 +55,8 @@ export function play(how, ids, seed) {
   const rand = rng(seed), s = placed(ids, how, rand), n = { used: { bait: 0, taze: 0, haul: 0 }, idle: 0, aim: 0, hit: 0, slips: 0, second: 0, runs: 0, bare: [] };
   while (!s.over && s.round < 40) {
     if (s.beat === 0) { n.aim += S.plan(s, rand).after.length; n.runs++; n.bare.push(s.solids.filter(o => o.left).length); }
-    let act = null;
-    if (S.stopped(s)) { act = decide(s, how, rand); if (act) { n.used[act.type]++; if (s.beat) n.second++; } else n.idle++; }
-    const events = S.beat(s, act); n.hit += events.filter(e => ['trample', 'kick'].includes(e.type)).length; n.slips += events.filter(e => e.type === 'slip').length;
+    while (S.spare(s)) { const act = decide(s, how, rand); if (!act) { n.idle += S.spare(s); break; } n.used[act.type]++; if (S.spare(s) === 1) n.second++; S.use(s, act); }
+    const events = S.beat(s); n.hit += events.filter(e => ['trample', 'kick'].includes(e.type)).length; n.slips += events.filter(e => e.type === 'slip').length;
   }
   return { slips: n.slips, fell: s.burrows.filter(b => !b.left).length, won: s.over === 'won', stuck: !s.over, round: s.round, left: s.bravery, solids: s.solids.filter(o => o.left).length, n };
 }

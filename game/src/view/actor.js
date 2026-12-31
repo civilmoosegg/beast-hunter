@@ -17,7 +17,7 @@ export class Actor {
     this.pose = { ...this.rig.rest };
     this.face = this.flip = side === 1 ? -1 : 1;
     this.px = x; this.py = y;
-    this.z = 0; this.ox = 0; this.oy = 0; this.sink = 0; this.flash = 0; this.alpha = 1;
+    this.z = 0; this.ox = 0; this.oy = 0; this.sink = 0; this.flash = 0; this.alpha = 1; this.shrink = 1;
     this.air = !!(KINDS[kind].flies || KINDS[kind].hovers);
     this.t = rand(0, 20); this.phase = Math.random(); this.beat = 0;
     this.gait = null; this.clip = null; this.state = null;
@@ -101,7 +101,7 @@ export class Actor {
   start(clip) { this.clip = { ...clip, marks: clip.marks || [], t: 0 }; }
 
   draw(ctx) {
-    const f = this.foot(), k = this.rig.scale;
+    const f = this.foot(), k = this.rig.scale * this.shrink;
     ctx.save();
     ctx.globalAlpha = this.alpha;
     ctx.translate(f.x, f.y - this.z);

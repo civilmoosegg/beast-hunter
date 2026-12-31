@@ -10,10 +10,11 @@ const $ = id => document.getElementById(id), { STAMPEDE, HANDS } = rules;
 // on: { pick(id), tool(name), begin(), again(), squad(), map() }
 export function createStampedePanel({ portraits, on, calm }) {
   let shown = null, ended = null, high = 0;      // the tallest the bar below has been, so the map never moves when it changes
+  let gone = false;      // the ship has left its bar, to pick yours up
   let fixed = 0, seen = 0, jolt = 0, t = 0;      // how much of the ship works, how much the bar shows, and what has just happened to it
   const again = (el, name) => { el.classList.remove('hit', 'gain', 'nudge'); void el.offsetWidth; el.classList.add(name); };
   const panel = {
-    show(v) { $('run').hidden = !v; $('ended').hidden = true; high = 0; fixed = seen = jolt = 0; ended = shown = null; if (!v) { panel.team(null); panel.kit(null); } },
+    show(v) { $('run').hidden = !v; $('ended').hidden = true; high = 0; fixed = seen = jolt = 0; ended = shown = null; gone = false; if (!v) { panel.team(null); panel.kit(null); } },
     say(t) { $('hears').textContent = t; },
     brave(n, { quiet } = {}) {
       const el = $('nerve'); el.querySelector('.num').textContent = n; el.querySelectorAll('.bar i').forEach(i => { i.style.width = n / STAMPEDE.bravery * 100 + '%'; });
@@ -22,7 +23,7 @@ export function createStampedePanel({ portraits, on, calm }) {
     // k: how much of the ship works, 0 to 1. leap: the player went on without a tool, and it goes faster
     mend(k, leap = false) { if (leap) { jolt = 1; again($('hull'), 'gain'); } if (k >= 1) again($('hull'), 'gain'); fixed = k; $('hull').querySelector('.bar i').style.width = k * 100 + '%'; $('hull').classList.toggle('whole', k >= 1); },
     // every frame. The ship catches up with its bar little by little
-    update(real) { t += real / 1000; jolt = Math.max(0, jolt - real / 600); seen += (fixed - seen) * (1 - Math.exp(-real / 250)); if (fixed === 1 && seen > 0.995) seen = 1; wreckOn($('hull').firstElementChild, (ctx, w, h) => { const k = Math.min(w / 176, h / 118); ctx.translate(w / 2, h * 0.66); ctx.scale(k, k); drawWreck(ctx, { t, fixed: seen, jolt, calm: calm?.() }); }); },
+    update(real) { t += real / 1000; jolt = Math.max(0, jolt - real / 600); seen += (fixed - seen) * (1 - Math.exp(-real / 250)); if (fixed === 1 && seen > 0.995) seen = 1; wreckOn($('hull').firstElementChild, (ctx, w, h) => { const k = Math.min(w / 176, h / 118); ctx.translate(w / 2, h * 0.66); ctx.scale(k, k); if (!gone) drawWreck(ctx, { t, fixed: seen, jolt, calm: calm?.() }); }); },
     // p: { mine: who is already somewhere, hand: who is next }. Nothing once they are all placed
     team(squad, p) {
       $('five').innerHTML = p ? squad.map(id => { const kind = kindOf(id); return `<button data-id="${id}" class="${id === p.hand ? 'on' : ''}" aria-pressed="${id in p.mine}" aria-label="${text.NAMES[kind]}"><canvas></canvas>${sign(kind)}<b>${text.SHORT[kind]}</b></button>`; }).join('') : '';
@@ -38,7 +39,7 @@ export function createStampedePanel({ portraits, on, calm }) {
       $('below').className = 'visit';
       $('means').innerHTML = Object.keys(HANDS).map(t => `<button data-tool="${t}" aria-pressed="${t === v.tool}" aria-label="${text.STAMPEDE.use[t]}" ${s.used[t] ? 'disabled' : ''}>${icon(t)}<b>${text.STAMPEDE.tool[t]}</b></button>`).join('');
       const go = $('dash'); go.hidden = go.disabled = false; go.setAttribute('aria-label', v.ready ? text.STAMPEDE.tool[v.tool] : text.UI.on); go.classList.toggle('does', !!v.ready);
-      go.innerHTML = v.ready ? `<span>${text.STAMPEDE.tool[v.tool]}</span>` : `<span>${text.UI.on}</span>`;
+      go.innerHTML = v.ready ? `<span>${text.STAMPEDE.tool[v.tool]}</span>` : `<span>${text.UI.on}</span><i class="slots">${Array.from({ length: STAMPEDE.uses }, (_, n) => `<u class="${n < rules.spare(s) ? '' : 'out'}"></u>`).join('')}</i>`;      // how many tools are left
     },
     nudge() { for (const b of $('five').children) again(b, 'nudge'); },
     end(won) {
@@ -49,6 +50,8 @@ export function createStampedePanel({ portraits, on, calm }) {
     words() { if (ended !== null) panel.end(ended); },
     insets() { const { columns } = screen; high = Math.max(high, $('below').offsetHeight); // with room for whoever comes from the horizon, that isn't hidden by the bars
       return columns ?? { top: screen.box($('hull')).bottom + (screen.w > 760 ? 34 : 4), bottom: Math.max(24, high + 18) }; },
+    // where the ship is in its bar, on the window. leaves: from now on it isn't there
+    dock(leaves) { gone = !!leaves; const b = screen.box($('hull').firstElementChild); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; },
     // where its bar is, for the scene before it to end there
     get hull() { return $('hull'); },
   };

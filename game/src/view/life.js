@@ -136,7 +136,7 @@ export function createLife({ play, clear = () => true, wet = () => false }) {
     stampede(v) {
       const y = lane(v, 0.35, 0.85, 45), dir = Math.random() < 0.5 ? 1 : -1, from = dir > 0 ? v.x0 - 120 : v.x1 + 120, to = dir > 0 ? v.x1 + 900 : v.x0 - 900;
       for (let i = 0; i < 7; i++) make('bison', from - dir * (i * 95 + rnd(0, 50)), y + rnd(-45, 45), function* (c) {
-        if (i === 0) { c.loud = now + 900; play('bellow'); }
+        if (i === 0) { c.loud = now + 900; play('herd'); }
         const speed = rnd(330, 370); c.a.turnTo(to);
         const go = walk(c, to, c.a.y, speed, true); let beat = i * 40;
         yield dt => { beat += dt; if (beat > 180) { beat = 0; mark(c.a, { fx: 'dust', n: 2 }); if (i < 3 && c.a.x > v.x0 && c.a.x < v.x1) play('hoof', { power: 0.5 }); } return go(dt); };

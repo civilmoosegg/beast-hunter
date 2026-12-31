@@ -4,7 +4,7 @@ import { TAU, clamp, rand } from '../core/math.js';
 import { stampede as rules } from '../rules/index.js';
 import { bodyOf } from '../body/index.js';
 import { SLANT, WIDE, readable } from './layout.js';
-import { GLOW } from './visitor.js';
+import { GLOW, drawShip } from './visitor.js';
 import { Actor } from './actor.js';
 import { shade, wide, NIGHT } from './soft.js';
 import { frame } from './badges.js';
@@ -34,7 +34,7 @@ class Runner extends Actor {
 export function createHerd(world) {
   const { layout, camera, settings } = world;
   // at: how far each column has got. ahead: and how much farther it has crept while the player thinks. room: how far it may. going: which ones run. show: how much of the lane is seen, 0 to 1. there: how much of the herd is
-  const herd = { lane: null, at: [0, 0, 0], ahead: [0, 0, 0], room: null, going: [false, false, false], show: 0, there: 0, bait: null, aim: null };
+  const herd = { lane: null, at: [0, 0, 0], ahead: [0, 0, 0], room: null, going: [false, false, false], show: 0, there: 0, bait: null, aim: null, blow: null, ship: null, ended: false };      // blow: a kick that has just landed. ship: the ship, while it picks yours up. ended: nobody stands anywhere any more
   let all = [], t = 0, face = 1, middle = null;      // face: the way they run
   const flat = ({ x, y }) => ({ x: x * WIDE, y: y * WIDE * SLANT }), px = (at, side = 0) => recede(flat(rules.ground(herd.lane, at, side)), middle);
   herd.lead = k => all.find(m => m.k === k && !m.j)?.a;
@@ -48,12 +48,12 @@ export function createHerd(world) {
     const o = flat(rules.ground(lane, 0)), u = flat(rules.ground(lane, 1)), dy = u.y - o.y; middle = Math.abs(dy) > WIDE * 0.15 ? o.x + (u.x - o.x) * (EDGE - o.y) / dy : null;
     face = rules.ground(lane, 1).x >= rules.ground(lane, 0).x ? 1 : -1;
     for (let k = 0; k < 3; k++) for (let j = 0; j < ROWS; j++) {
-      const a = new Runner({ key: `h${k}-${j}`, kind: 'restless', side: 1 }); a.face = a.flip = face; a.seen = false;
+      const a = new Runner({ key: `h${k}-${j}`, kind: 'restless', side: 1 }); a.face = a.flip = face; a.seen = false; a.mutes = 'bellow';      // they are heard all together
       all.push({ a, k, j, back: j * GAP + (j ? rand(-0.3, 0.3) : 0), side: k - 1 + (j ? rand(-0.16, 0.16) : 0), dx: 0, dy: 0 }); world.actors.set(a.key, a);
     }
     place(0);
   };
-  herd.clear = () => { for (const { a } of all) world.actors.delete(a.key); all = []; Object.assign(herd, { lane: null, ahead: [0, 0, 0], room: null, show: 0, there: 0, bait: null, aim: null }); };
+  herd.clear = () => { for (const { a } of all) world.actors.delete(a.key); all = []; Object.assign(herd, { lane: null, ahead: [0, 0, 0], room: null, show: 0, there: 0, bait: null, aim: null, blow: null, ship: null, ended: false }); };
 
   function place(dt) {
     const { charge } = bodyOf('restless', settings.get('body')).shown.gaits;
@@ -68,7 +68,7 @@ export function createHerd(world) {
     }
   }
   herd.update = real => {
-    t += real; if (!herd.lane) return;
+    t += real; if (herd.blow && (herd.blow.left -= real) <= 0) herd.blow = null; if (!herd.lane) return;
     // while the player thinks they never quite stop
     if (herd.room) herd.room.forEach((n, k) => { herd.ahead[k] += (n - herd.ahead[k]) * (1 - Math.exp(-real / 3200)); });
     place(real);
@@ -101,7 +101,7 @@ export function createHerd(world) {
   const round = (ctx, { x, y }, r) => { ctx.beginPath(); ctx.ellipse(x, y + LOW, r, r * SLANT, 0, 0, TAU); };
   // what yours stand on. lit: the bait would reach them
   function ring(ctx, a, on, lit) {
-    if (a.sink > 0.5) return;
+    if (a.sink > 0.5 || herd.ended) return;
     const f = a.foot(), pulse = on || lit ? 2 * Math.sin(t / 180) : 0;
     ctx.save(); ctx.beginPath(); ctx.ellipse(f.x - a.ox, f.y - a.oy, (on ? 50 : 45) + pulse, (on ? 22 : 19) + pulse * 0.6, 0, 0, TAU);
     ctx.fillStyle = lit ? GLOW + '90' : on ? '#ffffffa6' : '#ffffff66'; ctx.fill(); if (on || lit) shade(ctx, lit ? { ink: NIGHT } : {});
@@ -117,6 +117,8 @@ export function createHerd(world) {
   };
   // --- and over everything ---
   herd.over = ctx => {
+    if (herd.blow) drawBlow(ctx, herd.blow);
+    if (herd.ship) drawRescue(ctx, herd.ship);
     if (herd.aim?.bait >= 0) drawBait(ctx, { ...layout.spot(herd.aim.bait), z: 0 }, 0.7);
     if (herd.aim?.leads) for (const k of herd.aim.leads) {
       const a = herd.lead(k), on = herd.aim.column === k;
@@ -124,6 +126,24 @@ export function createHerd(world) {
       drawBolt(ctx, target(k), on);
     }
   };
+  // The moment a kick lands: everything else goes dark behind a burst, and only the two of them are left
+  function drawBlow(ctx, { kicker, hit, left }) {
+    const k = Math.min(1, left / 110), { w, h } = camera.view, a = camera.toWorld(-40, -40), b = camera.toWorld(w + 40, h + 40), at = hit.foot(), x = (at.x * 2 + kicker.x) / 3, y = at.y - hit.z - hit.rig.tall * 0.45, calm = settings.calm?.();
+    ctx.save(); ctx.globalAlpha = k * (calm ? 0.45 : 0.86); ctx.fillStyle = '#2a150b'; ctx.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
+    if (!calm) {
+      const far = Math.hypot(b.x - a.x, b.y - a.y);
+      ctx.fillStyle = '#ffb21e'; for (let i = 0; i < 18; i++) { const q = i / 18 * TAU + (i % 3) * 0.07, wide = 0.035 + (i % 4) * 0.016; ctx.beginPath(); ctx.moveTo(x + Math.cos(q) * 150, y + Math.sin(q) * 150); ctx.lineTo(x + Math.cos(q - wide) * far, y + Math.sin(q - wide) * far); ctx.lineTo(x + Math.cos(q + wide) * far, y + Math.sin(q + wide) * far); ctx.fill(); }
+      ctx.fillStyle = '#fff'; ctx.beginPath(); for (let i = 0; i < 24; i++) { const q = i / 24 * TAU, r = i % 2 ? 125 : i % 4 ? 180 : 235; ctx.lineTo(x + Math.cos(q) * r, y + Math.sin(q) * r); } ctx.fill();
+    }
+    ctx.restore();
+    // closer than they are, and in their own colors: a flash would be white on white
+    const big = 1 + 0.75 * k, { flash } = hit; hit.flash = 0; ctx.save(); ctx.translate(x, y); ctx.scale(big, big); ctx.translate(-x, -y); kicker.draw(ctx); hit.draw(ctx); ctx.restore(); hit.flash = flash;
+  }
+  // The ship, and its light over everybody it takes with it
+  function drawRescue(ctx, { x, y, k, beam, tilt }) {
+    if (beam) { const low = camera.bounds.bottom - 40, half = 330 * beam, g = ctx.createLinearGradient(0, y, 0, low); g.addColorStop(0, GLOW + 'd0'); g.addColorStop(1, GLOW + '30'); ctx.save(); ctx.globalAlpha = beam * 0.75; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 26 * k, y + 14 * k); ctx.lineTo(x + 26 * k, y + 14 * k); ctx.lineTo(x + half, low); ctx.ellipse(x, low, half, 40, 0, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    ctx.save(); ctx.translate(x, y + Math.sin(t / 260) * 4); ctx.rotate(tilt); ctx.scale(k, k); drawShip(ctx, { t: t / 1000, look: { x: 0, y: 0.8 }, mood: 1, lit: beam }); ctx.restore();
+  }
   // Where each column can be touched, always in the clear: the first place in front of it that no bar covers, and where none of yours stands
   function target(k) {
     const { w, h, top, bottom, left, right } = camera.view, { to } = rules.ends(herd.lane), spare = 0.5 * WIDE * camera.scale, from = Math.max(...herd.at) + 1.2;

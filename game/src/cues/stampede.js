@@ -6,11 +6,11 @@ import { bodyOf } from '../body/index.js';
 import { text } from '../text/index.js';
 import { GLOW } from '../view/visitor.js';
 
-const { STAMPEDE } = rules, BEAT = 860;      // how long a beat of running takes
+const { STAMPEDE } = rules, BEAT = 860, BLOW = 300;      // how long a beat of running takes, and how long a kick is held, in real time
 
 // brave(n): the bar has this much from now on. mended(k): how much of the ship works
 export function createRush(w, herd, { brave, mended }) {
-  const { clock, visitor, fx } = w, busy = new Map(); let left = STAMPEDE.bravery;
+  const { clock, visitor, fx } = w, busy = new Map(); let left = STAMPEDE.bravery, waits = false;      // waits: it is the player's turn
   // whoever is still in the middle of something finishes it first
   const then = (key, does) => { const p = (busy.get(key) ?? Promise.resolve()).then(does); busy.set(key, p); return p; };
   const lose = (a, n) => { left = Math.max(0, left - n); brave(left); const f = a.foot(); fx.word(f.x, f.y, `−${n}`, { style: 'hurt', z: a.rig.tall + 30 + a.z }); };
@@ -37,7 +37,7 @@ export function createRush(w, herd, { brave, mended }) {
     async bait({ to }) {
       const at = w.spot(to), light = { ...at, z: 0 }, b = herd.bait = { ...at, z: 170 }; visitor.over(at); w.play('lift', at);
       await clock.tween(DROP, k => { b.z = 170 * (1 - k * k); visitor.shine(light, 1, { wide: 40 }); });
-      b.z = 0; w.play('eureka', at, { power: 0.6 }); fx.ring(at.x, at.y + 14, { size: 96, color: GLOW, width: 9, life: 560 }); visitor.feel(1); await beam(() => light, 180, 1, 0, 40); visitor.shine(light, 0);
+      b.z = 0; w.play('eureka', at, { power: 0.6 }); fx.ring(at.x, at.y + 14, { size: 96, color: GLOW, width: 9, life: 560 }); visitor.feel(1); beam(() => light, 180, 1, 0, 40).then(() => visitor.shine(light, 0));
     },
   };
 
@@ -65,7 +65,9 @@ export function createRush(w, herd, { brave, mended }) {
       const dx = (a.x - m.a.x) * 0.55, dy = (a.y - m.a.y) * 0.55; m.a.turnTo(2 * m.a.x - a.x); w.say(m.a, text.SAY.counter); w.perform(m.a, 'kick', { wait: false });
       await clock.tween(lands, k => { m.dx = dx * k; m.dy = dy * k; }); clock.tween(280, k => { m.dx = dx * (1 - k); m.dy = dy * (1 - k); });
     }
-    const f = a.foot(); a.flash = 1; w.play('thud', a, { power: 0.8 }); w.play('crack', a, { power: 0.5 }); fx.ring(f.x, f.y - a.z, { size: 70 }); w.camera.shake(0.35); clock.freeze(40); lose(a, e.dmg);
+    const f = a.foot(); a.flash = 1; w.play('thud', a, { power: 0.8 }); w.play('crack', a, { power: 0.8 }); fx.ring(f.x, f.y - a.z, { size: 70 }); w.camera.shake(0.45); lose(a, e.dmg);
+    // everything almost stops for a moment, with only the two of them in sight
+    if (m) herd.blow = { kicker: m.a, hit: a, left: BLOW }; clock.slow(0.08, BLOW);
     w.perform(a, 'hurt', { wait: false }); await clock.wait(260);
   }
   async function slip(e, kicked) {
@@ -87,14 +89,15 @@ export function createRush(w, herd, { brave, mended }) {
 
   return {
     // what the player did. It comes back as soon as the herd can go on
-    act(e) { const done = then('ship', () => tools[e.type](e)).then(() => { visitor.go(); visitor.come(); }); return e.type === 'haul' ? done : Promise.resolve(); },
+    act(e) { const done = then('ship', () => tools[e.type](e)).then(() => { visitor.go(); visitor.come(waits); }); return e.type === 'taze' ? Promise.resolve() : done; },
     // without a tool it gets to work on the ship, that isn't here but in its bar
     spare() { visitor.feel(1); w.play('block', null, { power: 0.6 }); w.play('eureka', null, { power: 0.4 }); },
-    settle: () => Promise.all(busy.values()), start() { left = STAMPEDE.bravery; busy.clear(); },
+    waits(v) { waits = v; visitor.come(v); },
+    settle: () => Promise.all(busy.values()), start() { left = STAMPEDE.bravery; waits = false; busy.clear(); },
     // they gather at the edge, and the lane shows where they are headed
     async gather(lane, fronts) {
       herd.set(lane, fronts.map(f => f.at - 2.6)); herd.there = 0; herd.going = [true, true, true];
-      w.play('gust', null); w.play('rumble', null); w.camera.shake(0.35);
+      w.play('herd', null); w.play('rumble', null); w.camera.shake(0.35);
       await clock.tween(600, k => { herd.show = clamp(k * 3); herd.there = clamp(k * 1.6); herd.at = fronts.map(f => f.at - 2.6 * (1 - k)); });
       herd.going = [false, false, false]; for (let k = 0; k < 3; k++) w.perform(herd.lead(k), 'bellow', { wait: false });
     },
@@ -102,8 +105,7 @@ export function createRush(w, herd, { brave, mended }) {
     async beat(events) {
       herd.room = null;
       const rush = events.find(e => e.type === 'rush'), kicks = events.filter(e => e.type === 'kick'), { lane } = herd;
-      const fresh = events.some(e => e.type === 'bait') ? DROP : 0;
-      for (const e of events) if (e.type === 'lured') then(e.key, () => clock.wait(fresh).then(() => lured(e)));
+      for (const e of events) if (e.type === 'lured') then(e.key, () => lured(e));
       if (rush) {
         w.play('rumble', null, { power: 0.8 });
         const from = rush.moves.map(m => m.from), speed = BEAT / STAMPEDE.pace, when = (hex, k = rules.nearest(lane, hex)) => clamp((herd.along(hex) - from[k]) * speed, 0, BEAT * 0.92), at = (ms, does) => clock.wait(ms).then(does);
@@ -124,7 +126,7 @@ export function createRush(w, herd, { brave, mended }) {
         for (const e of kicks) if (!events.some(x => x.type === 'slip' && x.key === e.key)) then(e.key, () => at(when(w.get(e.key).hex), () => kick(e)));
       }
       // before they come there is only what the player did to look at
-      await clock.wait(rush ? BEAT : events.some(e => e.type === 'lured') ? 560 : events.some(e => e.type === 'taze') ? 260 : 1);
+      await clock.wait(rush ? BEAT : events.some(e => e.type === 'lured') ? 560 : 1);
       for (const e of events) if (e.type === 'bellow') then(e.key, () => bellow(e));
       mended();
     },
@@ -133,6 +135,35 @@ export function createRush(w, herd, { brave, mended }) {
       const from = [...herd.at]; herd.going = [true, true, true]; for (let k = 0; k < 3; k++) { const a = herd.lead(k); a.tazed = false; a.state = null; }
       w.play('rumble', null, { power: 0.5 }); await clock.tween(850, k => { herd.at = from.map(f => f + 10 * k); herd.show = 1 - clamp(k * 1.6); herd.there = 1 - clamp(k * 2 - 1); });
       herd.clear();
+    },
+    // --- how it ends ---
+    // All of them run off, each one its own way
+    async flee() {
+      visitor.come(); visitor.feel(-1); herd.ended = true; const { left: x0, right: x1 } = w.camera.bounds, mid = (x0 + x1) / 2, all = w.side(0);
+      w.play('gust', null, { power: 0.5 });
+      await Promise.all(all.map(async (a, i) => {
+        a.sign = a.state = null; a.held = false; w.perform(a, 'hurt', { wait: false }); await clock.wait(260 + i * 130);
+        const way = a.x < mid ? -1 : 1, to = { x: mid + way * (x1 - x0) * 1.6, y: a.y + (i % 2 ? 60 : -20) }; if (!a.air) fx.dust(a.foot().x, a.foot().y, { n: 8, power: 0.8 }); w.play('whoosh', a, { power: 0.5 });
+        await w.travel(a, [to], Math.abs(to.x - a.x) * 0.95, { gait: a.air ? 'walk' : 'charge', by: 'in' });
+      }));
+      for (const a of all) w.remove(a.key);
+    },
+    // The ship leaves its bar, picks up all of them at once and goes off over the horizon. from: where it was, on the ground
+    async leave(from) {
+      visitor.come(); visitor.feel(1); herd.ended = true;
+      const all = w.side(0), mid = f => all.reduce((n, a) => n + a[f], 0) / all.length, s = k => k * k * (3 - 2 * k), { camera } = w, { w: wide, top } = camera.view;
+      const big = clamp(wide / 760, 0.75, 1.5) / camera.scale, over = { x: mix(mid('x'), camera.toWorld(wide / 2, 0).x, 0.35), y: Math.max(mid('y') - 330, camera.toWorld(0, top + 60).y) }, ship = herd.ship = { ...from, k: big * 0.45, beam: 0, tilt: 0 };
+      w.play('arrive', null); visitor.over(over);
+      await clock.tween(750, k => { const q = s(k); ship.x = mix(from.x, over.x, q); ship.y = mix(from.y, over.y, q); ship.k = big * mix(0.45, 1, q); ship.tilt = hump(k) * 0.22; });
+      visitor.go(); w.play('lift', null);
+      await clock.tween(260, k => { ship.beam = k; });
+      await Promise.all(all.map(async (a, i) => {
+        await clock.wait(i * 110); a.sign = a.state = null; a.held = true; const at = { x: a.x, y: a.y, z: a.z }; w.perform(a, 'recover', { wait: false }); if (!a.air) fx.dust(a.foot().x, a.foot().y, { n: 4, power: 0.4 });
+        await clock.tween(780, k => { const q = k * k; a.x = mix(at.x, ship.x, s(k)); a.y = mix(at.y, ship.y + 10, q); a.z = at.z * (1 - k); a.shrink = 1 - 0.85 * q; }); w.play('blip', null, { power: 0.7 }); w.remove(a.key);
+      }));
+      await clock.tween(200, k => { ship.beam = 1 - k; }); ship.beam = 0; w.play('leave', null); w.play('whoosh', null);
+      const at = { ...ship }; await clock.tween(850, k => { const q = k * k * k; ship.x = at.x + q * 900; ship.y = at.y - q * 260; ship.k = at.k * (1 - 0.9 * q); ship.tilt = -0.3 * k; });
+      herd.ship = null;
     },
   };
 }
