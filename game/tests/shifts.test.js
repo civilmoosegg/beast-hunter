@@ -40,7 +40,7 @@ test('one that differs takes or gives just that much more or less, a little or a
     const e = b[i], was = a[i]; assert.ok(e.side === 1 && kindIn(before, e.key) === kind, `${kind} differs, and a ${e.key} did something else`); assert.notEqual(e.type, 'counter');
     // knowing what it takes, it chose something else. A finisher takes more the more they are missing
     if (was.type !== e.type || was.target !== e.target || e.type === 'dive' && was.broke !== e.broke) continue;
-    if (e.dmg && was.dmg) { hits++; seen[kind] = true; assert.equal(e.dmg - was.dmg, n); }
+    if (e.dmg && was.dmg) { hits++; seen[kind] = true; const all = x => x.whole ?? x.dmg; assert.equal(all(e) - all(was), n); }      // of a dive that is slipped only half lands
     if (e.type === 'bellow') { calls++; seen[kind] = true; assert.ok(gives(kind) && (e.heal - was.heal) * n > 0 && Math.abs(e.heal - was.heal) <= Math.abs(n)); if (!e.heard.length) assert.equal(e.heal, 0); }
   }
   often(hits, 'a hit that differs'); often(calls, 'a rally that differs');

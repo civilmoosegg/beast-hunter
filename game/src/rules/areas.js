@@ -51,10 +51,10 @@ export const AREAS = {
 const { plains } = AREAS, own = { wild: [], unfair: [] }, calm = { extra: 0, rage: 0 };
 // Where bison live, one of each or three at random: the plains as they are.
 AREAS.meadow = { ...plains };
-// The prairie dogs' colony: trees and no rocks, and one burrow in from each corner.
-AREAS.colony = { ...plains, ...own, ...calm, boulders: [], trees: [[5, 4], ...plains.trees], burrows: [[1, 1], [9, 1], [1, 7], [9, 7]], breaks: [3, 4] };
-// The vultures' woods: three more trees to take off from.
-AREAS.throwers = { ...plains, ...own, ...calm, trees: [...plains.trees, [6, 1], [4, 6], [1, 7]] };
+// The prairie dogs' colony: trees and no rocks, one burrow in from each corner, and one more between two of them.
+AREAS.colony = { ...plains, ...own, ...calm, boulders: [], trees: [[5, 4], ...plains.trees], burrows: [[1, 1], [9, 1], [1, 7], [9, 7], [5, 7]] };
+// The vultures' woods: four more trees to take off from, one of them right beside the herd.
+AREAS.throwers = { ...plains, ...own, ...calm, trees: [...plains.trees, [6, 1], [4, 6], [1, 7], [9, 3]] };
 // An open field, with hardly anything to stop a charge.
 AREAS.steppe = { ...plains, ...own, ...calm, extra: 2, trees: [], boulders: [[5, 4], [7, 2], [3, 6]], breaks: [4, 3] };
 // The same with more rocks, for bison and vultures.

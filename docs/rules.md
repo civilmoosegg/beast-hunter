@@ -44,7 +44,7 @@ What a name changes:
 | One that braces | The thrower goes for it first, and so does the restless one if it is in a clear line. The dominant, nimble and territorial ones leave it for last, unless they come from below. The finisher counts on the brace to know whether its dive is enough |
 | One that never attacks | The nimble one comes up beside it before anybody else |
 
-A brace you have already seen breaking counts for nothing. **A named beast also wears its turn,** which comes from the name and not from what it is. If it acts out of turn, the name is wrong.
+A brace you have already seen breaking, or wearing out, counts for nothing. **A named beast also wears its turn,** which comes from the name and not from what it is. If it acts out of turn, the name is wrong.
 
 ## When a side breaks
 
@@ -91,12 +91,13 @@ The exception is the scavenger's snatch, which happens right after someone else'
 
 | | Against evasion | Against a brace |
 |---|---|---|
-| **Attack in a line:** charge, dive, throw | Misses | Breaks it, and hits for 2 more |
-| **Attack in place:** strike, bite, peck | Always hits | Stopped. No damage, and the attacker loses its next beat |
+| **Attack in a line:** charge, dive, throw | Misses. A dive still takes half | Breaks it, and hits for 2 more |
+| **Attack in place:** strike, bite, peck | Always hits | Stopped, twice a round. No damage, and the attacker loses its next beat |
 | **Bite out of another burrow** | Always hits | Goes under it. Full damage, and the brace is still up for the next attack |
 
 - **Evasion** works once a round. A cheeky prairie dog's is only ready once it has mocked somebody, and until then a charge hits it. A nimble prairie dog escapes to the farthest free burrow, unless it has already come up to bite this round. Any other animal steps to a neighboring hex. If there is nowhere to go, the hit lands.
-- **A brace** stops every attack in place until an attack in a line breaks it. It is back the next round.
+- **A brace** stops two attacks in place in a round, and then it is worn out. Two bites in a row are one of them, because it stops them at the first. An attack in a line breaks it before that. Only that scares a wary bison: one with its brace worn out goes on as before. It is back the next round.
+- **A dive that is dodged still lands for half,** of everything it would have taken and of the bravery it would have won, both rounded up. It breaks no brace.
 
 ## Damage
 
@@ -117,7 +118,7 @@ What each animal does by default. Each has a line of its own in `game/src/rules/
 Changes to that:
 
 - Wild beasts hit for 1 more, and 1 more after each time you break the herd.
-- Prairie dogs take 2 more.
+- The nimble and the cheeky prairie dogs take 2 more. The territorial one doesn't.
 
 What each kind of the herd does more or less in this fight is added too, see below.
 
@@ -148,12 +149,12 @@ What each kind of the herd does more or less in this fight is added too, see bel
 ## Habits
 
 - **Restless bison.** Charges the nearest target in a clear line. After a charge it must run before the next one. It runs up to 4 hexes in a straight line and prefers to end lined up with a target. **Once a round, it hits back at whoever hurts it from beside it,** right then and without using up its beat. Not at something thrown or snatched, and not while it is dazed.
-- **Wary bison.** Never attacks. It stays within 3 hexes of the closest of its own, watches on beat 1, then bellows every beat. **A bellow gives its side 2 bravery for each of its own within those 3 hexes, and 1 more for itself, and nothing else.** It has a brace. Once that breaks, it runs back to the closest of its own and stays quiet for the rest of the round.
+- **Wary bison.** Never attacks. It stays within 3 hexes of the closest of its own, watches on beat 1, then bellows every beat. **A bellow gives its side 2 bravery for each of its own within those 3 hexes, and 1 more for itself, and nothing else.** It has a brace that stops two attacks in place. Once an attack in a line breaks it, it runs back to the closest of its own and stays quiet for the rest of the round.
 - **Dominant bison.** **Goes for whatever is closer: an enemy, or a tree or the boulder. On a tie, the enemy.** Beside something solid it works itself up, one time each beat, and nowhere else. Whoever stands next to it gets struck, worked up or not. After working itself up twice there is nothing left to gain there, so it goes after the closest enemy, wherever they are, and strikes the first one within reach. The strike spends what it had built up. **If a whole round goes by and none of its attacks landed, it ends the round enraged: in the next round it plays, it also charges,** like the restless one. Whenever somebody is in a clear line it charges before anything else, but never twice in a row: in between it does what it always does. Landing any attack calms it, at the end of that round. One of yours stays enraged while it rests. A tazed one that hadn't landed anything is still enraged, so tazing it only puts the charges off. **It is never dazed:** a brace that stops its strike, or a crash, only costs it one of its work-ups.
-- **Finisher vulture.** Circles. From beat 3 on, it dives as soon as that would break the other side. If the last beat comes and it never could, it dives anyway. It takes 3, and 1 more for each 4 bravery the other side is missing, up to 8. A dive that lands wins 1 to 4 bravery in step with that. After a dive it is on the ground, within reach, and in the beats that are left it cowers away from everybody, up to 2 hexes in each. One that was dodged stays where it fell. Against a beast without a brace, yours breaks the herd at **8 bravery or less**. A wild one breaks you at 9, and at one more after each break.
+- **Finisher vulture.** Circles. It dives as soon as that would break the other side, on any beat, even the first. If the last beat comes and it never could, it dives anyway. It takes 3, and 1 more for each 4 bravery the other side is missing, up to 8. A dive that lands wins 1 to 4 bravery in step with that. After a dive it is on the ground, within reach, and in the beats that are left it cowers away from everybody, up to 2 hexes in each. One that was dodged takes and wins half, and stays where it fell. Against a beast without a brace, yours breaks the herd at **8 bravery or less**. A wild one breaks you at 9, and at one more after each break.
 - **Scavenger vulture.** Hovers just off the ground, so it can be hit, and passes over everything. **Whenever a beast on the other side is hurt within 4 hexes of it, it darts in and snatches bravery for its own side**, then goes back to where it was: 3 the first time in a round, then 2, and 1 from then on. One stopped by a brace doesn't count. A crash counts too. In its own beat it moves up to 3 hexes to stay about 4 away from every foe. **Only its first 3 snatches of a round win its side bravery.** The later ones only take it.
 - **Nimble prairie dog.** **Dashes up to 3 hexes in a clear straight line and bites twice, in the same beat.** That is half of what a bison charges. Without a line it runs 2 hexes closer, and prefers to end lined up. That bite is still an attack in place, so a brace stops it. **Once a round it uses a burrow, for one of two things.** If it is charged first, it drops into one and gets away. If not, from beat 2 on it comes up beside the closest one and bites, and no brace stops that. It needs a free burrow next to them, and prefers one you call wary.
-- **Territorial prairie dog.** Goes to the nearest burrow, and treats all of them as its own. **When a foe stands next to one, it comes out of that burrow and bites twice, in the same beat.** When nobody does, it works itself up, and its next two bites spend that. It doesn't evade. Something standing on a burrow plugs it, and a charge pushes it out of its own.
+- **Territorial prairie dog.** Goes to the nearest burrow, and treats all of them as its own. **When a foe stands next to one, it comes out of that burrow and bites twice, in the same beat.** When nobody does, it works itself up, and its next two bites spend that. It doesn't evade, and it is the only prairie dog that takes no extra damage. Something standing on a burrow plugs it, and a charge pushes it out of its own.
 - **Cheeky prairie dog.** **Once a round it provokes somebody into charging it, steps aside, and from then on bites that one,** twice in each beat, running up to 2 hexes to get there. It waits for the charge before it goes near. It looks for a place within 2 steps, in line with one of them, where **stepping aside sends that charge into one of the herd, a tree or the boulder**, and prefers one of the herd. It goes there and taunts in the same beat.
   - **Whoever is provoked charges it next, whatever kind of beast it is.** It forgets its habits for that beat. It only stays put without room to run, or if somebody was pushed out of the line in between.
   - Beasts that charge hear it from 3 hexes away, an enraged dominant one too, and any other from 2.
@@ -174,7 +175,21 @@ Nobody recovers bravery at the end of a round. It comes from some hits that land
 
 | Fight | Without tools | Target | With tools | Target |
 |---|---|---|---|---|
-| **Regular** | 65% | 65% | 87% | 80% |
+| **Regular** | 69% | 65% | 90% | 80% |
+
+**It was 60% and 85% before the brace that wears out, the dive on any beat and the sturdier territorial prairie dog,** measured the same day with the same fights. On the road, without tools, 600 fights each, so off by about 4 points:
+
+| Fight | Before | After |
+|---|---|---|
+| One of each bison | 61% | 72% |
+| The prairie dogs' colony | 70% | 72%, with three breaks instead of four and a fifth burrow |
+| The vultures' woods | 68% | 70%, with one more tree beside the herd |
+| Mixed | 40% | 28% |
+| Five restless bison | 59% | 63% |
+| The rocks | 60% | 70% |
+| The hills | 73% | 78% |
+
+The colony and the woods got new numbers because without them the first was much harder, with five territorial ones that take less, and the second much easier. The mixed fight is still to be balanced.
 
 **Prairie dogs that bite for real and a finisher whose dive grows brought it to its target.** It was 55% until each bite was a hit of its own and a cheeky one also bit, and 60% until the finisher changed: 62% if its dive only grows, 64% if it only cowers after it. With tools it is still 2 points over, and the herd isn't made stronger for that: with 1 more bravery somebody without tools falls to 58%, and with tools nothing changes.
 

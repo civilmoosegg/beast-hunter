@@ -102,7 +102,9 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 ## Known weak spots
 
-A regular fight is won 65% of the time, and 87% with tools. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
+**The mixed fight went from 40% to 28%** when a brace started to wear out, the finisher to dive on any beat and the territorial prairie dog stopped being fragile. **The finisher stands out,** at 76% of regular fights won with it in the squad. Both are in [Rules](rules.md#simulated-win-rates).
+
+A regular fight is won 69% of the time, and 90% with tools. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
 
 - **Tools count for too much:** 22 points, for a target of 15. With 30 rounds and a herd that hits 1 harder, somebody who uses them wins 87% and somebody who never does 65%. A stronger herd only hurts whoever doesn't use them. The numbers behind it are in [Rules](rules.md#simulated-win-rates). The rest of this list was measured with eight rounds and before the herd hit harder.
 - **The scavenger and the cheeky prairie dog are over their limit** of 70%, at 73% and 71%. The scavenger joins each of a prairie dog's bites, and both went up 3 points with everybody else when the finisher changed. The dominant bison is at the other end, at 59%.

@@ -30,13 +30,13 @@ What is settled, on one page. Details live in the linked documents. Anything can
 | Beast | In one line |
 |---|---|
 | [Restless bison](beasts/bison.md) | Runs and charges constantly, and hits back a little at whoever hurts it from beside it |
-| Wary bison | Pure support: bellows to give its side bravery, and braces |
+| Wary bison | Pure support: bellows to give its side bravery, and braces, which stops two attacks a round |
 | Dominant bison | Goes for whatever is closer: an enemy to strike, or a tree or the boulder to work itself up on. After a round without landing an attack, it is enraged and charges too |
-| [Finisher vulture](beasts/vulture.md) | Dives when that breaks the other side, or else on the last beat, harder the more bravery is missing. Then it cowers away |
+| [Finisher vulture](beasts/vulture.md) | Dives on any beat when that breaks the other side, or else on the last one, harder the more bravery is missing. Dodging it only halves it. Then it cowers away |
 | Scavenger vulture | Hovers low and adds a hit whenever something near it is hurt, a big one first and then smaller |
 | Thrower vulture | Takes off beside a tree or the boulder, and throws a beat later at one you call wary, or else the closest |
 | [Nimble prairie dog](beasts/prairie-dog.md) | Dashes in short straight lines, and comes up from a burrow to bite the closest, or one you call wary. A charge makes it use that to escape instead |
-| Territorial prairie dog | Guards the burrows and bites whoever stands next to one |
+| Territorial prairie dog | Guards the burrows and bites whoever stands next to one. The only prairie dog that isn't fragile |
 | Cheeky prairie dog | Once a round, provokes any beast that attacks into charging, so it runs into things or into its own, and then bites it. Beasts that never attack ignore it |
 
 ## Learning to tell them apart
@@ -72,7 +72,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **The rules count in hexes, and the player never sees one.** Reaches are circles, charges are wide arrows, and the ground is a clearing with a soft edge. With a grid, and a smaller map, it looked like chess.
 - **What the map looks like changes every time, and never means anything.** Trees, stones and burrows are dealt a look by chance, and grass and flowers grow on a few empty places. **A fight only has what its preview shows,** so the vultures' trees are always bare. **The flowers around the edge are the exception,** a small treat when a fight opens. **Each map keeps to one or two looks of each,** so it is a bouquet and not a potpourri. The rules know nothing about it. ([Terrain](map.md#terrain))
 - **No plans.** Beasts follow their own habits, on your side too. Orders made them all act alike.
-- **Weaknesses belong to actions, not to species.** An attack in a line misses evasion and breaks a brace. An attack in place always hits, and a brace stops it. A bite that comes out of another burrow gets past both. This has to work for animals from anywhere in the world.
+- **Weaknesses belong to actions, not to species.** An attack in a line misses evasion and breaks a brace. An attack in place always hits, and a brace stops it, twice a round. **A brace that wears out scares nobody,** and only one that is broken makes a wary bison cower. A bite that comes out of another burrow gets past both. This has to work for animals from anywhere in the world.
 - **A charge needs a run-up.** Without it, attacks in a line beat everything.
 - **Boosts come back later** as something you can use once per event, unlocked by the win condition, to face stronger and slightly unfair beasts.
 - **A regular fight without boosts should be won about 65% of the time,** a harder one 55% and a boss 45%, with randomly chosen beasts. That is for fights won by breaking the herd. The herd has more bravery and harder hits for that.
@@ -167,7 +167,7 @@ Only the training is built. ([Game modes](modes.md))
 Used in the game, and not yet confirmed by play:
 
 - Being broken three times is how you lose.
-- **Three breaks for the herd, as for you, and its extra damage never grows in a regular fight.** A herd that hit harder after each break was won 37% of the time in 7.6 rounds with one of each bison. Now it is 61% in 6. The prairie dogs' colony takes four.
+- **Three breaks for the herd, as for you, and its extra damage never grows in a regular fight.** A herd that hit harder after each break was won 37% of the time in 7.6 rounds with one of each bison. Now it is 61% in 6.
 - **The 3 extra damage of a regular herd is found out, never said:** investigating an animal you are already certain of, or being broken, shows it together with how its kind differs, so it reads as +3 to +5.
 - **Not every hit wins bravery.** The restless and dominant bison and the thrower win none: they are there to take it. The bites win 1 each, the scavenger what it takes, and the finisher's dive 1 to 4, more the harder it hits. The wary bison's bellow gives 2 for each that hears it and 1 for itself.
 - **A dominant bison is never dazed.** Each time it would be, it loses one of its work-ups instead. The same for yours and the herd's.
@@ -176,8 +176,8 @@ Used in the game, and not yet confirmed by play:
 - **Every fight has ground of its own, and all of them have burrows,** so prairie dogs are worth bringing anywhere. The meadow and the crossing have some of everything, dog town has no rocks, and the steppe, the rocks and the hills have no trees. Taking the burrows away too was tried, and an average squad won the meadow 42% of the time instead of 62%.
 - **The steppe, the rocks and the hills hit less hard or take other breaks,** because with fewer things to crash into they were almost never won. Simulated, a casual player wins them 56%, 56% and 74% of the time, from 16%, 18% and 19%. The rocks still take 20 rounds, and the crossing is won 42% of the time.
 - **A side that breaks is protected for a moment, in every fight.** Its bravery drops to nothing, it can't be hurt, and it gets back what it restarts with in three beats, or sooner if something else gives it bravery. It still acts, and can be dazed and taunted. Hitting it wins the attacker's bravery all the same. It stops one break from leading into the next, and makes fights longer. ([Rules](rules.md#when-a-side-breaks))
-- **The prairie dogs' colony has ground of its own and never hits harder:** one nimble and five territorial, four burrows one in from each corner, four breaks for the herd, and no extra damage, neither from the start nor for each break. Simulated, a casual player wins it 70% of the time in 4.5 rounds, against 5% in 2.4 before.
-- **The thrower vultures have woods of their own and never hit harder:** eight bare trees and a boulder to take off from, and no extra damage. Simulated, a casual player wins it 66% of the time in 6 rounds, and 81% with tools, against 6% with the extra damage. With five trees it was 73%: more places to take off from make them harder. All three are one kind, so investigating one a second time always shows +1.
+- **The prairie dogs' colony has ground of its own and never hits harder:** one nimble and five territorial, a burrow one in from each corner and a fifth between two of them, three breaks for the herd like anywhere else, and no extra damage, neither from the start nor for each break. Simulated, a casual player wins it 72% of the time in 4.4 rounds, and 78% with tools. It took four breaks until the territorial ones stopped being fragile, which made it much harder.
+- **The thrower vultures have woods of their own and never hit harder:** nine bare trees and a boulder to take off from, and no extra damage. Simulated, a casual player wins it 70% of the time in 6 rounds, and 84% with tools, against 6% with the extra damage. More places to take off from make them harder: the ninth, right beside the herd, came when the finisher began to dive on any beat. All three are one kind, so investigating one a second time always shows +1.
 - **A stone breaks a brace with no extra damage.** The 2 extra are for charges and dives.
 - All the numbers in [Rules](rules.md).
 

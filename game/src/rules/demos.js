@@ -15,7 +15,8 @@ const BOARDS = {
   restless: { at: [0, 1], foes: [['restless', 4, 1]], end: 'run' },
   dominant: { at: [12, 1], foes: [['restless', 15, 1]], end: 'strike' },
   wary: { at: [3, 1], pals: [['restless', 1, 1]], foes: [['dominant', 4, 1, 1]], end: 'bellow' },
-  finisher: { at: [1, 1], foes: [['restless', 3, 1]], pool: [20, STATS.finisher.dive], end: 'dive' },
+  // it circles while its dive isn't enough yet. A friend takes what was missing, and down it comes
+  finisher: { at: [1, 1], pals: [['restless', 6, 1, 1]], foes: [['restless', 3, 1]], pool: [20, STATS.finisher.dive + STATS.restless.charge], end: 'dive' },
   // right beside somebody it does nothing. Then two friends hit, one after the other, and it joins every time, for less and less
   scavenger: { at: [4, 0], pals: [['nimble', 6, 1, 1], ['restless', 0, 1, 2]], foes: [['restless', 4, 1]], pool: [8, TUNE.start[1]], end: 'peck', times: 3 },
   thrower: { at: [21, 1], foes: [['restless', 24, 1]], end: 'land' },

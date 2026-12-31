@@ -76,7 +76,7 @@ test('a boss learns one thing after each of the first breaks, and only from the 
       if (never) { rushed++; assert.ok(e.beat === 0 && all.includes('stampede'), `a ${r.kind[e.key]} one charged`); }
       // whoever has no brace of its own only stops an attack once all of them do
       if (!e.guard || r.kind[e.target] === 'wary' || !r.before.wild.some(w => w.key === e.target)) continue;
-      assert.ok(all.includes('brace') && !open.has(e.target)); held += e.guard === 'held'; if (e.guard === 'broken') open.add(e.target);
+      assert.ok(all.includes('brace') && !open.has(e.target)); held += e.guard === 'held'; if (e.guard === 'broken' || e.spent) open.add(e.target);
     }
   }
   often(rushed, 'a charge from one that never charges'); often(held, 'a brace from one that has none', 15);
@@ -117,7 +117,7 @@ test('what a regular herd adds to its hits is only said once it has been investi
   assert.equal(told(f, 'e0'), null); f.known.e0 = f.read.restless = true;
   assert.equal(told(f, 'e0'), 1 + LEVELS.regular.wild); assert.equal(beyond(f, 'wary'), 0);
   assert.equal(beyond(newFight(['nimble', ...Array(5).fill('territorial')], SQUADS[0], { area: 'colony', shifts: { nimble: 1, territorial: 1 } }), 'territorial'), 1);
-  assert.deepEqual([breaksIn('plains'), breaksIn('colony')], [[3, 3], [3, 4]]);
+  assert.deepEqual([breaksIn('plains'), breaksIn('colony'), breaksIn('steppe')], [[3, 3], [3, 3], [4, 3]]);
 });
 
 test('the throwers have a wood of their own and never hit harder', () => {

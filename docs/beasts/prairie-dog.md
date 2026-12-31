@@ -4,7 +4,7 @@
 **Found in:** [the plains](../areas/plains.md)
 **Shared actions:** bite, tunnel
 
-All of them are fragile: when something does catch them, it hurts more.
+The nimble and the cheeky ones are fragile: when something does catch them, it hurts more. The territorial one isn't, because it is the only one that can't get out of the way.
 
 ## Behaviors
 
@@ -14,12 +14,12 @@ All of them are fragile: when something does catch them, it hurts more.
 - It dashes up to 3 hexes in a straight line and bites twice when it gets there. Each bite is weak, but it wins its side a little bravery.
 - The dash only takes it there. That bite is in place, so it can't be dodged, and a brace stops it.
 - **Tell:** never still, always looking for the way out.
-- **Answer:** keep whoever you care about away from burrows, or stand on one to plug it. Charge it early, and it spends its burrow on getting away. A brace stops the bites after a dash, and it can't evade anything that attacks in place.
+- **Answer:** keep whoever you care about away from burrows, or stand on one to plug it. Charge it early, and it spends its burrow on getting away. A brace stops the bites after a dash, twice a round, and it can't evade anything that attacks in place.
 
 ### B. Territorial
 - When someone stands next to a burrow, any burrow, it comes out of it and bites.
 - When nobody does, it works itself up, and its next two bites are stronger.
-- It doesn't evade.
+- It doesn't evade, and it takes no extra damage.
 - **Tell:** stands tall on its burrow, and calls with a jump when it works itself up.
 - **Answer:** stay away from burrows, stand on one to plug it, or charge it out of its own.
 

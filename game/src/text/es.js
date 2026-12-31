@@ -15,13 +15,13 @@ const WORDS = ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete',
 const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
   restless: 'No para de correr. Embiste todo lo que tenga en línea recta, y luego necesita correr antes de la siguiente. Una vez por ronda le devuelve un golpecito a quien lo hiera desde al lado.',
-  wary: 'Nunca ataca. Da ánimo a los suyos: cuantos más tenga cerca, más valentía ganas. Sabe ponerse en guardia.',
+  wary: 'Nunca ataca. Da ánimo a los suyos: cuantos más tenga cerca, más valentía ganas. En cada ronda, su guardia frena los dos primeros golpes de cerca.',
   dominant: 'Va por lo que tenga más cerca: un enemigo para golpearlo, o un árbol o una roca para enfurecerse, y así su próximo golpe es mucho más fuerte. Enfurecido dos veces, va por el enemigo más cercano. Si pasa una ronda entera sin herir a nadie, se llena de rabia: la próxima vez que juegue, también embiste en línea recta. Evita al que tú llames cauteloso.',
-  finisher: `Vuela en círculos, fuera de alcance, y se lanza en picada una vez por ronda: desde el tiempo ${TUNE.hunt} en cuanto eso doblegue a la manada, o si no en el último. Quita ${STATS.finisher.graze}, y más cuanta más valentía le falte a la manada, hasta ${STATS.finisher.dive}. Después de golpear, se encoge lejos de la manada.`,
+  finisher: `Vuela en círculos, fuera de alcance, y se lanza en picada una vez por ronda: en cuanto eso doblegue a la manada, o si no en el último tiempo. Quita ${STATS.finisher.graze}, y más cuanta más valentía le falte a la manada, hasta ${STATS.finisher.dive}. A quien lo esquiva le quita la mitad. Después de golpear, se encoge lejos de la manada.`,
   scavenger: 'Nunca empieza nada. Vuela bajo, al alcance, y cada vez que algo cerca sale herido le da un picotazo. Tú ganas la valentía que quita.',
   thrower: 'Despega junto a un árbol o a una roca, un tiempo después le lanza algo al que tú llames cauteloso o, si no, al más cercano, y vuelve a posarse junto a uno de ellos. Si empieza junto a uno, lanza dos veces.',
   nimble: 'Una vez por ronda sale de una madriguera junto al que tú llames cauteloso o, si no, al más cercano, y lo muerde, y ninguna guardia lo frena. O se mete en una para esquivar una embestida. Si no, corre un tramo corto en línea recta y muerde. Frágil.',
-  territorial: 'Muerde a quien se ponga junto a cualquier madriguera. Mientras nadie lo haga, su próxima mordida crece. Frágil.',
+  territorial: 'Muerde a quien se ponga junto a cualquier madriguera. Mientras nadie lo haga, su próxima mordida crece.',
   cheeky: 'Una vez por ronda provoca a alguien para que lo embista, incluso a uno que nunca embiste, y se aparta para que choque contra un árbol, una roca o su propia manada. Luego muerde a ese, dos veces cada vez. A los demás los muerde solo una. Las bestias que nunca atacan ignoran sus burlas. Frágil.',
 };
 export const PLACE = {
@@ -176,12 +176,13 @@ export function sentence(e, sure) {
     if (e.end === 'clash') return `${t}${slips && ','} y golpea ${whom}, de su propio bando${hit}${slam}${end}`;
     return t + (slips ? ', y pasa de largo.' : '.');
   }
+  if (e.type === 'dive' && slips && e.dmg) return `${who} se lanza en picada, ${slips}, y aun así le llega la mitad${hit}${end}`;
   if (e.type === 'dive') return e.dmg || e.immune ? `${who} se lanza en picada sobre ${at}${hit}${end}` : `${who} se lanza en picada, pero ${slips}.`;
   if (e.type === 'drop') return e.dmg || e.immune ? `${who} le lanza algo pesado ${whom}${hit}${end}` : `${who} lanza algo pesado, pero ${slips}.`;
   if (!sure && ['taunt', 'chatter'].includes(e.type)) return `${who} salta y chilla.`;
   if (e.type === 'taunt') return `${who} provoca ${whom}.`;
   const verb = { strike: 'golpea', nip: e.again ? 'vuelve a morder' : e.out === undefined ? 'muerde' : 'sale de una madriguera y muerde', peck: 'le da un picotazo', counter: 'le devuelve el golpe' }[e.type];
-  if (verb) return e.guard === 'held' ? `${first(at)} se pone en guardia y frena ${to(e.key)}.` : `${who} ${verb} ${whom}${hit}${e.type === 'peck' && e.gain ? ` Se queda con ${e.gain}.` : ''}${end}`;
+  if (verb) return e.guard === 'held' ? `${first(at)} se pone en guardia y frena ${to(e.key)}.${e.spent ? ' Ya no le queda guardia.' : ''}` : `${who} ${verb} ${whom}${hit}${e.type === 'peck' && e.gain ? ` Se queda con ${e.gain}.` : ''}${end}`;
   if (!sure && ['bellow', 'enrage'].includes(e.type)) return `${who} brama.`;
   if (e.type === 'bellow') return `${who} le da ánimo a su bando${e.heal ? `: +${e.heal}` : ''}.`;
   const does = { horn: `cornea ${ON[e.on]} y se enfurece`, chatter: 'chilla y se enfurece', enrage: 'no hirió a nadie y se llena de rabia. Va a embestir', dazed: 'queda aturdido', grounded: 'está en el suelo, al alcance' }[e.type];

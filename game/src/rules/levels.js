@@ -16,7 +16,7 @@ export const LEVELS = {
 export const OFFERED = ['regular'];
 // Both are in some beasts already, so they need no rules of their own:
 //   stampede   on the first beat, whoever has a clear line to somebody charges
-//   brace      stops attacks in place, until a line breaks it
+//   brace      stops a few attacks in place, unless a line breaks it first
 // Dodging was tried too. With all of them slipping away, next to nothing reached them: 26% won, and one fight in four ran out of rounds.
 export const learned = s => (LEVELS[s.level].learns || []).slice(0, s.breaks[1]);
 
