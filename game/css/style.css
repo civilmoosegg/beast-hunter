@@ -19,7 +19,7 @@ button:disabled{cursor:default}
 .demo{display:block;background:#dd9b20;transition:opacity .18s}.demo.out{opacity:.15}
 .sign{flex:none;height:26px;min-width:26px;padding:0 5px;border-radius:13px;background:#fffaf0;color:var(--ink);box-shadow:0 2px 6px #2a150b80;display:inline-flex;align-items:center;justify-content:center;gap:2px;font:800 14px/1 Archivo,system-ui,sans-serif}.sign .icon{width:16px;height:16px;margin:0 -1px}
 .slots{display:inline-flex;gap:5px}.slots u{width:11px;height:11px;border-radius:50%;background:currentColor}.slots u.out{background:none;box-shadow:inset 0 0 0 2.5px currentColor;opacity:.6}
-#stage,#yard{position:fixed;inset:0;width:100%;height:100%;display:block;outline-offset:-4px;touch-action:manipulation}
+#stage,#yard{position:fixed;inset:0;width:100%;height:100%;display:block;outline-offset:-4px;touch-action:none}
 #wilds{position:fixed;inset:0;width:100%;height:100%;display:block;outline-offset:-4px;touch-action:none;cursor:grab}
 #corner{position:fixed;z-index:5;top:10px;right:12px;display:flex;gap:6px}
 #corner button{background:var(--ink);color:#fff;width:46px;height:44px;display:grid;place-items:center;padding:0}
@@ -70,7 +70,7 @@ button:disabled{cursor:default}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 #extra{grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;gap:10px}
 #guess button{display:flex;align-items:center;gap:2px;padding:0 4px 0 12px;min-height:46px}#guess b{font-weight:800;font-size:17px}#guess canvas{width:58px;height:42px}
-#guess .stride{margin:0 6px 0 0}:is(#squad,#team) button{position:relative}:is(#squad,#team) .stride{position:absolute;left:5px;top:5px;margin:0}#guess .open{position:relative}#guess .open canvas{opacity:.38}#guess .open::after{content:"?";position:absolute;right:26px;font:400 22px/1 var(--head)}
+#guess .stride{margin:0 6px 0 0}:is(#squad,#team) button{position:relative;touch-action:none}:is(#squad,#team) .stride{position:absolute;left:5px;top:5px;margin:0}#guess .open{position:relative}#guess .open canvas{opacity:.38}#guess .open::after{content:"?";position:absolute;right:26px;font:400 22px/1 var(--head)}
 #recap{position:relative;z-index:2;font-size:14px}#recap summary{background:var(--cream);border-radius:10px;width:50px;height:46px;display:grid;place-items:center;cursor:pointer;list-style:none}#recap summary::-webkit-details-marker{display:none}
 #recaplist{position:absolute;right:0;bottom:52px;width:min(330px,88cqw);max-height:46cqh;overflow:auto;background:var(--cream);border-radius:12px;padding:8px 14px;list-style:none;box-shadow:0 6px 0 #2a150b40}
 #recaplist li{display:grid;grid-template-columns:44px 1fr 44px 104px;align-items:center;gap:6px;padding:3px 0;font-weight:600}#recaplist li.next{border-top:2px solid #2a150b33;margin-top:3px;padding-top:6px}

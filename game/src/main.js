@@ -26,6 +26,7 @@ import { createProgress } from './core/progress.js';
 import { createSetup } from './ui/setup.js';
 import { createPortraits } from './ui/portrait.js';
 import { createOptions } from './ui/options.js';
+import { createFingers } from './ui/fingers.js';
 
 const $ = id => document.getElementById(id), canvas = $('stage');
 const settings = createSettings(), clock = new Clock(), sound = createMixer(settings);
@@ -80,9 +81,7 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 // input
 addEventListener('pointerdown', sound.wake, { capture: true });
 addEventListener('keydown', sound.wake, { capture: true });
-canvas.onpointermove = e => { stage.ask(e); canvas.style.cursor = fight.hover(stage.pick(e).hex) ? 'pointer' : ''; };
-canvas.onpointerleave = () => { stage.ask(null); fight.hover(-1); };
-canvas.onclick = e => { stage.tap(e); fight.choose(stage.pick(e).hex); };
+const fingers = createFingers({ canvas, stage, camera: world.camera, layout: () => world.layout, game: fight, cards: $('squad') });
 canvas.onkeydown = e => { if (fight.steer(e.key)) e.preventDefault(); };
 addEventListener('keydown', e => {
   if (e.target.matches?.('input') || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -101,7 +100,7 @@ requestAnimationFrame(function frame(now) {
   const dt = clock.tick(real);
   if (wild?.active) wild.update(real); else if (training?.active) training.update(real);
   else if (screen === 'menu') map.update(real);
-  else { world.update(dt, real); fight.follow(); order.follow(!!fight.state && $('end').hidden); demos.setup.update(real); demos.hint.update(real); stage.draw(); }
+  else { fingers.update(); world.update(dt, real); fight.follow(); order.follow(!!fight.state && $('end').hidden); demos.setup.update(real); demos.hint.update(real); stage.draw(); }
   portraits.update(real);
   game.frames++;
   requestAnimationFrame(frame);

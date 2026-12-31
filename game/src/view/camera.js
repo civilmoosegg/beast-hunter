@@ -12,6 +12,7 @@ export function createCamera(settings) {
   // up to the edge of the field, and no farther
   const keep = (v, a, b, half) => (b - a < half * 2 ? (a + b) / 2 : clamp(v, a + half, b - half));
   const within = ({ x, y, scale }) => { const s = clamp(scale, fits(), CLOSEST); return { x: keep(x, bounds.left, bounds.right, wide() / 2 / s), y: keep(y, bounds.top, bounds.bottom, room() / 2 / s), scale: s }; };
+  const mine = () => hand ?? { x: now.x, y: now.y, scale: now.scale };      // from wherever it is, the first time
   const place = to => { hand = within(to); focus = null; Object.assign(now, hand); };
 
   const goal = () => {
@@ -34,10 +35,11 @@ export function createCamera(settings) {
     look(x, y, zoom = 1.08, pull = 0.22) { focus = { x, y, zoom, pull }; },
     relax() { focus = null; },
     // --- moved by the player ---
-    get roams() { return !!hand; },
+    get roams() { return !!hand; }, get least() { return fits(); },
+    free() { hand = null; },                                                   // it looks after itself again, and gets there smoothly
     roam(to) { hand = to; fresh = true; },
     go(x, y) { hand = within({ ...hand, x, y }); },                             // on its own, and smoothly
-    pan(dx, dy) { place({ ...hand, x: now.x - dx / now.scale, y: now.y - dy / now.scale }); },       // in pixels
+    pan(dx, dy) { place({ ...mine(), x: now.x - dx / now.scale, y: now.y - dy / now.scale }); },       // in pixels
     // closer or farther, and what is under a point of the window stays under it
     zoom(by, px, py) { const at = this.toWorld(px, py), scale = clamp(now.scale * by, fits(), CLOSEST); place({ scale, x: at.x - (px - now.cen) / scale, y: at.y - (py - now.mid) / scale }); },
     sees: (x, y, spare = 0) => Math.abs(x - now.x + (now.cen - view.w / 2) / now.scale) < view.w / 2 / now.scale + spare && Math.abs(y - now.y) < view.h / 2 / now.scale + spare,

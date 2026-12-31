@@ -4,6 +4,7 @@ import { TRAINING, DUMMY, SPAR, TUNE, KINDS, newTraining, tallied, reset, dealt,
 import { playback, settle } from './cues/index.js';
 import { bring, sprout, surprise } from './cues/yard.js';
 import { SPEEDS } from './core/settings.js';
+import { createFingers } from './ui/fingers.js';
 import { text } from './text/index.js';
 
 const ALONE = 0.82;      // whoever plays alone is seen a little slower
@@ -156,6 +157,8 @@ export function createTraining({ canvas, world, stage, light, sound, settings, s
       stop(); active = true; stage.fit(); const { brings } = TRAINING, last = records.last?.kinds.filter(k => mine.includes(k)) ?? [];
       if (mine.length <= brings) start(mine); else panel.choose(mine, last.length === brings ? last : mine.slice(0, brings), start);
     },
+    // for the fingers, as in a fight
+    get yours() { return !!(placing || visiting); }, get held() { return placing?.hand ?? null; }, own: hex => (placing ? at(hex)?.id ?? null : null),
     leave: stop, refit() { stage.fit(); refit(); },
     // the button: with everybody placed the round begins, and when it has stopped it goes on
     begin() { if (panel.press()) return; if (visiting) decide(null); else if (placing && !placing.auto && placing.mine.length === placing.need) { beep('tap'); placed(); } },
@@ -183,11 +186,9 @@ export function createTraining({ canvas, world, stage, light, sound, settings, s
     },
     // another language
     words() { if (!st) return; for (const a of world.actors.values()) if (a.name) a.name = text.SHORT[a.kind]; panel.words(); if (placing) panel.team(placing); if (visiting) panel.kit(visiting); },
-    update(real) { const dt = clock.tick(real); world.update(dt, real); light.update(real); watch?.(); stage.draw(); },
+    update(real) { fingers.update(); const dt = clock.tick(real); world.update(dt, real); light.update(real); watch?.(); stage.draw(); },
   };
-  canvas.onpointermove = e => { stage.ask(e); canvas.style.cursor = training.hover(stage.pick(e).hex) ? 'pointer' : ''; };
-  canvas.onpointerleave = () => { stage.ask(null); training.hover(-1); };
-  canvas.onclick = e => { stage.tap(e); training.choose(stage.pick(e).hex); };
+  const fingers = createFingers({ canvas, stage, camera: world.camera, layout: () => world.layout, game: training, cards: globalThis.document?.getElementById('team') });
   canvas.onkeydown = e => { if (training.steer(e.key)) e.preventDefault(); };
   return training;
 }

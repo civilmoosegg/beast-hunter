@@ -556,3 +556,5 @@ Newest at the bottom.
 **119. Faces and symbols.** On a phone, animals inside cards were too small to tell apart, and their actions even more. The designer's idea: big faces, and a symbol for each action. The faces are on the squad, the turn order, the naming, the end of a round and the training. In the wild area a portrait performs whatever card is tapped, and the 27 actions got a symbol each. The race has one big portrait with arrows, and it sleeps, stands or bellows with the level.
 
 **120. The nine kinds in a strip.** On a phone held sideways, the block of three by three took a corner of the field. The designer's idea: a strip beside the name of the step. Both share one thin line on top now, with the way to the fights at its end.
+
+**127. Pinch and drag in fights.** The designer's, for phones: two fingers bring the map closer, and one moves it. One of yours, or its card, can be dragged to its place, a little above the finger so it can be seen. When the round starts the camera goes back. The training has it too.

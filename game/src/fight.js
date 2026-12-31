@@ -223,6 +223,8 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
   const fight = {
     set hud(h) { hud = h; },
     get state() { return st; },
+    // for the fingers: whether it is the player's turn, whom they have in hand, and which of theirs stands on a hex and can be carried
+    get yours() { return !!(planning() || visiting()); }, get held() { return st?.selected ?? null; }, own: hex => (planning() ? st.mine.find(m => m.pos === hex)?.id ?? null : null),
     start({ herd, squad, level = 'regular', id, free = false, area: ground = 'plains' }) {
       area = ground; map = mapOf(area);
       turn++; busy = false; steps.skip(); world.use(area); world.clear();

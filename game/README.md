@@ -43,6 +43,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | What one animal takes or gives by default | Its line in `rules/stats.js` |
 | How the herd differs from that in each fight | `rules/shifts.js`: what all of them add up to, and every way to share it out. The mark that shows it is `differs`, in `view/badges.js` for the map and in `ui/hud.js` for the cards |
 | How a beast behaves | `rules/habits/` |
+| Pinching, and dragging the map or a beast | `ui/fingers.js`, for fights and the training |
 | What an action does when it meets a defense | `hit` and `slip` in `rules/round.js` |
 | How a personality looks | Its file in `body/`. A clip is a length, a pose from 0 to 1, and marks for sounds and effects |
 | A sound | Its entry in `audio/sounds.js`. For a recording, replace `play` with `files: ['sounds/thud-1.ogg']` |
