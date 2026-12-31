@@ -11,7 +11,7 @@ It is not a real-time strategy game. Rounds stay, a round stops once for you and
 The rules count in hexes, 11 by 9 of them, and **the screen never shows one.** With a grid it looked like chess. So:
 
 - The ground is a clearing with a soft edge, and patches of light and dark that follow no order.
-- Whatever reaches as far as a distance is a **circle**, and circles that touch melt into one. A charge is a **wide arrow along its path,** one ">" for each place. A beast is inside when its feet are.
+- Whatever reaches as far as a distance is a **circle**, and circles that touch melt into one. A beast is inside when its feet are. A charge is **a small arrow at the feet of whoever can make it,** one for each way, and its shadow.
 - The good places for a beast are one soft shape around whatever makes them good, like a tree.
 - A see-through beast shows exactly where yours would stand, so you never have to guess where the hexes are.
 
@@ -29,9 +29,11 @@ Why hexes underneath:
 2. **Wait for the right moment.** The herd grazes while you place, and what it could charge at moves with it. Nothing you have placed stops being allowed, and there is no hurry. When you press go, whoever was walking finishes its step.
 3. **Watch** five beats. It was three before, but moving takes time.
 
-While you place a beast, the map shows its good places as dashed shapes, how far it reaches as a border, and the lines a restless bison can charge along. It never predicts what will happen. ([What it shows](rules.md#what-the-map-shows-while-placing))
+While you place a beast, the map shows its good places as dashed shapes, how far it reaches as a border, and the ways a restless bison can charge or a nimble prairie dog can dash. It never predicts what will happen. ([What it shows](rules.md#what-the-map-shows-while-placing))
 
-Red arrows on the ground show where a wild bison can charge, **once you are certain that it does.** Before that the map says nothing, and a name you gave it doesn't change that, or it would tell you whether you were right. **They are solid where it can hit and faint where it can't:** right beside it, because a charge needs a run-up.
+**If somebody would be hit, the shadow of the beast runs up to them,** raises some dust, waits a moment and fades, every 5 seconds. It is dark for yours and red for a wild one. Nothing runs at whoever is right beside it, because a charge needs a run-up. With the pointer over a place, or while dragging a beast, the shadows are the ones there would be if it stood there, so the danger shows before you let go. With reduced motion the shadow just stands beside whoever would be hit.
+
+Red arrows and shadows show what a wild bison can charge at, and what a nimble prairie dog can dash at, **once you are certain of what it is.** Before that the map says nothing, and a name you gave it doesn't change that, or it would tell you whether you were right. One that is walking shows nothing until it gets there.
 
 ## Terrain
 

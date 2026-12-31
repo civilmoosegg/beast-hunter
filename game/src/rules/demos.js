@@ -37,8 +37,8 @@ export function demo(kind) {
   const all = playRound(s, mine, { alone: true }), last = all.indexOf(all.filter(e => e.type === b.end)[(b.times || 1) - 1]), events = all.slice(0, last + 1).filter(e => e.type !== 'wait');
   // every hex something happens on, so the whole of it can be kept in view
   const frame = [...new Set([...cast.filter(c => !b.enters || c.side === 0).map(c => c.hex), ...events.flatMap(e => [...(e.path || []), e.out, e.push, e.into, ...(e.slips || []).map(x => x.to)])])].filter(p => p >= 0);
-  // the straight way its first attack goes, if it runs at somebody, to be shown before it happens. bar: where along it somebody can be hit, as in reach.js
+  // the straight way its first attack goes, if it runs at somebody, to be shown before it happens.
   const first = events.find(e => e.key === mine[0].id && e.target && !KINDS[kind].flies), line = first?.path?.length && ['charge', 'nip'].includes(first.type) && [...first.path, cast.find(c => c.key === first.target).hex];
-  const aim = line ? { from: mine[0].pos, line, bar: first.type === 'charge' ? line.slice(TUNE.runup - 1) : line } : null;
+  const aim = line ? { from: mine[0].pos, line } : null;
   return { area: AREA, star: mine[0].id, cast, events, before, frame, aim, keeps: !!KINDS[kind].snatches };
 }

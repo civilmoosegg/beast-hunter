@@ -291,13 +291,13 @@ Only what is certain from where a beast stands, for the beast in hand. It never 
 
 | Beast | Good places, marked | Border |
 |---|---|---|
-| Restless bison | | Everywhere it can hit with a charge, with a line along each way it can go |
+| Restless bison | | An arrow for each way it can charge, and its shadow runs up to whoever it would hit |
 | Wary bison | | How far its bellow is heard: each friend inside is 1 more bravery. With nobody inside, it walks there first |
-| Dominant bison | Beside a tree or the boulder | Next to it. Enraged, also everywhere it can hit with a charge, with its lines |
+| Dominant bison | Beside a tree or the boulder | Next to it. Enraged, also what a restless one shows |
 | Finisher vulture | | |
 | Scavenger vulture | | How far it snatches |
 | Thrower vulture | Beside a tree or the boulder | How far it throws |
-| Nimble prairie dog | | What it can bite on beat 1, with a line along each way it can dash |
+| Nimble prairie dog | | Next to it. An arrow for each way it can dash, and its shadow runs up to whoever it would bite |
 | Territorial prairie dog | Burrows | Next to any burrow that nothing is standing on |
 | Cheeky prairie dog | Where stepping aside sends a charge into something | How far any beast that attacks hears its taunt. One that charges by nature hears it from a hex farther |
 

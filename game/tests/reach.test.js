@@ -43,6 +43,25 @@ test('a wild one shows where it can charge once it is certain that it does, and 
   assert.ok(seen > 40 && angry > 5, `${seen}, and ${angry} enraged`);
 });
 
+test('a shadow runs only at the first one in the way, and never at one right beside it', () => {
+  const grounded = mine => mine.filter(m => !KINDS[kindOf(m.id)].flies).map(m => m.pos); let theirs = 0, yours = 0, dashes = 0;
+  for (const { before, mine } of BOARDS) {
+    const s = structuredClone(before), there = grounded(mine), herd = s.wild.map(w => w.pos); s.known = Object.fromEntries(s.wild.map(w => [w.key, true])); s.wild[0].kind = 'nimble';
+    for (const l of lanes(s, mine)) {
+      assert.equal(l.hit, l.path.findIndex(p => there.includes(p))); assert.ok(l.hit === -1 || l.hit >= TUNE.runup - 1); assert.equal(l.kind, s.wild.find(w => w.pos === l.from).kind);
+      if (l.dash) assert.ok(l.path.length <= TUNE.dash + (s.span.e0 || 0)); theirs += l.hit > 0; dashes += l.dash && l.hit > 0;
+    }
+    for (const id of s.squad) { const { lines, hits } = reach(s, id, mine, mine.find(m => m.id === id)?.pos); lines.forEach((path, i) => { const at = path.findIndex(p => herd.includes(p)); assert.equal(hits[i], at >= TUNE.runup - 1 ? at : -1); yours += hits[i] > 0; }); }
+  }
+  assert.ok(theirs > 40 && yours > 40 && dashes > 10, `${theirs} of theirs, ${dashes} of them dashes, and ${yours} of yours`);
+});
+
+test('a nimble wild one shows where it can dash once it is certain, and that is not a charge', () => {
+  const s = newFight(['nimble', 'wary', 'wary'], ['r']); s.wild[0].pos = 5 * map.cols + 5;
+  assert.equal(lanes(s).length, 0); s.names = { e0: 'nimble' }; assert.equal(lanes(s).length, 0);
+  s.known = { e0: true }; assert.ok(lanes(s).length > 2 && lanes(s).every(l => l.dash)); assert.equal(threatened(s).size, 0);
+});
+
 test('the places it recommends are places the beast can be put', () => {
   for (const { before, mine } of BOARDS.slice(0, 500)) for (const id of before.squad) for (const p of reach(before, id, mine).spots) {
     assert.ok(canPlace(before, p));

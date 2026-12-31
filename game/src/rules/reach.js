@@ -23,6 +23,7 @@ const rush = o => { const lines = straight(o, TUNE.reach); return { lines, bars:
 //   lines    straight ways it can charge, each a list of hexes
 //   rings    where its attack or its call reaches: everything up to n hexes from a place, each { at, n }
 //   bars     and along which lines, each a list of hexes
+//   hits     for each of the lines, which place of it has the wild one it would hit, or -1. One right beside it needs no run
 // range, every hex in those rings and bars, comes from them.
 export const REACH = {
   restless: rush,
@@ -45,5 +46,5 @@ export function reach(s, id, mine, pos) {
   const unitAt = p => (wildAt(p) ? { side: 1 } : mineAt(p) ? { side: 0 } : null), taken = p => others.some(m => m.pos === p), free = p => p >= 0 && !map.solid(p) && !unitAt(p) && !taken(p);
   const ring = n => (pos === undefined ? [] : [{ at: pos, n }]);
   const { lines = [], bars = [], rings = [], spots = [] } = REACH[kindOf(id)]({ s, map, pos, span, raging: s.raging[id], me, mineAt, wildAt, unitAt, free, ring });
-  return { lines, bars, rings, range: map.next.flatMap((_, p) => (rings.some(r => map.dist(p, r.at) <= r.n) || bars.some(l => l.includes(p)) ? [p] : [])), spots: spots.filter(p => canPlace(s, p) && !taken(p)) };
+  return { kind: kindOf(id), lines, bars, rings, hits: lines.map(l => (l.length >= TUNE.runup && wildAt(l.at(-1)) ? l.length - 1 : -1)), range: map.next.flatMap((_, p) => (rings.some(r => map.dist(p, r.at) <= r.n) || bars.some(l => l.includes(p)) ? [p] : [])), spots: spots.filter(p => canPlace(s, p) && !taken(p)) };
 }

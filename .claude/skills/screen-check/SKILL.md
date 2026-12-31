@@ -33,10 +33,10 @@ Words that leave the screen stay as labels for screen readers (`aria-label`), be
 
 How a beast is introduced, instead of a paragraph. A small looping scene in three steps: **it gets ready, it does its thing, and what that leaves behind.**
 
-> Restless bison: it lines up, with an arrow along its line. It charges and hits. It runs back to prepare the next one.
+> Restless bison: it lines up, and its shadow runs along its line. It charges and hits. It runs back to prepare the next one.
 
 - No words inside it. If it needs a caption, the scene is wrong.
-- It reuses what exists: the beast's rig, its body language, the cues, the trees, boulder and burrows. Nothing drawn only for the demo, except an arrow.
+- It reuses what exists: the beast's rig, its body language, the cues, the trees, boulder and burrows. Nothing drawn only for the demo.
 - **Its events come from the rules,** by playing a small board that is set up for it. Then it can't show something the beast doesn't do, and it changes when the beast changes.
 - Three steps in about five seconds. One habit, the one that decides whether to bring this beast. The rest is there to be discovered.
 - Only one moves at a time. Nine loops at once are noise, and heavy on a phone.
