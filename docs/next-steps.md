@@ -43,7 +43,7 @@ The briar is on the road, with brambles. The designer has played it: the arrows 
 - Do the wind and the drums make them careful, or are they in the way?
 - Do they use a brace, or hit the herd right after it dodges or braces?
 - Is it too much to follow with five wild animals and three brambles? **Half of its rounds take more than about 32 seconds,** for a limit of 30. Bites are 10 of them.
-- The bison fight is won about 77% of the time and stays that easy, because it is the first one. Is it?
+- The first fight should be won 90% of the time now, from 77%, because losing it made people stop. **Do they win it, and do they want to go on?** Is the second one, at 77%, too big a step after it?
 - With two bison bellowing at once, is it still clear which ones did?
 
 Then the second hard fight, and the boss, which opens with both won.

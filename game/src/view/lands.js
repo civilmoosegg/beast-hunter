@@ -18,4 +18,6 @@ export const LANDS = {
   // one of each species, so there is some of everything
   plains: { ground: GOLD, grows: ['grass'], things: [['grass', 0.5], ['burrow', 0.44], ['tree', 0.32], ['boulder', 0.32], ['grass', 0.42], ['burrow', 0.36]] },
 };
+// the first fight looks just like the meadow: only its herd is easier
+LANDS.pasture = LANDS.meadow;
 export const looksOf = (kind, area) => LANDS[area]?.looks?.[kind] ?? LOOKS[kind];
