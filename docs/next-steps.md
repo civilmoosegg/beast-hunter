@@ -91,7 +91,8 @@ Then play it, and even better, watch somebody who has never seen it:
 - Is stopping once a round the right rhythm, or does it cut the fight?
 - Do they understand that the ship is them?
 - Can they tell the nine symbols apart on the map, and say what each beast does from them? Do they find the names by pointing or tapping?
-- Do they feel that finding out was worth it, now that the coat and the arrows come with it?
+- Do they feel that finding out was worth it, now that the coat and the shadows come with it?
+- **Do they understand that a shadow is where it would charge,** and do they miss seeing how far it reaches before anybody stands there?
 - **Do they investigate an animal they already know?** Do they understand that −1, = and +1 are against what it always does, and do they play differently because of it?
 - Do they place beasts right beside the herd, and learn why that can go wrong?
 - **When a wild bison charges, do they still take it for the restless one?** Do they notice that some bellow in the middle of a round and others at the end, and what each one means?

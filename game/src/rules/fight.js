@@ -1,7 +1,7 @@
 // The state of a fight, and the questions the player's side can ask before a round.
 import { TUNE } from './tuning.js';
 import { mapOf, groundOf } from './map.js';
-import { KINDS, charges } from './kinds.js';
+import { KINDS, kindOf, charges } from './kinds.js';
 import { learned } from './levels.js';
 
 // The state is plain data, so it can be copied, saved and simulated.
@@ -46,17 +46,19 @@ export function strolls(s, mine, home) {
     && s.wild.every(x => x === w || dist(x.pos, p) >= Math.min(2, dist(x.pos, w.pos)))).map(to => ({ key: w.key, to })));
 }
 
-// The straight ways the herd could charge right now, each as { from, path }. Only of those the player knows for certain, and that do charge.
-// A name isn't enough, right or wrong, or the map would say which one it was.
-export function lanes(s) {
-  const map = groundOf(s), out = [];
+// The straight ways the herd could charge or dash right now, each as { key, from, path, kind, dash, hit }. Only of those the player knows for
+// certain, and that do. A name isn't enough, right or wrong, or the map would say which one it was.
+// mine: the beasts placed so far, [{ id, pos }]. hit: which place of the path has the one it would hit, or -1. One right beside it is in the way.
+export function lanes(s, mine = []) {
+  const map = groundOf(s), out = [], grounded = mine.filter(m => !KINDS[kindOf(m.id)].flies);
   const all = learned(s).includes('stampede');
-  for (const w of s.wild) if (s.known[w.key] && (all || charges(s, w.key, w.kind))) for (let d = 0; d < 6; d++) {
-    const path = [], far = TUNE.reach + (s.span[w.key] || 0);
+  for (const w of s.wild) if (s.known[w.key] && (all || KINDS[w.kind].dashes || charges(s, w.key, w.kind))) for (let d = 0; d < 6; d++) {
+    const dash = !all && !charges(s, w.key, w.kind), path = [], far = (dash ? TUNE.dash : TUNE.reach) + (s.span[w.key] || 0);
     for (let p = map.next[w.pos][d]; p >= 0 && path.length < far && !map.solid(p) && !s.wild.some(x => x.pos === p); p = map.next[p][d]) path.push(p);
-    if (path.length >= TUNE.runup) out.push({ from: w.pos, path });
+    const hit = path.findIndex(p => grounded.some(m => m.pos === p));
+    if (path.length >= TUNE.runup && hit !== 0) out.push({ key: w.key, from: w.pos, path, kind: w.kind, dash, hit });
   }
   return out;
 }
-// Every hex along them where a beast could be hit. A neighbor is too close to charge.
-export const threatened = s => new Set(lanes(s).flatMap(l => l.path.slice(TUNE.runup - 1)));
+// Every hex where a beast could be charged. A neighbor is too close.
+export const threatened = s => new Set(lanes(s).filter(l => !l.dash).flatMap(l => l.path.slice(TUNE.runup - 1)));

@@ -106,8 +106,8 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
       const steps = strolls(st.fight, st.mine, home).filter(o => !st.walks.has(o.key)), key = any([...new Set(steps.map(o => o.key))]), step = any(steps.filter(o => o.key === key)), walks = st.walks;
       if (!step) continue;
       st.fight.wild.find(w => w.key === key).pos = world.get(key).hex = step.to;
-      walks.set(key, world.travel(world.get(key), [world.spot(step.to)], 1500, { by: 'line' }).then(() => { walks.delete(key); }));
-      board.danger = lanes(st.fight); look();        // not refresh(): the cards don't change, and a finger may be on one
+      walks.set(key, world.travel(world.get(key), [world.spot(step.to)], 1500, { by: 'line' }).then(() => { walks.delete(key); if (me === grazing && planning()) look(); }));
+      look();        // not refresh(): the cards don't change, and a finger may be on one
     }
   }
   // why: the player just tried something that isn't possible
@@ -116,7 +116,6 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
     if (v) { hud.visit(v.s, v.act?.type); ask(v); hud.message(v.act ? text.USE[v.act.type] : text.VISIT); board.cursor = board.hover = -1; }
     else if (on) { hud.plan(st); hud.hint(st.selected && !placed(st.selected) ? kindOf(st.selected) : null); hud.message(why ? text.WHY[why] : st.selected ? text.PLACE[kindOf(st.selected)] : st.before.some(b => !placed(b.id) && !resting(st.fight, b.id) && canPlace(st.fight, b.pos)) ? text.GOAL.again : text.GOAL.place); }
     else board.cursor = board.hover = -1;
-    board.danger = on ? lanes(st.fight) : null;
     board.aims = v?.act ? aims(v.s, v.act).map(a => a.hex) : null;
     board.after = v?.act ? { haul: 'things', pull: 'mine' }[v.act.type] ?? 'wild' : null;
     board.held = v?.act?.target === undefined ? null : board.after !== 'things' ? v.s.now.find(u => u.key === v.act.target).pos : v.s.solids[v.act.target];
@@ -156,6 +155,7 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
     const on = planning(), hex = board.hover >= 0 ? board.hover : board.cursor, o = on && hex >= 0 ? intent(hex) : {}, trying = o.id && !o.select;
     const id = on ? o.id ?? st.selected : null, mine = trying ? after(o, hex) : st?.mine, from = id ? mine.find(m => m.id === id)?.pos : undefined;
     board.open = !!o.id;
+    board.danger = on ? lanes(st.fight, mine).filter(l => !st.walks.has(l.key)) : null;      // with the one in hand where it would go, so the danger shows before it is placed. Whoever is walking has to get there first
     board.outlook = id ? { from, ...reach(st.fight, id, mine, from) } : null;
     // see-through beasts: where each one was placed last round, and where the one in hand would go
     const busyAt = p => trying && p === hex || st.mine.some(m => m.pos === p);

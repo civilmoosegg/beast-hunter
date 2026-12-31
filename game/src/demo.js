@@ -25,8 +25,8 @@ export function createDemo(canvas) {
     on = kind;
     for (let n = 0; n < times; n++) {
       set(d); canvas.classList.remove('out');
-      stage.board.outlook = d.aim && { from: d.aim.from, lines: [d.aim.line], rings: [], bars: [d.aim.bar], spots: [] };
-      await clock.wait(d.aim ? 850 : d.keeps ? 800 : 450);
+      stage.board.outlook = d.aim && { from: d.aim.from, kind, lines: [d.aim.line], rings: [], hits: [d.aim.line.length - 1], spots: [], moves: true };
+      await clock.wait(d.aim ? 1250 : d.keeps ? 800 : 450);
       stage.board.outlook = null;
       await playback(world, HUD, d.events, d.before);
       await clock.wait(650);

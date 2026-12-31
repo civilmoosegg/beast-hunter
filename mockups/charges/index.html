@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beast hunter · charges mockup</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e3a93a; font: 600 15px Archivo, system-ui, sans-serif; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  button { font: inherit; color: #2a150b; background: #fffaf0; border: 0; border-radius: 12px; min-height: 44px; padding: 0 14px; box-shadow: 0 4px 7px rgb(42 21 11 / .35); cursor: pointer; }
+  button[aria-pressed=true] { background: #2a150b; color: #fffaf0; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<nav id="ways"></nav>
+<script type="module" src="charges.js"></script>
+</body>
+</html>

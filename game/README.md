@@ -71,7 +71,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | What the player can do when the round stops | `rules/tools.js`: what a tool can be used on, and what it does. Its cue, its icon, its words and its sound |
 | The ship and the alien | `view/visitor.js` |
 | How investigating asks what a beast is, and says how it went | `ui/bet.js`, and `scan` in `cues/handlers.js` |
-| What the map shows about a beast while you place it | `rules/reach.js`. How that is drawn, `view/outlook.js`, the circles themselves, `view/soft.js`, and the ways to charge, yours and the herd's, `view/lanes.js`. What tapping a place does, `intent` in `fight.js` |
+| What the map shows about a beast while you place it | `rules/reach.js`. How that is drawn, `view/outlook.js`, the circles themselves, `view/soft.js`, and the ways to charge or dash, yours and the herd's, with the shadow that runs along them, `view/lanes.js`. What tapping a place does, `intent` in `fight.js` |
 
 | Who plays in each round of the training, what counts at the end, and when the prairie dog comes to spar | `rules/training.js`. What the dummy does with its turn, `rules/habits/dummy.js`. The map, `yard` in `rules/areas.js` |
 | What the training looks like | `ui/training.js` and `css/training.css` for what is over the map, `view/spotlight.js` for the light, `cues/yard.js` for the dummy coming down and the surprise inside it |

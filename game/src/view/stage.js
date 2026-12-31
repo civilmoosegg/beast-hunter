@@ -3,7 +3,7 @@ import { TAU, dice, mix } from '../core/math.js';
 import { readable } from './layout.js';
 import { createOutlook } from './outlook.js';
 import { plate, stride, differs, differsWide, sparks, reticle, frame, emblem } from './badges.js';
-import { boost, gives, TUNE } from '../rules/index.js';
+import { boost, gives } from '../rules/index.js';
 import { LANDS } from './lands.js';
 import { paintGround, clearing, drawProp, flat, SOIL } from './scenery.js';
 import { patch, shade } from './soft.js';
@@ -19,7 +19,7 @@ export function createStage(canvas, world, { ground = true, green = false, rings
   const paint = () => { const coat = green ? 'green' : LANDS[world.area]?.coat ?? 'dry'; if (scene?.name !== coat) scene = paintGround(world.map, world.layout, coat); };
   if (ground === true) paint();
   // What the screen wants shown on the board. Set by whoever runs the fight.
-  // danger: the ways they could charge, each as { from, path }    outlook: what the beast in hand reaches, and where it does best
+  // danger: the ways they could charge, each as { from, path, kind, hit }, see lanes.js    outlook: what the beast in hand reaches, and where it does best. moves: its shadow does, even where the camera is still
   // open: choosing the hex under the pointer would do something
   // aims: hexes the ship can be pointed at    held: the hex of what it has already taken hold of, while it is choosing where to    after: what it is looking for, 'wild', 'mine' or 'things'
   const board = { aims: null, held: null, after: null, lift: null, danger: null, open: false, hover: -1, cursor: -1, selected: null, outlook: null };
@@ -51,11 +51,12 @@ export function createStage(canvas, world, { ground = true, green = false, rings
     for (const x of vivid.keys()) if (!all.includes(x)) vivid.delete(x);
   }
   const tint = (hex, color) => { patch(ctx, world.layout.spot(hex)); ctx.fillStyle = color; ctx.fill(); };
-  const calm = () => world.settings.calm?.(), danger = createLanes(world.layout, { fill: '#cf3a10', calm });
+  const calm = () => world.settings.calm?.(), lanes = createLanes(world.layout, { calm: () => calm() && !board.outlook?.moves });
   function drawBoard() {
-    danger(ctx, (board.danger || []).map(l => ({ ...l, clear: TUNE.runup - 1 })), performance.now());
     if (board.hover >= 0 && board.open) tint(board.hover, '#fff3c9d0');
-    if (board.outlook) outlook.draw(ctx, board.outlook, readable(world.camera.scale, 9, 5));
+    const o = board.outlook, ways = o?.lines.map((path, i) => ({ from: o.from, path, kind: o.kind, hit: o.hits[i] })) ?? [];
+    if (o) outlook.draw(ctx, o, readable(world.camera.scale, 9, 5));
+    lanes(ctx, [...(board.danger || []).map(l => ({ ...l, wild: true })), ...ways], performance.now(), Math.min(1.6, readable(world.camera.scale, 27, 15)));
     if (board.cursor >= 0) { ctx.save(); patch(ctx, world.layout.spot(board.cursor), 1.06); shade(ctx); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.restore(); }
   }
   function ring(a) {
