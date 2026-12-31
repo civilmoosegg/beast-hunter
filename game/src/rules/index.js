@@ -13,6 +13,7 @@ export { playRound, opening } from './round.js';
 export { TOOLS, aims, says, acts, whole, usable } from './tools.js';
 export { TRAITS, ENOUGH, shows } from './traits.js';
 export { WILDS, createField, missing, surplus, wanderers, kindsOf } from './field.js';
+export { strew, waysOf, unsuspecting } from './hazards.js';
 export { reach } from './reach.js';
 export { demo } from './demos.js';
 export { RACE, THINGS, GRASS, BRAMBLE, EDGES, RIVALS, along, course, createRace, createRival } from './race.js';

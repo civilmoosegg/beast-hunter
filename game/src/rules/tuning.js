@@ -13,7 +13,7 @@ export const TUNE = {
   // attacks in a line
   reach: 5,         // longest charge, in hexes
   runup: 2,         // shortest one: a neighbor is too close to charge
-  holds: 2,         // how many attacks in place a brace stops in a round. The last one wears it out
+  holds: 2,         // how many attacks in place, or brambles, a brace stops in a round. The last one wears it out
   shatter: 2,       // extra damage when a charge or a dive breaks a brace. A stone breaks it too, with nothing extra
   crash: 3,         // running into something solid
   slam: 2,          // being pushed into something solid
@@ -33,10 +33,15 @@ export const TUNE = {
   scraps: 4,        // how close a scavenger must be to snatch at whoever was just hurt
   fades: 1,         // how much less each snatch takes than the one before, in the same round. Never less than 1
 
+  // hazards, see hazards.js
+  thorns: 3,        // what a bramble takes, whoever it is
+  roots: 0.3,       // how often one takes root on its way
+
   // support
   goad: 3,          // how far a taunt reaches a beast that charges by nature, in hexes
   tease: 2,         // and any other that attacks: half, rounded up
   call: 3,          // how far a wary one's bellow is heard, in hexes. With none of its own that close, it walks to one first
+  breath: 1,        // and the beats it rests after each one
   worked: 3,        // most a beast can work itself up
   rouse: 2,         // worked up this much, it goes hunting on its own
 

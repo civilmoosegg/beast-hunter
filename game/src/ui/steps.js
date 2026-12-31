@@ -21,11 +21,11 @@ export function createSteps({ sound, portraits, calm }) {
     });
   }
 
-  // look: whose step it is, 'place', 'fight' or 'turn', which decides its colors. on and sub: smaller lines over and under the name. ms: how long it lasts
-  function band(look, { title, on = '', sub = '', ms, sound: name }) {
+  // look: whose step it is, 'place', 'fight' or 'turn', which decides its colors. hard: it beats with the drums. on and sub: smaller lines over and under the name. ms: how long it lasts
+  function band(look, { title, on = '', sub = '', ms, sound: name, hard = false }) {
     const b = $('band');
     return scene(async (wait, end) => {
-      b.className = look; b.style.setProperty('--ms', ms + 'ms'); b.innerHTML = `<div>${on && `<i>${on}</i>`}<b>${title}</b>${sub && `<span>${sub}</span>`}</div>`;
+      b.className = look + (hard ? ' hard' : ''); b.style.setProperty('--ms', ms + 'ms'); b.innerHTML = `<div>${on && `<i>${on}</i>`}<b>${title}</b>${sub && `<span>${sub}</span>`}</div>`;
       b.hidden = false; if (name) beep(name); await wait(ms); end();
     }, () => { b.hidden = true; });
   }
@@ -61,12 +61,12 @@ export function createSteps({ sound, portraits, calm }) {
   // A round is over: the band comes in, moves up a little, and under it drops a card for each of yours, with the round it has just used, whether it rests now,
   // and what it takes to the next round. Of the wild ones, only those that are certain: a mark on any other would say what it is.
   // s: the fight after the round. mine: the keys of yours that played
-  function review(s, mine, { on, title }) {
+  function review(s, mine, { on, title, sound: name = 'whoosh' }) {
     const b = $('band'), box = $('review'), stay = TUNE.stay;
     const marks = (key, kind) => { const n = boost(kind, s.worked[key] || 0), far = s.span[key] || 0; return (n ? `<u class="plate">${icon('hit')}+${n}</u>` : '') + (s.raging[key] ? `<u class="plate">${icon('restless')}</u>` : '') + (far ? `<i class="stride">${far > 0 ? '»+' + far : '«−' + -far}</i>` : ''); };
     const cards = [...mine.map(key => ({ key, kind: kindOf(key), left: roundsLeft(s, key) })), ...s.wild.filter(w => s.known[w.key]).map(w => ({ key: w.key, kind: w.kind, wild: true }))].map(c => ({ ...c, marks: marks(c.key, c.kind) })).filter(c => !c.wild || c.marks);
     return scene(async (wait, end) => {
-      b.className = 'over'; b.innerHTML = `<div><i>${on}</i><b>${title}</b></div>`; b.hidden = false; beep('whoosh');
+      b.className = 'over'; b.innerHTML = `<div><i>${on}</i><b>${title}</b></div>`; b.hidden = false; beep(name);
       const track = left => `<em>${Array.from({ length: stay }, (_, n) => `<u class="${n < stay - left - 1 ? 'out' : ''}"></u>`).join('')}${icon('rest')}</em>`;
       box.className = ''; box.innerHTML = `<div>${cards.map((c, i) => `<section class="${c.wild ? 'wild' : ''}" style="--at:${i * 70}ms"><canvas></canvas>${c.wild ? `<b>${letter(c.key)}</b>` : track(c.left)}<p>${c.marks}</p></section>`).join('')}</div>`; box.hidden = false;
       const list = box.firstChild, all = [...list.children]; all.forEach((e, i) => portraits.show(e.firstChild, cards[i].kind, { flip: !!cards[i].wild, near: true }));

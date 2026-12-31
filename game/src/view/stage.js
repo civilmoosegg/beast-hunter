@@ -4,7 +4,8 @@ import { readable } from './layout.js';
 import { createOutlook } from './outlook.js';
 import { plate, stride, differs, differsWide, sparks, reticle, frame, emblem } from './badges.js';
 import { boost, gives, TUNE } from '../rules/index.js';
-import { paintGround, clearing, drawProp, flat, SKY, SOIL } from './scenery.js';
+import { LANDS } from './lands.js';
+import { paintGround, clearing, drawProp, flat, SOIL } from './scenery.js';
 import { patch, shade } from './soft.js';
 import { createLanes } from './lanes.js';
 import { screen } from '../core/screen.js';
@@ -12,8 +13,11 @@ import { screen } from '../core/screen.js';
 // ground: true for the whole landscape, 'clearing' for only where they fight, false for nothing
 // green: the landscape is the wild area's    rings: whether each beast stands on the color of its side    over: draws something else on top of everything    under: and on the ground, at the feet of the beasts
 export function createStage(canvas, world, { ground = true, green = false, rings = true, over: above = null, under: below = null } = {}) {
-  const ctx = canvas.getContext('2d'), scene = ground === true && paintGround(world.map, world.layout, { green }), floor = ground === 'clearing' && clearing(world.map, world.layout, dice()), outlook = createOutlook(world);
-  let dpr = 1, w = 1, h = 1;
+  const ctx = canvas.getContext('2d'), floor = ground === 'clearing' && clearing(world.map, world.layout, dice()), outlook = createOutlook(world);
+  let dpr = 1, w = 1, h = 1, scene = null;
+  // the landscape is painted once, and again when the next fight is on another kind of ground
+  const paint = () => { const coat = green ? 'green' : LANDS[world.area]?.coat ?? 'dry'; if (scene?.name !== coat) scene = paintGround(world.map, world.layout, coat); };
+  if (ground === true) paint();
   // What the screen wants shown on the board. Set by whoever runs the fight.
   // danger: the ways they could charge, each as { from, path }    outlook: what the beast in hand reaches, and where it does best
   // open: choosing the hex under the pointer would do something
@@ -104,10 +108,11 @@ export function createStage(canvas, world, { ground = true, green = false, rings
   return {
     board, fit,
     draw() {
+      if (scene) paint();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       const horizon = scene ? world.camera.toScreen(0, scene.HORIZON).y * dpr : 0;
       ctx.fillStyle = scene?.soil ?? SOIL; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      if (scene) { ctx.fillStyle = SKY; ctx.fillRect(0, 0, canvas.width, Math.max(0, horizon)); }
+      if (scene) { ctx.fillStyle = scene.sky; ctx.fillRect(0, 0, canvas.width, Math.max(0, horizon)); }
       world.camera.apply(ctx, dpr);
       if (scene) scene.draw(ctx, world.camera.toWorld(-60, 0).x, world.camera.toWorld(world.camera.view.w + 60, 0).x);      // with room for a shake
       if (floor) floor(ctx);
@@ -124,12 +129,13 @@ export function createStage(canvas, world, { ground = true, green = false, rings
       board.aims?.forEach(p => { const at = world.layout.spot(p); ctx.save(); ctx.translate(at.x, at.y + 14); reticle(ctx, performance.now(), p === board.hover || p === board.cursor, board.held !== null); ctx.restore(); });
       world.fx.draw(ctx, 'ground');
       const stands = things.filter(p => !flat(p)), waits = world.visitor.waits;
-      const order = [...stands.map(p => ({ y: p.y + (p.z > 4 ? 400 : 14), draw: c => drawProp(c, p) })), ...[...(waits ? [] : ghosts), ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: c => body(c, a) }))].sort((a, b) => a.y - b.y);
-      dye(c => { order.forEach(t => t.draw(c)); world.fx.draw(c, 'drift'); });
+      const order = [...stands.map(p => ({ y: p.y + (p.z > 4 ? 400 : 14), draw: c => drawProp(c, p) })), ...[...(waits ? [] : ghosts), ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: c => body(c, a) })), ...world.brambles.seen().map(o => ({ y: o.y + 15, draw: c => world.brambles.draw(c, o) }))].sort((a, b) => a.y - b.y);
+      dye(c => { order.forEach(t => t.draw(c)); world.wind.draw(c); world.fx.draw(c, 'drift'); });
       colors([...actors, ...stands], performance.now());
       for (const [x, k] of vivid) if (x.rig) { ctx.save(); ctx.globalAlpha = k; ring(x); ctx.restore(); const { alpha } = x; x.alpha = alpha * k; body(ctx, x); x.alpha = alpha; } else drawProp(ctx, { ...x, fade: x.fade * k });
       if (waits) ghosts.forEach(a => a.draw(ctx));
       [...ghosts, ...actors].forEach(label);
+      world.brambles.arrows(ctx, readable(world.camera.scale, 14, 9));
       world.fx.draw(ctx, 'sign', readable(world.camera.scale, 20, 13), { left: world.camera.toWorld(0, 0).x, right: world.camera.toWorld(w, 0).x });
       actors.forEach(a => { if (a.tazed) { const f = a.foot(); ctx.save(); ctx.translate(f.x, f.y - a.z); sparks(ctx, performance.now(), a.rig.tall); ctx.restore(); } });
       for (const a of told.keys()) if (world.actors.get(a.key) !== a && world.ghosts.get(a.key) !== a) told.delete(a);

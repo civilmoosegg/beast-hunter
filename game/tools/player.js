@@ -20,7 +20,7 @@ function spotted(events, all) {
 }
 
 // rules: everything rules/index.js exports, from this version of the game or an older one. The first tools had no acts()
-export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, resting, playRound, opening, aims, acts = (s, type) => aims(s, type).map(a => a.act), TOOLS, deals, breaksIn = () => TUNE.breaks }, seed, K = 6) {
+export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, strew = () => {}, unsuspecting = s => s, learned, resting, playRound, opening, aims, acts = (s, type) => aims(s, type).map(a => a.act), TOOLS, deals, breaksIn = () => TUNE.breaks }, seed, K = 6) {
   const rand = rng(seed);
   // how each kind of a herd differs in one fight. It has chance of its own, so the rest of the fight is the same with it or without it
   const luck = rng(seed + 5000), any = l => l[Math.floor(luck() * l.length)], deal = herd => (deals ? any(deals(herd)) : {});
@@ -31,12 +31,14 @@ export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, 
   const life = (s, i) => (s.safe?.[i] || s.pool[i]) + TUNE.reset[i] * (breaksIn(s.area)[i] - s.breaks[i]);
   const value = s => (s.over === 'won' ? 500 : s.over ? -500 : 0) + life(s, 0) - life(s, 1) + 10 * (s.breaks[1] - s.breaks[0]);
   const best = (s, options) => { let top, tv = -Infinity; for (const o of options) { const c = structuredClone(s); playRound(c, o); const v = value(c); if (v > tv) { tv = v; top = o; } } return top; };
-  // The herd has wandered before each round, in the versions where it does.
+  // The herd has wandered before each round, in the versions where it does, and brambles wait at the edge.
   function graze(s, steps = 6) {
     const home = Object.fromEntries(s.wild.map(w => [w.key, w.pos]));
     for (let i = 0; strolls && i < steps; i++) { const all = strolls(s, [], home); if (all.length) { const [{ key, to }] = draw(all, 1); s.wild.find(w => w.key === key).pos = to; } }
+    strew(s, luck);
   }
-  const choose = (s, k = K) => (graze(s), k ? best(s, Array.from({ length: k }, () => option(s))) : option(s));
+  // Nobody knows which brambles are going to take root, so it doesn't think of that either
+  const choose = (s, k = K) => (graze(s), k ? best(unsuspecting(s), Array.from({ length: k }, () => option(s))) : option(s));
   // Plays a round, names included. Versions from before the round stopped have neither names nor tools.
   function round(s, mine, tools = 0) {
     if (!opening) return playRound(s, mine);
@@ -44,7 +46,7 @@ export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, 
     if (first.s.now) {
       turn.names = first.s.names = { ...spotted(first.events, all), ...s.names };
       if (tools) {
-        const after = act => { const c = structuredClone(s); playRound(c, mine, { ...turn, act }); return value(c); }, // it investigates whoever it has a name for, and says that name
+        const after = act => { const c = structuredClone(unsuspecting(s)); playRound(c, mine, { ...turn, act }); return value(c); }, // it investigates whoever it has a name for, and says that name
           things = Object.keys(TOOLS).flatMap(t => acts(first.s, t)).filter(a => a.type !== 'scan' || (a.as ?? turn.names[a.target]) === turn.names[a.target] && turn.names[a.target]);
         let tv = after();
         for (const act of draw(things, Math.min(tools, things.length))) { const v = after(act); if (v > tv) { tv = v; turn.act = act; } }

@@ -1,8 +1,9 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, canCome, mayBe, learned, might, breaksIn, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
-import { playback } from './cues/index.js';
+import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, strew, canCome, mayBe, learned, might, breaksIn, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
+import { playback, crumble } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
+import { HARD } from './core/road.js';
 import { screen } from './core/screen.js';
 import { text, letter, seat } from './text/index.js';
 
@@ -68,6 +69,9 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
     for (const a of world.actors.values()) { a.air = !!(KINDS[a.kind].flies || KINDS[a.kind].hovers); a.missing = 1 - st.fight.pool[1 - a.side] / TUNE.max[1 - a.side]; a.worked = st.fight.worked[a.key] || 0; a.raging = !!st.fight.raging[a.key]; a.span = st.fight.span[a.key] || 0; }
     bars(st.fight);
     world.visitor.come(); if (st.fight.round === 1) sound.play('arrive');
+    // what took root in the last round is gone, and others wait at the edge
+    world.brambles.seen().forEach(o => { if (o.rooted) crumble(world, o.i); });
+    strew(st.fight, Math.random); world.brambles.set(st.fight.brambles);
     refresh(); graze();
     if (joined.length) hud.message(text.JOINS);
     const all = learned(st.fight); if (all.length > st.tricks) { st.tricks = all.length; rehearse(all.at(-1)); }
@@ -171,7 +175,7 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
     world.visitor.go(); go();
     await Promise.all(st.walks.values());      // whoever was on its way gets there first
     if (me !== turn) return;
-    await steps.band('fight', { title: text.STEP.fight, ms: 1050, sound: 'bell' });
+    await steps.band('fight', st.hard ? { title: text.STEP.fight, ms: 1550, sound: 'drums', hard: true } : { title: text.STEP.fight, ms: 1050, sound: 'bell' });
     if (me !== turn) return;
     // up to where it stops, which is the same whatever the player does then
     const { events: first, s } = opening(st.fight, mine), stops = !!s.now;
@@ -188,7 +192,7 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
     if (me !== turn) return;
     if (!st.fight.over) {
       for (const { id } of mine) Object.assign(world.get(id), { raging: !!st.fight.raging[id], state: resting(st.fight, id) ? 'asleep' : null });      // the map says the same as the cards
-      await steps.review(st.fight, mine.map(m => m.id), { on: text.ROUND(st.fight.round - 1, st.fight.limit), title: text.STEP.over });
+      await steps.review(st.fight, mine.map(m => m.id), { on: text.ROUND(st.fight.round - 1, st.fight.limit), title: text.STEP.over, ...(st.hard && { sound: 'drumsOver' }) });
       if (me !== turn) return;
     }
     busy = false;
@@ -229,7 +233,7 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
       // a place in a herd can be a list: any one of those
       const wild = herd ? shuffle(herd.map(k => (Array.isArray(k) ? any(k) : k))) : anyHerd(), spare = LEVELS[level].joins ? any(AREAS[area].wild) : null;
       // mine: where the player has placed beasts this round. before: where they were placed last round
-      st = { chosen: { herd, squad, level, id, free, area }, squad, fight: newFight(wild, squad, { area, level, spare, shifts: any(deals(spare ? [...wild, spare] : wild)) }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] }; hud.bet.close();
+      st = { chosen: { herd, squad, level, id, free, area }, hard: HARD.some(n => n.id === id), squad, fight: newFight(wild, squad, { area, level, spare, shifts: any(deals(spare ? [...wild, spare] : wild)) }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] }; hud.bet.close();
       seat(st.fight.wild);
       st.fight.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
       hud.show(true); hud.hideEnd();

@@ -31,9 +31,9 @@
 #card .scores{margin-left:auto;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:14px;background:var(--gold);color:var(--ink)}#card .scores em{font:400 18px/1 var(--head)}
 #card .claws{display:flex;gap:2px}#card .claws .icon{width:18px;height:18px}
 
-/* the harder ones and the boss have a card of their own. Nobody is in them yet */
-#card:is(.hard,.boss){grid-template-areas:"head head";width:min(420px,calc(100% - 20px));padding:16px}
-#card:is(.hard,.boss) header{justify-content:center}
+/* the harder ones and the boss have a card of their own, and a smaller one while nobody is in them */
+#card.soon:is(.hard,.boss){grid-template-areas:"head head";width:min(420px,calc(100% - 20px));padding:16px}
+#card.soon:is(.hard,.boss) header{justify-content:center}
 #card.hard{background:#4a1019;color:var(--cream);box-shadow:inset 0 0 0 4px var(--gold),var(--drop),0 8px 0 #2a150b4d}
 #card.hard .claws{color:var(--gold)}
 #card.boss{background:radial-gradient(130% 140% at 50% 120%,#8c1a10,#1d0508 62%);color:var(--cream);box-shadow:inset 0 0 0 4px #ff6a45,0 0 34px 6px #dd351688,0 8px 0 #2a150b4d}
@@ -53,5 +53,5 @@
 @keyframes throb{50%{scale:1.09}}
 
 @container (max-width:600px){#card h2{font-size:19px}#card{gap:6px 10px;padding:10px}#card .go{min-width:92px;font-size:20px;padding:12px}#card .who{height:78px}#card .who canvas:not(.flair){height:74px}#card .who .q{line-height:78px}#card.boss h2{font-size:23px}#card .who.many canvas:not(.flair){width:64px;margin:0 -10px 4px}}
-@container (max-height:520px){#card{width:min(580px,calc(100% - 20px));bottom:8px;padding:8px 10px;gap:4px 10px}#card .who{height:58px}#card .who canvas:not(.flair){height:56px;width:66px}#card .who .q{line-height:58px;font-size:32px}#card h2{font-size:18px}#card:is(.hard,.boss){padding:12px}#card.boss h2{font-size:21px}}
+@container (max-height:520px){#card{width:min(580px,calc(100% - 20px));bottom:8px;padding:8px 10px;gap:4px 10px}#card .who{height:58px}#card .who canvas:not(.flair){height:56px;width:66px}#card .who .q{line-height:58px;font-size:32px}#card h2{font-size:18px}#card.soon:is(.hard,.boss){padding:12px}#card.boss h2{font-size:21px}}
 @media (prefers-reduced-motion:reduce){.edge{animation:none}}

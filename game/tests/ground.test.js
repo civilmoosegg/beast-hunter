@@ -1,7 +1,7 @@
 // Every fight of the road, on its own ground: some have no trees, no burrows or several boulders, and any beast can be brought there.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newFight, playRound, opening, groundOf, mapOf, reach, breaksIn, kindOf, KINDS, TUNE } from '../src/rules/index.js';
+import { newFight, strew, playRound, opening, groundOf, mapOf, reach, breaksIn, kindOf, AREAS, KINDS, TUNE } from '../src/rules/index.js';
 import { playback } from '../src/cues/index.js';
 import { HERDS } from '../src/core/road.js';
 import { rng, randomChoice, randomTurn, follow, SQUADS, ENOUGH } from './helpers.js';
@@ -14,6 +14,7 @@ for (const [id, { area }] of Object.entries(HERDS)) test(`${id}: any squad can p
   for (let i = 0; i < 60; i++) {
     const s = newFight(herdOf(id, i), SQUADS[(i * 5) % SQUADS.length], { area, limit: ENOUGH });
     while (!s.over) {
+      strew(s, rand);
       const before = structuredClone(s), mine = randomChoice(s, rand), turn = randomTurn(s, mine, rand), kind = Object.fromEntries([...s.wild.map(w => [w.key, w.kind]), ...mine.map(m => [m.id, kindOf(m.id)])]);
       for (const m of mine) reach(s, m.id, mine, m.pos);
       const events = playRound(s, mine, turn);
@@ -35,14 +36,15 @@ test('what you see on each ground is what the rules decided', async t => {
   const rand = rng(67);
   for (const [id, { area }] of Object.entries(HERDS)) {
     const { world, clock } = setup(true, area), hud = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {}, judge() {} };
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < (AREAS[area].brambles ? 12 : 2); i++) {
       const s = newFight(herdOf(id, i), SQUADS[(i * 31 + 7) % SQUADS.length], { area, limit: 3 });
       while (!s.over) {
-        const mine = randomChoice(s, rand), before = structuredClone(s); world.clear(); world.props.stand(s.solids);
+        strew(s, rand); const mine = randomChoice(s, rand), before = structuredClone(s); world.clear(); world.props.stand(s.solids); world.brambles.set(s.brambles);
         mine.forEach(m => world.add({ key: m.id, kind: kindOf(m.id), side: 0, hex: m.pos })); s.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
         await run(world, clock, playback(world, hud, playRound(s, mine, randomTurn(before, mine, rand)), before));
         s.solids.forEach((p, j) => assert.equal(world.props.all[j].hex, p, id));
         for (const w of s.wild) assert.equal(world.get(w.key).hex, w.pos, `${id}: ${w.kind} is somewhere else`);
+        for (const o of world.brambles.all) assert.ok(s.over || o.gone || o.rooted, `${id}: a bramble stopped halfway`);
       }
     }
   }

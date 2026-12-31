@@ -68,6 +68,7 @@ export const HERDS = {
   mixed: { name: 'El cruce', about: 'Un bisonte, un perrito y un buitre' },
   stampede: { name: 'La estepa', about: 'Cinco bisontes' },
   shelter: { name: 'Las rocas', about: 'Dos bisontes y dos buitres' },
+  hard1: { name: 'El zarzal', about: 'Tres perritos y dos bisontes' },
   tricksters: { name: 'Las lomas', about: 'Dos perritos y dos bisontes' },
   unknown: { name: 'Anomalía', about: 'Tres bisontes al azar' },
 };
@@ -166,6 +167,7 @@ export function sentence(e, sure) {
   if (e.type === 'pull') return `Arrastras ${to(e.target)}. Desde ahora llega más lejos.`;
   if (e.type === 'cheer') return `Alientas a tus bestias: +${e.gain}.`;
   if (e.type === 'haul') return `Mueves ${ON[e.on]}.`;
+  if (e.type === 'roll') return e.hits.map(h => (h.leaps ? `${first(name(h.target))} salta sobre una zarza.` : h.guard ? `${first(name(h.target))} se pone en guardia y deshace una zarza.` : `Una zarza alcanza ${to(h.target)}: ${h.immune ? 'está protegido' : `−${h.dmg}`}.${h.broke ? broken(+wild(h.target)) : ''}`)).join(' ') + (e.shows ? ` Ahora conoces ${to(e.shows.key)}: es ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');
   const who = first(name(e.key)), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' desaparece en una madriguera' : ' se aparta')).join(', ');
   const at = e.target && name(e.target), whom = e.target && to(e.target), foe = 1 - e.side, end = (e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '') + (e.shows ? ` Ahora conoces ${to(e.shows.key)}: es ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');
   const hit = e.immune ? ': está protegido.' : `${e.guard === 'broken' ? ' y rompe su guardia' : ''}: −${e.dmg}.`, slam = e.slam ? ` El choque le quita ${e.slam} más.` : '';

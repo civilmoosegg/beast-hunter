@@ -11,6 +11,8 @@ import { createSum } from './sum.js';
 import { createVisitor } from './visitor.js';
 import { createProps } from './scenery.js';
 import { createMeadow } from './meadow.js';
+import { createBrambles } from './brambles.js';
+import { createWind } from './wind.js';
 import { Actor } from './actor.js';
 
 // While the ship is there and the round waits for the player, time almost stops for the beasts and the dust: this much of it goes by.
@@ -19,9 +21,9 @@ const SLOW = 0.07, SOUNDS_SLOW = 2.6, HUSH = 140;
 // small: a stage in a corner of the screen. Only their dial is shown on it, and nothing gets much bigger to be readable
 // heeds: only in the wild area, where all of them are wild and nothing may show who is with whom. How much of one is heard and felt, 0 to 1
 export function createWorld({ clock, sound, settings, area = 'plains', small = false, heeds = null }) {
-  let map = mapOf(area), props, meadow;
-  const layout = createLayout(map), camera = createCamera(settings), fx = createFx();
-  const stock = () => { props = createProps(map, layout, small, area); meadow = small ? null : createMeadow(map, layout, area); };      // a demo has only what it is about
+  let map = mapOf(area), props, meadow, brambles;
+  const layout = createLayout(map), camera = createCamera(settings), fx = createFx(), wind = createWind(() => settings.calm?.());
+  const stock = () => { props = createProps(map, layout, small, area); meadow = small ? null : createMeadow(map, layout, area); brambles = createBrambles(map, layout, () => settings.calm?.()); };      // a demo has only what it is about
   stock();
   camera.bounds = layout.bounds;
   const breaks = [...breaksIn(area)];
@@ -34,7 +36,8 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
   const w = {
     get pace() { return pace; },
     hush: false,          // while something is announced, time almost stops for everybody, without turning violet
-    clock, sound, settings, map, layout, camera, fx, dials, sum, props, meadow, actors, ghosts, visitor,
+    get area() { return area; },
+    clock, sound, settings, map, layout, camera, fx, wind, dials, sum, props, meadow, brambles, actors, ghosts, visitor,
     add(o) { const a = new Actor({ ...o, ...layout.spot(o.hex) }); actors.set(o.key, a); return a; },
     get: key => actors.get(key),
     remove(key) { actors.delete(key); },
@@ -55,10 +58,10 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
     use(name) {
       if (name === area) return;
       area = name; map = mapOf(name); stock(); breaks.splice(0, 2, ...breaksIn(name));
-      Object.assign(w, { map, props, meadow });
+      Object.assign(w, { map, props, meadow, brambles });
     },
     // From the beginning, and somewhere else on the plains: everything on the map looks different. A demo stays as it is, because it starts over and over
-    clear() { if (!small) { props.dress(); meadow.grow(); } actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); sum?.end(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = w.hush = false; still = 0; },
+    clear() { if (!small) { props.dress(); meadow.grow(); } brambles.clear(); actors.clear(); ghosts.clear(); fx.clear(); wind.clear(); dials.clear(); sum?.end(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = w.hush = false; still = 0; },
     side: side => [...actors.values()].filter(a => a.side === side),
     allies: a => w.side(a.side).filter(x => x !== a).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)),     // closest first
     spot: hex => layout.spot(hex),
@@ -126,7 +129,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
         if (waits && a.rest > 160) a.rest = rand(0, 160);      // always in the middle of something, so it shows that time still goes by
         a.update(dt * paceOf(a), settings, w.mark, dt);
       }
-      props.update(dt, [...actors.values(), ...ghosts.values()]); fx.update(dt, pace); dials.update(dt); sum?.update(real); camera.update(real); visitor.update(real);
+      props.update(dt, [...actors.values(), ...ghosts.values()]); brambles.update(dt * pace); wind.update(dt * pace, brambles.all); fx.update(dt, pace); dials.update(dt); sum?.update(real); camera.update(real); visitor.update(real);
     },
   };
   return w;

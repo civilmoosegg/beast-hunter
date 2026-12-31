@@ -73,14 +73,14 @@ for (const [kind, by] of Object.entries(BY)) test(`the border of a ${kind} one${
   assert.ok(inside > 40 && outside > 40, `${inside} inside, ${outside} outside`);
 });
 
-test('a wary one can bellow right away if a friend is inside its border, and otherwise it has to walk first', () => {
+test('a wary one gets ready first, and then it can bellow at once if a friend is inside its border, and otherwise it has to walk', () => {
   const rand = rng(8), open = cells.filter(p => !map.solid(p)); let near = 0, far = 0;
   for (let i = 0; i < 400; i++) {
     const s = newFight(['wary', 'wary', 'wary'], ['w', 'd']), [pos, friend] = Array.from({ length: 2 }, () => open.filter(p => canPlace(s, p))[Math.floor(rand() * open.filter(p => canPlace(s, p)).length)]);
     if (pos === friend) continue;
     const mine = [{ id: 'w', pos }, { id: 'd', pos: friend, still: TUNE.beats }], inside = reach(s, 'w', mine, pos).range.includes(friend), did = playRound(structuredClone(s), mine).filter(e => e.key === 'w').map(e => e.type);
     if (inside) near++; else far++;
-    assert.equal(did[0], inside ? 'watch' : 'walk'); if (inside) assert.equal(did[1], 'bellow');
+    assert.deepEqual(did.slice(0, 2), ['watch', inside ? 'bellow' : 'walk']);
   }
   assert.ok(near > 40 && far > 40, `${near} inside, ${far} outside`);
 });

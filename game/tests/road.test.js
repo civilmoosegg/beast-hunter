@@ -1,7 +1,7 @@
 // The road across the map: what is open, what a win opens, and what is remembered of it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FIGHTS, HERDS, NODES, states } from '../src/core/road.js';
+import { FIGHTS, HARD, HERDS, NODES, states } from '../src/core/road.js';
 import { createProgress } from '../src/core/progress.js';
 import { createRecords } from '../src/core/records.js';
 import { createMedals, LEVELS } from '../src/core/medals.js';
@@ -53,9 +53,18 @@ test('each bison keeps a medal for each level it has won, once', () => {
   assert.deepEqual(LEVELS, Object.keys(RIVALS));
 });
 
-test('the hard fights, the boss and the game with the dummy are not ready, not even in free roam, which opens everything else', () => {
+test('a hard fight opens with the one that comes after it, and nobody needs it to go on', () => {
+  const after = (...won) => at({ trained: true, caught: WILDS.squad, won: new Set(won) });
+  assert.deepEqual(HARD.map(n => n.id), ['hard1']);
+  assert.equal(after().hard1, 'locked'); assert.equal(after('each').hard1, 'locked'); assert.equal(after('throwers').hard1, 'new'); assert.equal(after('colony').hard1, 'new');
+  assert.equal(after('colony', 'hard1').hard1, 'won');
+  assert.deepEqual(openFights(after('each', 'colony', 'hard1')), openFights(after('each', 'colony')));
+  assert.equal(at({ caught: WILDS.squad, won: new Set(['colony']) }).hard1, 'locked');
+});
+
+test('the second hard fight, the boss and the game with the dummy are not ready, not even in free roam, which opens everything else', () => {
   const s = at({ free: true });
-  for (const n of NODES) assert.equal(s[n.id], ['hard', 'boss', 'dummy'].includes(n.type) ? 'soon' : 'open', n.id);
+  for (const n of NODES) assert.equal(s[n.id], ['hard2', 'boss', 'dummy'].includes(n.id) ? 'soon' : 'open', n.id);
 });
 
 test('what was won and looked at is remembered, and the random fight is counted', () => {

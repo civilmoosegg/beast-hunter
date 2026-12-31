@@ -24,6 +24,7 @@ export function newFight(wild, squad, { area = 'plains', goal = 'break', level =
     used: {},                         // the tools that only work once a fight, once they have
     span: {},                         // how many hexes more or less a beast moves, since the ship has had it: { e0: -1 }
     solids: [...map.solids],          // where the boulder and the trees are, because the ship can move them
+    brambles: [],                     // what rolls over the map, once strew() in hazards.js has sent it: [{ way, root }]
     streak: Object.fromEntries(squad.map(id => [id, 0])),
     wild: wild.map((kind, i) => ({ key: 'e' + i, kind, pos: map.wildStart[i] })),
   };

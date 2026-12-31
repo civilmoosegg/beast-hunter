@@ -26,7 +26,7 @@ From the first prototype: attack, heavy and opening against parry, defend and st
 
 - **A tool that adds a burrow,** the designer's idea to help the territorial prairie dog. In simulation it changed nothing, but that player only thinks one round ahead, and a burrow is there for the whole fight. It would need something to do when no prairie dog is on the map.
 - **Water that only fliers cross, and grass that beasts eat.** Drawn, with the brambles below, in `mockups/scenery/`: `node mockups/scenery/serve.js`. A river across the whole map needs a ford.
-- **Brambles** that appear when the herd breaks in a medium fight, or other obstacles. The fourth beast came first, to add one thing at a time.
+- **Brambles, now in the first hard fight,** that appear when the herd breaks in a medium one, or other obstacles. The fourth beast came first, to add one thing at a time.
 - **A boss that dodges after a break.** Tried with all of them slipping the first charge: next to nothing reached them, and it was won 26% of the time. It could work for only one of them.
 
 ## Balance that follows the round
@@ -61,7 +61,7 @@ Measured when fights had eight rounds, 800 for each herd:
 | Fights that run out of rounds | 9% | **12%** | 10% |
 | Stops with nobody left to investigate | 56% | 29% | |
 
-**The wary bison's is worth much more than anybody else's,** because it is added to every bellow and it bellows up to four times a round. Against one of each, 900 fights for each line:
+**The wary bison's is worth much more than anybody else's,** because it is added to every bellow and it bellowed up to four times a round then, and twice now. Against one of each, 900 fights for each line:
 
 | | With 1 less | With 1 more |
 |---|---|---|

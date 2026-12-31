@@ -4,8 +4,10 @@ import { KINDS } from '../rules/index.js';
 import { CUES, quiet, certain } from './handlers.js';
 import { createTally } from './tally.js';
 import { room } from './room.js';
+export { crumble } from './handlers.js';
 
-const STEP = 340, LEAST = 420;      // between two that would move at once, the first time each one acts. How long whoever acts is lit on the bar, at least
+// between two that would move at once, the first time each one acts. How long whoever acts is lit on the bar, at least. Between two that bellow together
+const STEP = 340, LEAST = 420, CHORUS = 340;
 
 // Whoever acts is lit on the bar with the order. A snatch and a hit back are out of turn
 async function act(world, e, perform) {
@@ -38,6 +40,18 @@ export async function playback(world, hud, events, before, { more = false } = {}
         world.camera.relax();
         await Promise.all(together.map(async e => { await world.clock.wait(STEP * Math.max(0, waiting.indexOf(e))); await room(world, e); await act(world, e, () => Promise.all([cue(world, hud, e, tally), world.clock.wait(LEAST)])); }));
         await world.clock.wait(90); continue;
+      }
+      // The brambles come in as the round starts, all of them at once, whoever they meet. But one that breaks a side comes after the others.
+      const rolls = []; while (now[i]?.type === 'roll' && !now[i].broke) rolls.push(now[i++]);
+      if (rolls.length) {
+        await Promise.all(rolls.map(e => cue(world, { ...hud, tell: () => hud.tell(e, true) }, e, tally)));
+        tally.sync(rolls.at(-1)); continue;
+      }
+      // Bellows in a row are a chorus: each starts while the one before still goes on. They only give bravery, so there is no blow to miss.
+      const calls = []; while (now[i]?.type === 'bellow') calls.push(now[i++]);
+      if (calls.length) {
+        await Promise.all(calls.map(async (e, n) => { await world.clock.wait(CHORUS * n); await act(world, e, () => cue(world, { ...hud, tell: () => hud.tell(e, certain(world.get(e.key))) }, e, tally)); }));
+        tally.sync(calls.at(-1)); continue;
       }
       // the cue decides when the words appear, so they never spoil the outcome
       const e = now[i++]; let told = false;

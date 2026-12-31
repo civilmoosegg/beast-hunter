@@ -59,5 +59,7 @@ AREAS.throwers = { ...plains, ...own, ...calm, trees: [...plains.trees, [6, 1], 
 AREAS.steppe = { ...plains, ...own, ...calm, extra: 2, trees: [], boulders: [[5, 4], [7, 2], [3, 6]], breaks: [4, 3] };
 // The same with more rocks, for bison and vultures.
 AREAS.rocks = { ...plains, ...own, ...calm, trees: [], boulders: [[5, 4], [7, 2], [3, 6], [8, 6], [2, 2], [6, 7]], breaks: [3, 2] };
+// The plains with brambles that cross them, for the first hard fight, and without the burrow beside the herd. brambles: how many. The trees and the rock break them.
+AREAS.briar = { ...plains, ...own, ...calm, burrows: [[1, 3], [5, 0], [5, 8], [4, 2]], brambles: 3 };
 // In between, for prairie dogs and bison.
 AREAS.hills = { ...plains, ...own, ...calm, trees: [], boulders: [[5, 4], [7, 2], [3, 6], [8, 6]] };
