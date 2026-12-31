@@ -237,13 +237,13 @@ test('the answers come at once, wherever everybody is, and then whatever they we
 test('a lost bet sends all four away, others come at once, and the one with cards can come back with them', async () => {
   const v = visit({ seed: 9 }), one = v.here('wary')[0].key; await v.identify(one);
   const three = v.here().filter(h => h.kind !== 'wary').slice(0, 3).map(h => h.key); for (const k of three) await v.token(k);
-  // an arrow on the border says where each one comes in, before it can be seen
-  const { signals } = v.wild; let arrows = 0; const seen = new Set(), told = () => { for (const c of signals.coming) if (!seen.has(c)) { seen.add(c); arrows++; const near = [...v.world.actors.values()].filter(a => a.alpha > 0.5 && Math.hypot(a.x - c.x, a.y - c.y) < 60 && !v.wild.field.has(a.key)); assert.deepEqual(near, []); } };
-  const were = new Set(v.world.actors.keys()); v.wild.judge(); await v.live(60000, () => v.has('lost')); assert.ok(!v.journal.has('wary'));
-  assert.ok(await v.live(300, () => [...v.world.actors.keys()].filter(k => !were.has(k) && v.wild.field.has(k)).length === 4, told), 'nobody comes in their place');
+  const { signals } = v.wild, were = new Set(v.world.actors.keys()); v.wild.judge(); await v.live(60000, () => v.has('lost')); assert.ok(!v.journal.has('wary'));
+  const came = v.here().filter(h => !were.has(h.key)); assert.equal(came.length, 4, 'nobody comes in their place');
+  // an arrow on the border says where each one comes in, before it can be seen. It is gone in a few seconds, so this can't wait until the others have left
+  for (const h of came) { const to = v.world.spot(h.pos); assert.ok(signals.coming.some(c => Math.hypot(c.x - to.x, c.y - to.y) < 41), 'no arrow for one that comes'); assert.equal(v.world.get(h.key).alpha, 0, 'it is seen before its arrow'); }
   await v.live(20000, () => [one, ...three].every(k => !v.world.get(k))); for (const k of [one, ...three]) assert.ok(!v.world.get(k), 'it stayed');
   assert.equal(v.journal.who(one).seen.length, ENOUGH);
-  told(); assert.ok(arrows >= 4, `${arrows} arrows for four that came`); await v.live(9000, () => !v.wild.state.coming.length); await v.live(4000); assert.deepEqual(signals.coming, [], 'an arrow stays there');
+  await v.live(9000, () => !v.wild.state.coming.length); await v.live(4000); assert.deepEqual(signals.coming, [], 'an arrow stays there');
   assert.deepEqual(v.journal.away.map(h => h.key), [one]); for (const k of three) assert.ok(!v.journal.who(k), 'one with nothing registered is remembered');
   // it comes back in the place of another of its kind, on the next visit at the latest
   v.journal.leave([v.here('wary')[0].key]); v.wild.leave(); v.wild.enter(); await v.live(500); assert.ok(v.wild.field.has(one) && v.here().length === WILDS.herd); assert.ok(!v.world.get(one).sure && v.world.get(one).look === v.world.get(one).rig.looks.wild, 'it came back with its name on');
