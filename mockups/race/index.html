@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beast hunter: race mock</title>
+<meta name="claude:search" content="A playable mockup of a race mode for a turn-based monster-catching game. You lead a bison along a golden plain by tapping to drop lures and lift trees, against a computer rival. Two shorter courses compare touch controls for a prairie dog and a vulture, and sliders change the difficulty.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="The course"></canvas>
+
+<header>
+  <nav id="tabs" aria-label="Course">
+    <button data-mode="race" aria-label="Bison race">Race</button><button data-mode="dig" aria-label="Prairie dog, digging">Dig</button><button data-mode="meat" aria-label="Vulture, meat">Meat</button>
+  </nav>
+  <div id="way" aria-hidden="true"><i id="me"></i><i id="foe"></i></div>
+  <div id="legs" aria-label="Legs won"><u></u><u></u><b></b><u></u><u></u></div>
+  <div id="tools"><button id="mute" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 8.5q3 3.5 0 7M18.6 6q5 6 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="tune" aria-expanded="false" aria-controls="panel" aria-label="Difficulty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg></button></div>
+</header>
+
+<div id="band" aria-live="polite" hidden></div>
+
+<section id="card" hidden>
+  <h1 id="title"></h1>
+  <div id="pick">
+    <div><h2>You</h2><div class="kinds" id="mine"></div></div>
+    <div><h2>Rival</h2><div class="kinds" id="theirs"></div></div>
+  </div>
+  <div class="seg" id="level" role="group" aria-label="Difficulty"></div>
+  <button id="go">Race</button>
+</section>
+
+<div id="foot" hidden>
+  <div class="seg" id="how" role="group" aria-label="Control"></div>
+  <div id="score"></div>
+</div>
+
+<aside id="panel" hidden aria-label="Difficulty">
+  <div class="seg" id="presets" role="group" aria-label="Difficulty"></div>
+  <div id="sliders"></div>
+  <button id="close">Back</button>
+</aside>
+<script type="module" src="app.js"></script>
+</body>
+</html>

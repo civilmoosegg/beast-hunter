@@ -519,8 +519,20 @@ Newest at the bottom.
 
 **103. Lands for the other modes.** The anomaly's land was liked so much that the three '?' dots are gone, and the dummy and the race each have a land: a bison charging the dummy, and two running round a track with stones in the way. Tried first as a mockup. Both stay locked until each is connected.
 
+**104. The bison run.** The first race mockup steered the bison with a lure, and that made it about the animal. Now the bison only runs straight on, and you drag trees and stones out of its way or into the rival's, with a laser on a cooldown. It is in the game on a page of its own, `race.html`, against a ship at three levels.
+
+**105. Laps.** On a straight course a rival far behind was out of reach. Now the run is three laps of a loop, drawn going by, with a ring that shows both bison. A crash no longer removes what was run into, and the laser is a double tap, so the finger never leaves the ground.
+
 **106. The colony gets its own fight.** Simulated, a casual player won it 5% of the time: every break made twelve bites a turn hit harder, and five burrows reached most of the map. Now it never hits harder, four burrows sit one in from each corner, and one nimble became territorial. Six breaks were tried to make it longer, and only made it harder.
 
 **107. A broken side is protected.** The designer's idea, for every fight: a side that breaks can't be hurt while its bravery comes back, a third each beat, and hitting it still wins bravery. The colony is won 70% of the time in 4.5 rounds. Regular fights went from 47% to 41% and from 6.3 rounds to 7.7, and are the next to balance.
 
 **108. The map in two fingers.** On a phone the camera leaned by itself and couldn't be dragged off the road, so the anomaly was hard to find. Now with fingers it never leans: it is dragged both ways and pinched to zoom. With a mouse nothing changed. Under six beasts, the names at the end of a fight ran into each other on a narrow screen, so there their symbols say who they were.
+
+**109. A curved course, and back.** The loop going by was bent away at both sides, to feel like a ring. On a phone held upright it looked weird, so the course is straight again.
+
+**110. Stone, grass and brambles.** The designer's idea, so that a bison behind can come back: the course is bare stone, holding a finger grows grass that is faster the farther behind you are, and a bramble thrown on the rival's line replaces the laser. A side behind after a lap went from winning 15% to 41%. Trees made no sense on stone, so there are logs and piles of rock.
+
+**111. Grass that wilts, brambles that hit.** Grass stayed, so the run could turn into covering your line. Now each patch is good for one pass. The rival on hard got rid of nearly every bramble, so one from behind can't be stopped any more, and only one from the front can. With that alone the lead was worth nothing and grass neither, so grass got stronger and brambles weaker. The simulator has a player that plans ahead, because the others made hard look worse than it is.
+
+**112. The race on the map, and a bison of your own.** The land opens with the three kinds of bison caught, and goes online. You pick which one runs, and each keeps a medal for each level it has won. The words left the card: the levels are the bison you picked asleep, on its feet and bellowing. The designer also gave each one an edge that the game never mentions. The first numbers made the dominant and the restless one too good, so they were cut until the three win about the same.

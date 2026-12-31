@@ -114,7 +114,7 @@ export const TRAINS = {
 // --- the map that goes between everything ---
 export const ROAD = {
   new: 'New', open: 'Not won', won: 'Won', locked: 'Locked', soon: 'Not ready',
-  go: 'Go', start: 'Start', hard: 'Hard fight', boss: 'Boss', random: 'Random', dummy: 'Dummy', race: 'Race', wins: n => `${n} won`,
+  go: 'Go', start: 'Start', hard: 'Hard fight', boss: 'Boss', random: 'Random', dummy: 'Dummy', race: 'Race', bison: (n, all) => `Caught ${n} of ${all} kinds of bison`, wins: n => `${n} won`,
 };
 
 // --- the screen around the map. index.html asks for some of these by name ---
@@ -190,3 +190,10 @@ export function sentence(e, sure) {
   const does = { horn: `horns the ${e.on} and gets worked up`, chatter: 'calls out and gets worked up', enrage: 'hurt nobody and is enraged. It will charge', dazed: 'is dazed', grounded: 'is on the ground, within reach' }[e.type];
   return does ? `${who} ${does}.` : '';
 }
+
+// --- the bison run, on a page of its own ---
+export const RACE = {
+  title: 'Bison run', easy: 'Easy', normal: 'Normal', hard: 'Hard', go: 'Run', again: 'Again', won: 'You win!', lost: 'The rival wins', hold: 'Hold', tap: 'Double tap', click: 'Double click', lap: (n, of) => `Lap ${n} of ${of}.`,
+  medals: { easy: 'Bronze medal', normal: 'Silver medal', hard: 'Gold medal' },
+  field: 'The bison run. Drag things out of the way of your bison, or into the way of the rival. Hold a finger on your line to grow grass, where it runs faster. Tap the rival\'s line twice to throw a bramble.', crashed: 'Your bison is dazed.', theirs: 'The rival bison is dazed.',
+};

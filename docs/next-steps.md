@@ -31,7 +31,7 @@ To watch when somebody plays:
 
 Then, one at a time:
 
-1. **[The race](modes.md#the-race),** the second candidate. You clear the way for a bison and never move it. Only bison at first.
+1. **[The race](modes.md#the-race),** the second candidate. The bison run is on the map and online. **Next: see whether players notice what each bison does better, and whether they find the three levels fair.**
 2. **The journal,** to look again at the cards of what you have caught.
 
 [High score](modes.md#high-score) and [the hidden beast](modes.md#the-hidden-beast) come later, in no order yet.

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beast hunter: bison run</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/race.css">
+</head>
+<body>
+<canvas id="stage" tabindex="0" role="application"></canvas>
+<nav id="corner">
+  <button id="quit"></button>
+  <button id="mute"></button>
+</nav>
+<div id="count" aria-hidden="true" hidden></div>
+<div id="run">
+  <section id="run-card">
+    <h1></h1>
+    <div id="run-bison" class="row"></div>
+    <div id="run-levels" class="row"></div>
+    <button id="run-go" class="go"></button>
+  </section>
+</div>
+<p id="said" class="spoken" aria-live="polite"></p>
+<script type="module" src="src/race.js"></script>
+</body>
+</html>

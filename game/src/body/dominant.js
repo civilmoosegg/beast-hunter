@@ -26,6 +26,8 @@ export const dominant = {
   by: 'in',
   clips: {
     ...bison.clips,
+    // up again, and on its way before it is quite over it: it shakes its head and blows
+    shrug: { ms: 420, rate: 40, pose: (p, k) => { const v = hump(k); p.head = 0.15 + Math.sin(k * 24) * 0.32 * v; p.ear = Math.sin(k * 30) * 0.8 * v; p.hx = Math.sin(k * 24) * 5 * v; }, marks: [{ at: 0.05, sound: 'snort', power: 0.9, fx: 'steam', n: 6 }] },
     // works itself up away from the boulder: scrape, scrape, snort, and the ground shakes
     windup: {
       ms: 1080, rate: 30,

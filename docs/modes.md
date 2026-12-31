@@ -1,6 +1,6 @@
 # Game modes
 
-Other things to do with the beasts you have caught, besides breaking a herd. Agreed with the designer on 2026-12-29. **Only the training is built.** On the map, the dummy and [the race](#the-race) have a land of their own: both are locked until each is connected to the game.
+Other things to do with the beasts you have caught, besides breaking a herd. Agreed with the designer on 2026-12-29. **The training and [the bison run](#the-race) are built.** On the map, the dummy has a land of its own too, locked until it is connected to the game.
 
 | Order | Mode | In one line |
 |---|---|---|
@@ -90,32 +90,40 @@ The step between the training and the fights.
 
 ## The race
 
+**The bison run is built.** It opens on the map with the three kinds of bison caught, and runs on a page of its own, `game/race.html`.
+
 **Decided**
 
 - **You never move the animal.** You clear the way for it, and it does what it always does. Dragging it was the first idea, and it was giving it an order.
 - It is the second candidate, after the dummy.
 - **The first version only has bison.** Each species runs in its own way, so with all three at once it would be three games to get right.
+- **The bison runs straight on.** What you handle is what is on the ground. A first mockup steered it with a lure, and that made the run about the animal.
+- **Things are moved, not removed.** A beam drags them: small stones and piles of them fast, logs and rocks slowly. What you take out of your way can go into the rival's.
+- **The course is stone, which is bad for hooves.** Holding a finger on your half grows patches of grass on your line as the ground goes by. A bison runs faster on grass, and much faster when it is far behind. A bar under your ship says how much you can still grow. The grass wilts once the bison has stepped on it.
+- **Tapping the rival's half twice throws a bramble** onto its line. It rolls to that bison and dazes it. The next one hangs under the ship when it is ready. One that comes from the front can be dragged off your line, and has a red mark. One from behind can't be stopped, and has a dark one.
+- **Three laps of a loop,** with a ring at the top that shows where each bison is and its lap.
+- **Against another ship,** on the same ground, with the same beam, grass and brambles. Three levels: easy, normal, hard.
+- **You pick your bison,** and each one keeps a bronze, silver or gold medal for each level it has won.
+- **Each bison has an edge that nothing on the screen explains:** the dominant one gets up sooner, the wary one rallies itself on grass, and the restless one kicks a bramble back once. The numbers are in [the rules](rules.md#the-bison-run).
+- **Time runs all along.**
+- **Running into something** dazes the bison, 0.9 seconds for a small one and 2 for a big one, and then it goes over it. The thing stays for the next lap.
+- **Every run is new:** where things are, what they look like, and the grass, flowers, brambles, burrows and water around them.
 
-**How each species runs.** The plan is one thing to do for all of them, placing a lure, and each one answers it in its own way:
+**How the other species could run.** Only ideas, from before the bison changed:
 
-| Species | Answers the lure | What you take care of |
+| Species | What it does | What you take care of |
 |---|---|---|
-| **Bison** | Charges at it, and goes past it | That nothing is in the way |
-| **Prairie dog** | Goes underground, and comes up there | That the next burrow is there in time. The designer's idea is to dig it by drawing circles on the ground |
-| **Vulture** | Follows it, a piece of meat | That it stays close without catching it, because then it stops to eat |
+| **Prairie dog** | Goes underground, and comes up at the next burrow | That the burrow is there in time. The designer's idea is to dig it by drawing circles on the ground |
+| **Vulture** | Follows a piece of meat | That it stays close without catching it, because then it stops to eat |
 
 **Proposed**
 
-- **The personality shows in how it runs.** A dominant bison stops at every tree, a wary one doesn't leave its friends behind, and a cheeky prairie dog provokes the others off their way. So a race is one more place to recognize them.
-- **It opens with one kind caught.**
+- **The other species also get an edge each,** once they can run. A cheeky prairie dog could provoke the others off their way.
 
 **To decide**
 
-- What clearing the way is: lifting trees and the boulder, choosing where the lure goes so the line is free, or both.
-- Whether time runs all along, as in the wild area, or stops for you, as in a fight.
-- Against whom: other animals, the clock, or your own best.
-- What a crash costs.
-- The course. The map of a fight is 11 by 9, and a charge covers 5.
+- What winning it gives, besides the medals.
+- Whether the rival's bison should have an edge of its own, for the player to work out.
 
 ## High score
 

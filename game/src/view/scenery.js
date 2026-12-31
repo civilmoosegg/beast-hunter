@@ -9,7 +9,7 @@ const around = ({ width, height }) => ({ x: -700, y: -360, w: Math.max(2450, wid
 const DETAIL = 1.4, HORIZON = -170;
 export const SKY = '#8ccbc9', SOIL = '#dd9b20';
 // What the ground is painted in. The wild area is green. Where the fights are is less friendly: yellow and brown.
-const DRY = {
+export const DRY = {
   soil: SOIL, fade: ['#eebf55', '#e5a62a'], hills: ['#e3b45a', '#d29a3a'], edge: ['#e8b037', '#eeb83f'], floor: '#f4bf49', light: '#f9cd6440', dark: '#e9ad3440', inside: '#dda02c', tufts: ['#c98718', '#b87612'],
 };
 const GREEN = {

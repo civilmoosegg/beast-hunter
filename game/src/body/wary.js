@@ -40,6 +40,12 @@ export const wary = {
   },
   clips: {
     ...bison.clips,
+    // while it runs: it bellows to itself, with its head up
+    rally: {
+      ms: 720, rate: 30,
+      pose: (p, k) => { const v = span(k, 0, 0.2) * (1 - span(k, 0.75, 1)); p.head = -0.85 * v; p.hy = -8 * v; p.jaw = v; p.ear = -0.5 * v; p.lid = 0.6 * v; p.tail = v; },
+      marks: [{ at: 0.1, sound: 'bellow', power: 0.6 }, { at: 0.15, fx: 'waves', n: 2 }],
+    },
     // rears, stomps down with its feet far apart, and waits for it
     brace: {
       ms: 320, rate: 42,

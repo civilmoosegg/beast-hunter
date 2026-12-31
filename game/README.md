@@ -8,6 +8,7 @@ The browser version of Beast hunter. Plain JavaScript modules, no build step, no
 | Workshop | http://localhost:8123/workshop.html. Every movement and sound on its own, in slow motion and frame by frame |
 | Test | `node game/tools/check.js`, every test side by side |
 | Measure | `node game/tools/balance.js --against HEAD` for the whole game next to the last commit, `node game/tools/beast.js thrower` for one beast |
+| Bison run | http://localhost:8123/race.html, or its land on the map with the three bison caught. `node game/tools/race.js` says how often a pretend player beats each level |
 | Play the wild area alone | `(await import('/tools/page.js')).wild()` in the browser's console, with a pointer, from the first animal to the answers. `.cards()` draws every behavior card |
 | Look | `await (await import('/tools/page.js')).look()` in the browser's console: words on each screen, and what doesn't fit. `.look('es')` does it in Spanish. `.demos()` draws every demo as a row of pictures. `.train(['wary', 'finisher', 'nimble'])` plays a whole training |
 | Simulate | `node game/tools/simulate.js 500 restless,wary,dominant`, or `any` for random herds |

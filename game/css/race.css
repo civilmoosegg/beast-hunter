@@ -1,0 +1,23 @@
+/* The bison run's page. Like the rest, it measures itself against the body and never against the window. */
+#stage{touch-action:none;cursor:grab}#stage.holding{cursor:grabbing}
+#run{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:4;padding:8px}
+#run-card{pointer-events:auto;background:var(--cream);border-radius:18px;padding:16px 22px 18px;display:grid;gap:12px;justify-items:center;box-shadow:0 8px 0 #2a150b40,var(--drop);min-width:270px}
+#run-card h1{font-size:30px;text-align:center}
+#run-levels{gap:8px}
+#run-levels button{background:#fff;padding:4px 6px 9px;display:grid;justify-items:center;gap:7px;border:3px solid #fff;min-width:98px}
+#run-levels button[aria-pressed=true]{border-color:var(--hot)}
+#run-levels i{display:flex;gap:3px}#run-levels i::before,#run-levels i b{content:"";width:8px;height:8px;background:#c81f12;transform:rotate(45deg)}
+#run-bison{gap:8px}
+#run-bison button{background:#fff;padding:4px 6px 7px;display:grid;justify-items:center;gap:6px;border:3px solid #fff;min-width:98px}
+#run-bison button[aria-pressed=true]{border-color:var(--hot)}
+#run-card canvas{width:86px;height:64px;border-radius:9px;background:linear-gradient(#ffe08a 52%,#f0b437 52%)}
+#run-bison i{display:flex;gap:4px}
+.medal{width:17px;height:22px;overflow:visible}.medal path{fill:#5636d8}.medal circle{stroke-width:2;stroke:#2a150b66}
+.medal.easy circle{fill:#c9793a}.medal.normal circle{fill:#c3ccd4}.medal.hard circle{fill:#ffc933}
+.medal.none path{fill:none}.medal.none circle{fill:none;stroke:#2a150b45;stroke-dasharray:3.2 3}
+.medal.fresh{animation:pin .7s .25s backwards cubic-bezier(.2,1.6,.4,1)}@keyframes pin{from{transform:scale(3.4) rotate(-25deg);opacity:0}}
+#run-go{min-width:170px;text-align:center}
+#count{position:fixed;left:0;right:0;top:19%;z-index:3;text-align:center;pointer-events:none;font:400 76px/1 var(--head);color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
+#count.tick{animation:tick .5s backwards cubic-bezier(.2,1.6,.4,1)}@keyframes tick{from{transform:scale(1.7);opacity:0}}
+@container (max-height:500px){#run-card{padding:10px 18px 12px;gap:8px}#run-card h1{font-size:23px}#run-card canvas{width:78px;height:52px}#count{font-size:54px}}
+@media (prefers-reduced-motion:reduce){#count.tick,.medal.fresh{animation:none}}

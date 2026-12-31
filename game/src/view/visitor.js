@@ -4,21 +4,23 @@ import { TAU, mix, clamp, ease } from '../core/math.js';
 
 export const VIOLET = '#5a35d6', DEEP = '#22124f', GLOW = '#74f1ff', WRONG = '#ff5fa8', SKIN = '#c7f5e4';
 const SIZE = 150;      // how wide the ship is, in pixels, on a big screen
+const OWN = { main: VIOLET, deep: DEEP, high: '#8d6bff', glow: GLOW };
 
 // Drawn around 0, 0, the middle of the hull. look: -1 to 1, where its eyes go. mood: 0 calm, 1 happy, -1 puzzled. lit: how much its light shines
-export function drawShip(ctx, { t = 0, look = { x: 0, y: 0.4 }, mood = 0, lit = 0 } = {}) {
+// coat: the colors of the hull, for another ship than the player's
+export function drawShip(ctx, { t = 0, look = { x: 0, y: 0.4 }, mood = 0, lit = 0, coat = OWN } = {}) {
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   // the dome, and who is in it
   ctx.beginPath(); ctx.arc(0, -8, 41, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#2f6f9e'; ctx.fill();
   ctx.save(); ctx.clip(); drawAlien(ctx, { t, look, mood }); ctx.restore();
-  ctx.beginPath(); ctx.arc(0, -8, 41, Math.PI, 0); ctx.fillStyle = '#74f1ff26'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = GLOW; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -8, 41, Math.PI, 0); ctx.fillStyle = coat.glow + '26'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = coat.glow; ctx.stroke();
   ctx.beginPath(); ctx.arc(0, -8, 33, Math.PI * 1.13, Math.PI * 1.36); ctx.lineWidth = 5; ctx.strokeStyle = '#ffffffb0'; ctx.stroke();
   // the hull
-  ctx.fillStyle = GLOW; ctx.globalAlpha = 0.55 + 0.45 * lit; ctx.beginPath(); ctx.ellipse(0, 19, 25, 11, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
-  ctx.fillStyle = DEEP; ctx.beginPath(); ctx.ellipse(0, 7, 72, 17, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = VIOLET; ctx.beginPath(); ctx.ellipse(0, 0, 75, 16, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#8d6bff'; ctx.beginPath(); ctx.ellipse(0, -5, 52, 8, 0, 0, TAU); ctx.fill();
-  for (let i = 0; i < 5; i++) { const on = 0.35 + 0.65 * Math.max(lit, 0.5 + 0.5 * Math.sin(t * 5 - i * 1.25)); ctx.globalAlpha = on; ctx.fillStyle = GLOW; ctx.beginPath(); ctx.arc((i - 2) * 27, 6.5 - Math.abs(i - 2) * 1.6, 4, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = coat.glow; ctx.globalAlpha = 0.55 + 0.45 * lit; ctx.beginPath(); ctx.ellipse(0, 19, 25, 11, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.fillStyle = coat.deep; ctx.beginPath(); ctx.ellipse(0, 7, 72, 17, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = coat.main; ctx.beginPath(); ctx.ellipse(0, 0, 75, 16, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = coat.high; ctx.beginPath(); ctx.ellipse(0, -5, 52, 8, 0, 0, TAU); ctx.fill();
+  for (let i = 0; i < 5; i++) { const on = 0.35 + 0.65 * Math.max(lit, 0.5 + 0.5 * Math.sin(t * 5 - i * 1.25)); ctx.globalAlpha = on; ctx.fillStyle = coat.glow; ctx.beginPath(); ctx.arc((i - 2) * 27, 6.5 - Math.abs(i - 2) * 1.6, 4, 0, TAU); ctx.fill(); }
   ctx.restore();
 }
 function drawAlien(ctx, { t, look, mood }) {

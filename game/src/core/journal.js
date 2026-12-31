@@ -1,5 +1,5 @@
 // What the player knows about the wild area, remembered between visits: the kinds they have caught, and who lives there with what has been
-// registered of each one. It is the only thing that is ever saved besides the settings.
+// registered of each one.
 const KEY = 'beast-hunter-journal';
 
 export function createJournal(store = globalThis.localStorage) {

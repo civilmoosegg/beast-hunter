@@ -15,6 +15,8 @@ export const ACTS = {
   watch: { clip: 'watch', every: 1700, draw: 'dots' }, brace: { state: 'brace', draw: 'guard' }, cower: { state: 'shaken' },
   bellow: { clip: 'bellow', every: 2000, draw: 'call' }, enrage: { clip: 'enrage', every: 1500, draw: 'call' }, chatter: { clip: 'chatter', every: 1000, draw: 'call' }, taunt: { clip: 'taunt', every: 1300, draw: 'call' },
   horn: { clip: 'horn', every: 1100, beside: 'tree' },
+  // no traits: the easiest and the hardest level of the race
+  nap: { state: 'asleep', draw: 'doze', low: 14 }, roar: { clip: 'cry', every: 1900, draw: 'call' },
   ambush: { clip: 'strike', every: 1300, hole: true, sink: k => 1 - span(k, 0, 0.25) + span(k, 0.8, 1) }, vanish: { hole: true, every: 1500, sink: k => span(k, 0.3, 0.55) - span(k, 0.9, 1) }, tunnel: { hole: true, every: 1500, sink: k => 0.55 + 0.45 * Math.cos(k * TAU) },
   home: { hole: true }, sidestep: { clip: 'slip', every: 1000, shift: k => 26 * hump(k * 2) },
   circle: { gait: 'walk', speed: 240, air: true, z: 34, draw: 'round' }, dive: { gait: 'charge', speed: 300, air: true, every: 1000, rise: k => 46 * (1 - k * k) },
@@ -24,6 +26,8 @@ export const ACTS = {
 
 const NEAR = 0.75;      // how big a tree is in a picture, so its crown fits
 // how much room it needs over the ground, in the units it is drawn with
+// how much lower than its feet the picture ends: one that lies down takes more
+export const under = trait => 32 + (ACTS[trait].low ?? 0);
 export const room = trait => { const act = ACTS[trait]; return act.rise ? 128 : act.air ? 104 + (act.falls ? 14 : 0) : act.draw === 'dots' ? 112 : trait === 'chatter' ? 98 : 86; };
 
 // One moment of it. a: an actor nobody else uses. t: milliseconds since it began
@@ -50,7 +54,8 @@ export function surround(ctx, a, trait, t, front) {
     if (act.draw === 'round') { ctx.strokeStyle = '#2f6f9e88'; ctx.lineWidth = 5; ctx.setLineDash([12, 11]); ctx.lineDashOffset = -t / 26; ctx.beginPath(); ctx.ellipse(f.x, f.y - 4, 52, 13, 0, 0, TAU); ctx.stroke(); }
   } else {
     const m = a.mouth();
-    if (act.draw === 'call') { ctx.strokeStyle = trait === 'enrage' ? '#c81f12' : '#2f6f9e'; for (let i = 0; i < 3; i++) { const p = k * 2.2 - 0.25 - i * 0.16; if (p > 0 && p < 1) { ctx.globalAlpha = 1 - p; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(m.x, m.y - m.z, 10 + 34 * p, -0.95, 0.35); ctx.stroke(); } } }
+    if (act.draw === 'call') { ctx.strokeStyle = ['enrage', 'roar'].includes(trait) ? '#c81f12' : '#2f6f9e'; for (let i = 0; i < 3; i++) { const p = k * 2.2 - 0.25 - i * 0.16; if (p > 0 && p < 1) { ctx.globalAlpha = 1 - p; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(m.x, m.y - m.z, 10 + 34 * p, -0.95, 0.35); ctx.stroke(); } } }
+    if (act.draw === 'doze') { ctx.fillStyle = '#5b3a24'; ctx.font = '900 20px Archivo, system-ui, sans-serif'; for (let i = 0; i < 3; i++) { const p = (t / 3600 + i / 3) % 1; ctx.globalAlpha = hump(p); ctx.fillText('z', m.x - 14 + Math.sin(p * 9) * 5, f.y - 46 - p * 34); } }
     if (act.draw === 'dots') { ctx.fillStyle = '#2f6f9e'; for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.25 + 0.75 * (Math.floor(t / 420) % 4 > i); ctx.beginPath(); ctx.arc(f.x + 8 + i * 15, f.y - a.z - a.rig.tall - 14, 5, 0, TAU); ctx.fill(); } }
     if (act.draw === 'guard') { ctx.strokeStyle = '#2f6f9e'; ctx.lineWidth = 7; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t / 260); ctx.beginPath(); ctx.arc(f.x + 14, y + 6, 58, -0.85, 0.75); ctx.stroke(); }
     if (act.falls && k > 0.36 && k < 0.8) { const p = (k - 0.36) / 0.44; ctx.translate(f.x + 26 * p, f.y - a.z * (1 - p * p) - 8); ctx.rotate(p * 5); LOADS.stone.draw(ctx); }

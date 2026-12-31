@@ -108,7 +108,7 @@ export const TRAINS = {
 // --- the map that goes between everything ---
 export const ROAD = {
   new: 'Nueva', open: 'Sin ganar', won: 'Ganada', locked: 'Cerrada', soon: 'En camino',
-  go: 'Ir', start: 'Empezar', hard: 'Pelea difícil', boss: 'Jefe', random: 'Al azar', dummy: 'Muñeco', race: 'Carrera', wins: n => `${n} ganadas`,
+  go: 'Ir', start: 'Empezar', hard: 'Pelea difícil', boss: 'Jefe', random: 'Al azar', dummy: 'Muñeco', race: 'Carrera', bison: (n, all) => `Atrapaste ${n} de ${all} tipos de bisonte`, wins: n => `${n} ganadas`,
 };
 
 // --- the screen around the map ---
@@ -187,3 +187,10 @@ export function sentence(e, sure) {
   const does = { horn: `cornea ${ON[e.on]} y se enfurece`, chatter: 'chilla y se enfurece', enrage: 'no hirió a nadie y se llena de rabia. Va a embestir', dazed: 'queda aturdido', grounded: 'está en el suelo, al alcance' }[e.type];
   return does ? `${who} ${does}.` : '';
 }
+
+// --- la carrera de bisontes, en una página propia ---
+export const RACE = {
+  title: 'Carrera de bisontes', easy: 'Fácil', normal: 'Normal', hard: 'Difícil', go: 'Correr', again: 'Otra vez', won: '¡Ganaste!', lost: 'Ganó el rival', hold: 'Mantén', tap: 'Doble toque', click: 'Doble clic', lap: (n, of) => `Vuelta ${n} de ${of}.`,
+  medals: { easy: 'Medalla de bronce', normal: 'Medalla de plata', hard: 'Medalla de oro' },
+  field: 'La carrera de bisontes. Arrastra cosas fuera del camino de tu bisonte, o al camino del rival. Mantén el dedo en tu línea para que crezca hierba, donde corre más. Toca dos veces la línea del rival para lanzar una zarza.', crashed: 'Tu bisonte está aturdido.', theirs: 'El bisonte rival está aturdido.',
+};

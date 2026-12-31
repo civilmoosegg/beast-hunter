@@ -1,6 +1,6 @@
 // The lands of the other modes on the map. The dummy stands in the middle of rings the ship pressed into the ground,
-// and a bison charges it now and then. The race is a track with stones in the way, and two bison running round them after
-// the ship's lure. It only draws: core/road.js says what is open.
+// and a bison charges it now and then. The race is a track with stones in the way, and two bison running round
+// them. It only draws: core/road.js says what is open.
 import { Actor } from './actor.js';
 import { bodyOf } from '../body/index.js';
 import { stamp } from './stamp.js';
@@ -10,6 +10,7 @@ import { GLOW, DEEP } from './visitor.js';
 import { icon } from '../ui/icons.js';
 import { TAU, mix, ease } from '../core/math.js';
 
+const isShut = s => s === 'soon' || s === 'locked';
 const PLAIN = { get: () => false };
 const RUN = { stride: 130, beats: [], step: {}, pose: (p, ph) => { gallop(p, ph); p.head = 0.25; } };
 const TRACK = { x: 158, y: 88 };      // half the width and half the height of the oval
@@ -69,9 +70,9 @@ export function createAreas() {
   }
   function padlock(ctx, x, y) { ctx.fillStyle = '#5d4d78'; oval(ctx, x, y, 34, 34); ctx.fill(); stroke(ctx, '#c9bedb', 4); if (lock.complete) ctx.drawImage(lock, x - 20, y - 20, 40, 40); }
 
-  // what lies flat. s: as in core/road.js. 'soon' is shut: not made yet
+  // what lies flat. s: as in core/road.js
   function dummyGround(ctx, at, s, t) {
-    const shut = s === 'soon', q = shut ? 0 : t, glow = shut ? '#b7a9d6' : GLOW;
+    const shut = isShut(s), q = shut ? 0 : t, glow = shut ? '#b7a9d6' : GLOW;
     oval(ctx, at.x, at.y + 16, 96, 52); ctx.fillStyle = shut ? '#5d4d7855' : '#12414f66'; ctx.fill(); stroke(ctx, glow, 4, [30, 14], q * 14);
     oval(ctx, at.x, at.y + 16, 66, 36); ctx.fillStyle = shut ? '#5d4d7899' : '#12414faa'; ctx.fill(); stroke(ctx, glow, 4, [8, 12], -q * 26);
     oval(ctx, at.x, at.y + 16, 36, 19); stroke(ctx, shut ? '#c9bedb' : '#f3b62f', 6);
@@ -79,7 +80,7 @@ export function createAreas() {
     for (let i = 0; i < 4; i++) { const x = at.x - 160 + i * 24; ctx.beginPath(); ctx.moveTo(x, at.y + 24); ctx.lineTo(x + 13, at.y + 34); ctx.lineTo(x, at.y + 44); stroke(ctx, shut ? '#8d7aa855' : '#fbe2a0aa', 6); }
   }
   function raceGround(ctx, at, s, t) {
-    const shut = s === 'soon';
+    const shut = isShut(s);
     oval(ctx, at.x, at.y, TRACK.x, TRACK.y); stroke(ctx, shut ? '#7d6a78' : '#b9761f', 52); stroke(ctx, shut ? '#b4a5ad' : '#fbe2a0', 40); stroke(ctx, shut ? '#8d7a88' : '#c98718', 3, [6, 16]);
     // start and finish, in the ship's colors
     for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? (shut ? '#5d4d78' : DEEP) : (shut ? '#d8d0e4' : '#e9fdff'); ctx.fillRect(at.x - 9 + j * 9, at.y + TRACK.y - 21 + i * 7, 9, 7); }
@@ -106,17 +107,9 @@ export function createAreas() {
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, top); ctx.lineCap = 'round'; stroke(ctx, '#2a150b', 4.5);
     ctx.fillStyle = shut ? '#8d7aa8' : GLOW; ctx.beginPath(); ctx.moveTo(x, top); ctx.quadraticCurveTo(x + side * 16, top - (shut ? -12 : 4) + w, x + side * 34, top + (shut ? 30 : 12) + w); ctx.quadraticCurveTo(x + side * 16, top + 16, x, top + 20); ctx.fill();
   }
-  // what the ship dangles ahead of them
-  function lure(ctx, at, t) {
-    const p = onOval(at, lap + 0.6), y = p.y - 46 + Math.sin(t * 6) * 4;
-    const g = ctx.createRadialGradient(p.x, y, 0, p.x, y, 28); g.addColorStop(0, '#fff'); g.addColorStop(0.3, GLOW); g.addColorStop(1, '#74f1ff00');
-    ctx.fillStyle = g; oval(ctx, p.x, y, 28, 28); ctx.fill();
-    ctx.fillStyle = '#74f1ff40'; oval(ctx, p.x, p.y, 18, 7); ctx.fill();
-  }
-
   // everything that stands, each with how far down it is
   function standing(ctx, id, at, s, t) {
-    const shut = s === 'soon', out = [];
+    const shut = isShut(s), out = [];
     if (id === 'dummy') {
       out.push({ y: at.y - 6, draw: () => actor(ctx, dummy, 0.95, shut) }, { y: at.y + 14, draw: () => actor(ctx, charger, 0.62, false) });
       out.push({ y: at.y + 60, draw: () => {
@@ -127,7 +120,6 @@ export function createAreas() {
       out.push({ y: at.y + TRACK.y - 26, draw: () => flagPost(ctx, at.x, at.y + TRACK.y - 26, shut, t, -1) }, { y: at.y + TRACK.y + 26, draw: () => flagPost(ctx, at.x, at.y + TRACK.y + 26, shut, t, 1) });
       out.push(...ROCKS.map(r => rock(ctx, at, r)));
       for (const a of runners) out.push({ y: a.y, draw: () => actor(ctx, a, 0.56, false) });
-      if (!shut) out.push({ y: at.y + TRACK.y + 40, draw: () => lure(ctx, at, t) });
     }
     if (shut) out.push({ y: 1e9, draw: () => padlock(ctx, at.x, at.y + (id === 'dummy' ? -128 : -34)) });
     return out;

@@ -268,3 +268,23 @@ Measured when it was still two against two, and not repeated since. The pair of 
 | What their own beasts do on beat 1, if the herd stood still | 25% | 19% | 60% |
 | Beat 1 with the herd's personalities guessed right | 26% | 40% | 67% |
 | How the whole round plays out | 72% | 97% | 96% |
+
+## The bison run
+
+A race, apart from the fights. Its numbers are in `game/src/rules/race.js`, and `node game/tools/race.js` says how often a pretend player beats each level.
+
+- Two bison run three laps of the same loop, each on a line of its own. The first one to finish them wins.
+- **A beam drags one thing at a time,** at a speed of its own, and keeps carrying it after the finger lets go. Two beams can't hold the same one.
+- **A thing in a bison's line dazes it** when it gets there: 0.9 seconds for a small stone or a pile of them, 2 for a log or a rock. Then it goes over it, and the thing stays for the next lap.
+- **On stone a bison runs 230 a second, and on grass 20% more.** The one behind gains up to 80%, all of it once the closest bison in front is 600 ahead. A lap is 3600.
+- **A ship grows up to 12 patches of grass at once, 40 long each,** only on its own line, and gets 1.4 of them back each second. It starts with 6. Each wilts as soon as the bison has gone over it.
+- **A bramble** is thrown onto the other line and rolls to that bison, over anything in between. It dazes it for 0.9 seconds and falls apart. **From behind** it lands at least 280 away and nothing stops it. **From the front** it lands at least 480 away, comes slowly, and any ship can drag it: off the lines it falls apart, and on the other line it goes for the other bison. The next one takes 9 seconds, and the rival's 18 on easy, 13 on normal and 9 on hard.
+- **The rival only throws where its own bison is,** as the player does: from behind when it is losing, and in front when it is winning.
+- **What each bison does better,** which the game never says. The rival's does none of it.
+  - **Dominant:** stays dazed 15% less, whatever it ran into.
+  - **Wary:** bellows as it gets to grass, and runs another 16% of its speed on stone faster while it is on it.
+  - **Restless:** the first time a bramble from behind gets to it, it kicks it back, over 0.9 seconds. It is back in about two, and that time it hits like any other.
+- **None of them is the best at every level.** The same pretend player wins 74%, 74% and 73% on easy with the dominant, the wary and the restless one, 60%, 65% and 67% on normal, and 60%, 59% and 54% on hard. That is 67%, 66% and 65% on average, against 59% for a bison with no edge.
+- **Without an edge, a player about as good as the rival wins about 55% on normal.** One that plans, misses little and keeps its grass for when it is behind wins about as much on hard, although the rival thinks faster. Between two that play alike, the one that is behind after a lap wins 25% on easy, 40% on normal and 50% on hard.
+- Both lines get about the same amount of trouble. A few spare things lie off them, to put in the rival's way.
+

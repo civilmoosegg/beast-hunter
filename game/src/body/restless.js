@@ -29,6 +29,12 @@ export const restless = {
   by: 'line',
   clips: {
     ...bison.clips,
+    // while it runs: both hind legs out at what is behind it
+    kick: {
+      ms: 430, rate: 48,
+      pose: (p, k) => { const v = hump(span(k, 0, 0.8)); p.pitch = 0.32 * v; p.y = 12 * v; p.head = 0.25 - 0.4 * v; p.f0 = -38 * v; p.f2 = -44 * v; p.l0 = 34 * v; p.l2 = 38 * v; p.f1 = 8 * v; p.f3 = 12 * v; p.tail = 1; p.ear = -0.7; },
+      marks: [{ at: 0.05, sound: 'snort', power: 0.7 }, { at: 0.7, sound: 'hoof', power: 0.9, fx: 'dust', n: 6 }],
+    },
     // barely any warning: one scrape and it's gone
     windup: { ms: 210, rate: 40, pose: (p, k) => { p.f1 = 20 - 46 * k; p.l1 = 10 * hump(k); p.y = -9 * k; p.head = 0.45 * k; p.x = -12 * k; p.pitch = 0.05 * k; p.tail = k; }, marks: [{ at: 0, sound: 'scrape', power: 0.6 }, { at: 0.3, fx: 'dust', n: 4, power: 0.6, dx: 20 }] },
     miss: { ms: 280, pose: (p, k) => { p.x = -10 * hump(k); p.head = 0.3; stamp(p, k * 2, 1, 0); }, marks: [{ at: 0, fx: 'dust', n: 6, power: 0.8, sound: 'scrape' }, { at: 0.35, turn: 'flip', sound: 'hoof', power: 0.6 }] },

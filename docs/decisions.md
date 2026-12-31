@@ -48,7 +48,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **The bet answers at the end, all at once.** Until then a token can be taken back, so it is worth thinking about.
 - **Being wrong costs the animals, not what you learned.** They run away, and if you find one again its cards are still there.
 - **The first screen is a map, with a road** ([mockup](../mockups/map/)): the wild area, the training, three fights, a harder one, two, a harder one, two, and the boss. The ship flies along it, and a card says what it is over. Squad is chosen after picking a fight, and nothing shows the coat or the demo of a beast that hasn't been caught.
-- **The other modes have a land of their own off the road, like the anomaly** ([mockup](../mockups/modes/)): the dummy and the race, the only two planned for now. Both are locked, like the harder fights and the boss, until each is connected to the game, one at a time and once its mockup is right. Proposed for then: the race opens with the first kind caught, and the dummy with a finished training.
+- **The other modes have a land of their own off the road, like the anomaly** ([mockup](../mockups/modes/)): the dummy and the race, the only two planned for now. **The race opens with the three kinds of bison caught.** The dummy is locked, like the harder fights and the boss, until it is connected to the game. Proposed for then: it opens with a finished training.
 - **On a touch screen the map's camera never leans by itself.** It is dragged both ways and pinched to zoom. With a mouse it moves along the road, and leans to what is off it.
 - **Before a fight, a herd shows its species and no more.** Every beast in a preview is in the wild coat, caught or not, its name is a place and its words are a head count. The land behind it tells the species: burrows and trees for prairie dogs, grass and stones for bison, bare trees and rocks for vultures. Coats and names that said who was in it left nothing to investigate.
 - **The wild area is green, inside and on the map,** and the fights are on yellow and brown ground, which is less friendly. Near the boss it turns to stone. Some animals on the map have a coat that no personality has, only to tell them apart.
@@ -118,6 +118,17 @@ Only the training is built. ([Game modes](modes.md))
 - **The training comes before the fights.** Seven rounds with a dummy that can't be broken, to see how combat works. It opens with the third kind caught, and finishing it once opens the fights. Its score is the damage and three times the bravery won. Resting and breaks are learned in the real fights. ([The training](modes.md#the-training))
 - **The game with the dummy comes after it.** The most damage to a dummy in the center of the map, in a set number of rounds. Every run of both is kept, and the high scores show the animals that did it.
 - **The race comes after it. You clear the way for an animal and never move it,** because dragging it would be giving it an order. Only bison at first.
+- **The bison run is about what is on the ground, not about the animal.** Two bison run straight on and never turn. The player's work is the ground and what lies on it: nothing is told to the animal.
+- **Things are moved, not removed.** A beam drags them, so what leaves your way can go into the rival's. Logs and rocks drag slowly, small stones and piles of them fast.
+- **The run is three laps of a loop,** so a rival far behind is still close by, and what you leave in its lane is still there when it comes round.
+- **Running into something doesn't remove it,** or the later laps would run out of things. The bison is dazed, and then goes over it.
+- **The course is bare stone, and grass is the way back.** A finger held on your line grows grass there, from a bar that fills up little by little. A bison runs faster on it, and the farther behind it is the more it gains. It wilts once the bison has stepped on it, so nobody wins by covering their line. Without grass or brambles, a side that was behind after a lap won 15% of the time.
+- **A double tap on the rival's line throws a bramble,** which rolls to its bison and dazes it. It replaced a laser that destroyed things: it blocks the rival without looking for it, and nothing leaves the course. **From behind it always hits, and only one that comes from the front can be moved.** So it helps the one behind most.
+- **No trees and nothing green on the stone,** except the grass to run on.
+- **The rival is another ship,** with the same beam, grass and brambles.
+- **You pick which bison runs, and each keeps its own medals:** bronze, silver and gold for a win on easy, normal and hard.
+- **Each bison has an edge, and the game never says so.** The dominant one is back on its feet sooner, the wary one bellows on grass and runs faster there, and the restless one kicks back a bramble that comes from behind, once, before it hits. It is for the player to find out. The rival's bison has none.
+- **The card says nothing in words.** The bison are pictures, and the levels are the one you picked asleep, on its feet and bellowing.
 - **High score is the highest bravery with no maximum,** as in an arcade game.
 - **The evasive beast can't be caught in the wild area.** It is another species or a hidden behavior, found somewhere special, like the hidden grottoes of Pokémon Black and White 2.
 

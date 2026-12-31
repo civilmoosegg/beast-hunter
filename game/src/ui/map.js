@@ -1,7 +1,7 @@
 // The map, which is the first screen: the ship flies along a road from the wild area to the boss, and the card at the
 // bottom says what it is over. It shows what is open, as core/road.js has it, and reports where the player wants to go.
 import { NODES, ROAD, FIGHTS, HERDS, states } from '../core/road.js';
-import { ROSTER, TRAINING, WILDS } from '../rules/index.js';
+import { ROSTER, TRAINING, WILDS, kindsOf } from '../rules/index.js';
 import { screen } from '../core/screen.js';
 import { TAU, clamp, mix, ease } from '../core/math.js';
 import { createRoadmap, radius } from '../view/roadmap.js';
@@ -19,11 +19,14 @@ const claws = n => (n.type === 'boss' ? 3 : n.type === 'hard' ? 2 : 0);
 // in the picture of the wild area, always in the coat all wild ones share: a bit of everything
 const WILD = ['restless', 'scavenger', 'cheeky'];
 
-// go: { wild(), training(), fight(id), scores() }
+const BISON = kindsOf('bison');
+
+// go: { wild(), training(), fight(id), race(), scores() }
 export function createMap({ canvas, portraits, sound, settings, journal, records, progress, go }) {
   const ctx = canvas.getContext('2d'), road = createRoadmap(), life = createLife({ play: (name, o) => sound.play(name, o), clear: road.clear, wet: road.wet });
   const free = () => !!settings.get('all'), caught = () => ROSTER.filter(b => journal.has(b.kind)).length;
-  const now = () => states({ free: free(), caught: caught(), trained: records.trained, won: progress.won, seen: progress.seen, brings: TRAINING.brings, squad: WILDS.squad });
+  const bison = () => BISON.filter(k => journal.has(k)).length;
+  const now = () => states({ free: free(), caught: caught(), bison: bison() === BISON.length, trained: records.trained, won: progress.won, seen: progress.seen, brings: TRAINING.brings, squad: WILDS.squad });
 
   let W = 0, H = 0, K = 1, tall = false, t = 0, state = null, chosen = 'wild';
   // With a mouse the camera only moves along the road, and aside is how far off it the camera leans by itself, to have the anomaly in sight when
@@ -102,6 +105,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
   // what a locked place still asks for, and where to go for it
   function missing(n) {
     const have = caught();
+    if (n.type === 'race') { const says = text.ROAD.bison(bison(), BISON.length); return { to: 'wild', says, shows: slots(bison(), BISON.length, says) }; }
     if (n.type === 'training') return { to: 'wild', says: text.TRAINS.need(have, TRAINING.brings), shows: slots(have, TRAINING.brings, text.TRAINS.need(have, TRAINING.brings)) };
     const short = have < WILDS.squad, says = [...(records.trained ? [] : [text.TRAINS.first]), ...(short ? [text.WILDS.need(have, WILDS.squad)] : [])].join('. ');
     const before = ROAD.slice(0, ROAD.indexOf(n)).filter(m => m.type === 'fight' && state[m.id] !== 'won' && state[m.id] !== 'locked');
@@ -116,16 +120,16 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
     const marks = claws(n) ? `<span class="claws" aria-hidden="true">${icon('hit').repeat(claws(n))}</span>` : '';
     const scores = n.type === 'training' && records.top[0] ? `<button class="scores" aria-label="${text.UI.scores}" title="${text.UI.scores}">${icon('cup')}<em>${records.top[0].n}</em></button>` : '';
     const extra = n.type === 'wild' ? slots(caught(), ROSTER.length, text.WILDS.need(caught(), ROSTER.length).split('.')[0])
-      : MODES.includes(n.type) || n.type === 'hard' || n.type === 'boss' ? tag('locked', tagOf(n))
+      : n.type === 'dummy' || n.type === 'hard' || n.type === 'boss' ? tag('locked', tagOf(n))
       : locked ? `${tag('locked', tagOf(n))}${lack.shows}`
       : n.type === 'anomaly' ? `${tag('open', text.ROAD.random)}${progress.random ? `<span class="tag won" aria-label="${text.ROAD.wins(progress.random)}">✓ ${progress.random}</span>` : ''}`
       : `${s === 'open' ? '' : tag(s, tagOf(n))}${scores}`;
     // who is in it. A list in a herd only shows its species, and three at random nobody
     const who = n.type === 'wild' ? WILD : n.type === 'training' ? ['dummy'] : herd ? (herd.of ?? [null, null, null]) : [];
     const button = n.type === 'wild' ? `<button class="go ship">${text.ROAD.go}</button>`
-      : MODES.includes(n.type) || n.type === 'hard' || n.type === 'boss' ? ''
+      : n.type === 'dummy' || n.type === 'hard' || n.type === 'boss' ? ''
       : locked ? `<button class="go lock" aria-label="${text.ROAD.locked}. ${lack.says}">${icon('lock')}</button>`
-      : `<button class="go ${s === 'won' ? 'again' : VIOLET_CARDS.includes(n.type) ? 'ship' : ''}">${s === 'won' ? text.UI.again : n.type === 'training' ? text.ROAD.start : text.UI.fight}</button>`;
+      : `<button class="go ${s === 'won' ? 'again' : VIOLET_CARDS.includes(n.type) ? 'ship' : ''}">${s === 'won' ? text.UI.again : n.type === 'training' ? text.ROAD.start : n.type === 'race' ? text.RACE.go : text.UI.fight}</button>`;
     card.innerHTML = `<header>${marks}<h2>${nameOf(n)}</h2>${extra}</header>${who.length ? `<div class="who ${who.length > 3 ? 'many' : ''}${herd?.hidden ? ' dim' : ''}" aria-hidden="true"><canvas class="flair"></canvas>${who.map(k => (k ? '<canvas></canvas>' : '<span class="q">?</span>')).join('')}</div>` : ''}${button}`;
     const kinds = who.filter(Boolean);
     card.querySelectorAll('.who canvas:not(.flair)').forEach((c, i) => {
@@ -140,7 +144,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
     if (b) b.onclick = () => {
       if (locked) { sound.play('back'); return select(lack.to); }
       sound.play('tap'); seen(n.id);
-      if (n.type === 'wild') go.wild(); else if (n.type === 'training') go.training(); else go.fight(n.id);
+      if (n.type === 'wild') go.wild(); else if (n.type === 'training') go.training(); else if (n.type === 'race') go.race(); else go.fight(n.id);
     };
     const best = card.querySelector('.scores'); if (best) best.onclick = () => { sound.play('tap'); go.scores(); };
     for (const [id, button] of Object.entries(places)) { button.setAttribute('aria-current', id === chosen); button.setAttribute('aria-label', `${nameOf(byId[id])}. ${tagOf(byId[id])}`); }
@@ -248,7 +252,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
       const size = Math.max(44, r * 2.2); b.style.width = b.style.height = `${size}px`; b.style.translate = `${p.x - size / 2}px ${p.y - size / 2}px`;
     }
     edge($('home'), 'wild', 'scan', text.WILDS.roam);
-    const news = FIGHTS.find(n => state[n.id] === 'new' && n.id !== chosen);
+    const news = [...FIGHTS, byId.race].find(n => state[n.id] === 'new' && n.id !== chosen);
     edge($('latest'), news?.id, 'hit', news ? `${nameOf(news)}. ${text.ROAD.new}` : '');
   }
 

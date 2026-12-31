@@ -38,13 +38,14 @@ export const FIGHTS = NODES.filter(n => n.type === 'fight');
 
 // What each node is: 'locked', 'new' (open and never looked at), 'open', 'won', or 'soon' for what isn't made yet.
 // free: free roam, where everything that is made is open. caught: how many kinds. trained: a training has been finished.
-// won, seen: sets of node names. brings, squad: how many kinds the training and a fight take
-export function states({ free, caught, trained, won, seen, brings, squad }) {
+// bison: every kind of bison has been caught, which is what the race takes. won, seen: sets of node names. brings, squad: how many kinds the training and a fight take
+export function states({ free, caught, bison = false, trained, won, seen, brings, squad }) {
   const ready = free || (trained && caught >= squad), open = id => (free || seen.has(id) ? 'open' : 'new');
   return Object.fromEntries(NODES.map(({ id, type }) => {
     if (type === 'wild') return [id, 'open'];
-    // the harder ones, the boss and the other modes aren't made yet
-    if (['hard', 'boss', 'dummy', 'race'].includes(type)) return [id, 'soon'];
+    // the harder ones, the boss and the game with the dummy aren't made yet
+    if (['hard', 'boss', 'dummy'].includes(type)) return [id, 'soon'];
+    if (type === 'race') return [id, won.has(id) ? 'won' : free || bison ? open(id) : 'locked'];
     if (type === 'training') return [id, trained ? 'won' : free || caught >= brings ? open(id) : 'locked'];
     if (type === 'anomaly') return [id, ready ? open(id) : 'locked'];
     if (won.has(id)) return [id, 'won'];

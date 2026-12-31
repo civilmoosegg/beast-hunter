@@ -1,7 +1,7 @@
 // A beast living in a small canvas, using the same rig and body language as on the map.
 import { Actor } from '../view/actor.js';
 import { bodyOf } from '../body/index.js';
-import { pose, room, surround } from './acts.js';
+import { pose, room, under, surround } from './acts.js';
 
 const PLAIN = { get: () => false };       // no body language: a wild one in a picture may not say who it is
 
@@ -20,9 +20,9 @@ export function createPortraits(settings) {
   };
   // the same, with whatever goes around it when it is doing something
   const perform = (c, a, trait, t) => {
-    const ctx = c.getContext('2d'), k = Math.min(c.height / (room(trait) + 22), c.width / 170);
+    const ctx = c.getContext('2d'), k = Math.min(c.height / (room(trait) + under(trait) - 10), c.width / 170);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height);
-    ctx.setTransform(k, 0, 0, k, c.width / 2, c.height - 32 * k);
+    ctx.setTransform(k, 0, 0, k, c.width / 2, c.height - under(trait) * k);
     surround(ctx, a, trait, t, false); a.drawShadow(ctx); a.draw(ctx); surround(ctx, a, trait, t, true);
   };
   return {

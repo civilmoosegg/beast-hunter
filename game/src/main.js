@@ -65,7 +65,7 @@ const roam = () => open('wild'), train = () => open('training'), home = () => op
 const hud = createHud({ settings, portraits, demo: demos.hint, on: { pick: fight.pick, begin: fight.begin, guess: fight.guess, tool: fight.tool, say: fight.say, again: fight.again, quit: back, map: () => home() } });
 fight.hud = hud;
 const order = createOrder({ box: $('order'), world, portraits, calm: settings.calm, letter });
-const map = createMap({ canvas: $('road'), portraits, sound, settings, journal, records, progress, go: { wild: roam, training: train, fight: id => open('squad', id), scores: () => open('scores') } });
+const map = createMap({ canvas: $('road'), portraits, sound, settings, journal, records, progress, go: { wild: roam, training: train, fight: id => open('squad', id), race: () => { location.href = 'race.html'; }, scores: () => open('scores') } });
 const setup = createSetup({ portraits, sound, demo: demos.setup, calm: settings.calm, owns, onStart: o => { open('fight'); fight.start({ ...o, free: !!settings.get('all') }); } });
 const options = createOptions(settings, sound);
 // every word on the screen, again. A round that is being played goes on, with the new ones from its next event
@@ -73,6 +73,9 @@ function speak(id) { use(id); dress(); options.write(); map.write(); setup.write
 speak(settings.get('language') ?? preferred());
 $('quit').onclick = back;
 home();
+// The race is another page. Back from it, the ship is over it, and what was won there counts
+if (location.hash === '#race') { map.select('race', true); history.replaceState(null, '', location.pathname); }
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
 // input
 addEventListener('pointerdown', sound.wake, { capture: true });

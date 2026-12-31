@@ -15,7 +15,7 @@ Read `docs/decisions.md` first, then `docs/next-steps.md` for the current task.
 
 - Play: double-click `game/play.cmd`, or `node game/serve.js --open`. It opens http://localhost:8123.
 - Online: https://civilmoosegg.github.io/beast-hunter/. **Every push to `main` goes live there** once the tests pass (`.github/workflows/publish.yml`). Work on a branch.
-- **It starts on the map:** the wild area is always open, the training opens with three kinds caught, and fights with six and the training finished once, each win opening the next two. Free roam, in the settings, opens everything.
+- **It starts on the map:** the wild area is always open, the training opens with three kinds caught, and fights with six and the training finished once, each win opening the next two. The race opens with the three kinds of bison caught. Free roam, in the settings, opens everything.
 - To try things in a browser, use an address of your own, like http://test.localhost:8123. What the player has caught is saved for each address, and http://localhost:8123 is the user's.
 - Workshop, every movement and sound on its own: http://localhost:8123/workshop.html
 - Test: `node game/tools/check.js`, every test side by side in about half a minute. Run it after every change.

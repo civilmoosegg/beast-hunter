@@ -272,7 +272,7 @@ export function createRoadmap() {
     const { ctx, K, t, calm, toScreen } = f, p = toScreen(pos(n)), pop = age < 0.6 && !calm ? 1 + Math.sin(age / 0.6 * Math.PI) * 0.35 : 1;
     const hop = s === 'new' && !calm ? Math.abs(Math.sin(t * 3.4)) * 8 * K : 0, r = radius(n) * K * pop, y = p.y - hop;
     if (n.type === 'anomaly') return anomaly(f, p, K * pop, s);
-    if (n.type === 'race' || n.type === 'dummy') return;
+    if (n.type === 'race' || n.type === 'dummy') { if (s === 'new') badge(ctx, p.x, p.y - 70 * K - hop, K * 1.3); if (s === 'won') flag(f, p.x, p.y + 12 * K, VIOLET, n.s); return; }
     if (s === 'new') for (let i = 0; i < 2; i++) { const q = calm ? 0.4 + i * 0.3 : (t * 0.8 + i * 0.5) % 1; ring(ctx, p.x, p.y, r * (1 + q), r * 0.64 * (1 + q), `rgba(255,255,255,${1 - q})`, 5 * K); }
     if (n.type === 'hard' || n.type === 'boss') harder(f, n.type === 'boss', p.x, y, r);
     else if (n.type === 'wild' || n.type === 'training') {
@@ -342,7 +342,7 @@ export function createRoadmap() {
       for (let i = 1; i < ROAD.length; i++) { const s = states[ROAD[i].id]; path(f, ROAD[i - 1], ROAD[i], s !== 'locked' && s !== 'soon'); }
       water(f);
       // the dummy and the race move, unless the player asked for calm
-      areas.update(calm ? 0 : clamp(f.t - last, 0, 0.05), id => states[id] !== 'soon', pos(byId.dummy), pos(byId.race));
+      areas.update(calm ? 0 : clamp(f.t - last, 0, 0.05), id => !['soon', 'locked'].includes(states[id]), pos(byId.dummy), pos(byId.race));
       last = f.t;
       f.onMap(() => { for (const id of MODES) areas.ground(ctx, id, pos(byId[id]), states[id], calm ? 0 : f.t); });
       // holes are in the ground, so whoever walks by is never behind one

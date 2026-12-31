@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { FIGHTS, HERDS, NODES, states } from '../src/core/road.js';
 import { createProgress } from '../src/core/progress.js';
 import { createRecords } from '../src/core/records.js';
-import { KINDS, TRAINING, WILDS } from '../src/rules/index.js';
+import { createMedals, LEVELS } from '../src/core/medals.js';
+import { KINDS, RIVALS, TRAINING, WILDS } from '../src/rules/index.js';
 
 const memory = () => { const kept = {}; return { getItem: k => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } }; };
 const at = o => states({ free: false, caught: 0, trained: false, won: new Set(), seen: new Set(), brings: TRAINING.brings, squad: WILDS.squad, ...o });
@@ -38,9 +39,23 @@ test('each win opens the next two, and passes the places that have nobody yet', 
   assert.deepEqual(after('each', 'colony', 'throwers', 'stampede'), ['mixed', 'shelter', 'tricksters']);
 });
 
-test('the hard fights, the boss and the other modes are not ready, not even in free roam, which opens everything else', () => {
+test('the race opens with every kind of bison caught, whatever else is done, and stays won', () => {
+  assert.equal(at({ trained: true, caught: 6 }).race, 'locked');
+  assert.equal(at({ caught: 3, bison: true }).race, 'new');
+  assert.equal(at({ caught: 3, bison: true, seen: new Set(['race']) }).race, 'open');
+  assert.equal(at({ caught: 3, bison: true, won: new Set(['race']) }).race, 'won');
+});
+
+test('each bison keeps a medal for each level it has won, once', () => {
+  const store = memory(), m = createMedals(store);
+  assert.ok(m.win('wary', 'hard')); assert.ok(m.win('wary', 'easy')); assert.ok(!m.win('wary', 'hard'));
+  assert.deepEqual(createMedals(store).of('wary'), ['easy', 'hard']); assert.deepEqual(createMedals(store).of('restless'), []);
+  assert.deepEqual(LEVELS, Object.keys(RIVALS));
+});
+
+test('the hard fights, the boss and the game with the dummy are not ready, not even in free roam, which opens everything else', () => {
   const s = at({ free: true });
-  for (const n of NODES) assert.equal(s[n.id], ['hard', 'boss', 'dummy', 'race'].includes(n.type) ? 'soon' : 'open', n.id);
+  for (const n of NODES) assert.equal(s[n.id], ['hard', 'boss', 'dummy'].includes(n.type) ? 'soon' : 'open', n.id);
 });
 
 test('what was won and looked at is remembered, and the random fight is counted', () => {
