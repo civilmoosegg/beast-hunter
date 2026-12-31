@@ -12,7 +12,7 @@ import { deal } from '../view/things/index.js';
 
 export const ACTS = {
   run: { gait: 'walk', speed: 330, draw: 'wind' }, charge: { gait: 'charge', speed: 470, draw: 'wind' }, dash: { gait: 'charge', speed: 260, draw: 'wind' },
-  counter: { clip: 'strike', every: 950 }, strike: { clip: 'smash', every: 1150 }, bite: { clip: 'strike', every: 620 },
+  counter: { clip: 'kick', every: 950 }, strike: { clip: 'smash', every: 1150 }, bite: { clip: 'strike', every: 620 },
   watch: { clip: 'watch', every: 1700, draw: 'dots' }, brace: { state: 'brace', draw: 'guard' }, cower: { state: 'shaken' },
   bellow: { clip: 'bellow', every: 2000, draw: 'call' }, enrage: { clip: 'enrage', every: 1500, draw: 'call' }, chatter: { clip: 'chatter', every: 1000, draw: 'call' }, taunt: { clip: 'taunt', every: 1300, draw: 'call' },
   horn: { clip: 'horn', every: 1100, beside: 'tree' },

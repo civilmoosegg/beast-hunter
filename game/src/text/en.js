@@ -13,7 +13,7 @@ export const NAMES = Object.fromEntries(Object.keys(KINDS).map(k => [k, `${SHORT
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
-  restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one. Once a round, it hits back a little at whoever hurts it from beside it.',
+  restless: 'Never stops running. Charges anything in a straight line, then needs a run before the next one. Once a round, it kicks back a little at whoever hurts it from beside it.',
   wary: 'Never attacks. Rallies its side: the more friends close to it, the more bravery you win. In each round, its brace stops the first two hits from up close.',
   dominant: 'Goes for whatever is closer: an enemy to strike, or a tree or a boulder to work itself up on, which makes its next strike much harder. Worked up twice, it goes for the closest enemy. If a whole round goes by and it hurts nobody, it is enraged: the next time it plays, it also charges in a straight line. It stays away from one you call wary.',
   finisher: `Circles out of reach, and dives once a round: as soon as that breaks the herd, or else on the last beat. It hits for ${STATS.finisher.graze}, and harder the more bravery the herd is missing, up to ${STATS.finisher.dive}. Whoever dodges it still takes half. Once it has landed, it cowers away from the herd.`,
@@ -92,7 +92,7 @@ export const WHY = {
 
 // --- the wild area: what each card shows, and the rest ---
 export const TRAIT = {
-  run: 'Runs', charge: 'Charges', counter: 'Hits back', watch: 'Stands still', bellow: 'Bellows', brace: 'Braces', cower: 'Cowers', horn: 'Horns a tree', strike: 'Strikes', enrage: 'Rages',
+  run: 'Runs', charge: 'Charges', counter: 'Kicks back', watch: 'Stands still', bellow: 'Bellows', brace: 'Braces', cower: 'Cowers', horn: 'Horns a tree', strike: 'Strikes', enrage: 'Rages',
   bite: 'Bites', dash: 'Runs and bites', ambush: 'Pops up and bites', vanish: 'Vanishes', home: 'Goes home', chatter: 'Calls', taunt: 'Mocks', sidestep: 'Steps aside', tunnel: 'Goes under',
   circle: 'Circles', dive: 'Dives', hover: 'Hovers', still: 'Does nothing', peck: 'Snatches', rise: 'Picks up', drop: 'Throws', land: 'Comes down',
 };
@@ -152,10 +152,10 @@ export const RESULT = { won: 'Herd broken!', lost: 'You were broken', left: 'Out
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
   safe: 'Protected',
-  charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', counter: 'Back at you!', bellow: 'Bellow!', rally: 'Rally!', yip: 'Yip!', taunt: 'Taunt!', enrage: 'Enraged!',
+  charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', counter: 'Kick!', bellow: 'Bellow!', rally: 'Rally!', yip: 'Yip!', taunt: 'Taunt!', enrage: 'Enraged!',
   dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', braces: 'Brace!', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!',
 };
-export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', counter: 'Hit back', bellow: 'Bellow', rally: 'Rally', yip: 'Yip', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift', cheer: 'Cheer' };
+export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', counter: 'Kick', bellow: 'Bellow', rally: 'Rally', yip: 'Yip', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift', cheer: 'Cheer' };
 export const CAME = { safe: 'Protected', right: 'Right', wrong: 'Wrong', dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
 
 const name = (key, first) => { const t = wild(key) ? `${called(key)} ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
@@ -186,7 +186,7 @@ export function sentence(e, sure) {
   if (e.type === 'drop') return e.dmg || e.immune ? `${who} throws something heavy at ${at}${hit}${end}` : `${who} throws something heavy, but ${slips}.`;
   if (!sure && ['taunt', 'chatter'].includes(e.type)) return `${who} jumps and yips.`;
   if (e.type === 'taunt') return `${who} taunts ${at}.`;
-  const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at', counter: 'hits back at' }[e.type];
+  const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at', counter: 'kicks back at' }[e.type];
   if (verb) return e.guard === 'held' ? `${who} ${verb}, but ${at} braces and stops it.${e.spent ? ' Its brace is gone.' : ''}` : `${who} ${verb} ${at}${e.again ? ' again' : ''}${hit}${e.type === 'peck' && e.gain ? ` It keeps ${e.gain}.` : ''}${end}`;
   if (!sure && ['bellow', 'enrage'].includes(e.type)) return `${who} bellows.`;
   if (e.type === 'bellow') return `${who} rallies its side${e.heal ? `: +${e.heal}` : ''}.`;

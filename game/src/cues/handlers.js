@@ -365,16 +365,16 @@ async function peck(w, e, hud, tally) {
   if (e.broke) await breaks(w, tally, t, e);
 }
 
-// Hurt by somebody right beside it, it turns and gives them one back. Quick, and it is where it was.
+// Hurt by somebody right beside it, it turns its back on them and kicks, as it does with a bramble in the race. Quick, and it is where it was.
 async function counter(w, e, hud, tally) {
-  const a = w.get(e.key), t = w.get(e.target), home = { x: a.x, y: a.y }, near = toward(home, t, 0.36);
-  a.turnTo(t.x); w.say(a, text.SAY.counter); plant(w, t, e);
+  const a = w.get(e.key), t = w.get(e.target), home = { x: a.x, y: a.y }, near = toward(home, t, 0.36), { kick } = bodyOf(a.kind, w.settings.get('body')).shown.clips, lands = kick.ms * kick.hit;
+  a.turnTo(2 * a.x - t.x); w.say(a, text.SAY.counter); plant(w, t, e);
   await w.clock.wait(110);
-  w.play('snort', a, { power: 0.7 }); w.perform(a, 'strike', { wait: false });
-  await w.clock.tween(95, k => Object.assign(a, toward(home, near, k * k)));
-  await (e.guard === 'held' ? stopped(w, hud, a, t, e) : impact(w, hud, tally, a, t, e, { part: 0.7 }));
+  w.perform(a, 'kick', { wait: false });
+  await w.clock.tween(lands, k => Object.assign(a, toward(home, near, k * k)));
+  await (e.guard === 'held' ? stopped(w, hud, a, t, e) : impact(w, hud, tally, a, t, e, { dir: -a.face, part: 0.7 }));
   await w.clock.tween(190, k => Object.assign(a, toward(near, home, k)));
-  w.put(a, a.hex);
+  w.put(a, a.hex); a.turnTo(t.x);
   if (e.broke) await breaks(w, tally, t, e);
   await w.clock.wait(140);
 }
