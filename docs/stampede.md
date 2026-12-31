@@ -17,6 +17,10 @@ The ship breaks after the first hard fight and can't pick anybody up. A herd run
 - **Obstacles break.** One only holds the column it stands in, so where it goes has to be thought about. They keep their cracks.
 - **One bar of bravery that can't be broken,** much bigger than in a fight. When it is gone, it is lost.
 - **Not using a tool is a gamble:** the ship gets fixed faster. It is counted in beats, and the player only sees the ship getting fixed, never a number.
+- **Sometimes one of the herd kicks back** at a finisher that flies close to them, or at a prairie dog that has just dodged, like the restless bison with a bramble in the race. It hurts as much as being run over, but they aren't thrown out of the lane. It is hidden: the game never says it can happen.
+- **A burrow falls in after two uses.**
+- **Bait only works from close by.**
+- **It should be won about 60% of the time.**
 - **A wary bison gives less here,** without being useless.
 - **No stray for now.** If bait isn't enough to keep yours from only standing there, a young bison that picks fights comes next.
 
@@ -33,39 +37,48 @@ The ship breaks after the first hard fight and can't pick anybody up. A herd run
 |---|---|
 | Field | 17 by 13, with 3 boulders, 4 trees, 5 small stones and 5 burrows |
 | Yours | 5 |
-| Bravery | 55 |
+| Bravery | 60 |
 | The front | 5 hexes a beat, as far as the longest charge |
 | Being run over | 6, once a round, and thrown out of the lane. 2 more for whoever takes more from every hit in a fight, like the nimble prairie dog, and 2 more for a wary bison, whose brace breaks |
 | A boulder, a tree, a small stone | Hold 5 beats, 3 and 1 |
 | Taze | The column of whoever falls stands still for 2 beats |
 | Lift | Up to 4 hexes, never to where they already run |
-| Bait | Noticed from 4 hexes away, and they go 2 for it on each beat |
+| Bait | Noticed from 3 hexes away, and they go 2 for it on each beat |
 | The ship | 40 beats of work. One gets done on each beat, and 2 more each time no tool is used |
 | A wary bison | 1, and 1 more for each friend within 3 hexes, once a round |
-| The finisher | It flies, so nothing touches it |
-| A nimble prairie dog | Gets into a burrow outside the lane, once a round |
+| The finisher | It flies, so nobody runs it over. Kicked half of the times it is within a hex of where they run, once a round |
+| A nimble prairie dog | Gets into the farthest burrow outside the lane, once a round. Kicked half of the times |
+| A burrow | Falls in after 2 uses |
 
 ## Measured
 
-300 stampedes for each line, with five beasts at random. A casual player weighs 6 ways to use a tool each time, and a careful one 30. Both see how the round would end, so they know more than a person.
+300 stampedes for each line, with five beasts at random. A casual player weighs 6 ways to use a tool each time, and a careful one 30. Both see how the round would end, except for the kicks, so they know more than a person.
 
 | Player | Wins | Rounds |
 |---|---|---|
-| Does nothing | 5% | 3.4 |
-| Uses tools at random | 0% | 4.0 |
-| **Casual** | **59%** | 5.8 |
-| Careful | 95% | 6.5 |
-| Careful, and always uses a tool | 79% | 7.8 |
-| Careful, only with bait, taze or lift | 92%, 55%, 63% | |
+| Does nothing | 4% | 3.6 |
+| Uses tools at random | 0% | 4.1 |
+| **Casual** | **58%** | 5.7 |
+| Careful | 90% | 6.5 |
+| Careful, and always uses a tool | 60% | 7.7 |
+| Careful, only with bait, taze or lift | 71%, 58%, 66% | |
 
-- **With 30 beats of work and 60 bravery, doing nothing won every time.** Skipping both tools fixed the ship before the herd could hurt enough. With 40 beats and less bravery it doesn't, and mixing both beats always using a tool, so the gamble is worth thinking about.
-- **Four, five or six beasts are about as hard** once the bravery follows: 45%, 49% and 52% with 10 bravery for each.
-- **Bait does nearly as much as the three together.** It saves several at once.
-- **The finisher and the nimble prairie dog stand out:** 71% and 72% with one of them, and 49 to 56% with any other.
+| With it, a casual player wins | |
+|---|---|
+| Nimble | 70% |
+| Finisher | 62% |
+| Scavenger, thrower | 59% |
+| Wary, dominant | 57% |
+| Restless, territorial | 54 to 55% |
+| Cheeky | 48% |
+
+- **With 30 beats of work and 60 bravery, doing nothing won every time,** when being run over took 4. Mixing both beats always using a tool, so the gamble is worth thinking about.
+- **The kick took the finisher from 78% to 51%** on its own, level with the others, and the nimble one from 75% to 63%.
+- **Bait noticed from 3 hexes instead of 4** took somebody who only uses bait from 86% to 61%. The bravery went from 55 to 60 to make up for both.
+- **No burrow ever falls in.** The nimble one dodges 0.8 times in a whole stampede: the first time leaves it far from the others, and the herd hardly goes there again. Fewer burrows don't change that.
+- **Four, five or six beasts were about as hard** when the bravery followed.
 
 ## To decide
 
-- How often it should be won. The 65% of a regular fight is for breaking a herd.
-- Whether the finisher should be safe for free, and what the nimble one's dodge should cost.
-- Whether bait should be weaker: noticed from closer, or slower.
+- **How to make burrows falling in matter.** The herd could break the ones it runs over, like any obstacle. Going into the closest one instead of the farthest would also take the nimble one from 70% to 64%.
 - What happens when it is lost.

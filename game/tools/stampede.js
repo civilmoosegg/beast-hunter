@@ -32,7 +32,7 @@ function placed(ids, how, rand) {
 }
 // what is left at the end of the round, if nothing more is done after this
 function worth(s, act, saves) {
-  const c = structuredClone(s), { round } = c;
+  const c = structuredClone(S.unsuspecting(s)), { round } = c;
   while (!c.over && c.round === round) { S.beat(c, act); act = null; }
   return c.over === 'lost' ? -1e6 : c.over === 'won' ? 1e6 : c.bravery + (saves ?? 0) * c.repaired;
 }
@@ -56,9 +56,10 @@ export function play(how, ids, seed) {
     if (s.beat === 0) { n.aim += S.plan(s, rand).after.length; n.runs++; n.bare.push(s.solids.filter(o => o.left).length); }
     let act = null;
     if (S.stopped(s)) { act = decide(s, how, rand); if (act) { n.used[act.type]++; if (s.beat) n.second++; } else n.idle++; }
-    n.hit += S.beat(s, act).filter(e => e.type === 'trample').length;
+    n.hit += S.beat(s, act).filter(e => ['trample', 'kick'].includes(e.type)).length;
   }
-  return { won: s.over === 'won', stuck: !s.over, round: s.round, left: s.bravery, solids: s.solids.filter(o => o.left).length, n };
+  const dug = s.burrows.map(b => STAMPEDE.digs - b.left);
+  return { slips: dug.reduce((a, b) => a + b, 0), fell: dug.filter(n => n === STAMPEDE.digs).length, won: s.over === 'won', stuck: !s.over, round: s.round, left: s.bravery, solids: s.solids.filter(o => o.left).length, n };
 }
 const squad = (rand, n, first = []) => { const all = ROSTER.map(b => b.id).filter(id => !first.includes(id)), out = [...first]; while (out.length < n) out.push(...all.splice(Math.floor(rand() * all.length), 1)); return out; };
 // a job: { how, who, from, n }. who: somebody that always comes

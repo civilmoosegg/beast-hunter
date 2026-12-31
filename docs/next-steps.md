@@ -40,8 +40,8 @@ Then, one at a time:
 
 [Its rules are built and measured](stampede.md), and it has no screen yet. Next, one at a time:
 
-1. **Decide what is left there:** how often it should be won, and the two beasts that stand out.
-2. **Its screen:** the lane on the ground, the herd, cracks, bait, and the ship getting fixed.
+1. **Its screen:** the lane on the ground, the herd, the kick, cracks, bait, burrows that fall in (drawn already, `caved` in `mockups/scenery/art.js`), and the ship getting fixed.
+2. **Decide how burrows falling in can matter,** because today none ever does.
 3. **On the road,** in the place of the steppe, with hard fights that have to be won.
 
 ## Pending, asked for by the designer

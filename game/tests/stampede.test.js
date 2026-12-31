@@ -72,6 +72,35 @@ test('whoever flies is never touched, and a nimble one gets into a burrow, once 
   assert.deepEqual(hits(events).map(e => [e.key, e.dmg]), ['p2', 'w', 's'].map(id => [id, takes(id)])); assert.ok(takes('w') > takes('s'));
 });
 
+test('whoever flies close by or gets into a burrow may be kicked: it hurts as much, once a round, and nobody moves', () => {
+  const who = { v: at(3, 6), p1: at(4, 6), r: at(6, 6) }, all = Object.keys(who), s = field(who); s.kicks = all;
+  const events = go(s), kicks = events.filter(e => e.type === 'kick');
+  assert.deepEqual(kicks.map(e => e.key).sort(), ['p1', 'v'], 'whoever is run over isn\'t kicked too');
+  assert.deepEqual(kicks.map(e => [e.key, e.dmg]).sort(), [['p1', STAMPEDE.hurt + (KINDS.nimble.frail ? TUNE.frail : 0)], ['v', STAMPEDE.hurt]]);
+  assert.equal(s.mine[0].pos, who.v); assert.ok(range.burrows.includes(s.mine[1].pos));
+  const far = field({ v: at(3, 1) }); far.kicks = ['v']; assert.ok(!go(far).some(e => e.type === 'kick'), 'they run too far away');
+});
+
+test('who will be kicked is chance, about half of the time, and nothing the player can see gives it away', () => {
+  let told = 0; const N = 300;
+  for (let seed = 1; seed <= N; seed++) {
+    const rand = rng(seed), s = someone(rand), e = S.plan(s, rand); told += s.kicks.length / s.mine.length;
+    assert.ok(!JSON.stringify(e).includes('kick')); assert.deepEqual(S.unsuspecting(s).kicks, []);
+    assert.deepEqual(S.doomed(S.unsuspecting(s)), e.after);
+  }
+  assert.ok(Math.abs(told / N - STAMPEDE.kick) < 0.06, `${told / N}`);
+});
+
+test('a burrow falls in once it has been used up, and then nobody gets into it', () => {
+  const s = field({ p1: at(4, 6), r: at(8, 0) }), used = [];
+  for (let i = 0; i < range.burrows.length * STAMPEDE.digs + 1; i++) {
+    s.repaired = 0; s.bravery = STAMPEDE.bravery; s.mine[0].pos = at(4, 6); s.lane = { way: 0, mid: S.spot(at(0, 6)).y }; s.fronts = [0, 1, 2].map(() => ({ at: -0.5, held: 0 }));
+    const e = go(s).find(x => x.type === 'slip'); if (e) used.push(e.to);
+  }
+  const fits = range.burrows.filter(b => S.columnOf({ way: 0, mid: S.spot(at(0, 6)).y }, b) < 0);
+  assert.equal(used.length, fits.length * STAMPEDE.digs); for (const b of fits) assert.equal(used.filter(x => x === b).length, STAMPEDE.digs);
+});
+
 test('a tazed column stands still for a while, and the others don\'t', () => {
   const s = field({ r: at(3, 6), d: at(3, 5) }), k = S.columnOf(s.lane, at(3, 6)), events = go(s, { 0: { type: 'taze', target: k } });
   assert.equal(hits(events, 'd')[0].beat, 1); assert.equal(hits(events, 'r')[0].beat, 1 + STAMPEDE.hold);
@@ -123,7 +152,7 @@ test('with any choices at all, nobody ends inside anything, bravery adds up, and
       assert.ok(s.round < 40, 'it never ends');
       if (s.beat === 0) S.plan(s, rand);
       const all = S.choices(s), act = all.length && rand() < 0.6 ? pick(all.filter((a, _, l) => a.type === pick(l, rng(seed + s.round)).type), rand) : null;
-      for (const e of S.beat(s, act)) { if (e.type === 'trample') had = Math.max(0, had - e.dmg); if (e.type === 'bellow') had += e.heal; }
+      for (const e of S.beat(s, act)) { if (e.type === 'trample' || e.type === 'kick') had = Math.max(0, had - e.dmg); if (e.type === 'bellow') had += e.heal; }
       assert.equal(s.bravery, had); assert.ok(had <= STAMPEDE.bravery);
       const where = [...s.mine.map(u => u.pos), ...s.solids.filter(o => o.left > 0).map(o => o.pos)];
       assert.equal(new Set(where).size, where.length, `seed ${seed}: two in the same place`);

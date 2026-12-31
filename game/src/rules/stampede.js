@@ -8,10 +8,11 @@
 //   3  the player does something else       and it runs on
 //   4  and 5                               what came of it
 // Each column runs on its own. An obstacle holds only the column it stands in, for as many beats as it takes to break it, and whoever is behind it is
-// safe for that long. Whoever is run over is hurt once a round and thrown out of the lane. Nothing touches whoever flies.
+// safe for that long. Whoever is run over is hurt once a round and thrown out of the lane. Whoever flies, or gets into a burrow, isn't, but sometimes
+// one of the herd kicks back at them: it hurts as much, and they stay where they are. The player is never told that it can happen.
 //
 // The ship gets one beat of repairs done in each beat, and `spare` more each time the player uses no tool.
-// No chance here: it is handed in as `rand`, and only plan() uses it, to choose between lanes that are just as bad.
+// No chance here: it is handed in as `rand`, and only plan() uses it, to choose between lanes that are just as bad and for who would be kicked.
 import { TUNE } from './tuning.js';
 import { KINDS, kindOf } from './kinds.js';
 import { STATS } from './stats.js';
@@ -19,7 +20,7 @@ import { build } from './map.js';
 
 export const STAMPEDE = {
   field: 5,                                   // how many of yours are out there. All of them stay from start to end
-  bravery: 55,                                // how much yours start with, and the most they can have. When it is gone, it is over
+  bravery: 60,                                // how much yours start with, and the most they can have. When it is gone, it is over
   hurt: 6,                                    // what being run over takes. It is more than one charge
   repairs: 40, spare: 2,                      // beats of work on the ship, and how many more get done each time no tool is used
   beats: 5, stops: [0, 2], comes: 1,          // the beats before which the player does something, and the first one in which the herd runs. Counting from 0
@@ -27,7 +28,9 @@ export const STAMPEDE = {
   lasts: { boulder: 5, tree: 3, stone: 1 },   // beats of being run into until it breaks. It keeps the cracks from one round to the next
   hold: 2,                                    // beats a column stands still once whoever leads it is tazed
   haul: 4,                                    // how far something can be lifted to
-  lure: 4, trot: 2,                           // from how far away bait is noticed, and how far they go for it in a beat
+  kick: 0.5, close: 1,                        // how often one of the herd kicks back, and how close to where they run a flier has to be for it, in hexes
+  digs: 2,                                    // how many times a burrow can be used before it falls in
+  lure: 3, trot: 2,                           // from how far away bait is noticed, and how far they go for it in a beat
   rally: 1,                                   // what a wary one's bellow gives for each friend that hears it, on top of its own
 };
 // Places are [column, row], as in areas.js
@@ -68,6 +71,8 @@ export function newStampede(ids, places) {
   return {
     mine: ids.map((id, i) => ({ key: id, kind: kindOf(id), pos: places[i] })), solids,
     bravery: STAMPEDE.bravery, repaired: 0, round: 1, beat: 0,
+    burrows: burrows.map(pos => ({ pos, left: STAMPEDE.digs })),
+    kicks: [], kicked: [],      // who will be kicked in this round if they get the chance, which nobody is told, and who has been
     lane: null, fronts: [], used: {}, bait: null, hurt: [], dodged: [], over: null,
   };
 }
@@ -86,12 +91,15 @@ export function plan(s, rand) {
     }
   }
   setOff(s, best[Math.floor(rand() * best.length)] ?? { way: 0, mid: across(s.mine[0].pos, TURNS[0]) });
+  s.kicks = s.mine.filter(() => rand() < STAMPEDE.kick).map(u => u.key);
   return { type: 'plan', beat: 0, lane: s.lane, after: doomed(s, s.lane) };
 }
+// The same stampede, as far as anybody can tell: without who is going to be kicked
+export const unsuspecting = s => ({ ...s, kicks: [] });
 function setOff(s, lane) { const at = mouth(lane); s.lane = lane; s.fronts = [0, 1, 2].map(() => ({ at, held: 0 })); }
 // Who will be run over if the player does nothing more, from here to the end of the round
 export function doomed(s, lane = s.lane) {
-  const c = { ...s, mine: s.mine.map(u => ({ ...u })), solids: s.solids.map(o => ({ ...o })), fronts: s.fronts.map(f => ({ ...f })), used: { ...s.used }, hurt: [...s.hurt], dodged: [...s.dodged], bravery: 1e9, repaired: -1e9, calm: true };
+  const c = { ...s, mine: s.mine.map(u => ({ ...u })), solids: s.solids.map(o => ({ ...o })), burrows: s.burrows.map(o => ({ ...o })), kicks: [], fronts: s.fronts.map(f => ({ ...f })), used: { ...s.used }, hurt: [...s.hurt], dodged: [...s.dodged], bravery: 1e9, repaired: -1e9, calm: true };
   if (lane !== s.lane) setOff(c, lane);
   const { round } = c, before = s.hurt.length; let hurt = c.hurt;
   while (c.round === round) { beat(c); if (c.round === round) hurt = c.hurt; else hurt = c.last; }
@@ -136,7 +144,7 @@ export function beat(s, act = null) {
   if (!s.over && s.beat === STAMPEDE.beats - 1) bellow(s, tell);
   if (!s.over) fix(1);
   if (s.over) { tell('over', { how: s.over }); return events; }
-  if (++s.beat === STAMPEDE.beats) Object.assign(s, { round: s.round + 1, beat: 0, last: s.hurt, lane: null, fronts: [], used: {}, bait: null, hurt: [], dodged: [] });
+  if (++s.beat === STAMPEDE.beats) Object.assign(s, { round: s.round + 1, beat: 0, last: s.hurt, lane: null, fronts: [], used: {}, bait: null, hurt: [], dodged: [], kicks: [], kicked: [] });
   return events;
 }
 // Whoever smells it, a few steps closer. They only care about the bait, so they also run in front of the herd
@@ -163,15 +171,29 @@ function rush(s, tell) {
   const under = s.mine.filter(u => !aloft(u) && !s.hurt.includes(u.key) && !s.dodged.includes(u.key) && swept(s, u.pos) && !moves[columnOf(s.lane, u.pos)].held);
   for (const u of under.sort((a, b) => along(s.lane, a.pos) - along(s.lane, b.pos))) {
     const from = u.pos, safe = p => open(s, p) && columnOf(s.lane, p) < 0;
-    const hole = KINDS[u.kind].evades === true && burrows.filter(safe).sort((a, b) => dist(b, from) - dist(a, from))[0];
-    if (hole) { u.pos = hole; s.dodged.push(u.key); tell('slip', { key: u.key, from, to: hole }); continue; }
+    const hole = KINDS[u.kind].evades === true && s.burrows.filter(b => b.left > 0 && safe(b.pos)).sort((a, b) => dist(b.pos, from) - dist(a.pos, from))[0];
+    if (hole) { u.pos = hole.pos; hole.left--; s.dodged.push(u.key); tell('slip', { key: u.key, from, to: hole.pos, left: hole.left }); if (kick(u)) return; continue; }
     // a brace doesn't stop a line, and breaks. It is back in the next round
-    const dmg = STAMPEDE.hurt + (KINDS[u.kind].frail ? TUNE.frail : 0) + (KINDS[u.kind].braces ? TUNE.shatter : 0), out = closest(from, safe), to = out < 0 ? from : out;
+    const dmg = harm(u) + (KINDS[u.kind].braces ? TUNE.shatter : 0), out = closest(from, safe), to = out < 0 ? from : out;
     u.pos = to; s.hurt.push(u.key); s.bravery = Math.max(0, s.bravery - dmg);
     tell('trample', { key: u.key, from, to, dmg });
     if (!s.bravery) { s.over = 'lost'; return; }
   }
+  // and whoever flies too close to them
+  for (const u of s.mine) if (aloft(u) && (swept(s, u.pos) || near(s, u.pos)) && kick(u)) return;
+
+  // One of the herd kicks at somebody it can't run over, at most once a round. Returns whether that was the end of it
+  function kick(u) {
+    if (!s.kicks.includes(u.key) || s.kicked.includes(u.key)) return false;
+    const dmg = harm(u); s.kicked.push(u.key); s.bravery = Math.max(0, s.bravery - dmg);
+    tell('kick', { key: u.key, dmg });
+    if (!s.bravery) s.over = 'lost';
+    return !s.bravery;
+  }
 }
+const harm = u => STAMPEDE.hurt + (KINDS[u.kind].frail ? TUNE.frail : 0);
+// whether they run by, within `close` of a place
+function near(s, p) { for (let q = 0; q < cells; q++) if (dist(p, q) <= STAMPEDE.close && swept(s, q)) return true; return false; }
 // Once the herd is through, a wary one calls the others: something for itself, and more for each one that is close enough to hear it
 function bellow(s, tell) {
   if (s.calm) return;
