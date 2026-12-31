@@ -522,3 +522,5 @@ Newest at the bottom.
 **106. The colony gets its own fight.** Simulated, a casual player won it 5% of the time: every break made twelve bites a turn hit harder, and five burrows reached most of the map. Now it never hits harder, four burrows sit one in from each corner, and one nimble became territorial. Six breaks were tried to make it longer, and only made it harder.
 
 **107. A broken side is protected.** The designer's idea, for every fight: a side that breaks can't be hurt while its bravery comes back, a third each beat, and hitting it still wins bravery. The colony is won 70% of the time in 4.5 rounds. Regular fights went from 47% to 41% and from 6.3 rounds to 7.7, and are the next to balance.
+
+**108. The map in two fingers.** On a phone the camera leaned by itself and couldn't be dragged off the road, so the anomaly was hard to find. Now with fingers it never leans: it is dragged both ways and pinched to zoom. With a mouse nothing changed. Under six beasts, the names at the end of a fight ran into each other on a narrow screen, so there their symbols say who they were.

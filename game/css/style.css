@@ -117,7 +117,10 @@ button:disabled{cursor:default}
 @keyframes rise{from{transform:translate(-50%,40px);opacity:0}}
 #end h2{font-size:27px;text-align:center}#end div{display:flex;gap:8px;justify-content:center}#end button{display:flex;align-items:center;gap:8px;min-height:52px}#end div button:not(.go){background:#fff;font-weight:800;font-size:17px;padding:0 20px}
 #end ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}#end li{position:relative;background:#fff;border-radius:12px;padding:4px 4px 8px;display:grid;justify-items:center;font-weight:800;line-height:1.2;border:4px solid #fff}#end li canvas{width:100%;max-width:104px;height:76px}#end li>b{position:absolute;left:8px;top:3px;font:400 19px/1.3 var(--head);color:#a92409}
-#end li .icon{position:absolute;right:5px;top:5px}#end .right{border-color:#127a72}#end .right .icon{color:#127a72}#end .sure{border-color:var(--violet)}#end .sure .icon{color:var(--glow);background:var(--deep);border-radius:50%;padding:3px;width:26px;height:26px}#end .wrong{border-color:#2a150b40}#end .wrong .icon{color:#a92409}
+#end li>.icon{position:absolute;right:5px;top:5px}#end .right{border-color:#127a72}#end .right>.icon{color:#127a72}#end .sure{border-color:var(--violet)}#end .sure>.icon{color:var(--glow);background:var(--deep);border-radius:50%;padding:3px;width:26px;height:26px}#end .wrong{border-color:#2a150b40}#end .wrong>.icon{color:#a92409}
+/* on a narrow screen the names don't fit under six of them, so their symbols say who they were */
+#end li>.sign{display:none}
+@container (max-width:600px){#end li>span{display:none}#end li>.sign{display:inline-flex;margin:2px 0;background:var(--ink);color:#fff}#end ul{margin-top:8px}#end li>.icon{top:-20px;right:50%;translate:50% 0}#end .wrong>.icon,#end .right>.icon{background:#fff;border-radius:50%}}
 
 /* the order they act in: the line is the same for the whole round, and whoever acts stands out on it. The ones without a name wait after it */
 #order{position:absolute;left:0;right:0;top:calc(100% + 9px);height:46px;display:flex;align-items:center;justify-content:center;gap:20px;z-index:1}
