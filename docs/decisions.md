@@ -133,7 +133,7 @@ Only the training is built. ([Game modes](modes.md))
 - **The rival is another ship,** with the same beam, grass and brambles.
 - **You pick which bison runs, and each keeps its own medals:** bronze, silver and gold for a win on easy, normal and hard.
 - **Each bison has an edge, and the game never says so.** The dominant one is back on its feet sooner, the wary one bellows on grass and runs faster there, and the restless one kicks back a bramble that comes from behind, once, before it hits. It is for the player to find out. The rival's bison has none.
-- **The card says nothing in words.** The bison are pictures, and the levels are the one you picked asleep, on its feet and bellowing.
+- **The card says nothing in words.** One big portrait, with a red arrow at each side to go through the three bison, and it sleeps, stands or bellows with the level that is chosen. Each level is a row with its medal.
 - **High score is the highest bravery with no maximum,** as in an arcade game.
 - **The evasive beast can't be caught in the wild area.** It is another species or a hidden behavior, found somewhere special, like the hidden grottoes of Pokémon Black and White 2.
 

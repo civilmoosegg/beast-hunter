@@ -190,7 +190,7 @@ export function sentence(e, sure) {
 
 // --- la carrera de bisontes, en una página propia ---
 export const RACE = {
-  title: 'Carrera de bisontes', easy: 'Fácil', normal: 'Normal', hard: 'Difícil', go: 'Correr', again: 'Otra vez', won: '¡Ganaste!', lost: 'Ganó el rival', hold: 'Mantén', tap: 'Doble toque', click: 'Doble clic', lap: (n, of) => `Vuelta ${n} de ${of}.`,
+  title: 'Carrera de bisontes', before: 'El bisonte anterior', after: 'El bisonte siguiente', easy: 'Fácil', normal: 'Normal', hard: 'Difícil', go: 'Correr', again: 'Otra vez', won: '¡Ganaste!', lost: 'Ganó el rival', hold: 'Mantén', tap: 'Doble toque', click: 'Doble clic', lap: (n, of) => `Vuelta ${n} de ${of}.`,
   medals: { easy: 'Medalla de bronce', normal: 'Medalla de plata', hard: 'Medalla de oro' },
   field: 'La carrera de bisontes. Arrastra cosas fuera del camino de tu bisonte, o al camino del rival. Mantén el dedo en tu línea para que crezca hierba, donde corre más. Toca dos veces la línea del rival para lanzar una zarza.', crashed: 'Tu bisonte está aturdido.', theirs: 'El bisonte rival está aturdido.',
 };

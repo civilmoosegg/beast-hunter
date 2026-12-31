@@ -39,24 +39,23 @@ function told(e) {
 
 const keep = (key, v) => { try { localStorage.setItem(key, v); } catch { /* private window */ } };
 const ribbon = l => `<svg class="medal ${l}" viewBox="0 0 20 26"><path d="M4 0h5l2 9H7zM16 0h-5l-2 9h4z"/><circle cx="10" cy="17" r="8"/></svg>`;
+const face = $('run-face'), MOOD = { easy: 'nap', hard: 'roar' };
+// something else was chosen on the card
+function chosen() { if (phase === 'menu') fresh(); show(card.querySelector('h1').textContent); mixer.wake(); mixer.play('tap'); }
+function swap(by) { fresher = null; mine = BISON[(BISON.indexOf(mine) + by + BISON.length) % BISON.length]; keep(MINE, mine); chosen(); $('said').textContent = text.SHORT[mine]; }
 function show(title) {
   card.querySelector('h1').textContent = title;
-  // each bison with its medals. The places of the ones it hasn't won are empty
-  $('run-bison').replaceChildren(...BISON.map(k => {
-    const b = document.createElement('button'), won = medals.of(k); b.type = 'button'; b.setAttribute('aria-pressed', k === mine);
-    b.setAttribute('aria-label', [text.SHORT[k], ...won.map(l => text.RACE.medals[l])].join('. '));
-    b.innerHTML = `<canvas></canvas><i aria-hidden="true">${LEVELS.map(l => ribbon(`${won.includes(l) ? l : 'none'}${k === mine && l === fresher ? ' fresh' : ''}`)).join('')}</i>`;
-    b.onclick = () => { if (k !== mine) fresher = null; mine = k; keep(MINE, k); if (phase === 'menu') fresh(); show(card.querySelector('h1').textContent); mixer.wake(); mixer.play('tap'); };
-    portraits.show(b.firstChild, k);
-    return b;
-  }));
+  // the bison, from close by: how it is says how hard the level is. It sleeps, stands or bellows
+  const k = `${mine} ${level}`; if (face.dataset.is !== k) { face.dataset.is = k; if (MOOD[level]) portraits.act(face, mine, MOOD[level], { mine: true, near: 0.84 }); else portraits.show(face, mine, { near: 0.84 }); }
+  face.setAttribute('aria-label', text.SHORT[mine]);
   $('run-go').textContent = phase === 'over' ? text.RACE.again : text.RACE.go;
-  // how hard it is, without a word: yours sleeps, stands or bellows
-  $('run-levels').replaceChildren(...Object.keys(RIVALS).map((k, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', k === level);
-    b.setAttribute('aria-label', text.RACE[k]); b.innerHTML = `<canvas></canvas><i aria-hidden="true">${'<b></b>'.repeat(i)}</i>`;
-    if (i === 1) portraits.show(b.firstChild, mine); else portraits.act(b.firstChild, mine, i ? 'roar' : 'nap', { mine: true });
-    b.onclick = () => { level = k; keep(LEVEL, k); if (phase === 'menu') fresh(); show(card.querySelector('h1').textContent); mixer.wake(); mixer.play('tap'); };
+  // each level with the medal this bison has from it. The place of one it hasn't won is empty
+  const won = medals.of(mine);
+  $('run-levels').replaceChildren(...LEVELS.map((l, i) => {
+    const b = document.createElement('button'), has = won.includes(l); b.type = 'button'; b.setAttribute('aria-pressed', l === level);
+    b.setAttribute('aria-label', [text.RACE[l], ...(has ? [text.RACE.medals[l]] : [])].join('. '));
+    b.innerHTML = `${ribbon(`${has ? l : 'none'}${l === fresher ? ' fresh' : ''}`)}<i aria-hidden="true">${'<b></b>'.repeat(i + 1)}</i>`;
+    b.onclick = () => { level = l; keep(LEVEL, l); chosen(); $('run-levels').children[i].focus({ preventScroll: true }); };
     return b;
   }));
   card.hidden = false;
@@ -120,6 +119,7 @@ $('quit').onclick = () => { location.href = './#race'; };
 $('mute').onclick = () => { mixer.wake(); settings.set('muted', !settings.get('muted')); };
 settings.listen(k => { if (k === 'muted') corner(); });
 $('run-go').onclick = start;
+for (const [id, by] of [['run-before', -1], ['run-after', 1]]) { const b = $(id); b.type = 'button'; b.innerHTML = '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M5 5v22l15-11z"/></svg>'; b.setAttribute('aria-label', by < 0 ? text.RACE.before : text.RACE.after); b.onclick = () => swap(by); }
 canvas.setAttribute('aria-label', text.RACE.field);
 
 // a phone held upright is turned, so the run has room to go
