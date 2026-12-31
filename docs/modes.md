@@ -90,7 +90,7 @@ The step between the training and the fights.
 
 ## The race
 
-**The bison run is built.** It opens on the map with the three kinds of bison caught, and runs on a page of its own, `game/race.html`.
+**The bison run is built.** It opens on the map with the three kinds of bison caught, and runs on a page of its own, `game/race.html`. The map never says it is won, because there are always other medals to go for: its card only says "Play".
 
 **Decided**
 

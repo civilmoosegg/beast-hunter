@@ -39,11 +39,11 @@ test('each win opens the next two, and passes the places that have nobody yet', 
   assert.deepEqual(after('each', 'colony', 'throwers', 'stampede'), ['mixed', 'shelter', 'tricksters']);
 });
 
-test('the race opens with every kind of bison caught, whatever else is done, and stays won', () => {
+test('the race opens with every kind of bison caught, whatever else is done, and is never over', () => {
   assert.equal(at({ trained: true, caught: 6 }).race, 'locked');
   assert.equal(at({ caught: 3, bison: true }).race, 'new');
   assert.equal(at({ caught: 3, bison: true, seen: new Set(['race']) }).race, 'open');
-  assert.equal(at({ caught: 3, bison: true, won: new Set(['race']) }).race, 'won');
+  assert.equal(at({ caught: 3, bison: true, won: new Set(['race']) }).race, 'open');
 });
 
 test('each bison keeps a medal for each level it has won, once', () => {

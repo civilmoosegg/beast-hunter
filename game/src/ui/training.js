@@ -190,7 +190,9 @@ export function createTrainingPanel({ portraits, sound, calm, on }) {
     choose(mine, want, start) {
       const { brings } = TRAINING, draws = () => {
         const { one, all } = sheet('three plain', `<h2>${text.TRAINS.pick(brings)}</h2><div class="nine">${ROSTER.filter(b => mine.includes(b.kind)).map(({ kind }) => `<button data-kind="${kind}" aria-pressed="${want.includes(kind)}"><canvas data-kind="${kind}"></canvas><b>${text.SHORT[kind]}</b></button>`).join('')}</div><button class="go" ${want.length === brings ? '' : 'disabled'}>${text.UI.start}</button>`);
-        for (const b of all('.nine button')) button(b, () => { const { kind } = b.dataset; want = want.includes(kind) ? want.filter(k => k !== kind) : [...want, kind].slice(-brings); stays(draws); $('sheet').querySelector(`button[data-kind="${kind}"]`).focus({ preventScroll: true }); });
+        for (const b of all('.nine button')) button(b, () => { const { kind } = b.dataset; want = want.includes(kind) ? want.filter(k => k !== kind) : [...want, kind].slice(-brings); marks(); });
+        // only what changes: drawn again, the whole sheet would come in again with each one
+        const marks = () => { for (const b of all('.nine button')) b.setAttribute('aria-pressed', want.includes(b.dataset.kind)); one('.go').disabled = want.length !== brings; };
         press = button(one('.go'), () => start(want));
       };
       stays(draws);

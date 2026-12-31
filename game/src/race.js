@@ -32,7 +32,7 @@ function told(e) {
   if (e.is === 'lap' && !e.side) $('said').textContent = text.RACE.lap(e.lap, RACE.laps);
   if (e.is === 'won' && !e.side) {
     fresher = medals.win(mine, level) ? level : null;
-    if (!settings.get('all')) progress.win('race');      // in free roam it doesn't count on the map
+    if (!settings.get('all')) progress.win('race');      // once won it stays open on the map, but not from free roam
   }
   if (e.is === 'won') { phase = 'over'; wait = 1.6; let_go(); $('said').textContent = e.side ? text.RACE.lost : text.RACE.won; }
 }

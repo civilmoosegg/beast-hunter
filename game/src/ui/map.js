@@ -99,7 +99,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
 
   // --- the card of what the ship is over ---
   const nameOf = n => (n.type === 'wild' ? text.WILDS.roam : n.type === 'training' ? text.TRAINS.name : n.type === 'hard' ? text.ROAD.hard : n.type === 'boss' ? text.ROAD.boss : MODES.includes(n.type) ? text.ROAD[n.type] : text.HERDS[n.id].name);
-  const tagOf = n => text.ROAD[state[n.id]];
+  const tagOf = n => (n.type === 'race' && state[n.id] === 'open' ? text.ROAD.play : text.ROAD[state[n.id]]);
   const slots = (have, all, says) => `<i class="slots" role="img" aria-label="${says}">${Array.from({ length: all }, (_, i) => `<u class="${i < have ? '' : 'out'}"></u>`).join('')}</i>`;
   const tag = (kind, words) => `<span class="tag ${kind}">${words}</span>`;
   // what a locked place still asks for, and where to go for it
@@ -129,7 +129,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
     const button = n.type === 'wild' ? `<button class="go ship">${text.ROAD.go}</button>`
       : n.type === 'dummy' || n.type === 'hard' || n.type === 'boss' ? ''
       : locked ? `<button class="go lock" aria-label="${text.ROAD.locked}. ${lack.says}">${icon('lock')}</button>`
-      : `<button class="go ${s === 'won' ? 'again' : VIOLET_CARDS.includes(n.type) ? 'ship' : ''}">${s === 'won' ? text.UI.again : n.type === 'training' ? text.ROAD.start : n.type === 'race' ? text.RACE.go : text.UI.fight}</button>`;
+      : `<button class="go ${s === 'won' ? 'again' : VIOLET_CARDS.includes(n.type) ? 'ship' : ''}">${s === 'won' ? text.UI.again : n.type === 'training' ? text.ROAD.start : n.type === 'race' ? text.ROAD.play : text.UI.fight}</button>`;
     card.innerHTML = `<header>${marks}<h2>${nameOf(n)}</h2>${extra}</header>${who.length ? `<div class="who ${who.length > 3 ? 'many' : ''}${herd?.hidden ? ' dim' : ''}" aria-hidden="true"><canvas class="flair"></canvas>${who.map(k => (k ? '<canvas></canvas>' : '<span class="q">?</span>')).join('')}</div>` : ''}${button}`;
     const kinds = who.filter(Boolean);
     card.querySelectorAll('.who canvas:not(.flair)').forEach((c, i) => {

@@ -174,11 +174,11 @@ Used in the game, and not yet confirmed by play:
 - **There are six more fights to choose from,** some with prairie dogs and vultures in the herd, and more than three of them. Not all of them are balanced yet.
 - **Every fight has ground of its own, and all of them have burrows,** so prairie dogs are worth bringing anywhere. The meadow and the crossing have some of everything, dog town has no rocks, and the steppe, the rocks and the hills have no trees. Taking the burrows away too was tried, and an average squad won the meadow 42% of the time instead of 62%.
 - **The steppe, the rocks and the hills hit less hard or take other breaks,** because with fewer things to crash into they were almost never won. Simulated, a casual player wins them 56%, 56% and 74% of the time, from 16%, 18% and 19%. The rocks still take 20 rounds, and the crossing is won 42% of the time.
-- **A stone breaks a brace with no extra damage.** The 2 extra are for charges and dives.
-- All the numbers in [Rules](rules.md).
 - **A side that breaks is protected for a moment, in every fight.** Its bravery drops to nothing, it can't be hurt, and it gets back what it restarts with in three beats, or sooner if something else gives it bravery. It still acts, and can be dazed and taunted. Hitting it wins the attacker's bravery all the same. It stops one break from leading into the next, and makes fights longer. ([Rules](rules.md#when-a-side-breaks))
 - **The prairie dogs' colony has ground of its own and never hits harder:** one nimble and five territorial, four burrows one in from each corner, four breaks for the herd, and no extra damage, neither from the start nor for each break. Simulated, a casual player wins it 70% of the time in 4.5 rounds, against 5% in 2.4 before.
 - **The thrower vultures have woods of their own and never hit harder:** eight bare trees and a boulder to take off from, and no extra damage. Simulated, a casual player wins it 66% of the time in 6 rounds, and 81% with tools, against 6% with the extra damage. With five trees it was 73%: more places to take off from make them harder. All three are one kind, so investigating one a second time always shows +1.
+- **A stone breaks a brace with no extra damage.** The 2 extra are for charges and dives.
+- All the numbers in [Rules](rules.md).
 
 ## Not decided
 

@@ -551,4 +551,6 @@ Newest at the bottom.
 
 **117. Flowers as a treat.** Leaving fights with only what their preview shows took the flowers away, and the designer missed how they came up. Every fight has some again, around the edge of its ground, and no preview says so.
 
+**118. The race is never over.** After one win its card said "Won" and "Again", as if there were nothing left, with eight medals still to go for. Now it always says "Play", and there is no flag on its land. Choosing who trains also stopped fading in again with every beast picked.
+
 **119. Faces and symbols.** On a phone, animals inside cards were too small to tell apart, and their actions even more. The designer's idea: big faces, and a symbol for each action. The faces are on the squad, the turn order, the naming, the end of a round and the training. In the wild area a portrait performs whatever card is tapped, and the 27 actions got a symbol each. The race has one big portrait with arrows, and it sleeps, stands or bellows with the level.

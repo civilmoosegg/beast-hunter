@@ -45,7 +45,8 @@ export function states({ free, caught, bison = false, trained, won, seen, brings
     if (type === 'wild') return [id, 'open'];
     // the harder ones, the boss and the game with the dummy aren't made yet
     if (['hard', 'boss', 'dummy'].includes(type)) return [id, 'soon'];
-    if (type === 'race') return [id, won.has(id) ? 'won' : free || bison ? open(id) : 'locked'];
+    // never 'won': there is always another medal to go for, with another bison or a harder rival
+    if (type === 'race') return [id, won.has(id) ? 'open' : free || bison ? open(id) : 'locked'];
     if (type === 'training') return [id, trained ? 'won' : free || caught >= brings ? open(id) : 'locked'];
     if (type === 'anomaly') return [id, ready ? open(id) : 'locked'];
     if (won.has(id)) return [id, 'won'];

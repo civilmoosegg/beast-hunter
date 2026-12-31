@@ -114,7 +114,7 @@ export const TRAINS = {
 // --- the map that goes between everything ---
 export const ROAD = {
   new: 'New', open: 'Not won', won: 'Won', locked: 'Locked', soon: 'Not ready',
-  go: 'Go', start: 'Start', hard: 'Hard fight', boss: 'Boss', random: 'Random', dummy: 'Dummy', race: 'Race', bison: (n, all) => `Caught ${n} of ${all} kinds of bison`, wins: n => `${n} won`,
+  go: 'Go', start: 'Start', play: 'Play', hard: 'Hard fight', boss: 'Boss', random: 'Random', dummy: 'Dummy', race: 'Race', bison: (n, all) => `Caught ${n} of ${all} kinds of bison`, wins: n => `${n} won`,
 };
 
 // --- the screen around the map. index.html asks for some of these by name ---
