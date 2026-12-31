@@ -1,7 +1,8 @@
 // The harder a fight is, the stranger the herd's answer to each break. And being broken teaches the player something.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newFight, playRound, opening, told, beyond, breaksIn, learned, might, threatened, lanes, groundOf, kindOf, KINDS, charges, LEVELS, TUNE } from '../src/rules/index.js';
+import { newFight, playRound, opening, told, beyond, breaksIn, learned, might, threatened, lanes, groundOf, kindOf, KINDS, charges, LEVELS, AREAS, TUNE } from '../src/rules/index.js';
+import { HERDS as ROAD } from '../src/core/road.js';
 import { rng, randomChoice, randomNames, randomTurn, HERDS, SQUADS, ENOUGH } from './helpers.js';
 
 const PLACE = new Set(['strike', 'nip', 'peck', 'counter']), kinds = Object.keys(KINDS);
@@ -118,6 +119,13 @@ test('what a regular herd adds to its hits is only said once it has been investi
   assert.equal(told(f, 'e0'), 1 + LEVELS.regular.wild); assert.equal(beyond(f, 'wary'), 0);
   assert.equal(beyond(newFight(['nimble', ...Array(5).fill('territorial')], SQUADS[0], { area: 'colony', shifts: { nimble: 1, territorial: 1 } }), 'territorial'), 1);
   assert.deepEqual([breaksIn('plains'), breaksIn('colony'), breaksIn('rocks')], [[3, 3], [3, 3], [3, 2]]);
+});
+
+test('the herd of the first fight hits a little less than any other regular one, on the same ground', () => {
+  const herd = ROAD.each.of, shifts = { restless: 0, wary: 0, dominant: 0 }, extra = area => beyond(newFight(herd, SQUADS[0], { area, shifts }), 'restless');
+  assert.equal(extra(ROAD.each.area), 2); assert.equal(extra(ROAD.unknown.area), LEVELS.regular.wild);
+  assert.equal(Object.values(ROAD).filter(h => h.area === ROAD.each.area).length, 1, 'another fight got easier too');
+  const { extra: _, ...ground } = AREAS[ROAD.each.area]; assert.deepEqual(ground, AREAS.meadow);
 });
 
 test('the throwers have a wood of their own and never hit harder', () => {

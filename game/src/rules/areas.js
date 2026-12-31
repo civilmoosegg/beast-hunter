@@ -51,8 +51,12 @@ export const AREAS = {
 const { plains } = AREAS, own = { wild: [], unfair: [] }, calm = { extra: 0, rage: 0 };
 // Where bison live, one of each or three at random: the plains as they are.
 AREAS.meadow = { ...plains };
-// The prairie dogs' colony: trees and no rocks, one burrow in from each corner, and one more between two of them.
-AREAS.colony = { ...plains, ...own, ...calm, boulders: [], trees: [[5, 4], ...plains.trees], burrows: [[1, 1], [9, 1], [1, 7], [9, 7], [5, 7]] };
+// The first fight of the road: the same ground, and a herd that hits for 2 extra and not 3. Losing it over and over drove players away, so somebody
+// casual without tools should win it 90% of the time. With 1 it is 97%, and with none nobody loses.
+AREAS.pasture = { ...plains, extra: 2 };
+// The prairie dogs' colony: trees and no rocks, and a burrow in from three of the corners. The second fight, so it is still a little easy: each
+// burrow more helps the herd, and with five it was won 67% of the time.
+AREAS.colony = { ...plains, ...own, ...calm, boulders: [], trees: [[5, 4], ...plains.trees], burrows: [[1, 1], [9, 1], [1, 7]] };
 // The vultures' woods: four more trees to take off from, one of them right beside the herd.
 AREAS.throwers = { ...plains, ...own, ...calm, trees: [...plains.trees, [6, 1], [4, 6], [1, 7], [9, 3]] };
 // Where the herd stampedes: big and open. Nobody fights there, see stampede.js. stones: small ones, that break at once. The ship can move any of these.

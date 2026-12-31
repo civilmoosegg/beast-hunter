@@ -56,8 +56,9 @@ A brace you have already seen breaking, or wearing out, counts for nothing. **A 
 
 | Fight | Rocks | Trees | Burrows | Breaks, yours and the herd's | Extra damage |
 |---|---|---|---|---|---|
-| **The meadow, the crossing and the anomaly** | 1 | 5 | 5 | 3 and 3 | 3 |
-| **Dog town** | 0 | 6 | 4, one in from each corner | 3 and 4 | 0 |
+| **The meadow,** the first one | 1 | 5 | 5 | 3 and 3 | 2 |
+| **The crossing and the anomaly** | 1 | 5 | 5 | 3 and 3 | 3 |
+| **Dog town,** the second one | 0 | 6 | 3, one in from three of the corners | 3 and 3 | 0 |
 | **Bare trees** | 1 | 8 | 5 | 3 and 3 | 0 |
 | **The rocks** | 6 | 0 | 5 | 3 and 2 | 0 |
 | **The hills** | 4 | 0 | 5 | 3 and 3 | 0 |
@@ -149,11 +150,11 @@ What each kind of the herd does more or less in this fight is added too, see bel
 
 ## How the herd differs in each fight
 
-**In a regular fight, each kind in the herd that attacks hits 3, 4 or 5 harder.** In the colony it is 0, 1 or 2. The wary bison gives 1 less, the same or 1 more. Your own beasts never differ. `game/src/rules/shifts.js`
+**In a regular fight, each kind in the herd that attacks hits 3, 4 or 5 harder.** In the first one it is 2, 3 or 4. In the colony it is 0, 1 or 2. The wary bison gives 1 less, the same or 1 more. Your own beasts never differ. `game/src/rules/shifts.js`
 
 - It counts for everything its kind takes with an attack, never for less than 1 in total. Hitting back stays at 1. For the wary bison it is what each bellow gives for those who hear it, however many they are. The 1 it gives for itself never changes, and with nobody to hear it there is nothing to add to.
 - First each kind gets 1 more, 1 less or nothing, at random, and all of them add up to 0. With two kinds in the herd it is one of three ways, and with three, one of seven. **Then everybody that attacks gets 1 more** (`harder`). That way at least one kind differs in every fight. Without it, in one of every seven none did, and with two kinds in one of every three.
-- **In a regular fight they also all get the level's 3** (`wild`, in `levels.js`), the wary bison's own attacks too. It is shown in the same number.
+- **In a regular fight they also all get the level's 3** (`wild`, in `levels.js`), and in the first one 2 (`extra`, in `areas.js`), the wary bison's own attacks too. It is shown in the same number.
 - **Nobody says so.** You can investigate one you are certain of, which just shows it, be broken, or work it out from the numbers. Until you are certain of what an animal is, nothing even says there is something else to find out.
 - An animal with no values of its own would have nothing to find out. Today all of them have some.
 
@@ -202,8 +203,8 @@ Nobody recovers bravery at the end of a round. It comes from some hits that land
 
 | Fight | Before | After |
 |---|---|---|
-| One of each bison | 74% | 79% |
-| The prairie dogs' colony | 64% | 44%, and 67% with its new numbers |
+| One of each bison | 74% | 79%, and 89% with its new number |
+| The prairie dogs' colony | 64% | 44%, and 77% with its new numbers |
 | The vultures' woods | 58% | 83%, and 65% with its new numbers |
 | Mixed | 42% | 32% |
 | Five restless bison | 53% | 67% |
@@ -211,7 +212,7 @@ Nobody recovers bravery at the end of a round. It comes from some hits that land
 | The briar | 59% | 58% |
 | The hills | 67% | 66% |
 
-The colony got harder because five of its six are territorial: it is 58% if they are still fragile. It takes three breaks now instead of four, and has a fifth burrow. The woods got easier because of both the dive and the territorial one: 70% with a dive that waits for beat 3, and 73% with a fragile territorial one. They have one more tree now, beside the herd.
+The colony got harder because five of its six are territorial: it is 58% if they are still fragile. It takes three breaks now instead of four. The woods got easier because of both the dive and the territorial one: 70% with a dive that waits for beat 3, and 73% with a fragile territorial one. They have one more tree now, beside the herd.
 
 **Prairie dogs that bite for real and a finisher whose dive grows brought it to its target.** It was 55% until each bite was a hit of its own and a cheeky one also bit, and 60% until the finisher changed: 62% if its dive only grows, 64% if it only cowers after it. With tools it is still 2 points over, and the herd isn't made stronger for that: with 1 more bravery somebody without tools falls to 58%, and with tools nothing changes.
 
@@ -247,7 +248,18 @@ The simulated player names a beast once it has seen it do something only its kin
 
 **The ones in italics aren't fair:** won less than 40% or more than 85% of the time, or more than eight rounds in more than one fight in four. The two with two wary ones used to run out of rounds in almost half of the fights, and now they are nearly always won, slowly. Random battles send them anyway, [as was decided](decisions.md), but they stay out of the campaign and of every average here. Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one becomes fair.
 
-**A regular fight is won 76% of the time since the wary bison bellows twice at most and its brace wears out,** and 1% of them take more than eight rounds. It was 65%, and it stays easier [on purpose](decisions.md), because it is the first fight. **What the player gets by choosing an unknown herd is won 70% of the time,** because it can be any of the seven. One of each comes up in one of every four, and the others in one of every eight. Random choices win 1%. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
+**A regular fight is won 76% of the time since the wary bison bellows twice at most and its brace wears out,** and 1% of them take more than eight rounds. It was 65%. **What the player gets by choosing an unknown herd is won 70% of the time,** because it can be any of the seven. One of each comes up in one of every four, and the others in one of every eight. Random choices win 1%. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
+
+**The first fight has a target of its own: 90% without tools.** Testers kept losing it and stopped wanting to play. The same herd hits for 1 less there, and nothing else changes. By how much every hit gets on top, 1400 to 3500 fights each without tools, and 200 to 320 with them:
+
+| Extra damage | Without tools | With tools | Random choices |
+|---|---|---|---|
+| 3, as anywhere else | 77% | 91% | 1% |
+| **2, chosen** | **89%** | 98% | 3% |
+| 1 | 97% | 98% | 6% |
+| 0 | 100% | | 18% |
+
+**The second fight, the colony, has one too: 75% to 80% without tools,** so it isn't a wall right after the first. The burrows decide it, because the territorial ones guard them and the nimble one comes up from them: 67% with five, 74% with one in each corner, and **77% with three, chosen,** 85% with tools. An extra tree takes it up 2 points. One break less for the herd is 96%, and one more for you 92%.
 
 Why the herd has more bravery, a fourth break and harder hits, and not only one of them:
 

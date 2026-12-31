@@ -588,3 +588,7 @@ Newest at the bottom.
 **135. The herd breaks burrows, and the answer is a kick.** The designer's: the herd should break the burrows it runs over, because none ever fell in from being used. Now almost three of the five are gone by the end, and nothing else had to change: a casual player wins 56% of the time. And the restless bison now answers with a kick in fights, the same one it has in the race, so that the hidden kick of the stampede looks like the way bison kick here.
 
 **136. The stampede can be played.** It took the steppe's place on the road, after the briar. The lane is a red band with arrows, and thirty-six bison run along it. The ship is crooked, cracked and smoking, and its lights come back one at a time instead of a number. With a finger the first tap shows what a tool would do and the second one does it. Nothing says who will be run over, because knowing it took a player from winning 56% of the time to 90%.
+
+**137. A first fight to win.** Testers: the first fight felt fair, but losing it over and over made them want to stop. The designer asked to take the 3 extra damage of its herd away, for 90% won by somebody casual without tools. With none of it nobody lost, 100%, so it hits for 2 extra and not 3: 89%, from 77%. Only there: the anomaly and the crossing keep the 3.
+
+**138. And a second one that isn't a wall.** From 89% in the first fight players fell to 67% in the colony, so the designer set 75% to 80% for it. It has three burrows now instead of five, in from three of the corners: 77%. Taking breaks away was far too much, over 90%.

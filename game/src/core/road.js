@@ -2,7 +2,7 @@
 const times = (n, kind) => Array(n).fill(kind);
 // Who is in each fight. area: its ground and goal, in rules/areas.js. of: a list in a place is any one of those, and null is three at random. hidden: who they are is only seen in the fight
 export const HERDS = {
-  each: { of: ['restless', 'wary', 'dominant'], area: 'meadow' },
+  each: { of: ['restless', 'wary', 'dominant'], area: 'pasture' },
   colony: { of: ['nimble', ...times(5, 'territorial')], area: 'colony' },
   throwers: { of: times(3, 'thrower'), area: 'throwers' },
   mixed: { of: [['restless', 'wary', 'dominant'], ['nimble', 'territorial', 'cheeky'], ['finisher', 'scavenger', 'thrower']], area: 'plains', hidden: true },
