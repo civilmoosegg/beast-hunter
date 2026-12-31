@@ -548,3 +548,5 @@ Newest at the bottom.
 **115. The vultures' woods.** Three throwers were almost never beaten, because each stone did 8. Their fight now has its own ground, with no extra damage and three more trees, and a simulated casual player wins it 66% of the time.
 
 **116. The ground its preview shows.** The fight called "Bare trees" had trees in leaf, so each fight now has only what its preview shows, and both read it from the same list. The steppe, the rocks and the hills lost their trees and got more rocks. Without burrows prairie dogs were useless and most fights got much harder, so the designer put them on every map, and the trees back in the meadow. The three open grounds got easier numbers to make up for it.
+
+**117. Flowers as a treat.** Leaving fights with only what their preview shows took the flowers away, and the designer missed how they came up. Every fight has some again, around the edge of its ground, and no preview says so.

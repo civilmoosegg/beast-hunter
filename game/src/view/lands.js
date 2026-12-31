@@ -1,5 +1,5 @@
 // What each fight's ground looks like, in its preview and in the fight. Both read it from here, and the tests check that a map has nothing
-// its preview doesn't show, and the other way around. What stands where is in rules/areas.js, and what a look means is nothing.
+// its preview doesn't show, and the other way around. Only the flowers around the edge are a surprise, see meadow.js. What stands where is in rules/areas.js, and what a look means is nothing.
 //   ground   the preview's, from the top down        things   what stands on the preview, each as [what, how big]. Six at most, or a narrow one leaves some out. The first stands at the left edge, where no beast covers it
 //   looks    the only looks a kind of thing can have there, or any        grows    what grows on its empty places
 import { LOOKS } from './things/index.js';

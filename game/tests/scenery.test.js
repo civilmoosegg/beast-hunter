@@ -5,7 +5,7 @@ import { mapOf } from '../src/rules/index.js';
 import { HERDS } from '../src/core/road.js';
 import { LANDS, looksOf } from '../src/view/lands.js';
 import { TREES } from '../src/view/things/trees.js';
-import { FEW, MANY, sow } from '../src/view/meadow.js';
+import { FEW, MANY, RIM, rimOf, sow } from '../src/view/meadow.js';
 import { FLOWERS, GRASS } from '../src/view/things/meadow.js';
 import { LOOKS, deal } from '../src/view/things/index.js';
 import { LOADS } from '../src/view/loads.js';
@@ -56,7 +56,7 @@ test('a new fight looks different, and in the middle of one a tree the ship move
   let other = 0; for (let i = 0; i < 20; i++) { const before = looks(); world.clear(); other += looks().some((l, j) => l !== before[j]); } assert.ok(other > 15);
 });
 
-test('every fight has on its ground what its preview shows, and nothing else', () => {
+test('every fight has on its ground what its preview shows, and nothing else but some flowers around the edge', () => {
   const bare = [TREES.cottonBare, TREES.oakBare];
   for (const [id, { area }] of Object.entries(HERDS)) {
     const land = LANDS[area], map = mapOf(area), shown = new Set(land.things.map(([what]) => what)), { world } = setup(true, area);
@@ -64,8 +64,10 @@ test('every fight has on its ground what its preview shows, and nothing else', (
     assert.ok(land.things.length <= 6, `${id}: a narrow preview would leave something out`);
     for (let i = 0; i < 12; i++) {
       world.clear();
-      const there = new Set([...world.props.all.map(p => p.kind), ...world.meadow.all.map(o => (o.grass ? 'grass' : 'flowers'))]);
+      const there = new Set([...world.props.all.map(p => p.kind), ...world.meadow.all.filter(o => o.grass).map(() => 'grass')]), flowers = world.meadow.all.filter(o => o.flowers);
       assert.deepEqual([...there].sort(), [...shown].sort(), id);
+      assert.ok(flowers.length >= RIM[0] && flowers.length <= RIM[1] && flowers.every(o => rimOf(map).includes(o.hex) && !map.solid(o.hex) && !map.burrows.includes(o.hex)), `${id}: flowers out of place`);
+      assert.equal(new Set(world.meadow.all.map(o => o.hex)).size, world.meadow.all.length, `${id}: two things grow in one place`);
       for (const p of world.props.all) assert.ok(looksOf(p.kind, area).includes(p.look), `${id}: a ${p.kind} that isn't from there`);
       if (area === 'throwers') assert.ok(world.props.all.every(p => p.kind !== 'tree' || bare.includes(p.look)), 'a tree with leaves');
     }
