@@ -581,6 +581,8 @@ Newest at the bottom.
 
 **132. A shadow runs ahead.** The designer's: like the wind of the brambles, could the ground show a charge instead of abstract arrows? Dust was blurry and torn ground too heavy. Hoofprints were clear, but drew all the attention and looked like where it had been. Showing them only where somebody would be hit, with small arrows for the rest, was the designer's idea, and the shadow in place of the prints came with it. The prairie dog's dash has one too, also a wild one's once it is certain. The versions are in `mockups/charges`.
 
+**133. Out of it is out of it.** The designer's: a dazed or tazed animal could still dodge and brace. Now it does neither until it gets over it. Its brace is down and not broken, so it doesn't cower. It hardly moves who wins: a regular fight stays at 76%, and at 91% with tools from 90%.
+
 **135. The herd breaks burrows, and the answer is a kick.** The designer's: the herd should break the burrows it runs over, because none ever fell in from being used. Now almost three of the five are gone by the end, and nothing else had to change: a casual player wins 56% of the time. And the restless bison now answers with a kick in fights, the same one it has in the race, so that the hidden kick of the stampede looks like the way bison kick here.
 
 **136. The stampede can be played.** It took the steppe's place on the road, after the briar. The lane is a red band with arrows, and thirty-six bison run along it. The ship is crooked, cracked and smoking, and its lights come back one at a time instead of a number. With a finger the first tap shows what a tool would do and the second one does it. Nothing says who will be run over, because knowing it took a player from winning 56% of the time to 90%.

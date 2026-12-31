@@ -12,7 +12,7 @@ export function dominant(u, R) {
 
   if (near(closest) === 1) {
     // a strike spends all it had built up, unless a brace stops it: then it only loses one
-    const left = s.worked[u.key] = closest.brace ? Math.max(0, worked - 1) : 0;
+    const left = s.worked[u.key] = R.up(closest) ? Math.max(0, worked - 1) : 0;
     return R.strike(u, closest, u.stats.strike + R.boost(u.kind, worked), 'strike', undefined, { worked: left });
   }
   if (roused || near(closest) <= post) return R.walk(u, 2, p => map.dist(p, closest.pos));

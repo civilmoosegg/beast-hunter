@@ -7,6 +7,7 @@
 //   attack in place       always hits        stopped, and the attacker loses a beat. A few of them wear it out       strike, bite, peck
 //   out of a burrow       always hits        goes under it, and leaves it as it was       a bite that starts in another burrow
 // A dive reaches whoever slips it too, for part of what it would take.
+// Whoever is dazed, or tazed, does neither until it gets over it: it slips nothing, and its brace is down, but not broken.
 import { TUNE } from './tuning.js';
 import { KINDS, kindOf, boost, charges } from './kinds.js';
 import { groundOf } from './map.js';
@@ -55,7 +56,8 @@ export function table(s, cast, tricks = []) {
   const spars = u => !!KINDS[u.kind].spars, mocks = u => KINDS[u.kind].evades === 'taunt';
   const foes = u => units.filter(x => x.side !== u.side && !x.air && !x.spared && (!spars(x) || mocks(u)) && (!u.after || u.after === x.key));      // in an open field, whoever ran away is left alone for a while, and one can be after somebody
   // what its side takes a foe for. A brace that has been seen breaking is no reason to go for it, or to stay away
-  const seems = (u, f) => taken(s, u, f), braced = (u, f) => (!!seems(u, f)?.braces || u.side === 0 && tricks.includes('brace')) && !f.open;
+  const seems = (u, f) => taken(s, u, f), braced = (u, f) => (!!seems(u, f)?.braces || u.side === 0 && tricks.includes('brace')) && !f.open && !f.dazed;
+  const up = t => (t.dazed ? 0 : t.brace);      // the brace it has up right now
   // whoever a brace won't stop, unless that is everybody
   const softer = (u, list) => { const l = list.filter(f => !braced(u, f)); return l.length ? l : list; };
   const nearest = (u, list) => [...list].sort((a, b) => dist(u.pos, a.pos) - dist(u.pos, b.pos))[0];
@@ -114,7 +116,7 @@ export function table(s, cast, tricks = []) {
   }
 
   // --- attacks meet defenses ---
-  const damage = (u, t, base, line, brace = t.brace) =>
+  const damage = (u, t, base, line, brace = up(t)) =>
     Math.max(1, base + (gives(u.kind) ? 0 : u.shift)) + might(s)[u.side] + (!s.open && u.side === 1 ? AREAS[s.area].extra ?? LEVELS[s.level].wild : 0) + (KINDS[t.kind].frail ? TUNE.frail : 0) + (line && brace ? TUNE.shatter : 0);
   const expect = (u, t, base) => damage(u, t, base, true, braced(u, t));      // what it thinks an attack in a line will take
 
@@ -125,9 +127,9 @@ export function table(s, cast, tricks = []) {
   // Running into one of its own counts just the same, and wins nothing. glance: the target slipped it, so it takes and wins only part, and no brace breaks.
   function hit(u, t, base, { line = false, below = false, shatter = true, wins = u.stats.wins ?? 1, steals = false, flat = false, glance = false } = {}) {
     if (spars(t)) return { dmg: 0, gain: 0 };
-    if (t.brace && !line && !below) { if (!KINDS[u.kind].steady) u.dazed = true; return hold(t); }
+    if (up(t) && !line && !below) { if (!KINDS[u.kind].steady) u.dazed = true; return hold(t); }
     const part = n => (glance ? Math.ceil(n * TUNE.glance) : n);
-    const immune = safe(t.side), whole = flat ? base : damage(u, t, base, line && shatter && !glance), dmg = part(whole), guard = t.brace && line && !glance ? 'broken' : undefined;
+    const immune = safe(t.side), whole = flat ? base : damage(u, t, base, line && shatter && !glance), dmg = part(whole), guard = up(t) && line && !glance ? 'broken' : undefined;
     if (guard) { t.brace = 0; t.open = t.quiet = true; }
     if (t.side !== u.side) u.landed = true;
     const broke = !immune && lose(t.side, dmg), won = t.side === u.side || spars(u) ? 0 : steals ? dmg : part(wins);
@@ -137,7 +139,7 @@ export function table(s, cast, tricks = []) {
 
   // A beast that slips a hit. Burrowers drop into a burrow, the rest step aside. Returns where it went, or null.
   function slip(t, dir) {
-    if (!t.evade) return null;
+    if (!t.evade || t.dazed) return null;
     const burrow = !!KINDS[t.kind].burrows, from = t.pos;
     const to = burrow
       ? map.burrows.filter(b => b !== from && free(b)).sort((a, b) => dist(b, from) - dist(a, from))[0] ?? -1
@@ -313,7 +315,7 @@ export function table(s, cast, tricks = []) {
   }
 
   // Everything a habit may use. Habits only talk to the round through this.
-  const R = { s, get map() { return map; }, get solid() { return solid; }, beat: 0, get: key => units.find(u => u.key === key), haul, steps, what, free, within, wreck, cover, taunt, tunnel, drop, settle, foes, allies, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, braced, softer, strike, bites, charge, rush, dive, walk, circle };
+  const R = { s, get map() { return map; }, get solid() { return solid; }, beat: 0, get: key => units.find(u => u.key === key), haul, steps, what, free, within, wreck, cover, taunt, tunnel, drop, settle, foes, allies, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, up, braced, softer, strike, bites, charge, rush, dive, walk, circle };
 
   function act(u) {
     if (KINDS[u.kind].firm) return KINDS[u.kind].habit(u, R);
@@ -334,7 +336,7 @@ export function table(s, cast, tricks = []) {
     KINDS[u.kind].habit(u, R);
   }
   // What is on the map and is no animal. It only happens in a fight
-  const wild = hazards({ s: s.open ? {} : s, units, events, log, lose, hold, safe, scraps, done, get map() { return map; } });
+  const wild = hazards({ s: s.open ? {} : s, units, events, log, lose, up, hold, safe, scraps, done, get map() { return map; } });
   // The beats are over.
   function close() {
     R.beat = TUNE.beats;

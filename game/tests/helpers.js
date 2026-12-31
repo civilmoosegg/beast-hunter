@@ -31,20 +31,23 @@ export function randomTurn(s, mine, rand) {
   return { names, ...(all.length && rand() < 0.8 && { act: all[Math.floor(rand() * all.length)] }) };
 }
 
-// Follows a round event by event. Before each one it calls see(event, { pos, air, side, map, span, out }): where everyone stands, who is in the air,
-// the map with its trees where they are by then, how much farther each one goes, and who has been tazed.
+// Follows a round event by event. Before each one it calls see(event, { pos, air, side, map, span, out, dazed }): where everyone stands, who is in the air,
+// the map with its trees where they are by then, how much farther each one goes, who has been tazed,
+// and who is dazed right then, also by a taze.
 export function follow({ before, mine, events, kind }, see) {
   const pos = Object.fromEntries([...before.wild.map(w => [w.key, w.pos]), ...mine.map(m => [m.id, m.pos])]);
   const air = new Set(Object.keys(kind).filter(k => KINDS[kind[k]].flies)), side = k => +!mine.some(m => m.id === k);
-  const land = { area: before.area, solids: [...before.solids] }, far = { ...before.span }, out = new Set(), span = k => far[k] || 0; let map = groundOf(land);
+  const land = { area: before.area, solids: [...before.solids] }, far = { ...before.span }, out = new Set(), dazed = new Set(), span = k => far[k] || 0; let map = groundOf(land);
   events.forEach((e, i) => {
-    see(e, { pos, air, side, i, map, span, out });
+    see(e, { pos, air, side, i, map, span, out, dazed });
     if (e.path?.length) pos[e.key] = e.path.at(-1);
     if (e.out !== undefined) pos[e.key] = e.out;
     for (const x of [...e.slips || [], ...e.aside || []]) pos[x.key] = x.to;
     if (e.push !== undefined) pos[e.target] = e.push;
     if (e.type === 'pull') { pos[e.target] = e.to; far[e.target] = span(e.target) + 1; }
-    if (e.type === 'taze') { out.add(e.target); far[e.target] = span(e.target) - 1; }
+    if (e.type === 'dazed') dazed.delete(e.key);
+    if (e.key && (e.guard === 'held' || e.end === 'crash') && !KINDS[kind[e.key]].steady) dazed.add(e.key);
+    if (e.type === 'taze') { out.add(e.target); dazed.add(e.target); far[e.target] = span(e.target) - 1; }
     if (e.type === 'haul') { land.solids[e.target] = e.to; map = groundOf(land); }
     if (e.type === 'rise') air.add(e.key);
     if (e.type === 'dive' || e.type === 'land') air.delete(e.key);

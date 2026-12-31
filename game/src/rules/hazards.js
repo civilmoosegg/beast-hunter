@@ -39,13 +39,13 @@ export function strew(s, rand) {
 // The same fight, as far as anybody can tell: without what is still going to take root.
 export const unsuspecting = s => (s.brambles?.some(b => b.root) ? { ...s, brambles: s.brambles.map(b => ({ ...b, root: 0 })) } : s);
 
-// The ones there are in a round. T: what round.js knows how to do: { s, units, events, log, lose, hold, safe, scraps, done }, and the map as it is by then
+// The ones there are in a round. T: what round.js knows how to do: { s, units, events, log, lose, up, hold, safe, scraps, done }, and the map as it is by then
 export function hazards(T) {
-  const { s, units, events, log, lose, hold, safe, scraps, done } = T, all = (s.brambles ?? []).map((b, i) => ({ ...b, i, on: -1 })), hurt = [];      // on: where it took root
+  const { s, units, events, log, lose, up, hold, safe, scraps, done } = T, all = (s.brambles ?? []).map((b, i) => ({ ...b, i, on: -1 })), hurt = [];      // on: where it took root
   // the two of them meet. Returns what the event should tell
   function meet(u) {
     if (KINDS[u.kind].leaps) return { target: u.key, leaps: true };
-    if (u.brace) return { target: u.key, ...hold(u) };
+    if (up(u)) return { target: u.key, ...hold(u) };
     if (safe(u.side)) return { target: u.key, dmg: 0, immune: true };
     const broke = lose(u.side, TUNE.thorns); hurt.push(u);
     return { target: u.key, dmg: TUNE.thorns, left: s.pool[u.side], ...(broke && { broke }) };
