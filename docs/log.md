@@ -542,3 +542,5 @@ Newest at the bottom.
 **112. The race on the map, and a bison of your own.** The land opens with the three kinds of bison caught, and goes online. You pick which one runs, and each keeps a medal for each level it has won. The words left the card: the levels are the bison you picked asleep, on its feet and bellowing. The designer also gave each one an edge that the game never mentions. The first numbers made the dominant and the restless one too good, so they were cut until the three win about the same.
 
 **113. Three breaks, and a number to find.** With one of each, the bison fight was long and mostly lost, because the herd hit harder with each of four breaks. A regular herd now takes three breaks and hits 3 harder from the start, which is only shown once an animal is investigated a second time. Simulated, a casual player wins a regular fight 63% of the time in 6 rounds, against 41% in 8.
+
+**114. Scan, not observe.** The first thing the wild area says is what to do, and "observe" sounded like waiting and watching. Now it says "Scan", and "Escanea" in Spanish. Nothing else about the step changed.

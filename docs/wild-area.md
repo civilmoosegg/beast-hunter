@@ -34,7 +34,7 @@ Time never stops, except for the drumroll at the end.
 
 **Nobody gets stuck in a brawl.** Whoever is hurt twice is left alone from that moment, runs off, and stays out of it for four beats. Everything in a beat happens at once, and nobody waits for a long fight between others.
 
-## Step 1. Observe
+## Step 1. Scan
 
 - Press on an animal and hold. The bar fills in **5 seconds**. A finger works like a mouse.
 - **On a kind you have already caught it fills in 2 seconds.** Running into one you know costs little, and a good player learns to let go when the bar races.
@@ -108,7 +108,7 @@ The panel at the bottom is the one from the fights, with other things in it: the
 
 | Step | When |
 |---|---|
-| **Observe** | On coming in, when the one being observed runs out, and once a bet is over and there has been time to see how it went |
+| **Scan** | On coming in, when the one being observed runs out, and once a bet is over and there has been time to see how it went |
 | **Identify** | When the bar is full. Not for a kind that is already caught, which shows what it is |
 | **Recognize** | When the animal has been identified and the tokens can be placed |
 

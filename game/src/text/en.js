@@ -96,7 +96,7 @@ export const TRAIT = {
   circle: 'Circles', dive: 'Dives', hover: 'Hovers', still: 'Does nothing', peck: 'Snatches', rise: 'Picks up', drop: 'Throws', land: 'Comes down',
 };
 export const WILDS = {
-  steps: ['Observe', 'Identify', 'Recognize'],
+  steps: ['Scan', 'Identify', 'Recognize'],
   hold: 'Press an animal, and hold', stay: 'Stay on it', tap: 'Something new? Tap it!', same: 'Which others are the same?',
   reveal: 'Reveal', caught: 'Caught!', escaped: 'They ran away!', unknown: 'Not caught yet', roam: 'Wild area',
   placed: (n, all) => `${n} of ${all} tokens placed. Press to take the last one back`, taze: 'Taze: choose an animal. It stays still for a moment.',
@@ -123,7 +123,7 @@ export const UI = { safe: 'Protected',
   road: 'The map. Arrow keys move along the road, and Home goes to the wild area.',
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
   scores: 'High scores', yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.',
-  wilds: 'The wild area. Hold on to an animal to observe it. Arrow keys move the map, plus and minus zoom, and the space bar presses in the middle.', caught: 'Caught', all: 'Free roam', 
+  wilds: 'The wild area. Hold on to an animal to scan it. Arrow keys move the map, plus and minus zoom, and the space bar presses in the middle.', caught: 'Caught', all: 'Free roam', 
   settings: 'Settings', language: 'Language', speed: 'Speed', screen: 'Screen', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
   you: 'You', herd: 'Herd', last: 'Last round', result: 'Result', which: 'Which one?',
   pick: 'Pick', fight: 'Fight', begin: 'Start the fight', start: 'Start', round: 'Start round', again: 'Again', squad: 'Change squad', broken: 'Broken!', on: 'Go on', tools: 'What you can do',

@@ -90,7 +90,7 @@ export const TRAIT = {
   circle: 'Da vueltas', dive: 'Se lanza', hover: 'Acecha', still: 'No hace nada', peck: 'Da un picotazo', rise: 'Levanta algo', drop: 'Lo tira', land: 'Se posa',
 };
 export const WILDS = {
-  steps: ['Observa', 'Identifica', 'Reconoce'],
+  steps: ['Escanea', 'Identifica', 'Reconoce'],
   hold: 'Mantén presionado un animal', stay: 'No lo sueltes', tap: '¿Hace algo nuevo? ¡Tócalo!', same: '¿Cuáles más son iguales?',
   reveal: 'Revelar', caught: '¡Atrapado!', escaped: '¡Escaparon!', unknown: 'Aún sin atrapar', roam: 'Zona salvaje',
   placed: (n, all) => `${n} de ${all} fichas puestas. Presiona para recuperar la última`, taze: 'Paralizar: elige un animal. Se queda quieto un momento.',
@@ -117,7 +117,7 @@ export const UI = { safe: 'Protegido',
   road: 'El mapa. Las flechas avanzan por el camino, e Inicio va a la zona salvaje.',
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
   scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
-  wilds: 'La zona salvaje. Mantén presionado un animal para observarlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Modo libre', 
+  wilds: 'La zona salvaje. Mantén presionado un animal para escanearlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Modo libre', 
   settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', screen: 'Pantalla', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
   you: 'Tú', herd: 'Ellos',        // "Manada" leaves no room for the number on a phone
   last: 'Última ronda', result: 'Resultado', which: '¿Cuál es?',
