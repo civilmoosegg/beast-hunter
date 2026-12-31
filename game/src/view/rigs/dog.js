@@ -11,6 +11,8 @@ export const dog = {
     cheeky: { coat: '#b3a08c', belly: '#fff3dc', dark: '#6a5747', cheek: '#4a2f20' },      // cheek: a dark patch under the eye, if it has one
   },
 
+  face(p) { const a = mix(-0.12, -1.42, p.stand); return { x: p.x + mix(-20, -5, p.stand) + Math.cos(a) * 34 + mix(14, 3, p.stand), y: -p.y + mix(-17, -18, p.stand) + Math.sin(a) * 34 + mix(-5, -13, p.stand), r: 28 }; },
+
   draw(ctx, p, look) {
     const k = look.plain;
     ctx.scale(1 / Math.sqrt(p.sq), p.sq); ctx.translate(p.x, -p.y); ctx.rotate(p.pitch);

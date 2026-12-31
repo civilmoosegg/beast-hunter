@@ -16,7 +16,7 @@ export function createBet({ box, settings, portraits, say }) {
       const now = [key, was, ...kinds].join(); if (now === is) return;
       is = now; beside = null; box.className = ''; box.hidden = false;
       box.innerHTML = kinds.map(k => `<button data-say="${k}" class="${k === was ? 'was' : ''}" aria-label="${text.NAMES[k]}" title="${text.SHORT[k]}"><canvas></canvas><i>${icon(k)}</i></button>`).join('');
-      box.querySelectorAll('canvas').forEach((c, i) => portraits.show(c, kinds[i]));
+      box.querySelectorAll('canvas').forEach((c, i) => portraits.show(c, kinds[i], { near: true }));
     },
     close() { is = ''; box.hidden = true; },
     // that is what the player says it is, and now the ship finds out

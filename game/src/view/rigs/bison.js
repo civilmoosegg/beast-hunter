@@ -1,5 +1,5 @@
 // A jointed bison, drawn facing right with its feet at 0,0. It only knows how to draw a pose, never why.
-// To replace it (sprites, Spine, 3D), keep `scale`, `tall`, `mouth`, `rest` and `draw(ctx, pose, look)`.
+// To replace it (sprites, Spine, 3D), keep `scale`, `tall`, `mouth`, `rest`, `face(pose)` and `draw(ctx, pose, look)`.
 import { TAU } from '../../core/math.js';
 
 const paths = {};
@@ -30,6 +30,9 @@ export const bison = {
     wary: { coat: '#d3a468', mane: '#7f5730', leg: '#694625' },
     dominant: { coat: '#5d4336', mane: '#23130c', leg: '#1d0f09' },
   },
+
+  // where its face is in a pose, and half of what a portrait shows around it
+  face(p) { const c = Math.cos(p.pitch), s = Math.sin(p.pitch), x = 37 + p.hx, y = -15 + p.hy; return { x: p.x + x * c - y * s, y: MID - p.y + x * s + y * c, r: 52 }; },
 
   draw(ctx, p, look) {
     ctx.scale(1 / Math.sqrt(p.sq), p.sq);

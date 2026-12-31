@@ -12,7 +12,7 @@ const SQUAD = TUNE.bring;
 export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
   const levels = OFFERED;
   let herd = 'each', level = 0, squad = [], waiting = 0; const drawn = new Map();      // whether each picture shows its beast, or a wild one
-  const draw = (c, kind) => { const has = !!kind && owns(kind); if (drawn.get(c) !== has) { drawn.set(c, has); portraits.show(c, kind ?? 'restless', { wild: !has }); } };
+  const draw = (c, kind) => { const has = !!kind && owns(kind); if (drawn.get(c) !== has) { drawn.set(c, has); portraits.show(c, kind ?? 'restless', { wild: !has, near: true }); } };
   const cards = () => [...$('roster').children];
   const sync = () => {
     [...$('levels').children].forEach((b, i) => b.setAttribute('aria-pressed', i === level));

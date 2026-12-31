@@ -39,7 +39,7 @@ Rules first, and play them in the simulator before drawing anything: half of the
 | What a new event looks like | `game/src/cues/handlers.js` |
 | Its name | `game/src/text/`, in every language. A name, not an explanation |
 | Its symbol | `SIGNS` in `game/src/core/shapes.js`, for what it does. It has to be told apart from the others at 16 pixels |
-| What gives it away in the wild area | At least three behaviors in `game/src/rules/traits.js`, no three shared with another of its species. Each needs its words in `TRAIT`, and its picture in `game/src/ui/acts.js`. See them with `cards()` in `/tools/page.js` |
+| What gives it away in the wild area | At least three behaviors in `game/src/rules/traits.js`, no three shared with another of its species. Each needs its words in `TRAIT`, its symbol in `game/src/ui/moves.js`, and what its portrait does in `game/src/ui/acts.js`. See them with `cards()` in `/tools/page.js` |
 | Its three-step demo | Its board in `game/src/rules/demos.js`, and its line in `game/tests/demos.test.js`. This is how the player meets it, see the screen-check skill |
 | Wild somewhere | `game/src/rules/areas.js` |
 

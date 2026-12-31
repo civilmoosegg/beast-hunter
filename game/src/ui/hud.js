@@ -48,7 +48,7 @@ export function createHud({ settings, portraits, demo, on }) {
   function name(s, tool) {
     const { wild, names, known, span } = s;
     $('guess').innerHTML = wild.map((w, i) => { const at = letter(w.key), as = names[w.key], sure = known[w.key], n = told(s, w.key); return `<button data-guess="${i}" class="${sure ? 'sure' : as ? '' : 'open'}" ${sure && !(tool === 'scan' && unread(s, w.key)) ? 'disabled' : ''} aria-label="${sure ? text.KNOWN(at, as, n, w.key) : text.WILD(at, as, w.key)}" title="${text.SHORT[as] ?? text.UI.which}"><b>${at}</b><canvas></canvas>${as ? sign(as, { guess: !sure }) : ''}<span class="marks">${differs(w.kind, n)}${stride(span[w.key])}</span></button>`; }).join('');
-    [...$('guess').children].forEach((b, i) => { const { key } = wild[i], sure = known[key]; portraits.show(b.querySelector('canvas'), sure ? names[key] : wild[i].kind, { wild: !sure }); });      // its own coat only once it is certain
+    [...$('guess').children].forEach((b, i) => { const { key } = wild[i], sure = known[key]; portraits.show(b.querySelector('canvas'), sure ? names[key] : wild[i].kind, { wild: !sure, near: true }); });      // its own coat only once it is certain
   }
   const bet = createBet({ box: $('bet'), settings, portraits, say: on.say });
   const hud = {
@@ -115,7 +115,7 @@ export function createHud({ settings, portraits, demo, on }) {
         const left = roundsLeft(s, id), tired = left === 0, up = st.mine.some(m => m.id === id), on = id === st.selected, kind = kindOf(id), more = boost(kind, s.worked[id] || 0), ready = more && text.NEXT[kind]?.(more), raging = s.raging[id], spent = fresh && st.before.some(b => b.id === id);
         return `<button data-id="${id}" class="${on ? 'on' : ''}" aria-pressed="${up}" aria-label="${text.NAMES[kind]}. ${text.LEFT(left)}. ${ready ? `${ready}. ` : ''}${raging ? text.RAGING : ''}" title="${text.LEFT(left)}" ${tired ? 'disabled' : ''}><canvas></canvas>${sign(kind)}<b>${text.SHORT[kind]}${ready ? `<mark>${icon('hit')}+${more}</mark>` : ''}${raging ? `<mark>${icon('restless')}</mark>` : ''}${stride(s.span[id])}</b><em class="${tired ? 'rests' : left < 2 ? 'last' : ''}">${track(left, spent)}</em></button>`;
       }).join('');
-      [...$('squad').children].forEach((b, i) => portraits.show(b.firstChild, kindOf(st.squad[i]), { asleep: b.disabled }));
+      [...$('squad').children].forEach((b, i) => portraits.show(b.firstChild, kindOf(st.squad[i]), { asleep: b.disabled, near: true }));
       $('squad').classList.toggle('wait', !st.mine.length && !st.selected);       // nothing in hand yet: this is where it starts
       name(s);
       $('recap').hidden = !st.last.length || !settings.get('words');

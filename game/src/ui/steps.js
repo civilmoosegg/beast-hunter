@@ -69,7 +69,7 @@ export function createSteps({ sound, portraits, calm }) {
       b.className = 'over'; b.innerHTML = `<div><i>${on}</i><b>${title}</b></div>`; b.hidden = false; beep('whoosh');
       const track = left => `<em>${Array.from({ length: stay }, (_, n) => `<u class="${n < stay - left - 1 ? 'out' : ''}"></u>`).join('')}${icon('rest')}</em>`;
       box.className = ''; box.innerHTML = `<div>${cards.map((c, i) => `<section class="${c.wild ? 'wild' : ''}" style="--at:${i * 70}ms"><canvas></canvas>${c.wild ? `<b>${letter(c.key)}</b>` : track(c.left)}<p>${c.marks}</p></section>`).join('')}</div>`; box.hidden = false;
-      const list = box.firstChild, all = [...list.children]; all.forEach((e, i) => portraits.show(e.firstChild, cards[i].kind, { flip: !!cards[i].wild }));
+      const list = box.firstChild, all = [...list.children]; all.forEach((e, i) => portraits.show(e.firstChild, cards[i].kind, { flip: !!cards[i].wild, near: true }));
       await wait(760);
       // the two of them, around the middle
       const room = $('hud').clientHeight, high = b.offsetHeight, gap = Math.min(16, room * 0.02), top = Math.max(6, room * 0.47 - (high + gap + list.offsetHeight) / 2);
@@ -77,7 +77,7 @@ export function createSteps({ sound, portraits, calm }) {
       await wait(480);
       for (const [i, { wild, left, kind }] of cards.entries()) if (!wild) {
         all[i].querySelectorAll('em u')[stay - left - 1].className = 'spent'; beep('tap', 0.9);
-        if (!left) { await wait(180); all[i].classList.add('tired'); portraits.show(all[i].firstChild, kind, { asleep: true, lies: true }); beep('breath'); await wait(120); }
+        if (!left) { await wait(180); all[i].classList.add('tired'); portraits.show(all[i].firstChild, kind, { asleep: true, near: true }); beep('breath'); await wait(120); }
         await wait(170);
       }
       await wait(80);

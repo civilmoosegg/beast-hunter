@@ -1,8 +1,9 @@
-// The picture of each behavior on its card: a beast doing it over and over, in the coat all wild ones share. The names are the ones in rules/traits.js.
+// How a portrait performs each behavior: a beast doing it over and over. Its symbol on a card is in moves.js. The names are the ones in rules/traits.js.
 //   clip, every     one movement of its body language, and how often it starts again
 //   gait, speed     running on the spot                 state     a way of standing
 //   air, z, load    off the ground, and with what       rise      how high it is as its turn goes from 0 to 1
 //   hole, sink      on a burrow, and how deep in it     beside    what is next to it
+//   ahead           how much farther from its mouth they come out, up and to the front
 //   draw            strokes around it: 'wind' behind it, 'call' out of its mouth, 'round' it goes in circles, 'dots' for nothing at all
 import { TAU, clamp, hump, span } from '../core/math.js';
 import { drawProp } from '../view/scenery.js';
@@ -16,7 +17,7 @@ export const ACTS = {
   bellow: { clip: 'bellow', every: 2000, draw: 'call' }, enrage: { clip: 'enrage', every: 1500, draw: 'call' }, chatter: { clip: 'chatter', every: 1000, draw: 'call' }, taunt: { clip: 'taunt', every: 1300, draw: 'call' },
   horn: { clip: 'horn', every: 1100, beside: 'tree' },
   // no traits: the easiest and the hardest level of the race
-  nap: { state: 'asleep', draw: 'doze', low: 14 }, roar: { clip: 'cry', every: 1900, draw: 'call' },
+  nap: { state: 'asleep', draw: 'doze', low: 14 }, roar: { clip: 'cry', every: 1900, draw: 'call', ahead: 16 },
   ambush: { clip: 'strike', every: 1300, hole: true, sink: k => 1 - span(k, 0, 0.25) + span(k, 0.8, 1) }, vanish: { hole: true, every: 1500, sink: k => span(k, 0.3, 0.55) - span(k, 0.9, 1) }, tunnel: { hole: true, every: 1500, sink: k => 0.55 + 0.45 * Math.cos(k * TAU) },
   home: { hole: true }, sidestep: { clip: 'slip', every: 1000, shift: k => 26 * hump(k * 2) },
   circle: { gait: 'walk', speed: 240, air: true, z: 34, draw: 'round' }, dive: { gait: 'charge', speed: 300, air: true, every: 1000, rise: k => 46 * (1 - k * k) },
@@ -53,9 +54,9 @@ export function surround(ctx, a, trait, t, front) {
     if (act.draw === 'wind') { ctx.strokeStyle = '#2f6f9e88'; ctx.lineWidth = 5; for (let i = 0; i < 3; i++) { const p = (t / 420 + i * 0.37) % 1, x = f.x - 48 - 34 * p; ctx.globalAlpha = 1 - p; ctx.beginPath(); ctx.moveTo(x, y - 18 + i * 17); ctx.lineTo(x - 22, y - 18 + i * 17); ctx.stroke(); } }
     if (act.draw === 'round') { ctx.strokeStyle = '#2f6f9e88'; ctx.lineWidth = 5; ctx.setLineDash([12, 11]); ctx.lineDashOffset = -t / 26; ctx.beginPath(); ctx.ellipse(f.x, f.y - 4, 52, 13, 0, 0, TAU); ctx.stroke(); }
   } else {
-    const m = a.mouth();
+    const m = a.mouth(), o = act.ahead ?? 0; m.x += o; m.z += o;
     if (act.draw === 'call') { ctx.strokeStyle = ['enrage', 'roar'].includes(trait) ? '#c81f12' : '#2f6f9e'; for (let i = 0; i < 3; i++) { const p = k * 2.2 - 0.25 - i * 0.16; if (p > 0 && p < 1) { ctx.globalAlpha = 1 - p; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(m.x, m.y - m.z, 10 + 34 * p, -0.95, 0.35); ctx.stroke(); } } }
-    if (act.draw === 'doze') { ctx.fillStyle = '#5b3a24'; ctx.font = '900 20px Archivo, system-ui, sans-serif'; for (let i = 0; i < 3; i++) { const p = (t / 3600 + i / 3) % 1; ctx.globalAlpha = hump(p); ctx.fillText('z', m.x - 14 + Math.sin(p * 9) * 5, f.y - 46 - p * 34); } }
+    if (act.draw === 'doze') { ctx.fillStyle = '#5b3a24'; ctx.font = '900 20px Archivo, system-ui, sans-serif'; for (let i = 0; i < 3; i++) { const p = (t / 3600 + i / 3) % 1; ctx.globalAlpha = hump(p); ctx.fillText('z', m.x - 14 + Math.sin(p * 9) * 5, f.y - 40 - p * 25); } }
     if (act.draw === 'dots') { ctx.fillStyle = '#2f6f9e'; for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.25 + 0.75 * (Math.floor(t / 420) % 4 > i); ctx.beginPath(); ctx.arc(f.x + 8 + i * 15, f.y - a.z - a.rig.tall - 14, 5, 0, TAU); ctx.fill(); } }
     if (act.draw === 'guard') { ctx.strokeStyle = '#2f6f9e'; ctx.lineWidth = 7; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t / 260); ctx.beginPath(); ctx.arc(f.x + 14, y + 6, 58, -0.85, 0.75); ctx.stroke(); }
     if (act.falls && k > 0.36 && k < 0.8) { const p = (k - 0.36) / 0.44; ctx.translate(f.x + 26 * p, f.y - a.z * (1 - p * p) - 8); ctx.rotate(p * 5); LOADS.stone.draw(ctx); }

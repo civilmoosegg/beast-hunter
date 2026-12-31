@@ -24,7 +24,7 @@ Each folder has one job and one way in.
 | `src/body/` | How each personality stands, moves and reacts, and which sound goes with it | Rig joints, sound names |
 | `src/view/` | Draws. World, camera, effects, scenery, `rigs/` for the beasts, `things/` for what stands and grows, and `roadmap.js`, `areas.js` and `life.js` for the map between everything | Poses |
 | `src/audio/` | Makes the sounds, by name | Nothing else |
-| `src/ui/` | Bars, buttons, screens. `map.js` is the first one. The symbols are in `icons.js` | What it is told, words |
+| `src/ui/` | Bars, buttons, screens. `map.js` is the first one. The symbols are in `icons.js`, and those of what a beast does in `moves.js` | What it is told, words |
 | `src/text/` | Every word, with one file for each language | The numbers in the rules |
 | `src/core/` | Clock, settings, small math, shared outlines, what is remembered, and the road across the map in `road.js` | Nothing else |
 | `src/demo.js` | A small stage that shows what a beast does, over and over | Rules, cues, view |
@@ -77,7 +77,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | What the map looks like, and who lives on it | `view/roadmap.js`, `view/life.js` and `view/areas.js` (the lands of the other modes), with `css/map.css` for the card and the arrows, and `view/backdrop.js` for the land behind a herd |
 | The wild area | See the table in [The wild area](../docs/wild-area.md#where-it-is-in-the-code) |
 
-**Adding a beast:** a line in `rules/kinds.js`, its habit, what gives it away in `rules/traits.js` with a picture for each in `ui/acts.js`, what it reaches in `rules/reach.js`, its demo in `rules/demos.js`, its body, its texts in every file of `text/`, and a rig if the species is new. The tests say what is missing.
+**Adding a beast:** a line in `rules/kinds.js`, its habit, what gives it away in `rules/traits.js` with a symbol for each in `ui/moves.js` and what its portrait does in `ui/acts.js`, what it reaches in `rules/reach.js`, its demo in `rules/demos.js`, its body, its texts in every file of `text/`, and a rig if the species is new. The tests say what is missing.
 
 ## What the tests protect
 

@@ -12,6 +12,7 @@ import { createRoam } from '../src/cues/roam.js';
 import { createWild } from '../src/wild.js';
 import { bodyOf } from '../src/body/index.js';
 import { ACTS } from '../src/ui/acts.js';
+import { MOVES, move } from '../src/ui/moves.js';
 import { RIGS } from '../src/view/rigs/index.js';
 import { ALL } from '../src/text/index.js';
 import { rng } from './helpers.js';
@@ -55,13 +56,14 @@ test('what has been caught and registered is remembered, and a broken memory doe
   for (const bad of ['{', 'null', '{"caught":3,"herd":[null,{"key":"e1"}]}']) { const x = createJournal({ getItem: () => bad, setItem() { throw new Error('full'); } }); assert.deepEqual([x.caught, x.herd], [[], []]); x.catch('wary'); assert.ok(x.has('wary')); }
 });
 
-test('every behavior has a card: a name in each language, and a picture made of movements its beast has', () => {
+test('every behavior has a card: a name in each language, a symbol of its own, and something for the portrait to do made of movements its beast has', () => {
   for (const [kind, traits] of Object.entries(TRAITS)) for (const t of Object.keys(traits)) {
-    const act = ACTS[t], { shown } = bodyOf(kind, true); assert.ok(act, `no picture for ${t}`);
+    const act = ACTS[t], { shown } = bodyOf(kind, true); assert.ok(act, `no picture for ${t}`); assert.ok(MOVES.includes(t), `no symbol for ${t}`);
     for (const l in ALL) assert.ok(ALL[l].TRAIT[t], `${l}.TRAIT.${t}`);
     if (act.clip) assert.ok(shown.clips[act.clip], `a ${kind} has no movement ${act.clip}`); if (act.gait) assert.ok(shown.gaits[act.gait], `a ${kind} has no gait ${act.gait}`); if (act.state) assert.ok(shown.states[act.state], `a ${kind} has no state ${act.state}`);
   }
   for (const l in ALL) for (const kind in TRAITS) { const names = Object.keys(TRAITS[kind]).map(t => ALL[l].TRAIT[t]); assert.equal(new Set(names).size, names.length, `${l}: two cards of a ${kind} say the same`); }
+  assert.equal(new Set(MOVES.map(move)).size, MOVES.length, 'two behaviors have the same symbol');
   // what the idle ones do is the same for every kind of a species, and with body language switched off
   for (const species of new Set(Object.values(KINDS).map(K => K.species))) for (const s of ['graze', 'asleep', 'calm']) assert.equal(new Set(kindsOf(species).flatMap(k => [true, false].map(on => bodyOf(k, on).shown.states[s]))).size, 1, `a ${species} that does nothing says what it is`);
 });

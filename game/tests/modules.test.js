@@ -43,6 +43,8 @@ test('every kind of beast has a rig, a body and every movement it needs', () => 
   for (const [kind, K] of ALL) {
     const rig = RIGS[K.species];
     assert.ok(rig?.draw && rig.rest && rig.looks.wild && rig.scale && rig.mouth, `${K.species} has an incomplete rig`);
+    // a portrait finds its face in any pose. The dummy has none
+    if (K.species !== 'dummy') for (const on of [true, false]) for (const [name, state] of Object.entries(bodyOf(kind, on).shown.states)) { const p = { ...rig.rest }; state(p, 1, { state: name }); const { x, y, r } = rig.face(p); assert.ok(r > 0 && x > 0 && x < 90 && y < 0 && y > -130, `the face of a ${kind} is nowhere when it is ${name}: ${x}, ${y}`); }
     for (const color of Object.keys(rig.looks.wild)) assert.ok(color in FLASH, `FLASH is missing ${color}`);
     for (const on of [true, false]) {
       const { shown } = bodyOf(kind, on);

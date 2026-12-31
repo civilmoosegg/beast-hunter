@@ -48,9 +48,10 @@ Time never stops, except for the drumroll at the end.
 
 ## Step 2. Identify
 
-- When the animal you are observing does something you haven't registered yet, a mark closes on it. **Tap it before it closes** and that behavior becomes a card.
+- When the animal you are observing does something you haven't registered yet, a mark closes on it. **Tap it before it closes** and that behavior becomes a card, with a symbol, and its portrait does it once. Tapping the card, or pointing at it, shows it again.
 - It takes a little over two seconds to close. Missing it costs nothing. It will do it again.
-- **Three different behaviors** say what it is: it gets its own coat, its symbol and its name.
+- **Its portrait is at the left of the panel** from the moment the bar is full, in the coat all wild ones share.
+- **Three different behaviors** say what it is: it gets its own coat, there too, its symbol and its name.
 
 ### What each one does
 
@@ -102,7 +103,7 @@ It keeps an animal still for a while, to observe it or to put a token on it, and
 
 ## On the screen
 
-The panel at the bottom is the one from the fights, with other things in it: the bar, the cards, the tokens and the taze. On a phone held sideways it comes apart, so the field has the whole height: the bar and the cards at the left, the tokens and the taze at the right. On the map there is only the ship and its light over the animal, the mark that closes, the tokens, the arrows, and the violet shadow of the one that ran out. On top, the nine symbols, lit as they are caught.
+The panel at the bottom is the one from the fights, with other things in it: the bar, the cards, the tokens and the taze. On a phone held sideways it comes apart, so the field has the whole height: the bar and the cards at the left, the tokens and the taze at the right. On the map there is only the ship and its light over the animal, the mark that closes, the tokens, the arrows, and the violet shadow of the one that ran out. On top, the nine symbols, lit as they are caught. Sideways they are a thin strip, on the same line as the name of the step.
 
 **Each step is announced when it begins,** as a card game announces its phases: a band flies across the middle of the screen from left to right, with its name, huge.
 
@@ -128,7 +129,7 @@ Until the first time you observe one, an animal shows the gesture: press, and st
 |---|---|
 | How many animals, groups, how many are awake, how often they leave, the taze, the tokens | `WILDS` in `game/src/rules/field.js` |
 | What the idle ones do, how often and for how long | `IDLE` in `game/src/rules/field.js`. How it looks: `graze`, `calm` and `asleep` in the body of each species |
-| Which behaviors give a kind away | `game/src/rules/traits.js`. Each needs its words in `TRAIT`, and its picture in `game/src/ui/acts.js` |
+| Which behaviors give a kind away | `game/src/rules/traits.js`. Each needs its words in `TRAIT`, its symbol in `game/src/ui/moves.js`, and what the portrait does in `game/src/ui/acts.js` |
 | How long to hold, how fast the bar goes down, and how long before another one takes its place | `game/src/core/gaze.js` |
 | How long the mark waits, the drumroll, how long the name of a step stays, and the rings around whoever can get a token | The top of `game/src/wild.js`. When each step begins: `begin()`, there too |
 | What everything in a beat looks like at once | `game/src/cues/roam.js` |

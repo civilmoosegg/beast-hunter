@@ -3,11 +3,12 @@
 import { DUMMY, KINDS, ROSTER, SPAR, TRAINING, TRAITS, TUNE, kindOf, usable } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { icon, sign } from './icons.js';
+import { move, play } from './moves.js';
 import { screen } from '../core/screen.js';
 
 const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms)), sum = l => l.reduce((a, b) => a + b, 0);
 const BEATS = [...Array(TUNE.beats).keys()], ROWS = 5, PAIR = 2100;      // how many of the high scores are shown, and how long two cards stay together
-const zoom = kind => (kind === 'dummy' ? 0.72 : KINDS[kind].species === 'dog' ? 1.15 : 1.05), full = n => Math.min(1, n / TRAINING.plenty);
+const zoom = kind => (kind === 'dummy' ? 0.72 : 1), full = n => Math.min(1, n / TRAINING.plenty);
 
 // on: { pick, tool, begin }, as in ui/hud.js
 export function createTrainingPanel({ portraits, sound, calm, on }) {
@@ -23,7 +24,7 @@ export function createTrainingPanel({ portraits, sound, calm, on }) {
     $('strip').className = `n${list.filter(x => ![SPAR, DUMMY].includes(x.key)).length}${list.some(x => x.key === SPAR) ? ' foe' : ''}`;
     $('strip').innerHTML = `<h2></h2><ol>${BEATS.map(b => `<li data-b="${b}" style="z-index:${BEATS.length - b}"><em>${b + 1}</em><div>${list.map(({ key }) => `<i data-key="${key}" class="${key === SPAR ? 'other spar' : key === DUMMY ? 'other' : ''}"><canvas></canvas></i>`).join('')}</div></li>`).join('')}</ol>`;
     word($('strip').firstChild, () => text.TRAINS.order);
-    for (const e of places()) { const { kind } = list.find(x => x.key === e.dataset.key); portraits.show(e.firstChild, kind, { zoom: zoom(kind), wild: kind === 'sparring' }); }
+    for (const e of places()) { const { kind } = list.find(x => x.key === e.dataset.key); portraits.show(e.firstChild, kind, { zoom: zoom(kind), near: true, wild: kind === 'sparring' }); }
   }
   const beat = b => $('strip').querySelectorAll('li').forEach((li, i) => { li.classList.toggle('now', i === b); li.classList.toggle('past', i < b); });
   function number(b, key, n, won) {
@@ -36,7 +37,7 @@ export function createTrainingPanel({ portraits, sound, calm, on }) {
   const ring = n => `<span class="ring" style="--k:${full(n)}"><b>${n}</b></span>`, dummy = n => `<span class="total"><canvas data-kind="dummy"></canvas><b>${n}</b></span>`;
   function sheet(look, html) {
     const box = $('sheet'); box.className = look; box.innerHTML = `<div>${html}</div>`; box.hidden = false; press = redraw = null;
-    for (const c of box.querySelectorAll('canvas[data-kind]')) portraits.show(c, c.dataset.kind, { zoom: c.dataset.kind === 'dummy' ? 0.8 : 1 });
+    for (const c of box.querySelectorAll('canvas[data-kind]')) portraits.show(c, c.dataset.kind, { zoom: 0.8, near: true });
     if (!document.activeElement?.closest('#options')) box.querySelector('.go')?.focus({ preventScroll: true });      // so a key is enough to go on
     return { box, one: s => box.querySelector(s), all: s => [...box.querySelectorAll(s)] };
   }
@@ -91,11 +92,11 @@ export function createTrainingPanel({ portraits, sound, calm, on }) {
     },
     beat,
     acts(b, key, v) { place(b, key)?.classList.toggle('acts', v); },
-    // what somebody did stays on its turn. trait: one of the wild area's cards, if it is one. how: what the dummy did, and only being tazed can be seen there
+    // what somebody did stays on its turn, as its symbol. trait: one of the wild area's cards, if it is one. how: what the dummy did, and only being tazed can be seen there
     stamp(b, key, trait, how) {
       const e = place(b, key); if (!e || e.dataset.did) return;
       e.dataset.did = trait ?? how ?? 'other'; e.classList.add(trait ? 'card' : 'plain');
-      if (trait) portraits.act(e.firstChild, key === SPAR ? 'sparring' : kindOf(key), trait, { mine: key !== SPAR });
+      if (trait) { e.firstChild.outerHTML = move(trait); play(e.firstChild); }
       if (how === 'fizz') { portraits.show(e.firstChild, 'dummy', { zoom: zoom('dummy'), tazed: true }); e.classList.add('zap'); e.insertAdjacentHTML('beforeend', icon('taze')); }
       if (!calm()) e.animate([{ scale: 1.5 }, { scale: 1 }], { duration: 260, easing: 'ease-out' });
     },
@@ -105,11 +106,11 @@ export function createTrainingPanel({ portraits, sound, calm, on }) {
     // the cards of whoever plays alone, the same as in the wild area. Each one is lit when it does that
     cards(kind) {
       const all = Object.keys(TRAITS[kind]);
-      $('show').innerHTML = `<h3>${sign(kind)}<span></span></h3><ul style="--n:${all.length}">${all.map(t => `<li data-t="${t}"><canvas></canvas><b></b></li>`).join('')}</ul>`; word($('show').querySelector('h3 span'), () => text.SHORT[kind]);
-      for (const li of $('show').querySelectorAll('li')) { const { t } = li.dataset; portraits.act(li.firstChild, kind, t); word(li.lastChild, () => text.TRAIT[t]); }
+      $('show').innerHTML = `<h3>${sign(kind)}<span></span></h3><ul style="--n:${all.length}">${all.map(t => `<li data-t="${t}">${move(t)}<b></b></li>`).join('')}</ul>`; word($('show').querySelector('h3 span'), () => text.SHORT[kind]);
+      for (const li of $('show').querySelectorAll('li')) { const { t } = li.dataset; word(li.lastChild, () => text.TRAIT[t]); }
       $('show').hidden = false;
     },
-    light(t) { for (const li of $('show').querySelectorAll('li')) { const lit = li.dataset.t === t; li.classList.toggle('on', lit); if (lit) { li.classList.add('seen'); jump(li, 1.13); } } },
+    light(t) { for (const li of $('show').querySelectorAll('li')) { const lit = li.dataset.t === t; li.classList.toggle('on', lit); if (lit) { li.classList.add('seen'); play(li.firstChild); jump(li, 1.13); } } },
     dark() { $('show').querySelectorAll('li').forEach(li => li.classList.remove('on')); },
     // What somebody did because of somebody else: both cards, side by side. list: [{ id, kind, trait, won }], and join is 'to' when the first one did it to the other
     duo(list, join) {
@@ -117,7 +118,7 @@ export function createTrainingPanel({ portraits, sound, calm, on }) {
       if (!again) {
         box.dataset.key = key; box.hidden = false;
         box.innerHTML = list.map((x, i) => `${i ? `<em>${join === 'to' ? icon('to') : '+'}</em>` : ''}<figure class="${x.id === SPAR ? 'foe' : ''}"><canvas></canvas><b></b>${x.won ? `<u>+${x.won}</u>` : ''}</figure>`).join('');
-        box.querySelectorAll('figure').forEach((f, i) => { const { id, kind, trait } = list[i]; if (trait) portraits.act(f.firstChild, kind, trait, { mine: id !== SPAR }); else portraits.show(f.firstChild, kind); word(f.children[1], () => (trait ? text.TRAIT[trait] : text.SHORT[kind])); });
+        box.querySelectorAll('figure').forEach((f, i) => { const { id, kind, trait } = list[i]; if (trait) portraits.act(f.firstChild, kind, trait, { mine: id !== SPAR }); else portraits.show(f.firstChild, kind, { near: true }); word(f.children[1], () => (trait ? text.TRAIT[trait] : text.SHORT[kind])); });
       }
       box.querySelectorAll('figure').forEach((e, i) => jump(e, 1.12, { delay: i * 150 }));
     },
@@ -127,7 +128,7 @@ export function createTrainingPanel({ portraits, sound, calm, on }) {
     team(p) {
       const box = $('team'); box.className = p && !p.hand ? 'wait' : ''; box.style.setProperty('--n', p?.deal.length ?? 1);
       box.innerHTML = (p?.deal ?? []).map(id => { const kind = kindOf(id); return `<button data-id="${id}" class="${id === p.hand ? 'on' : ''}" aria-pressed="${p.mine.some(m => m.id === id)}" aria-label="${text.NAMES[kind]}"><canvas></canvas>${sign(kind)}<b>${text.SHORT[kind]}</b></button>`; }).join('');
-      for (const b of box.children) { portraits.show(b.firstChild, kindOf(b.dataset.id)); b.onclick = () => on.pick(b.dataset.id); }
+      for (const b of box.children) { portraits.show(b.firstChild, kindOf(b.dataset.id), { near: true }); b.onclick = () => on.pick(b.dataset.id); }
       panel.next(p && !p.auto ? text.UI.start : null, p && p.mine.length < p.need);
     },
     // the round has stopped. v: { s, act }, or null when it goes on

@@ -3,6 +3,7 @@
 import { KINDS, ENOUGH, TRAINING, WILDS } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { icon, sign } from './icons.js';
+import { move, play } from './moves.js';
 import { screen } from '../core/screen.js';
 
 const $ = id => document.getElementById(id), ALL = Object.keys(KINDS);
@@ -63,23 +64,32 @@ export function createFieldPanel({ portraits, journal, owns, trained, calm, on }
       });
     },
     // nobody is being observed
-    look() { state('look'); panel.cards(null, []); hint('hold'); $('who').innerHTML = ''; },
+    look() { state('look'); panel.cards(null, []); hint('hold'); panel.who(null); },
     // somebody is. kind: only once the bar is full, because its cards would give away which one it is
-    watch(kind, seen) { state(kind ? 'look on' : 'look'); panel.cards(kind, seen); hint(kind ? 'tap' : 'stay'); },
+    watch(kind, seen) { state(kind ? 'look on' : 'look'); panel.who(kind, true); panel.cards(kind, seen); hint(kind ? 'tap' : 'stay'); },
     level(k, on) {
       $('gaze').firstElementChild.style.width = k * 100 + '%';
       if (on !== full) { full = on; $('gaze').classList.toggle('on', on); }
       $('gaze').classList.toggle('low', on && k < 0.25);
     },
-    // fresh: the one that has just been registered
+    // Each one is a symbol, which moves once when it comes in and each time it is pressed or pointed at, and then the portrait does it too.
+    // fresh: the one that has just been registered. Those that were already there stay still
     cards(kind, seen, fresh) {
-      const last = seen.slice(-ENOUGH);
-      $('cards').innerHTML = last.map(t => `<li class="${t === fresh ? 'fresh' : ''}"><canvas></canvas><b>${text.TRAIT[t]}</b></li>`).join('') + slots(ENOUGH - last.length);
-      $('cards').querySelectorAll('canvas').forEach((c, i) => portraits.act(c, kind, last[i]));
+      const last = seen.slice(-ENOUGH), list = $('cards'), had = list.dataset.of === kind ? [...list.querySelectorAll('[data-t]')].map(b => b.dataset.t) : [];
+      list.dataset.of = kind ?? '';
+      list.innerHTML = last.map(t => `<li class="${t === fresh ? 'fresh' : ''}"><button data-t="${t}">${move(t)}<b>${text.TRAIT[t]}</b></button></li>`).join('') + slots(ENOUGH - last.length);
+      let n = 0; for (const b of list.querySelectorAll('[data-t]')) if (b.dataset.t === fresh || !had.includes(b.dataset.t)) { b.firstChild.style.setProperty('--at', `${n++ * 0.22}s`); play(b.firstChild); }
+      if (fresh) portraits.perform($('who').firstChild, fresh);
     },
     // one more is certain: its own coat, its symbol and its name
     named(kind, seen) { state('named'); panel.cards(kind, seen); hint(null); panel.who(kind); panel.say(text.NAMES[kind]); },
-    who(kind) { $('who').innerHTML = `<canvas></canvas>${sign(kind)}<b>${text.SHORT[kind]}</b>`; portraits.show($('who').firstChild, kind); },
+    // Its portrait. wild: it isn't certain what it is, so it has the coat they all share, and neither a symbol nor a name. null: nobody, and its place is empty
+    who(kind, wild = false) {
+      const box = $('who'), is = kind ? `${kind} ${wild}` : ''; if (box.dataset.is === is && box.querySelector('canvas')) return;
+      const { is: was = '' } = box.dataset; box.dataset.is = is; box.className = is ? was === `${kind} true` ? 'found' : '' : 'open';
+      box.innerHTML = kind ? `<canvas></canvas>${wild ? '' : `${sign(kind)}<b>${text.SHORT[kind]}</b>`}` : '';
+      if (kind) portraits.show(box.firstChild, kind, { near: true, wild });
+    },
     // the kind had already been caught: nothing else to do
     known(kind) { state('known'); panel.who(kind); hint(null); panel.say(text.NAMES[kind]); },
     bet(kind, seen, n) { state('bet'); panel.cards(kind, seen); panel.who(kind); hint('same'); answers = []; shape = kind; panel.tokens(n); },
@@ -88,8 +98,8 @@ export function createFieldPanel({ portraits, journal, owns, trained, calm, on }
     },
     judging() { state('judge'); hint(null); $('reveal').disabled = true; },
     answer(i, ok) { answers[i] = ok ? 'right' : 'wrong'; chips(WILDS.tokens); panel.say(ok ? text.CAME.right : text.CAME.wrong); },
-    caught(kind) { state('won'); nine(kind); panel.who(kind); $('who').insertAdjacentHTML('beforeend', `<em>${text.WILDS.caught}</em>`); panel.say(`${text.NAMES[kind]}. ${text.WILDS.caught}`); },
-    lost() { state('lost'); $('who').innerHTML = `<em>${text.WILDS.escaped}</em>`; panel.say(text.WILDS.escaped); },
+    caught(kind) { state('won'); nine(kind); $('who').dataset.is = ''; panel.who(kind); $('who').insertAdjacentHTML('beforeend', `<em>${text.WILDS.caught}</em>`); panel.say(`${text.NAMES[kind]}. ${text.WILDS.caught}`); },
+    lost() { state('lost'); $('who').dataset.is = $('who').className = ''; $('who').innerHTML = `<em>${text.WILDS.escaped}</em>`; panel.say(text.WILDS.escaped); },
     // the taze: how long until it can be used again, and whether it is in hand
     charge(k, armed) {
       const b = $('zap'), now = `${k >= 1} ${armed}`; b.style.setProperty('--left', 1 - k);
@@ -101,10 +111,13 @@ export function createFieldPanel({ portraits, journal, owns, trained, calm, on }
     nudge() { const e = $('watch').classList.contains('bet') ? $('chips') : $('gaze'); e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); },
     say(t) { $('said').textContent = t; },
     show(v) { $('field').hidden = !v; settle(); if (v) { nine(); ready = null; $('zap').innerHTML = `${icon('taze')}`; $('zap').setAttribute('aria-label', text.WILDS.taze); $('zap').title = text.TOOL.taze; $('reveal').textContent = text.WILDS.reveal; } },
-    write() { if (!$('field').hidden) panel.show(true); },
+    write() { $('who').dataset.is = ''; if (!$('field').hidden) panel.show(true); },
     // the one with the cards is half as wide as the other, --thin in css/style.css: the field is what there is to look at
     insets() { const c = screen.columns; return c ? { ...c, left: Math.max(76, (c.left - 16) / 2) + 16 } : { top: screen.box($('nine')).bottom + 4, bottom: screen.h - screen.box($('watch')).top + 6 }; },
   };
+  // pressed with a finger, pointed at with a mouse, or reached with the keys
+  const again = e => { const b = e.target.closest?.('[data-t]'); if (!b || e.type === 'pointerover' && (e.pointerType === 'touch' || b.contains(e.relatedTarget))) return; b.firstChild.style.setProperty('--at', '0s'); play(b.firstChild); portraits.perform($('who').firstChild, b.dataset.t); };
+  $('cards').onclick = $('cards').onpointerover = again;
   $('zap').onclick = () => on.arm(); $('chips').onclick = () => on.undo(); $('reveal').onclick = () => on.judge(); $('step').onpointerdown = () => on.skip();
   $('nine').onclick = e => { if (e.target.closest('#hunted')) (trained() ? on.hunt : on.train)(); };
   return panel;

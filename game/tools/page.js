@@ -3,13 +3,14 @@
 //   await t.look()            every screen: how much there is to read, and what doesn't fit
 //   await t.look('es')        the same in another language, and then back to the one there was
 //   await t.fights(3)         whole fights with random choices, and any error
-//   await t.cards()          every behavior card of the wild area as a row of pictures. A click takes them away
+//   await t.cards()          every behavior of the wild area: its symbol, and what the portrait does as a row of pictures. A click takes them away
 //   await t.demos()           every three-step demo as a row of pictures, at the size of a phone. A click takes them away
 //   await t.wild()           the wild area played with the pointer, from the first animal to the answers. t.wild({ right: 0 }) loses the bet
 //   await t.train(['wary', 'finisher', 'nimble'])     a whole training with random choices, as fast as it goes. It counts as one of yours, so not at the player's address
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
 // It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
 import { createDemo } from '../src/demo.js';
+import { move, play } from '../src/ui/moves.js';
 import { screen } from '../src/core/screen.js';
 import { text } from '../src/text/index.js';
 import { DUMMY, KINDS, LEVELS, OFFERED, ROSTER, SPAR, TOOLS, TRAINING, TRAITS, TUNE, aims, canPlace, newTraining, opening, says, usable } from '../src/rules/index.js';
@@ -150,7 +151,7 @@ export async function cards(shots = 5, w = 112, h = 62) {
   const box = () => { const c = document.createElement('canvas'); c.style.cssText = `width:${w}px;height:${h}px;background:#d9f7fb`; return c; };
   const all = Object.keys(KINDS).flatMap(k => Object.keys(TRAITS[k]).map(t => { const c = box(), row = [c]; c.style.position = 'fixed'; c.style.left = '-999px'; sheet.append(c); portraits.act(c, k, t); return { k, t, c, row, shots: [] }; }));
   for (let i = 0; i < shots * 14; i++) { portraits.update(20); if (i % 14 === 13) for (const o of all) { const s = box(); s.width = o.c.width; s.height = o.c.height; s.getContext('2d').drawImage(o.c, 0, 0); o.shots.push(s); } }
-  for (const o of all) { const name = document.createElement('span'); name.textContent = `${o.k} ${o.t}`; o.c.remove(); sheet.append(name, ...o.shots); }
+  for (const o of all) { const name = document.createElement('span'); name.innerHTML = `${o.k} ${o.t}${move(o.t)}`; name.onpointerenter = () => play(name.lastChild); o.c.remove(); sheet.append(name, ...o.shots); }
 }
 
 // --- how much there is to read ---

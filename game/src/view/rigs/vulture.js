@@ -10,6 +10,8 @@ export const vulture = {
     thrower: { dark: '#efe4cd', light: '#cdbd9c', skin: '#f08a1d', ruff: '#fffaf0', beak: '#3a2a22', tips: '#2f2530' },      // tips: the ends of its wings, if they are another color
   },
 
+  face(p) { const c = Math.cos(p.pitch), s = Math.sin(p.pitch), x = 34 + p.neck * 8, y = -14 - p.neck * 8; return { x: p.x + x * c - y * s, y: -36 - p.y + x * s + y * c, r: 31 }; },
+
   draw(ctx, p, look) {
     const k = look.plain;
     ctx.scale(1 / Math.sqrt(p.sq), p.sq); ctx.translate(p.x, -p.y);
