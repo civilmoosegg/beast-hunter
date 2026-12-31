@@ -11,7 +11,7 @@ const memory = () => { const kept = {}; return { getItem: k => kept[k] ?? null, 
 const at = o => states({ free: false, caught: 0, trained: false, won: new Set(), seen: new Set(), brings: TRAINING.brings, squad: WILDS.squad, ...o });
 const openFights = s => FIGHTS.filter(n => ['new', 'open'].includes(s[n.id])).map(n => n.id);
 
-test('the road is the wild area, the training, three fights, a hard one, two, a hard one, two and the boss', () => {
+test('the road is the wild area, the training, three fights, a hard one, the stampede and a fight, a hard one, two and the boss', () => {
   assert.deepEqual(NODES.filter(n => !n.from).map(n => n.type), ['wild', 'training', 'fight', 'fight', 'fight', 'hard', 'fight', 'fight', 'hard', 'fight', 'fight', 'boss']);
   for (const n of NODES.filter(n => n.type === 'fight' || n.type === 'anomaly')) assert.ok(HERDS[n.id], n.id);
   for (const { of } of Object.values(HERDS)) for (const k of (of ?? []).flat()) assert.ok(KINDS[k], k);
@@ -34,9 +34,9 @@ test('the fights take a finished training and enough kinds', () => {
 test('each win opens the next two, and passes the places that have nobody yet', () => {
   const after = (...won) => openFights(at({ trained: true, caught: WILDS.squad, won: new Set(won) }));
   assert.deepEqual(after('each'), ['colony', 'throwers']);
-  assert.deepEqual(after('each', 'colony'), ['throwers', 'mixed']);
-  assert.deepEqual(after('each', 'colony', 'throwers'), ['mixed', 'stampede']);
-  assert.deepEqual(after('each', 'colony', 'throwers', 'stampede'), ['mixed', 'shelter', 'tricksters']);
+  assert.deepEqual(after('each', 'colony'), ['throwers', 'rush']);
+  assert.deepEqual(after('each', 'colony', 'throwers'), ['rush', 'mixed']);
+  assert.deepEqual(after('each', 'colony', 'throwers', 'rush'), ['mixed', 'shelter']);
 });
 
 test('the race opens with every kind of bison caught, whatever else is done, and is never over', () => {

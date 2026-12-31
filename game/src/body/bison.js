@@ -57,6 +57,12 @@ export const bison = {
       marks: [{ at: 0.12, sound: 'bellow', power: 1 }, { at: 0.2, fx: 'waves', n: 4 }, { at: 0.6, fx: 'waves', n: 2 }],
     },
     enrage: { ms: 700, pose: (p, k) => { p.head = -0.2 * hump(k); p.x = Math.sin(k * 30) * 3 * (1 - k); }, marks: [{ at: 0.1, sound: 'rage', power: 0.6 }, { at: 0.1, fx: 'ring' }] },
+    // both hind legs out at what is behind it: a bramble in the race, whoever hurt it in a fight, or whoever the stampede can't run over. `hit` is the moment they reach
+    kick: {
+      ms: 430, rate: 48, hit: 0.4,
+      pose: (p, k) => { const v = hump(span(k, 0, 0.8)); p.pitch = 0.32 * v; p.y = 12 * v; p.head = 0.25 - 0.4 * v; p.f0 = -38 * v; p.f2 = -44 * v; p.l0 = 34 * v; p.l2 = 38 * v; p.f1 = 8 * v; p.f3 = 12 * v; p.tail = 1; p.ear = -0.7; },
+      marks: [{ at: 0.05, sound: 'snort', power: 0.7 }, { at: 0.7, sound: 'hoof', power: 0.9, fx: 'dust', n: 6 }],
+    },
     recover: { ms: 420, pose: (p, k) => { p.sq = 1 + 0.05 * hump(k); p.head = -0.18 * hump(k); } },
     arrive: { ms: 260, rate: 40, pose: (p, k) => { p.sq = 1 - 0.14 * hump(k); }, marks: [{ at: 0, sound: 'place', fx: 'dust', n: 6, power: 0.4 }] },
   },

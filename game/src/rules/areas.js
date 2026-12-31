@@ -59,9 +59,16 @@ AREAS.pasture = { ...plains, extra: 2 };
 AREAS.colony = { ...plains, ...own, ...calm, boulders: [], trees: [[5, 4], ...plains.trees], burrows: [[1, 1], [9, 1], [1, 7]] };
 // The vultures' woods: four more trees to take off from, one of them right beside the herd.
 AREAS.throwers = { ...plains, ...own, ...calm, trees: [...plains.trees, [6, 1], [4, 6], [1, 7], [9, 3]] };
-// An open field, with hardly anything to stop a charge.
-AREAS.steppe = { ...plains, ...own, ...calm, extra: 2, trees: [], boulders: [[5, 4], [7, 2], [3, 6]], breaks: [4, 3] };
-// The same with more rocks, for bison and vultures.
+// Where the herd stampedes: big and open. Nobody fights there, see stampede.js. stones: small ones, that break at once. The ship can move any of these.
+AREAS.range = {
+  cols: 17, rows: 13,
+  boulders: [[4, 3], [12, 9], [8, 6]],
+  trees: [[12, 3], [4, 9], [8, 1], [8, 11]],
+  stones: [[1, 6], [15, 6], [6, 4], [10, 8], [6, 8]],
+  burrows: [[2, 1], [14, 1], [2, 11], [14, 11], [10, 5]],
+  wildStart: [], wild: [],
+};
+// More rocks and no trees, for bison and vultures.
 AREAS.rocks = { ...plains, ...own, ...calm, trees: [], boulders: [[5, 4], [7, 2], [3, 6], [8, 6], [2, 2], [6, 7]], breaks: [3, 2] };
 // The plains with brambles that cross them, for the first hard fight, and without the burrow beside the herd. brambles: how many. The trees and the rock break them.
 AREAS.briar = { ...plains, ...own, ...calm, burrows: [[1, 3], [5, 0], [5, 8], [4, 2]], brambles: 3 };

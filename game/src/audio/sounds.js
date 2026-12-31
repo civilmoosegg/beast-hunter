@@ -49,6 +49,14 @@ export const SOUNDS = {
     for (const [k, gain] of [[1, 0.3], [1.006, 0.24], [2.01, 0.09]]) tone({ dur: 1.35, attack: 0.16, hold: 0.7, wave: 'sawtooth', hz: [98 * k, 128 * k, 196 * k, 214 * k, 158 * k], gain: gain * v, vibrato: { rate: 6.2, depth: 5 }, filter: [{ type: 'lowpass', hz: [420, 900, 1500, 700], q: 1.5 }] });
     noise({ dur: 1.1, attack: 0.3, gain: 0.07 * v, filter: { type: 'bandpass', hz: [500, 1300], q: 0.8 } });
   } },
+  // many of them at once: four calls from deep down, each one its own, and never at the same intervals
+  herd: { gap: 1200, play({ tone, noise }, v) {
+    [[0, 0.62, 1], [0.3, 0.5, 0.85], [0.52, 0.72, 0.7], [1.02, 0.55, 0.95]].forEach(([when, pitch, loud], i) => {
+      const at = when + Math.random() * 0.12, deep = pitch * (0.96 + Math.random() * 0.08), dur = 1.25 + (i % 2) * 0.3;
+      for (const [k, gain] of [[1, 0.3], [1.008, 0.24], [2.01, 0.1]]) tone({ at, dur, attack: 0.14, hold: 0.65, wave: 'sawtooth', hz: [92 * k * deep, 126 * k * deep, 182 * k * deep, 190 * k * deep, 120 * k * deep], gain: gain * loud * v, vibrato: { rate: 5.2 + i * 0.6, depth: 5 }, filter: [{ type: 'lowpass', hz: [320, 760, 1150, 460], q: 1.5 }] });
+      noise({ at, dur: 1, attack: 0.25, gain: 0.07 * loud * v, filter: { type: 'bandpass', hz: [360, 900], q: 0.8 } });
+    });
+  } },
   // the same call from deeper down, torn, and it breaks off instead of hanging there
   rage: { gap: 400, play({ tone, noise }, v) {
     for (const [k, gain] of [[1, 0.36], [1.5, 0.12], [1.012, 0.26]]) tone({ dur: 1.0, attack: 0.05, hold: 0.55, wave: 'sawtooth', hz: [70 * k, 118 * k, 132 * k, 58 * k], gain: gain * v, vibrato: { rate: 17, depth: 9 }, am: { rate: 31, depth: 0.55 }, filter: [{ type: 'lowpass', hz: [380, 1250, 900, 260], q: 2.2 }] });
@@ -105,6 +113,10 @@ export const SOUNDS = {
   gust: { gap: 600, play({ noise }, v) {
     noise({ dur: 2.1, attack: 0.35, hold: 0.35, gain: 0.85 * v, filter: { type: 'bandpass', hz: [320, 1050, 260], q: 0.8 }, am: { rate: 5, depth: 0.3 } });
     noise({ dur: 1.7, attack: 0.4, hold: 0.3, gain: 0.5 * v, filter: { type: 'bandpass', hz: [620, 1350, 540], q: 7 } });
+  } },
+  // a herd on its way, felt more than heard
+  rumble: { gap: 500, play({ noise, tone }, v) {
+    noise({ dur: 1.5, attack: 0.3, hold: 0.45, gain: 1.1 * v, filter: { hz: [150, 260, 110] }, am: { rate: 17, depth: 0.6 } }); tone({ dur: 1.4, attack: 0.25, hz: [46, 58, 40], gain: 0.4 * v });
   } },
   whoosh: { gap: 60, play({ noise }, v) { noise({ dur: 0.26, attack: 0.09, hold: 0.45, gain: 0.95 * v, filter: { type: 'bandpass', hz: [500, 2300, 700], q: 1.2 } }); } },
   // the herd breaks: a roll that climbs, louder and faster, and bursts at 0.46. handlers.js holds the picture until then

@@ -29,6 +29,7 @@ Each folder has one job and one way in.
 | `src/core/` | Clock, settings, small math, shared outlines, what is remembered, and the road across the map in `road.js` | Nothing else |
 | `src/demo.js` | A small stage that shows what a beast does, over and over | Rules, cues, view |
 | `src/fight.js` | Runs a fight. With `training.js` and `wild.js`, the only places where rules, stage and screen meet | All of them |
+| `src/stampede.js` | Runs a stampede: placing, the tools, the herd and how it ended | All of them |
 | `src/training.js` | Runs the training: placing, the round, your turn, what each one did, and the high scores | All of them |
 | `src/wild.js` | Runs the wild area: observing, identifying and betting | All of them |
 | `src/main.js` | Creates the modules and connects them | All of them |
@@ -43,6 +44,8 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | What one animal takes or gives by default | Its line in `rules/stats.js` |
 | How the herd differs from that in each fight | `rules/shifts.js`: what all of them add up to, and every way to share it out. The mark that shows it is `differs`, in `view/badges.js` for the map and in `ui/hud.js` for the cards |
 | How a beast behaves | `rules/habits/` |
+| The stampede | `rules/stampede.js`, with every number in `STAMPEDE`. What is performed, `cues/stampede.js`. The lane, the herd and the bait, `view/stampede.js`. The broken ship, `view/wreck.js`. The scene before it, `mission` in `ui/steps.js`. What is over the map, `ui/stampede.js` and `css/stampede.css`. `node game/tools/stampede.js` plays it with pretend players, see [The stampede](../docs/stampede.md) |
+| Pinching, and dragging the map or a beast | `ui/fingers.js`, for fights and the training |
 | Brambles | What they do, `rules/hazards.js`. How many a ground has, `brambles` in `rules/areas.js`. How they roll, `view/brambles.js`, and what is seen when they meet somebody, `roll` in `cues/handlers.js`. The wind that brings them, `view/wind.js`. The color of the ground, `coat` in `view/lands.js` and `COATS` in `view/scenery.js`. Around a fight on the map, `THORNS` in `view/roadmap.js` |
 | What an action does when it meets a defense | `hit` and `slip` in `rules/round.js` |
 | How a personality looks | Its file in `body/`. A clip is a length, a pose from 0 to 1, and marks for sounds and effects |

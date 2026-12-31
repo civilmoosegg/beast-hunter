@@ -14,10 +14,10 @@ export function groundOf(s) {
   if (s.solids.every((p, i) => p === base.solids[i])) return base;
   return made[`${s.area} ${s.solids}`] ??= stand(base, [...s.solids]);
 }
-// solids: the boulders first, and then the trees. what: which of the two the one in that place of the list is
-const stand = (map, solids) => ({ ...map, solids, boulders: solids.slice(0, map.rocks), trees: solids.slice(map.rocks), solid: p => solids.includes(p) });
+// solids: the boulders first, then the trees, and then the small stones, which only the stampede has. what: which of them the one in that place of the list is
+const stand = (map, solids) => ({ ...map, solids, boulders: solids.slice(0, map.rocks), trees: solids.slice(map.rocks, map.woods), stones: solids.slice(map.woods), solid: p => solids.includes(p) });
 
-function build(a) {
+export function build(a) {
   const { cols, rows } = a, cells = cols * rows;
   const at = ([c, r]) => r * cols + c;
   const burrows = a.burrows.map(at);
@@ -39,6 +39,6 @@ function build(a) {
     }
     return null;
   };
-  const rocks = a.boulders.length, what = i => (i < rocks ? 'boulder' : 'tree');
-  return stand({ cols, rows, cells, burrows, next, dist, line, rocks, what, wildStart: a.wildStart.map(at) }, [...a.boulders, ...a.trees].map(at));
+  const { stones = [] } = a, rocks = a.boulders.length, woods = rocks + a.trees.length, what = i => (i < rocks ? 'boulder' : i < woods ? 'tree' : 'stone');
+  return stand({ cols, rows, cells, burrows, next, dist, line, rocks, woods, what, wildStart: a.wildStart.map(at) }, [...a.boulders, ...a.trees, ...stones].map(at));
 }

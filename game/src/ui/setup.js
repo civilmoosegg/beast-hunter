@@ -1,16 +1,15 @@
 // Choosing the squad, against the herd picked on the map. One stage shows what a beast does: the one you point at, or each of them in turn.
-import { ROSTER, OFFERED, TUNE, breaksIn } from '../rules/index.js';
+import { ROSTER, OFFERED, TUNE, breaksIn, stampede } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { icon, sign } from './icons.js';
 import { HERDS, ROAD, NODES } from '../core/road.js';
 import { backdrop } from '../view/backdrop.js';
 
 const $ = id => document.getElementById(id);
-const SQUAD = TUNE.bring;
 // owns: whether the player can bring a kind. Nothing here shows the coat of one they can't, or what it does, and
 // the herd they are up against shows its species and no more
 export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
-  const levels = OFFERED;
+  const levels = OFFERED, needs = () => (HERDS[herd].runs ? stampede.STAMPEDE.field : TUNE.bring);      // a stampede takes everybody at once
   let herd = 'each', level = 0, squad = [], waiting = 0; const drawn = new Map();      // whether each picture shows its beast, or a wild one
   const draw = (c, kind) => { const has = !!kind && owns(kind); if (drawn.get(c) !== has) { drawn.set(c, has); portraits.show(c, kind ?? 'restless', { wild: !has, near: true }); } };
   const cards = () => [...$('roster').children];
@@ -26,9 +25,10 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
       b.setAttribute('aria-pressed', squad.includes(id)); b.disabled = !has; b.setAttribute('aria-label', has ? `${text.NAMES[kind]}. ${text.ABOUT[kind]}` : text.WILDS.unknown); b.querySelector('b').textContent = has ? text.SHORT[kind] : '?';
       draw(b.firstChild, kind);
     });
-    const left = SQUAD - squad.length, b = $('start');
-    b.disabled = left > 0; b.setAttribute('aria-label', left ? text.MORE.pick(left) : text.UI.begin);
-    b.innerHTML = `<span>${left ? text.UI.pick : text.UI.fight}</span><i class="slots">${Array.from({ length: SQUAD }, (_, n) => `<u class="${n < squad.length ? '' : 'out'}"></u>`).join('')}</i>`;
+    const all = needs(); squad = squad.slice(0, all);
+    const left = all - squad.length, b = $('start');
+    b.disabled = left > 0; b.setAttribute('aria-label', left ? text.MORE.pick(left) : HERDS[herd].runs ? text.UI.start : text.UI.begin);
+    b.innerHTML = `<span>${left ? text.UI.pick : HERDS[herd].runs ? text.UI.start : text.UI.fight}</span><i class="slots">${Array.from({ length: all }, (_, n) => `<u class="${n < squad.length ? '' : 'out'}"></u>`).join('')}</i>`;
   };
 
   // --- the stage ---
@@ -43,7 +43,8 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
   // who it is against
   function against() {
     const h = HERDS[herd], { name, about } = text.HERDS[herd], [mine, needed] = breaksIn(h.area);
-    $('goal-about').textContent = `${text.GOAL.about(mine)} ${text.GOAL.how}`;
+    $('goal-title').textContent = h.runs ? text.STAMPEDE.goal : text.GOAL.title; $('goal-pips').hidden = !!h.runs;
+    $('goal-about').textContent = h.runs ? text.STAMPEDE.about : `${text.GOAL.about(mine)} ${text.GOAL.how}`;
     $('goal-pips').innerHTML = '<i></i>'.repeat(needed); $('goal-pips').setAttribute('aria-label', text.BROKEN(0, needed));
     $('herds').innerHTML = `<div class="${h.hidden ? 'hidden' : ''}${h.of?.length > 3 ? ' many' : ''}" role="img" aria-label="${name}. ${about}"><span><canvas class="flair"></canvas>${'<canvas></canvas>'.repeat(h.of?.length ?? TUNE.field)}</span><b>${name}</b></div>`;
   }
@@ -52,8 +53,7 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
   $('roster').innerHTML = ROSTER.map(b => `<button data-id="${b.id}"><canvas></canvas>${sign(b.kind)}<b></b>${icon('yes')}</button>`).join('');
   // the words, again for each language
   function write() {
-    const { GOAL } = text, put = (b, name, about) => { b.querySelector('b').textContent = name; b.setAttribute('aria-label', about); };
-    $('goal-title').textContent = GOAL.title;
+    const put = (b, name, about) => { b.querySelector('b').textContent = name; b.setAttribute('aria-label', about); };
     against();
     [...$('levels').children].forEach((b, i) => { const { name, about } = text.LEVELS[levels[i]]; put(b, name, `${name}. ${about}`); b.title = about; });
     sync();
@@ -64,7 +64,7 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
     const b = e.target.closest('[data-id]'); if (!b) return;
     const { id, kind } = ROSTER.find(x => x.id === b.dataset.id);
     watch(kind);
-    if (squad.includes(id)) squad = squad.filter(x => x !== id); else if (squad.length < SQUAD) squad = [...squad, id]; else return;
+    if (squad.includes(id)) squad = squad.filter(x => x !== id); else if (squad.length < needs()) squad = [...squad, id]; else return;
     sound.play(squad.includes(id) ? 'place' : 'tap', { power: 0.6 }); sync();
   };
   // a pointer that only passes over a card on its way doesn't start anything, and neither does one of a beast that hasn't been caught

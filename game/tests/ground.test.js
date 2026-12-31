@@ -3,10 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newFight, strew, playRound, opening, groundOf, mapOf, reach, breaksIn, kindOf, AREAS, KINDS, TUNE } from '../src/rules/index.js';
 import { playback } from '../src/cues/index.js';
-import { HERDS } from '../src/core/road.js';
+import { HERDS as ROAD } from '../src/core/road.js';
 import { rng, randomChoice, randomTurn, follow, SQUADS, ENOUGH } from './helpers.js';
 import { setup, run } from './stage.js';
 
+const HERDS = Object.fromEntries(Object.entries(ROAD).filter(([, h]) => !h.runs));      // nobody fights in a stampede
 const herdOf = (id, i) => (HERDS[id].of ?? ['restless', 'wary', 'dominant']).map(k => (Array.isArray(k) ? k[i % k.length] : k));
 
 for (const [id, { area }] of Object.entries(HERDS)) test(`${id}: any squad can play there, and nobody ends up inside of something`, () => {

@@ -8,12 +8,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/training.css">
+<link rel="stylesheet" href="css/stampede.css">
 <link rel="stylesheet" href="css/map.css">
 </head>
 <body>
 <canvas id="stage" tabindex="0" role="application" data-label="map"></canvas>
 <canvas id="wilds" tabindex="0" role="application" data-label="wilds" hidden></canvas>
 <canvas id="yard" tabindex="0" role="application" data-label="yard" hidden></canvas>
+<canvas id="range" tabindex="0" role="application" data-label="range" hidden></canvas>
 
 <nav id="corner">
   <button id="quit" data-label="menu" hidden></button>
@@ -73,6 +75,17 @@
   </div>
   <p id="heard" class="spoken" aria-live="polite"></p>
 </div>
+
+<div id="run" hidden>
+  <div id="tops">
+    <div id="nerve" class="side"><b class="who" data-text="you"></b><span class="num"></span><div class="bar"><i class="ghost"></i><i></i></div></div>
+    <div id="hull" class="side ship" role="img" data-label="ship"><canvas></canvas><b class="who" data-text="ship"></b><div class="bar"><i></i></div></div>
+  </div>
+  <div id="below"><div id="five"></div><div id="means" role="group" data-label="tools"></div><button id="dash" class="go" hidden></button></div>
+  <div id="ended" role="dialog" data-label="result" hidden></div>
+  <p id="hears" class="spoken" aria-live="polite"></p>
+</div>
+<div id="task" aria-hidden="true" hidden></div>
 <div id="band" aria-hidden="true" hidden></div>
 <div id="sheet" role="dialog" data-label="result" hidden></div>
 

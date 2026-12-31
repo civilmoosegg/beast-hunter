@@ -18,9 +18,10 @@ import { Actor } from './actor.js';
 // While the ship is there and the round waits for the player, time almost stops for the beasts and the dust: this much of it goes by.
 const SLOW = 0.07, SOUNDS_SLOW = 2.6, HUSH = 140;
 
+// brisk: when it is the player's turn, time winds down in half the time
 // small: a stage in a corner of the screen. Only their dial is shown on it, and nothing gets much bigger to be readable
 // heeds: only in the wild area, where all of them are wild and nothing may show who is with whom. How much of one is heard and felt, 0 to 1
-export function createWorld({ clock, sound, settings, area = 'plains', small = false, heeds = null }) {
+export function createWorld({ clock, sound, settings, area = 'plains', small = false, brisk = false, heeds = null }) {
   let map = mapOf(area), props, meadow, brambles;
   const layout = createLayout(map), camera = createCamera(settings), fx = createFx(), wind = createWind(() => settings.calm?.());
   const stock = () => { props = createProps(map, layout, small, area); meadow = small ? null : createMeadow(map, layout, area); brambles = createBrambles(map, layout, () => settings.calm?.()); };      // a demo has only what it is about
@@ -29,7 +30,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
   const breaks = [...breaksIn(area)];
   const yard = area === 'yard', dials = createDials({ camera, max: yard ? [TRAINING.plenty, TRAINING.plenty] : TUNE.max, breaks, ...(yard && { counts: TUNE.dummy.full }), ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
   const sum = heeds || small ? null : createSum({ camera, clock });      // in the wild area nothing stops, and a demo has no room for it
-  const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera, corner: !!heeds });
+  const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera, corner: !!heeds, brisk });
   let pace = 1, waited = false, still = 0;
   const paceOf = a => (a === visitor.job && !still ? 1 : pace);       // whoever the ship is working on is awake
 
@@ -95,7 +96,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
     },
     // A sound, an effect or a turn at one moment of a movement.
     mark(a, m) {
-      if (m.sound) w.play(m.sound, a, paceOf(a) < 0.5 ? { power: (m.power ?? 1) * 0.6, slow: SOUNDS_SLOW } : { power: m.power });
+      if (m.sound && m.sound !== a.mutes) w.play(m.sound, a, paceOf(a) < 0.5 ? { power: (m.power ?? 1) * 0.6, slow: SOUNDS_SLOW } : { power: m.power });
       if (m.shake && (!heeds || heeds(a) === 1)) camera.shake(m.shake);
       if (m.turn) a.face = m.turn === 'flip' ? -a.face : (m.turn === 'ally' ? w.allies(a)[0]?.x : a.threat) > a.x ? 1 : -1;
       if (m.fx) {
@@ -120,7 +121,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
 
     update(dt, real) {
       const { waits } = visitor;
-      if (waits !== waited) { waited = waits; w.play(waits ? 'slowing' : 'leave', null, heeds && waits ? { slow: 0.7 } : {}); }
+      if (waits !== waited) { waited = waits; w.play(waits ? 'slowing' : 'leave', null, waits && (heeds || brisk) ? { slow: 0.7 } : {}); }
       still = clamp(still + (w.hush ? real : -real) / HUSH);
       pace = SLOW ** Math.max(visitor.dusk, still);       // time goes by slower as everything turns violet
       for (const a of actors.values()) {

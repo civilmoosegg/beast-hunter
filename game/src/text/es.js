@@ -14,7 +14,7 @@ export const NAMES = Object.fromEntries(Object.keys(KINDS).map(k => [k, `${SPECI
 const WORDS = ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];       // always counting something feminine
 const word = n => WORDS[n] ?? String(n);
 export const ABOUT = {
-  restless: 'No para de correr. Embiste todo lo que tenga en línea recta, y luego necesita correr antes de la siguiente. Una vez por ronda le devuelve un golpecito a quien lo hiera desde al lado.',
+  restless: 'No para de correr. Embiste todo lo que tenga en línea recta, y luego necesita correr antes de la siguiente. Una vez por ronda le da una coz floja a quien lo hiera desde al lado.',
   wary: 'Nunca ataca. Da ánimo a los suyos: cuantos más tenga cerca, más valentía ganas. En cada ronda, su guardia frena los dos primeros golpes de cerca.',
   dominant: 'Va por lo que tenga más cerca: un enemigo para golpearlo, o un árbol o una roca para enfurecerse, y así su próximo golpe es mucho más fuerte. Enfurecido dos veces, va por el enemigo más cercano. Si pasa una ronda entera sin herir a nadie, se llena de rabia: la próxima vez que juegue, también embiste en línea recta. Evita al que tú llames cauteloso.',
   finisher: `Vuela en círculos, fuera de alcance, y se lanza en picada una vez por ronda: en cuanto eso doblegue a la manada, o si no en el último tiempo. Quita ${STATS.finisher.graze}, y más cuanta más valentía le falte a la manada, hasta ${STATS.finisher.dive}. A quien lo esquiva le quita la mitad. Después de golpear, se encoge lejos de la manada.`,
@@ -66,7 +66,7 @@ export const HERDS = {
   colony: { name: 'La colonia', about: 'Seis perritos de la pradera' },
   throwers: { name: 'Árboles secos', about: 'Tres buitres' },
   mixed: { name: 'El cruce', about: 'Un bisonte, un perrito y un buitre' },
-  stampede: { name: 'La estepa', about: 'Cinco bisontes' },
+  rush: { name: 'Estampida', about: 'Una manada entera de bisontes' },
   shelter: { name: 'Las rocas', about: 'Dos bisontes y dos buitres' },
   hard1: { name: 'El zarzal', about: 'Tres perritos y dos bisontes' },
   tricksters: { name: 'Las lomas', about: 'Dos perritos y dos bisontes' },
@@ -86,7 +86,7 @@ export const WHY = {
 
 // --- the wild area: what each card shows, and the rest ---
 export const TRAIT = {
-  run: 'Corre', charge: 'Embiste', counter: 'Se defiende', watch: 'Solo mira', bellow: 'Brama', brace: 'En guardia', cower: 'Se encoge', horn: 'Cornea un árbol', strike: 'Golpea', enrage: 'Se enfurece',
+  run: 'Corre', charge: 'Embiste', counter: 'Da coces', watch: 'Solo mira', bellow: 'Brama', brace: 'En guardia', cower: 'Se encoge', horn: 'Cornea un árbol', strike: 'Golpea', enrage: 'Se enfurece',
   bite: 'Muerde', dash: 'Corre y muerde', ambush: 'Sale y muerde', vanish: 'Desaparece', home: 'Vuelve a casa', chatter: 'Chilla', taunt: 'Se burla', sidestep: 'Se aparta', tunnel: 'Va bajo tierra',
   circle: 'Da vueltas', dive: 'Se lanza', hover: 'Acecha', still: 'No hace nada', peck: 'Da un picotazo', rise: 'Levanta algo', drop: 'Lo tira', land: 'Se posa',
 };
@@ -117,7 +117,7 @@ export const UI = { safe: 'Protegido',
   name: 'Beast hunter', menu: 'Mapa',
   road: 'El mapa. Las flechas avanzan por el camino, e Inicio va a la zona salvaje.',
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
-  scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
+  scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.', ship: 'Nave', range: 'La estampida. Las flechas mueven un cursor, y Enter pone la bestia elegida o usa la herramienta.',
   wilds: 'La zona salvaje. Mantén presionado un animal para escanearlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Modo libre', 
   settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', screen: 'Pantalla', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
   you: 'Tú', herd: 'Ellos',        // "Manada" leaves no room for the number on a phone
@@ -130,6 +130,17 @@ export const USE = {
   taze: 'Paralizar: elige una bestia salvaje. Queda fuera el resto de la ronda, y desde entonces avanza un paso menos. Una vez por combate.',
   pull: 'Arrastrar: elige una de tus bestias y luego a dónde, atrás o adelante. Desde entonces avanza un paso más. Una vez por combate.',
   haul: 'Levantar: elige un árbol o una roca, y luego a dónde. Ahí se queda. Una vez por combate.',
+};
+// la estampida. goal: qué hay que hacer, sin decir por cuánto tiempo
+export const STAMPEDE = {
+  name: '¡Estampida!', goal: '¡Aguanta!', ship: 'Nave', about: 'Tu nave está dañada. Que tus bestias no pierdan el valor hasta que esté reparada.', won: '¡Nave reparada!', lost: '¡Se escaparon!', done: ['reparada', '¡Ya casi!'],
+  place: 'Coloca a las cinco. Se quedan ahí hasta que la nave esté reparada.', tools: 'Usa hasta dos herramientas antes de que venga la manada. La nave se repara más rápido con cada una que no uses.',
+  tool: { bait: 'Cebo', taze: 'Paralizar', haul: 'Levantar' },
+  use: {
+    bait: 'Cebo: elige un lugar. Tus bestias que estén cerca van hacia él. Una vez por ronda.',
+    taze: 'Paralizar: elige una de las tres columnas de la manada. Se detiene un rato. Una vez por ronda.',
+    haul: 'Levantar: elige un árbol, una roca o una piedra, y luego a dónde. Detiene a quien choque con ella hasta que se rompa. Una vez por ronda.',
+  },
 };
 // el nombre de cada paso de un combate cuando empieza, y qué hacer, solo la primera vez
 export const STEP = { place: 'Colocación', tap: 'Toca para colocar', fight: '¡A luchar!', turn: 'Tu turno', pick: 'Elige una', over: 'Fin de ronda' };
@@ -146,10 +157,10 @@ export const RESULT = { won: '¡Manada doblegada!', lost: 'Te doblegaron', left:
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
   safe: '¡Protegido!',
-  charge: '¡Embestida!', dive: '¡Picada!', drop: '¡Tiro!', strike: '¡Golpe!', peck: '¡Picotazo!', counter: '¡Toma!', bellow: '¡Bramido!', rally: '¡Ánimo!', yip: '¡Chillido!', taunt: '¡Burla!', enrage: '¡Rabia!',
+  charge: '¡Embestida!', dive: '¡Picada!', drop: '¡Tiro!', strike: '¡Golpe!', peck: '¡Picotazo!', counter: '¡Coz!', bellow: '¡Bramido!', rally: '¡Ánimo!', yip: '¡Chillido!', taunt: '¡Burla!', enrage: '¡Rabia!',
   dodged: 'Esquivó', blocked: '¡Bloqueado!', open: 'Sin guardia', braces: '¡En guardia!', provoked: 'Provocado', dazed: 'Aturdido', clash: '¡A los suyos!',
 };
-export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', counter: 'Revancha', bellow: 'Bramido', rally: 'Ánimo', yip: 'Chillido', horn: 'Furia', chatter: 'Furia', enrage: 'Rabia', scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar', cheer: 'Aliento' };
+export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', counter: 'Coz', bellow: 'Bramido', rally: 'Ánimo', yip: 'Chillido', horn: 'Furia', chatter: 'Furia', enrage: 'Rabia', scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar', cheer: 'Aliento' };
 export const CAME = { safe: 'Protegido', right: 'Acierto', wrong: 'Error', dodged: 'Esquivado', blocked: 'Bloqueado', crash: 'Choque', clash: 'A los suyos' };
 
 const name = key => (wild(key) ? `el ${called(key)} ${letter(key)}` : `tu ${NAMES[kindOf(key)].toLowerCase()}`);
@@ -183,7 +194,7 @@ export function sentence(e, sure) {
   if (e.type === 'drop') return e.dmg || e.immune ? `${who} le lanza algo pesado ${whom}${hit}${end}` : `${who} lanza algo pesado, pero ${slips}.`;
   if (!sure && ['taunt', 'chatter'].includes(e.type)) return `${who} salta y chilla.`;
   if (e.type === 'taunt') return `${who} provoca ${whom}.`;
-  const verb = { strike: 'golpea', nip: e.again ? 'vuelve a morder' : e.out === undefined ? 'muerde' : 'sale de una madriguera y muerde', peck: 'le da un picotazo', counter: 'le devuelve el golpe' }[e.type];
+  const verb = { strike: 'golpea', nip: e.again ? 'vuelve a morder' : e.out === undefined ? 'muerde' : 'sale de una madriguera y muerde', peck: 'le da un picotazo', counter: 'le da una coz' }[e.type];
   if (verb) return e.guard === 'held' ? `${first(at)} se pone en guardia y frena ${to(e.key)}.${e.spent ? ' Ya no le queda guardia.' : ''}` : `${who} ${verb} ${whom}${hit}${e.type === 'peck' && e.gain ? ` Se queda con ${e.gain}.` : ''}${end}`;
   if (!sure && ['bellow', 'enrage'].includes(e.type)) return `${who} brama.`;
   if (e.type === 'bellow') return `${who} le da ánimo a su bando${e.heal ? `: +${e.heal}` : ''}.`;

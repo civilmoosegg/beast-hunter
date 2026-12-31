@@ -56,6 +56,7 @@ You, in person: a small alien in a saucer, above the plains, whenever it is your
 - **Sound:** pure tones that glide and wobble, with a buzz inside and never any noise. Everything on the plains has noise in it.
 - **The round stops:** the ship flies in, and over two seconds time winds down until it almost stands still, while everything turns violet. Both are the same movement, and the sound glides down with them. You can already choose while it happens. The beasts are always halfway through some small movement of their own, dust hangs in the air, and what they sound like comes out low and long. Whoever the ship works on wakes up. The rest go on when it leaves. (`SLOW` in `view/world.js`, `WINDS` in `view/visitor.js`)
 - **Everything turns violet, the beasts too.** Only what the ship is pointed at, or working on, keeps its own colors, whether it is a beast, a tree or the boulder. Symbols, numbers and whatever is the ship's stay bright.
+- **In a stampede the ship is broken,** so the alien is out of it, on a disc that floats, and works with a tool in its hand. Time winds down in one second and never quite stops. ([The stampede](stampede.md#the-rhythm))
 - **Any tool:** what it can be used on is framed. The ship flies over to what you chose, and works from right above it.
 - **Investigating:** you press the tool, tap a beast, and a small picture of each kind appears beside it, in its own coat and with a sign of what it does: arrows for charging, waves for calling, a burst for striking. The one you press stays there under a cone of light while a ring goes over the beast twice. Then its name comes up in a violet pill.
   - **Right:** your picture lights up with a tick, the alien hops with its eyes closed, and bravery flies to your side.
@@ -175,7 +176,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 | `refill` | The end of a beat, for a side that broke on an earlier one and is still protected | `side`, `heal`. It has no `key`. Every event also says what each side still has to get back, in `safe`, and a hit that a protected side shrugs off has `immune` and no `dmg` |
 | `enrage` | A dominant one that landed no attack in the whole round, at the end of it, beat 5 counting from 0 | None. Over a wild one that isn't certain it is the same as `bellow` |
 | `peck` | Scavenger's snatch, always right after the hit that caused it, so one after each bite | `target`, `dmg`, `gain` |
-| `counter` | The restless bison hits back at whoever just hurt it from beside it. Out of turn too | `target`, `dmg`, `guard` |
+| `counter` | The restless bison kicks whoever just hurt it from beside it. It turns its back first. Out of turn too | `target`, `dmg`, `guard` |
 | `chatter` | Territorial prairie dog working itself up | `worked` |
 | `taunt` | Cheeky prairie dog, once a round, after walking there in the same beat | `from`, `path`, `target` |
 | `tunnel` | Cheeky prairie dog travelling by burrow | `from`, `out` |

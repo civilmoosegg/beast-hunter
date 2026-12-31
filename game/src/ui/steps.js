@@ -4,6 +4,10 @@ import { TUNE, breaksIn, boost, kindOf, roundsLeft } from '../rules/index.js';
 import { text, letter } from '../text/index.js';
 import { icon } from './icons.js';
 import { screen } from '../core/screen.js';
+import { bodyOf } from '../body/index.js';
+import { Actor } from '../view/actor.js';
+import { GLOW, drawWalker } from '../view/visitor.js';
+import { drawWreck, over as go, wreckOn } from '../view/wreck.js';
 
 const $ = id => document.getElementById(id);
 
@@ -58,6 +62,45 @@ export function createSteps({ sound, portraits, calm }) {
     }, () => { g.hidden = true; g.replaceChildren(); home.classList.remove('hit', 'gain'); void home.offsetWidth; home.classList.add('gain'); });
   }
 
+  // What a stampede is about, without words. Two places at the same time: far away the herd runs through yours, again and again, and here the alien fixes the ship
+  // with its tool until it works. Then the bar flies to where it is for the rest of it. home: that bar
+  function mission(home) {
+    const g = $('task'), FIXES = [1.3, 1.9, 2.5, 3.1, 3.7], DONE = FIXES.at(-1);
+    g.innerHTML = `<div id="need"><h2>${text.STAMPEDE.goal}</h2><canvas class="far"></canvas><canvas class="near"></canvas><div class="side ship"><b class="who">${text.STAMPEDE.ship}</b><div class="bar"><i></i></div></div></div>`;
+    const [far, near] = g.querySelectorAll('canvas'), box = g.querySelector('.side'), fill = g.querySelector('.bar i'), from = performance.now(); let now = 0, frame, on = true;
+    const settings = { get: () => true }, { charge } = bodyOf('restless', true).shown.gaits, quiet = () => {}, some = (kind, side) => new Actor({ key: 'x', kind, side });
+    const herd = Array.from({ length: 16 }, (_, i) => ({ a: some('restless', 1), at: i * 95 + (i % 3) * 22, row: [0, 2, 1][i % 3] })), yours = ['wary', 'nimble', 'dominant'].map(kind => some(kind, 0));
+    const put = (ctx, a, x, y, k) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); if (!a.side) { ctx.beginPath(); ctx.ellipse(0, a.foot().y, 62, 24, 0, 0, Math.PI * 2); ctx.fillStyle = '#ffffff70'; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = '#fff'; ctx.stroke(); } a.drawShadow(ctx); a.draw(ctx); ctx.restore(); };
+    const draw = at => {
+      if (!on) return; const t = Math.max(0, (at - from) / 1000), dt = Math.min(0.05, t - now); now = t;
+      const fixed = FIXES.filter(r => now > r).length / FIXES.length, hit = Math.max(0, ...FIXES.map(r => (now > r ? 1 - (now - r) / 0.45 : 0)));
+      // the field: they never stop coming, and yours hop out of their way
+      wreckOn(far, (ctx, w, h) => {
+        const k = h / 150, run = now * 620 - 250, long = herd.length * 95 + 60;
+        for (const [i, a] of yours.entries()) { a.face = a.flip = 1; a.update(dt * 1000, settings, quiet); a.z = calm() ? 0 : Math.max(0, Math.sin(now * 5.2 + i * 2.1)) * 26; }
+        const all = [...herd.map(o => { const x = w / k + 80 - ((run - o.at) % long + long) % long; o.a.face = o.a.flip = -1; o.a.gait = { ...charge, beats: [] }; o.a.px = 620 * dt; o.a.x = 0; o.a.update(dt * 1000, settings, quiet); return { a: o.a, x: run < o.at ? -999 : x, y: 62 + o.row * 27 }; }), ...yours.map((a, i) => ({ a, x: w / k / 2 + (i - 1) * 105, y: 76 + (i % 2) * 27 }))];
+        for (const o of all.sort((p, q) => p.y - q.y)) put(ctx, o.a, o.x * k, o.y * k, k * 0.62);
+      });
+      wreckOn(near, (ctx, w, h) => {
+        const k = Math.min(h / 165, w / 520), leaves = go(now, DONE + 0.15, DONE + 0.7), out = go(now, 0.45, 0.95), x = w / 2 - 95 * k, y = h * 0.56, hand = { x: x + 118 * k, y: y + 9 * k };
+        // from the tool in its hand to the ship
+        if (out === 1 && fixed < 1) { const beat = 0.55 + 0.45 * Math.sin(now * 23); ctx.save(); ctx.lineCap = 'round'; for (const [wide, color] of [[13 * k, GLOW + '55'], [4.5 * k, '#fff']]) { ctx.lineWidth = wide * (0.7 + 0.3 * beat); ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(hand.x, hand.y); ctx.lineTo(x + 58 * k, y - 4 * k); ctx.stroke(); } ctx.restore(); }
+        ctx.save(); ctx.translate(x, y - leaves * 26 * k); ctx.scale(k * 1.15, k * 1.15); drawWreck(ctx, { t: now, fixed, jolt: calm() ? 0 : Math.min(1, hit) * 0.6, calm: true }); ctx.restore();
+        const hop = Math.sin(out * Math.PI) * 60, size = k * 0.95 * Math.max(0.01, out); ctx.save(); ctx.translate(x + (15 + 150 * out) * k, y + (-14 * (1 - out) + 4 - hop) * k); ctx.scale(size, size); drawWalker(ctx, { t: now, look: { x: -0.9, y: 0.1 }, side: -1, mood: fixed === 1 ? 1 : 0, lit: out === 1 && fixed < 1 ? 1 : 0 }); ctx.restore();
+      });
+      frame = requestAnimationFrame(draw);
+    };
+    return scene(async (wait, end) => {
+      g.className = ''; g.hidden = false; fill.style.width = '0'; frame = requestAnimationFrame(draw); beep('crack', 0.8); beep('thud', 0.7);
+      beep('herd', 0.5); beep('rumble', 0.6); await wait(500); beep('whoosh', 0.6); await wait(FIXES[0] * 1000 - 500);
+      for (const i of FIXES.keys()) { fill.style.width = (i + 1) / FIXES.length * 100 + '%'; beep('block', 0.5); if (i % 2) beep('rumble', 0.5); if (i < FIXES.length - 1) await wait((FIXES[i + 1] - FIXES[i]) * 1000); }
+      beep('eureka'); box.classList.add('whole'); await wait(950);
+      const to = screen.box(home), at = screen.box(box); fill.style.width = '0'; g.classList.add('goes'); beep('whoosh', 0.5);
+      box.animate([{ transform: 'none' }, { transform: `translate(${to.left + to.width / 2 - at.left - at.width / 2}px,${to.top + to.height / 2 - at.top - at.height / 2}px) scale(${to.width / at.width})` }], { duration: calm() ? 1 : 420, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+      await wait(430); end();
+    }, () => { on = false; cancelAnimationFrame(frame); g.hidden = true; g.replaceChildren(); home.classList.remove('gain'); void home.offsetWidth; home.classList.add('gain'); });
+  }
+
   // A round is over: the band comes in, moves up a little, and under it drops a card for each of yours, with the round it has just used, whether it rests now,
   // and what it takes to the next round. Of the wild ones, only those that are certain: a mark on any other would say what it is.
   // s: the fight after the round. mine: the keys of yours that played
@@ -87,11 +130,11 @@ export function createSteps({ sound, portraits, calm }) {
     }, () => { box.hidden = b.hidden = true; box.replaceChildren(); b.style.top = ''; });
   }
 
-  for (const id of ['band', 'goal', 'review']) $(id).onpointerdown = () => over?.();
+  for (const id of ['band', 'goal', 'task', 'review']) $(id).onpointerdown = () => over?.();
   return {
-    band, goal, review,
+    band, goal, mission, review,
     // whether it covers the screen, and nothing else can be done until it ends
-    get covers() { return !$('goal').hidden || !$('review').hidden; },
+    get covers() { return !$('goal').hidden || !$('task').hidden || !$('review').hidden; },
     skip() { over?.(); },
     // for whoever turns the clock by hand: nothing is announced
     set off(v) { off = v; over?.(); },

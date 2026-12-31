@@ -48,7 +48,7 @@ const MOMENTS = {
   'Dive, dodged': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 4, whole: 8, gain: 2, sum: { base: 3, more: 5, each: 4, most: 5, full: 28, left: 8 }, slips: [{ key: 'foe', from: at(4, 1), to: at(5, 2), i: 0 }] }, only: ['finisher'] },
   'Dive, dodged into a burrow': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 4, whole: 8, gain: 2, sum: { base: 3, more: 5, each: 4, most: 5, full: 28, left: 8 }, slips: [{ key: 'foe', from: at(4, 1), to: at(7, 3), i: 0, burrow: true }] }, at: 'nimble', only: ['finisher'] },
   'Cower away': { state: 'shaken', me: at(4, 1), foe: at(5, 1), grounded: true, e: { type: 'back', path: row(3, 2) }, at: 'restless', only: ['finisher'] },
-  'Hit back': { e: { type: 'counter', target: 'foe', dmg: 1, gain: 0 }, only: ['restless'] },
+  'Kick back': { e: { type: 'counter', target: 'foe', dmg: 1, gain: 0 }, only: ['restless'] },
   'Snatch': { e: { type: 'peck', target: 'foe', dmg: 3, gain: 3 }, at: 'restless', only: ['scavenger'] },
   'Nip': { me: at(3, 1), e: { type: 'nip', target: 'foe', dmg: 1, gain: 1 }, twice: true, at: 'restless', only: ['nimble', 'territorial', 'cheeky'] },
   'Nip, only once': { me: at(3, 1), e: { type: 'nip', target: 'foe', dmg: 1, gain: 1 }, at: 'restless', only: ['cheeky'] },

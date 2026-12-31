@@ -32,7 +32,7 @@ export function backdrop(canvas, area, seed = 1) {
     else {
       const look = pick(looksOf(o.what, area));
       look.ground(g);
-      for (const part of o.what === 'boulder' ? [look.body] : [look.trunk, look.crown]) if (part) stamp(g, part, look.box);
+      for (const part of o.what !== 'tree' ? [look.body] : [look.trunk, look.crown]) if (part) stamp(g, part, look.box);
     }
     g.restore();
   }
