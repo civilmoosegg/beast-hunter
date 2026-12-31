@@ -101,6 +101,13 @@ test('a burrow falls in once it has been used up, and then nobody gets into it',
   assert.equal(used.length, fits.length * STAMPEDE.digs); for (const b of fits) assert.equal(used.filter(x => x === b).length, STAMPEDE.digs);
 });
 
+test('the herd breaks any burrow it runs over, and it doesn\'t stop anybody', () => {
+  const hole = at(10, 5), s = field({ r: at(12, 5), p1: at(0, 0) }), { lane } = s, events = go(s), caves = events.filter(e => e.type === 'cave');
+  assert.ok(range.burrows.includes(hole) && S.columnOf(lane, hole) >= 0);
+  assert.deepEqual(caves.map(e => e.pos), [hole], 'only the one in the lane'); assert.equal(s.burrows.find(b => b.pos === hole).left, 0);
+  assert.equal(hits(events, 'r').length, 1); assert.ok(!go(Object.assign(s, { lane, fronts: [0, 1, 2].map(() => ({ at: -0.5, held: 0 })) })).some(e => e.type === 'cave'), 'it can only fall in once');
+});
+
 test('a tazed column stands still for a while, and the others don\'t', () => {
   const s = field({ r: at(3, 6), d: at(3, 5) }), k = S.columnOf(s.lane, at(3, 6)), events = go(s, { 0: { type: 'taze', target: k } });
   assert.equal(hits(events, 'd')[0].beat, 1); assert.equal(hits(events, 'r')[0].beat, 1 + STAMPEDE.hold);

@@ -51,15 +51,14 @@ function decide(s, how, rand) {
   return best;
 }
 export function play(how, ids, seed) {
-  const rand = rng(seed), s = placed(ids, how, rand), n = { used: { bait: 0, taze: 0, haul: 0 }, idle: 0, aim: 0, hit: 0, second: 0, runs: 0, bare: [] };
+  const rand = rng(seed), s = placed(ids, how, rand), n = { used: { bait: 0, taze: 0, haul: 0 }, idle: 0, aim: 0, hit: 0, slips: 0, second: 0, runs: 0, bare: [] };
   while (!s.over && s.round < 40) {
     if (s.beat === 0) { n.aim += S.plan(s, rand).after.length; n.runs++; n.bare.push(s.solids.filter(o => o.left).length); }
     let act = null;
     if (S.stopped(s)) { act = decide(s, how, rand); if (act) { n.used[act.type]++; if (s.beat) n.second++; } else n.idle++; }
-    n.hit += S.beat(s, act).filter(e => ['trample', 'kick'].includes(e.type)).length;
+    const events = S.beat(s, act); n.hit += events.filter(e => ['trample', 'kick'].includes(e.type)).length; n.slips += events.filter(e => e.type === 'slip').length;
   }
-  const dug = s.burrows.map(b => STAMPEDE.digs - b.left);
-  return { slips: dug.reduce((a, b) => a + b, 0), fell: dug.filter(n => n === STAMPEDE.digs).length, won: s.over === 'won', stuck: !s.over, round: s.round, left: s.bravery, solids: s.solids.filter(o => o.left).length, n };
+  return { slips: n.slips, fell: s.burrows.filter(b => !b.left).length, won: s.over === 'won', stuck: !s.over, round: s.round, left: s.bravery, solids: s.solids.filter(o => o.left).length, n };
 }
 const squad = (rand, n, first = []) => { const all = ROSTER.map(b => b.id).filter(id => !first.includes(id)), out = [...first]; while (out.length < n) out.push(...all.splice(Math.floor(rand() * all.length), 1)); return out; };
 // a job: { how, who, from, n }. who: somebody that always comes

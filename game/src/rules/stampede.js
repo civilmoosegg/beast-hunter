@@ -29,7 +29,7 @@ export const STAMPEDE = {
   hold: 2,                                    // beats a column stands still once whoever leads it is tazed
   haul: 4,                                    // how far something can be lifted to
   kick: 0.5, close: 1,                        // how often one of the herd kicks back, and how close to where they run a flier has to be for it, in hexes
-  digs: 2,                                    // how many times a burrow can be used before it falls in
+  digs: 2,                                    // how many times a burrow can be used before it falls in. It also does when they run over it
   lure: 3, trot: 2,                           // from how far away bait is noticed, and how far they go for it in a beat
   rally: 1,                                   // what a wary one's bellow gives for each friend that hears it, on top of its own
 };
@@ -168,6 +168,8 @@ function rush(s, tell) {
     f.at += STAMPEDE.pace; return { from, to: f.at };
   });
   tell('rush', { moves });
+  // a burrow doesn't stop anybody, and falls in under so many hooves
+  for (const b of s.burrows) if (b.left > 0 && swept(s, b.pos)) { b.left = 0; tell('cave', { pos: b.pos }); }
   const under = s.mine.filter(u => !aloft(u) && !s.hurt.includes(u.key) && !s.dodged.includes(u.key) && swept(s, u.pos) && !moves[columnOf(s.lane, u.pos)].held);
   for (const u of under.sort((a, b) => along(s.lane, a.pos) - along(s.lane, b.pos))) {
     const from = u.pos, safe = p => open(s, p) && columnOf(s.lane, p) < 0;
