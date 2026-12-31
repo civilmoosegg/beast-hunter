@@ -4,7 +4,7 @@ const times = (n, kind) => Array(n).fill(kind);
 export const HERDS = {
   each: { of: ['restless', 'wary', 'dominant'] },
   colony: { of: ['nimble', ...times(5, 'territorial')], area: 'colony' },
-  throwers: { of: times(3, 'thrower') },
+  throwers: { of: times(3, 'thrower'), area: 'throwers' },
   mixed: { of: [['restless', 'wary', 'dominant'], ['nimble', 'territorial', 'cheeky'], ['finisher', 'scavenger', 'thrower']], hidden: true },
   stampede: { of: times(5, 'restless') },
   shelter: { of: ['wary', 'wary', 'finisher', 'scavenger'] },

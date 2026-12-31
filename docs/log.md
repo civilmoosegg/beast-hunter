@@ -544,3 +544,5 @@ Newest at the bottom.
 **113. Three breaks, and a number to find.** With one of each, the bison fight was long and mostly lost, because the herd hit harder with each of four breaks. A regular herd now takes three breaks and hits 3 harder from the start, which is only shown once an animal is investigated a second time. Simulated, a casual player wins a regular fight 63% of the time in 6 rounds, against 41% in 8.
 
 **114. Scan, not observe.** The first thing the wild area says is what to do, and "observe" sounded like waiting and watching. Now it says "Scan", and "Escanea" in Spanish. Nothing else about the step changed.
+
+**115. The vultures' woods.** Three throwers were almost never beaten, because each stone did 8. Their fight now has its own ground, with no extra damage and three more trees, and a simulated casual player wins it 66% of the time.

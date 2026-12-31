@@ -50,3 +50,5 @@ export const AREAS = {
 // and rage: how much more for each break, instead of the level's.
 // The prairie dogs' colony: the plains, with one burrow in from each corner, and a herd that never hits harder.
 AREAS.colony = { ...AREAS.plains, burrows: [[1, 1], [9, 1], [1, 7], [9, 7]], wild: [], unfair: [], breaks: [3, 4], extra: 0, rage: 0 };
+// The vultures' woods: the plains with three more trees to take off from, and a herd of throwers that never hits harder.
+AREAS.throwers = { ...AREAS.plains, trees: [...AREAS.plains.trees, [6, 1], [4, 6], [1, 7]], wild: [], unfair: [], extra: 0, rage: 0 };
