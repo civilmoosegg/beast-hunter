@@ -2,7 +2,8 @@
 import { TAU, dice, rand } from '../core/math.js';
 import { area } from './soft.js';
 import { stamp } from './stamp.js';
-import { deal } from './things/index.js';
+import { CAVED, deal } from './things/index.js';
+import { fill, line, oval } from './things/brush.js';
 import { looksOf } from './lands.js';
 
 // What is painted, for a map of this size, with plenty around it
@@ -79,37 +80,50 @@ export function paintGround(map, layout, name = 'dry') {
 }
 
 const FOOT = 28, LOW = 12;      // how far below the middle of its place a solid thing stands, and a burrow is
+// What the stampede does to them. cracks: how close to breaking it is, 0 to 1. broken: only what is left of it lies there. caved: a burrow that fell in
+const WHOLE = { cracks: 0, broken: false, caved: false };
 
 // Things on the map. `hit` makes them react. area: which one it is, because some only have a few looks. small: there is little room over the ground, so nothing on it is very tall
 export function createProps(map, layout, small, area) {
-  const make = (kind, hex) => ({ kind, hex, ...layout.spot(hex), z: 0, jolt: 0, dir: 1, phase: rand(0, TAU), stir: 0, fade: 1, look: null });
-  const solids = map.solids.length, all = [...map.boulders.map(b => make('boulder', b)), ...map.trees.map(t => make('tree', t)), ...map.burrows.map(b => make('burrow', b))];
+  const make = (kind, hex) => ({ kind, hex, ...layout.spot(hex), z: 0, jolt: 0, dir: 1, phase: rand(0, TAU), stir: 0, fade: 1, look: null, ...WHOLE });
+  const solids = map.solids.length, all = [...map.boulders.map(b => make('boulder', b)), ...map.trees.map(t => make('tree', t)), ...map.stones.map(t => make('stone', t)), ...map.burrows.map(b => make('burrow', b))];
   const props = {
     all,
     at: hex => all.find(p => p.hex === hex),
-    // each one gets another look
-    dress() { const looks = deal(all.map(p => p.kind), { small, of: kind => looksOf(kind, area) }); all.forEach((p, i) => { p.look = looks[i]; }); },
-    // the boulders first, and then the trees. Without a list, back to where they were at the start
+    // each one gets another look, and is in one piece again
+    dress() { const looks = deal(all.map(p => p.kind), { small, of: kind => looksOf(kind, area) }); all.forEach((p, i) => { p.look = looks[i]; Object.assign(p, WHOLE); }); },
+    // the boulders first, then the trees and then the small stones. Without a list, back to where they were at the start
     stand(list = map.solids) { for (let i = 0; i < solids; i++) Object.assign(all[i], { hex: list[i], z: 0, ...layout.spot(list[i]) }); },
     // trees turn see-through while someone stands behind them
     update(dt, actors = []) { for (const p of all) {
-      if (p.kind === 'tree') { const { tall, half } = p.look, hides = actors.some(a => Math.abs(a.x - p.x) < half + 32 && a.y < p.y - 4 && a.y > p.y - tall * 0.85); p.fade += ((hides ? 0.45 : 1) - p.fade) * (1 - Math.exp(-dt / 120)); } p.jolt *= Math.exp(-dt / 190); p.stir = Math.max(0, p.stir - dt); p.phase += dt / 1000; } },
+      if (p.kind === 'tree' && !p.broken) { const { tall, half } = p.look, hides = actors.some(a => Math.abs(a.x - p.x) < half + 32 && a.y < p.y - 4 && a.y > p.y - tall * 0.85); p.fade += ((hides ? 0.45 : 1) - p.fade) * (1 - Math.exp(-dt / 120)); } p.jolt *= Math.exp(-dt / 190); p.stir = Math.max(0, p.stir - dt); p.phase += dt / 1000; } },
   };
   props.dress();
   return props;
 }
 
-export const flat = p => p.kind === 'burrow';
+// whether it lies on the ground, and anybody can stand on it
+export const flat = p => p.kind === 'burrow' || p.broken;
+
+// The way a crack goes, from the top of a thing 100 tall and 100 wide. The first ones show first
+const CRACKS = ['M4-78L-8-58 6-42-6-22', 'M-8-58L-30-46-34-28M6-42L28-34 24-14', 'M-6-22L-18-10M28-34L40-46M-34-28L-46-14'];
+function cracks(ctx, p, wide, tall) { ctx.save(); ctx.scale(wide / 100, tall / 100); CRACKS.slice(0, Math.ceil(p.cracks * CRACKS.length)).forEach(d => { line(ctx, '#1d0f08', 6, d); }); ctx.restore(); }
+// what is left of it: a stump, or bits of stone
+function rubble(ctx, p) {
+  const { look: { bits, half }, kind } = p, k = kind === 'tree' ? 1 : Math.min(1, half / 66);
+  if (kind === 'tree') { oval(ctx, '#2a150b30', 0, 3, 30, 10); fill(ctx, '#6b4527', 'M-17-13L-9-22-4-14 3-25 9-15 16-20 18 0Q0 8-19 0z'); fill(ctx, '#8d6238', 'M-17-13L-9-22-4-14 0-19V4Q-12 4-19 0z'); }
+  for (const [x, y, s] of [[-34, -4, 0.9], [-14, 7, 1.1], [16, 4, 1], [36, -5, 0.8], [2, -10, 0.7]]) { ctx.save(); ctx.translate(x * k, y * k); ctx.scale(s * k, s * k); oval(ctx, '#2a150b30', 2, 5, 15, 5); if (kind === 'tree') fill(ctx, bits[1] ?? bits[0], 'M-12 2Q-4-8 12-2 4 6-12 2z'); else { fill(ctx, bits[1], 'M-13 4L-9-7 3-11 13-4 11 5-1 8z'); fill(ctx, bits[0], 'M-9-7L3-11 5-3-6-1z'); } ctx.restore(); }
+}
 
 export function drawProp(ctx, p) {
   const look = p.look ??= deal([p.kind])[0], shake = Math.sin(p.phase * 46) * p.jolt;
   ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = p.fade;
-  if (flat(p)) { ctx.translate(p.stir > 0 ? Math.sin(p.phase * 60) * 1.6 : 0, LOW); stamp(ctx, look.body, look.box); ctx.restore(); return; }
+  if (flat(p)) { ctx.translate(p.stir > 0 ? Math.sin(p.phase * 60) * 1.6 : 0, LOW); if (p.broken) { ctx.translate(0, 10); rubble(ctx, p); } else { const { body, box } = p.caved ? CAVED : look; stamp(ctx, body, box); } ctx.restore(); return; }
   ctx.translate(0, FOOT); look.ground(ctx);
-  if (p.kind === 'boulder') { ctx.translate(shake * 5, -p.z); stamp(ctx, look.body, look.box); }
+  if (p.kind !== 'tree') { ctx.translate(shake * 5, -p.z); stamp(ctx, look.body, look.box); if (p.cracks) cracks(ctx, p, look.half * 1.5, look.tall); }
   else {
     const sway = Math.sin(p.phase * 1.1) * 0.018 + shake * 0.14 + p.dir * p.jolt * 0.06;
-    ctx.translate(0, -p.z); ctx.rotate(sway * 0.4); stamp(ctx, look.trunk, look.box);
+    ctx.translate(0, -p.z); ctx.rotate(sway * 0.4); stamp(ctx, look.trunk, look.box); if (p.cracks) cracks(ctx, p, 34, 62);
     if (look.crown) { const [x, y] = look.pivot; ctx.translate(x, y); ctx.rotate(sway); ctx.translate(-x, -y); stamp(ctx, look.crown, look.box); }
   }
   ctx.restore();

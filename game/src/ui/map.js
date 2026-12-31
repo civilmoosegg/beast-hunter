@@ -130,7 +130,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
     const button = n.type === 'wild' ? `<button class="go ship">${text.ROAD.go}</button>`
       : soon ? ''
       : locked ? `<button class="go lock" aria-label="${text.ROAD.locked}. ${lack.says}">${icon('lock')}</button>`
-      : `<button class="go ${s === 'won' ? 'again' : VIOLET_CARDS.includes(n.type) ? 'ship' : ''}">${s === 'won' ? text.UI.again : n.type === 'training' ? text.ROAD.start : n.type === 'race' ? text.ROAD.play : text.UI.fight}</button>`;
+      : `<button class="go ${s === 'won' ? 'again' : VIOLET_CARDS.includes(n.type) ? 'ship' : ''}">${s === 'won' ? text.UI.again : n.type === 'training' ? text.ROAD.start : n.type === 'race' ? text.ROAD.play : herd?.runs ? text.UI.start : text.UI.fight}</button>`;
     card.innerHTML = `<header>${marks}<h2>${nameOf(n)}</h2>${extra}</header>${who.length ? `<div class="who ${who.length > 3 ? 'many' : ''}${herd?.hidden ? ' dim' : ''}" aria-hidden="true"><canvas class="flair"></canvas>${who.map(k => (k ? '<canvas></canvas>' : '<span class="q">?</span>')).join('')}</div>` : ''}${button}`;
     const kinds = who.filter(Boolean);
     card.querySelectorAll('.who canvas:not(.flair)').forEach((c, i) => {

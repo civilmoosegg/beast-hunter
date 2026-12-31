@@ -6,7 +6,8 @@ export const HERDS = {
   colony: { of: ['nimble', ...times(5, 'territorial')], area: 'colony' },
   throwers: { of: times(3, 'thrower'), area: 'throwers' },
   mixed: { of: [['restless', 'wary', 'dominant'], ['nimble', 'territorial', 'cheeky'], ['finisher', 'scavenger', 'thrower']], area: 'plains', hidden: true },
-  stampede: { of: times(5, 'restless'), area: 'steppe' },
+  // nobody fights there: see docs/stampede.md. runs: it is a stampede, and not a fight
+  rush: { of: times(5, 'restless'), area: 'range', runs: true },
   shelter: { of: ['wary', 'wary', 'finisher', 'scavenger'], area: 'rocks' },
   // the first hard one: brambles roll over it, and all of its herd can deal with them
   hard1: { of: [...times(3, 'nimble'), 'wary', 'wary'], area: 'briar' },
@@ -23,8 +24,8 @@ export const NODES = [
   { id: 'colony', type: 'fight', s: 3.2, a: -0.3 },
   { id: 'throwers', type: 'fight', s: 4.2, a: 0.45 },
   { id: 'hard1', type: 'hard', s: 5.2, a: -0.3 },
-  { id: 'mixed', type: 'fight', s: 6.2, a: 0.4 },
-  { id: 'stampede', type: 'fight', s: 7.2, a: -0.35 },
+  { id: 'rush', type: 'fight', s: 6.2, a: 0.4 },
+  { id: 'mixed', type: 'fight', s: 7.2, a: -0.35 },
   { id: 'hard2', type: 'hard', s: 8.2, a: 0.3 },
   { id: 'shelter', type: 'fight', s: 9.2, a: -0.35 },
   { id: 'tricksters', type: 'fight', s: 10.2, a: 0.4 },
@@ -33,7 +34,7 @@ export const NODES = [
   { id: 'unknown', type: 'anomaly', s: 3.75, a: -1.8, from: 'colony' },
   // the other modes: off the road, each with a land of its own
   { id: 'dummy', type: 'dummy', s: 1.55, a: 1.8, from: 'training' },
-  { id: 'race', type: 'race', s: 5.55, a: 1.9, from: 'mixed' },
+  { id: 'race', type: 'race', s: 5.55, a: 1.9, from: 'rush' },
 ];
 export const ROAD = NODES.filter(n => !n.from);
 export const FIGHTS = NODES.filter(n => n.type === 'fight');

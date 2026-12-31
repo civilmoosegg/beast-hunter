@@ -4,6 +4,12 @@ import { fill, line, oval, tuft, within } from './brush.js';
 
 const ring = (x, y, rx, ry) => { const p = new Path2D(); p.ellipse(x, y, rx, ry, 0, 0, TAU); return p; };
 export const hole = (c, x = 0, y = 1, rx = 24, ry = 10) => { oval(c, '#3b1c0a', x, y, rx, ry); within(c, ring(x, y, rx, ry), () => oval(c, '#22100580', x, y + ry * 0.55, rx, ry)); };
+// It fell in, and nobody comes out of it any more. The same for all of them: this one does mean something
+export function caved(c) {
+  oval(c, '#b9731c', 0, 0, 39, 17); oval(c, '#cf8a2c', -4, -3, 33, 12); oval(c, '#7a4214', 0, 1, 24, 10);
+  fill(c, '#a5611a', 'M-23 2Q-16-8-4-5 4-12 14-5 23-2 23 3 14 11 0 11-16 10-23 2z'); fill(c, '#c07a24', 'M-19 1Q-13-6-4-4 4-9 11-4 4 2-4 3-14 5-19 1z');
+  for (const [x, y, r] of [[13, 4, 4.5], [-9, 6, 3.4], [3, 7, 2.6]]) { oval(c, '#7d4611', x, y + 1, r * 1.3, r); oval(c, '#d09036', x - 0.8, y - 0.6, r, r * 0.7); }
+}
 export const BURROWS = {
   plain(c) { oval(c, '#b9731c', 0, 0, 39, 17); oval(c, '#cf8a2c', -4, -3, 33, 12); hole(c); },
   // earth thrown out to one side, darker because it is still damp

@@ -106,6 +106,10 @@ export const SOUNDS = {
     noise({ dur: 2.1, attack: 0.35, hold: 0.35, gain: 0.85 * v, filter: { type: 'bandpass', hz: [320, 1050, 260], q: 0.8 }, am: { rate: 5, depth: 0.3 } });
     noise({ dur: 1.7, attack: 0.4, hold: 0.3, gain: 0.5 * v, filter: { type: 'bandpass', hz: [620, 1350, 540], q: 7 } });
   } },
+  // a herd on its way, felt more than heard
+  rumble: { gap: 500, play({ noise, tone }, v) {
+    noise({ dur: 1.5, attack: 0.3, hold: 0.45, gain: 1.1 * v, filter: { hz: [150, 260, 110] }, am: { rate: 17, depth: 0.6 } }); tone({ dur: 1.4, attack: 0.25, hz: [46, 58, 40], gain: 0.4 * v });
+  } },
   whoosh: { gap: 60, play({ noise }, v) { noise({ dur: 0.26, attack: 0.09, hold: 0.45, gain: 0.95 * v, filter: { type: 'bandpass', hz: [500, 2300, 700], q: 1.2 } }); } },
   // the herd breaks: a roll that climbs, louder and faster, and bursts at 0.46. handlers.js holds the picture until then
   break: { gap: 400, over: true, play({ tone, noise }, v) {

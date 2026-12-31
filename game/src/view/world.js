@@ -18,9 +18,10 @@ import { Actor } from './actor.js';
 // While the ship is there and the round waits for the player, time almost stops for the beasts and the dust: this much of it goes by.
 const SLOW = 0.07, SOUNDS_SLOW = 2.6, HUSH = 140;
 
+// brisk: when it is the player's turn, time winds down in half the time
 // small: a stage in a corner of the screen. Only their dial is shown on it, and nothing gets much bigger to be readable
 // heeds: only in the wild area, where all of them are wild and nothing may show who is with whom. How much of one is heard and felt, 0 to 1
-export function createWorld({ clock, sound, settings, area = 'plains', small = false, heeds = null }) {
+export function createWorld({ clock, sound, settings, area = 'plains', small = false, brisk = false, heeds = null }) {
   let map = mapOf(area), props, meadow, brambles;
   const layout = createLayout(map), camera = createCamera(settings), fx = createFx(), wind = createWind(() => settings.calm?.());
   const stock = () => { props = createProps(map, layout, small, area); meadow = small ? null : createMeadow(map, layout, area); brambles = createBrambles(map, layout, () => settings.calm?.()); };      // a demo has only what it is about
@@ -29,7 +30,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
   const breaks = [...breaksIn(area)];
   const yard = area === 'yard', dials = createDials({ camera, max: yard ? [TRAINING.plenty, TRAINING.plenty] : TUNE.max, breaks, ...(yard && { counts: TUNE.dummy.full }), ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
   const sum = heeds || small ? null : createSum({ camera, clock });      // in the wild area nothing stops, and a demo has no room for it
-  const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera, corner: !!heeds });
+  const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera, corner: !!heeds, brisk });
   let pace = 1, waited = false, still = 0;
   const paceOf = a => (a === visitor.job && !still ? 1 : pace);       // whoever the ship is working on is awake
 

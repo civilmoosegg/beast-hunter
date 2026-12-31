@@ -10,13 +10,14 @@
 // Each column runs on its own. An obstacle holds only the column it stands in, for as many beats as it takes to break it, and whoever is behind it is
 // safe for that long. Whoever is run over is hurt once a round and thrown out of the lane. Whoever flies, or gets into a burrow, isn't, but sometimes
 // one of the herd kicks back at them: it hurts as much, and they stay where they are. The player is never told that it can happen.
+// Any burrow they run over falls in.
 //
 // The ship gets one beat of repairs done in each beat, and `spare` more each time the player uses no tool.
 // No chance here: it is handed in as `rand`, and only plan() uses it, to choose between lanes that are just as bad and for who would be kicked.
 import { TUNE } from './tuning.js';
 import { KINDS, kindOf } from './kinds.js';
 import { STATS } from './stats.js';
-import { build } from './map.js';
+import { mapOf } from './map.js';
 
 export const STAMPEDE = {
   field: 5,                                   // how many of yours are out there. All of them stay from start to end
@@ -33,16 +34,7 @@ export const STAMPEDE = {
   lure: 3, trot: 2,                           // from how far away bait is noticed, and how far they go for it in a beat
   rally: 1,                                   // what a wary one's bellow gives for each friend that hears it, on top of its own
 };
-// Places are [column, row], as in areas.js
-export const RANGE = {
-  cols: 17, rows: 13,
-  boulders: [[4, 3], [12, 9], [8, 6]],
-  trees: [[12, 3], [4, 9], [8, 1], [8, 11]],
-  stones: [[1, 6], [15, 6], [6, 4], [10, 8], [6, 8]],
-  burrows: [[2, 1], [14, 1], [2, 11], [14, 11], [10, 5]],
-  wildStart: [],
-};
-const map = build(RANGE), { cols, rows, cells, next, dist, burrows } = map;
+const map = mapOf('range'), { cols, rows, cells, next, dist, burrows } = map;
 export const range = map;
 
 // --- the lane ---
@@ -54,6 +46,11 @@ const across = (p, w) => SPOTS[p].y * w.c - SPOTS[p].x * w.s, far = (p, w) => SP
 // a lane is { way, mid }: which of the 72 ways it runs, and how far to the side its middle is. Which of its columns a place is in, 0, 1 or 2, or -1 outside.
 export function columnOf(lane, p) { const d = across(p, TURNS[lane.way]) - lane.mid; return Math.abs(d) > HALF + NEAR ? -1 : Math.max(0, Math.min(2, Math.round(d) + 1)); }
 export const along = (lane, p) => far(p, TURNS[lane.way]);
+// and back: the place on the ground that is so far along a lane and so far to the side of its middle. Where it begins and ends on the map
+export function ground(lane, at, side = 0) { const w = TURNS[lane.way], a = lane.mid + side; return { x: at * w.c - a * w.s, y: at * w.s + a * w.c }; }
+export function ends(lane) { let from = Infinity, to = -Infinity; for (let p = 0; p < cells; p++) if (columnOf(lane, p) >= 0) { from = Math.min(from, along(lane, p)); to = Math.max(to, along(lane, p)); } return { from, to }; }
+// the column a place is closest to, also outside of the lane
+export const nearest = (lane, p) => Math.max(0, Math.min(2, Math.round(across(p, TURNS[lane.way]) - lane.mid) + 1));
 // where the herd comes in: just before the first place of the lane that is on the map
 function mouth(lane) { let at = Infinity; for (let p = 0; p < cells; p++) if (columnOf(lane, p) >= 0) at = Math.min(at, along(lane, p)); return at - 0.5; }
 // the closest place to another that will do, and the first of them on a tie
@@ -67,7 +64,7 @@ export const open = (s, p) => p >= 0 && p < cells && !solidAt(s, p) && !unitAt(s
 
 // ids: who comes, as many as STAMPEDE.field. places: where each one stands, all of them different and free
 export function newStampede(ids, places) {
-  const at = ([c, r]) => r * cols + c, solids = [['boulder', RANGE.boulders], ['tree', RANGE.trees], ['stone', RANGE.stones]].flatMap(([what, all]) => all.map(xy => ({ what, pos: at(xy), left: STAMPEDE.lasts[what] })));
+  const solids = map.solids.map((pos, i) => ({ what: map.what(i), pos, left: STAMPEDE.lasts[map.what(i)] }));
   return {
     mine: ids.map((id, i) => ({ key: id, kind: kindOf(id), pos: places[i] })), solids,
     bravery: STAMPEDE.bravery, repaired: 0, round: 1, beat: 0,
@@ -76,7 +73,7 @@ export function newStampede(ids, places) {
     lane: null, fronts: [], used: {}, bait: null, hurt: [], dodged: [], over: null,
   };
 }
-export const canStand = p => p >= 0 && p < cells && ![...RANGE.boulders, ...RANGE.trees, ...RANGE.stones].some(([c, r]) => r * cols + c === p);
+export const canStand = p => p >= 0 && p < cells && !map.solid(p);
 
 // The herd looks for the lane that would hurt the most of yours if nobody did anything, behind what stands there too. Before beat 1 of each round.
 export function plan(s, rand) {

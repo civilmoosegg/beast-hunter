@@ -2,7 +2,7 @@
 
 The ship breaks after the first hard fight and can't pick anybody up. A herd runs across the field again and again, and yours have to stay brave until it is fixed. Nobody fights: it is about the alien keeping everybody safe.
 
-**The rules are built and measured. It has no screen yet, and it isn't on the map.** They are in `game/src/rules/stampede.js`, every number in `STAMPEDE`, and `node game/tools/stampede.js` plays it with pretend players.
+**It can be played, and it is on the map right after the briar.** The rules are in `game/src/rules/stampede.js`, every number in `STAMPEDE`, and `node game/tools/stampede.js` plays it with pretend players. Its screen is described [below](#what-is-seen).
 
 ## Decided
 
@@ -18,7 +18,7 @@ The ship breaks after the first hard fight and can't pick anybody up. A herd run
 - **One bar of bravery that can't be broken,** much bigger than in a fight. When it is gone, it is lost.
 - **Not using a tool is a gamble:** the ship gets fixed faster. It is counted in beats, and the player only sees the ship getting fixed, never a number.
 - **Sometimes one of the herd kicks back** at a finisher that flies close to them, or at a prairie dog that has just dodged, like the restless bison with a bramble in the race. It hurts as much as being run over, but they aren't thrown out of the lane. It is hidden: the game never says it can happen.
-- **A burrow falls in after two uses.**
+- **A burrow falls in after two uses, or when the herd runs over it.** It stops nobody on the way. About three of the five are gone by the end.
 - **Bait only works from close by.**
 - **It should be won about 60% of the time.**
 - **A wary bison gives less here,** without being useless.
@@ -48,7 +48,18 @@ The ship breaks after the first hard fight and can't pick anybody up. A herd run
 | A wary bison | 1, and 1 more for each friend within 3 hexes, once a round |
 | The finisher | It flies, so nobody runs it over. Kicked half of the times it is within a hex of where they run, once a round |
 | A nimble prairie dog | Gets into the farthest burrow outside the lane, once a round. Kicked half of the times |
-| A burrow | Falls in after 2 uses |
+| A burrow | Falls in after 2 uses, or as soon as the herd runs over it |
+
+## What is seen
+
+- **The lane** is a red band on the ground, with arrows that run the way the herd will. It is there from the moment they gather at the edge until they are gone.
+- **The herd** is thirty-six bison, twelve in each column, all with the coat of any wild one. Whatever stands in the way holds its column, and those behind wait in line.
+- **A thing about to break** has more and more cracks, and leaves a stump or some rubble. A burrow that fell in is a dent in the ground.
+- **Bait** glows like everything the alien makes. Before it is dropped, a circle shows how far it is noticed from, and those of yours it would reach light up. Nothing says who will be run over with it: that is for the player to work out.
+- **Taze** takes any place, and lights the closest column. **Lift** takes a thing first, and then a place.
+- **With a finger, the first tap shows and the second one does it,** or the big button. With a mouse, passing over a place already shows it.
+- **The ship** hangs crooked, cracked and smoking. Its five lights come back one at a time, and it straightens up and smokes less as it gets fixed. There is no number.
+- **The kick** is the same one any restless bison answers with in a fight. One of the herd steps to the side, turns its back and kicks, with the same word over it as in a fight, and the bar goes down with a number, like any other hit.
 
 ## Measured
 
@@ -56,29 +67,30 @@ The ship breaks after the first hard fight and can't pick anybody up. A herd run
 
 | Player | Wins | Rounds |
 |---|---|---|
-| Does nothing | 4% | 3.6 |
+| Does nothing | 5% | 3.6 |
 | Uses tools at random | 0% | 4.1 |
-| **Casual** | **58%** | 5.7 |
+| **Casual** | **56%** | 5.7 |
 | Careful | 90% | 6.5 |
-| Careful, and always uses a tool | 60% | 7.7 |
-| Careful, only with bait, taze or lift | 71%, 58%, 66% | |
+| Careful, and always uses a tool | 59% | 7.7 |
+| Careful, only with bait, taze or lift | 70%, 57%, 64% | |
 
 | With it, a casual player wins | |
 |---|---|
-| Nimble | 70% |
-| Finisher | 62% |
-| Scavenger, thrower | 59% |
-| Wary, dominant | 57% |
-| Restless, territorial | 54 to 55% |
-| Cheeky | 48% |
+| Nimble | 67% |
+| Finisher | 61% |
+| Scavenger, thrower, dominant | 58% |
+| Wary, restless | 56 to 57% |
+| Territorial | 53% |
+| Cheeky | 45% |
 
 - **With 30 beats of work and 60 bravery, doing nothing won every time,** when being run over took 4. Mixing both beats always using a tool, so the gamble is worth thinking about.
 - **The kick took the finisher from 78% to 51%** on its own, level with the others, and the nimble one from 75% to 63%.
 - **Bait noticed from 3 hexes instead of 4** took somebody who only uses bait from 86% to 61%. The bravery went from 55 to 60 to make up for both.
-- **No burrow ever falls in.** The nimble one dodges 0.8 times in a whole stampede: the first time leaves it far from the others, and the herd hardly goes there again. Fewer burrows don't change that.
+- **No burrow ever fell in from being used.** The nimble one dodges 0.9 times in a whole stampede: the first time leaves it far from the others, and the herd hardly goes there again. Now that the herd breaks the ones it runs over, 2.8 of the 5 are gone by the end, and the nimble one went from 70% to 67%.
 - **Four, five or six beasts were about as hard** when the bravery followed.
 
 ## To decide
 
-- **How to make burrows falling in matter.** The herd could break the ones it runs over, like any obstacle. Going into the closest one instead of the farthest would also take the nimble one from 70% to 64%.
-- What happens when it is lost.
+- **What happens when it is lost.** For now it is played again.
+- **Whether an upright phone needs help.** The whole map fits, and there a place is 22 pixels wide. Two fingers bring it closer.
+- When to make hard fights something that has to be won.

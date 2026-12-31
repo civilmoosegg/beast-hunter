@@ -6,7 +6,7 @@ import { differs, differsWide, plate } from './badges.js';
 import { DEEP, GLOW } from './visitor.js';
 import { shade } from './soft.js';
 
-const DUST = ['#e9c477', '#d9a94f', '#f3d899'], DIRT = ['#8a5a26', '#6b431b', '#b07a37'], STONE = ['#a8968a', '#7d6a5c', '#5c4a3f'], LEAF = ['#7aa63d', '#4f7d2b', '#94bf52'];
+const DUST = ['#e9c477', '#d9a94f', '#f3d899'], DIRT = ['#8a5a26', '#6b431b', '#b07a37'], STONE = ['#a8968a', '#7d6a5c', '#5c4a3f'], SMOKE = ['#3a2f4a', '#5a4c6b', '#7d6e8f'], LEAF = ['#7aa63d', '#4f7d2b', '#94bf52'];
 const DRIFTS = new Set(['puff', 'shard', 'leaf', 'doze']);
 const any = list => list[Math.floor(Math.random() * list.length)];
 
@@ -22,7 +22,7 @@ export function createFx() {
   };
 
   return {
-    dust: puffs(DUST), dirt: bits('shard', DIRT, 620), chips: bits('shard', STONE, 620), leaves: bits('leaf', LEAF, 130),
+    dust: puffs(DUST), smoke: puffs(SMOKE), dirt: bits('shard', DIRT, 620), chips: bits('shard', STONE, 620), leaves: bits('leaf', LEAF, 130),
     steam(x, y, { n = 3, dir = 1, z = 40, power = 0.5 } = {}) {
       for (let i = 0; i < n; i++) add('puff', { x, y, z: z + rand(-3, 3), vx: dir * rand(40, 110) * (0.5 + power), vz: rand(-22, 6), drag: 2.6, size: rand(4, 7), grow: 24, life: rand(420, 760), color: '#fff7e4', alpha: 0.75 });
     },

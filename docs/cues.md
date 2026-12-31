@@ -176,7 +176,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 | `refill` | The end of a beat, for a side that broke on an earlier one and is still protected | `side`, `heal`. It has no `key`. Every event also says what each side still has to get back, in `safe`, and a hit that a protected side shrugs off has `immune` and no `dmg` |
 | `enrage` | A dominant one that landed no attack in the whole round, at the end of it, beat 5 counting from 0 | None. Over a wild one that isn't certain it is the same as `bellow` |
 | `peck` | Scavenger's snatch, always right after the hit that caused it, so one after each bite | `target`, `dmg`, `gain` |
-| `counter` | The restless bison hits back at whoever just hurt it from beside it. Out of turn too | `target`, `dmg`, `guard` |
+| `counter` | The restless bison kicks whoever just hurt it from beside it. It turns its back first. Out of turn too | `target`, `dmg`, `guard` |
 | `chatter` | Territorial prairie dog working itself up | `worked` |
 | `taunt` | Cheeky prairie dog, once a round, after walking there in the same beat | `from`, `path`, `target` |
 | `tunnel` | Cheeky prairie dog travelling by burrow | `from`, `out` |

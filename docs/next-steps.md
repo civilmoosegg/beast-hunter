@@ -51,11 +51,14 @@ Then the second hard fight, and the boss, which opens with both won.
 
 ## And: the stampede
 
-[Its rules are built and measured](stampede.md), and it has no screen yet. Next, one at a time:
+[It can be played](stampede.md), right after the briar. To watch when somebody plays it:
 
-1. **Its screen:** the lane on the ground, the herd, the kick, cracks, bait, burrows that fall in (drawn already, `caved` in `mockups/scenery/art.js`), and the ship getting fixed.
-2. **Decide how burrows falling in can matter,** because today none ever does.
-3. **On the road,** in the place of the steppe, with hard fights that have to be won.
+- Do they understand without being told that the ship is being fixed, and that this is what they are waiting for?
+- Does anybody go on without a tool on purpose, to fix it faster?
+- Does the first kick read as a kick, and does it feel fair?
+- On an upright phone, do they bring the map closer with two fingers, or miss the place they wanted?
+
+Next, one at a time: **hard fights that have to be won,** and what happens when a stampede is lost.
 
 ## Pending, asked for by the designer
 

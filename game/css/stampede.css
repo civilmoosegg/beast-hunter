@@ -1,0 +1,20 @@
+/* The stampede. Whom to place, the tools and the big button look as in a fight, and that is in style.css. Here is only where they go.
+   Three shapes, as there: a desktop, a phone held upright, and one held sideways */
+#run{position:fixed;inset:0;pointer-events:none}
+#nerve{position:absolute;left:50%;top:10px;translate:-50% 0;width:min(520px,calc(100% - 340px))}#nerve .bar{height:15px;border-radius:8px}#nerve .bar i{border-radius:8px}#nerve .num{grid-column:3}
+#below{position:absolute;left:50%;bottom:14px;translate:-50% 0;width:min(1000px,calc(100% - 28px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}#below>*{pointer-events:auto}:is(#five,#means):empty{display:none!important}
+#run #five{grid-template-columns:repeat(5,minmax(0,1fr))}#run #five button{grid-template-columns:1fr;justify-items:center;gap:3px;padding:0 0 8px}#run #five canvas{width:100%;height:58px;border-radius:10px 10px 0 0}#run #five .sign{place-self:start end;margin:4px 4px 0 0}#run #five b{font-size:15px}
+#dash.does{background:var(--glow);color:var(--deep);box-shadow:inset 0 0 0 3px #fff,0 0 26px 6px #74f1ff9e}
+#ended{pointer-events:auto;position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--cream);border-radius:16px;padding:20px 24px;display:grid;gap:14px;width:min(420px,calc(100% - 24px));box-shadow:0 8px 0 #2a150b40;animation:rise .3s ease-out}
+#ended h2{font-size:27px;text-align:center}#ended div{display:flex;gap:8px;justify-content:center}#ended button{display:flex;align-items:center;gap:8px;min-height:52px}#ended button:not(.go){background:#fff;padding:0 20px}
+
+@container (max-width:760px){
+#nerve{left:10px;top:62px;translate:none;width:calc(100% - 20px)}#below{grid-template-columns:1fr;width:calc(100% - 20px);bottom:10px;gap:7px}
+#run #five{gap:5px}#run #five canvas{height:46px}#run #five b{font-size:11.5px}#run #five .sign{height:21px;min-width:21px;margin:2px 2px 0 0;padding:0 3px}#run #five .sign .icon{width:13px;height:13px}}
+
+/* a phone held sideways: whom to place and the tools at the left, the button at the right, and the map in between */
+@container (max-height:500px) and (min-width:640px){
+#run{--col:clamp(128px,20cqw,176px)}#nerve{left:8px;top:6px;translate:none;width:var(--col)}
+#below{inset:auto 8px 8px;translate:none;width:auto;height:0;display:block}#below>*{position:absolute;bottom:0}#run :is(#five,#means){left:0;width:var(--col);grid-auto-flow:row;grid-template-columns:1fr;gap:5px}#run #dash{right:0;width:var(--col);min-width:0;padding:0 8px}
+#run #five button{grid-template:auto/56px 1fr;justify-items:start;min-height:48px;padding:0 6px 0 0;gap:0 12px}#run #five canvas{width:56px;height:46px;border-radius:10px 0 0 10px}#run #five .sign{place-self:end;margin:0 -9px 2px 0}#run #five b{font-size:13.5px;text-align:left}
+#run #means button{flex-direction:row;min-height:58px;gap:8px;font-size:15px}#ended{bottom:14px}}

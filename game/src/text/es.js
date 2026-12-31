@@ -66,7 +66,7 @@ export const HERDS = {
   colony: { name: 'La colonia', about: 'Seis perritos de la pradera' },
   throwers: { name: 'Árboles secos', about: 'Tres buitres' },
   mixed: { name: 'El cruce', about: 'Un bisonte, un perrito y un buitre' },
-  stampede: { name: 'La estepa', about: 'Cinco bisontes' },
+  rush: { name: 'Estampida', about: 'Una manada entera de bisontes' },
   shelter: { name: 'Las rocas', about: 'Dos bisontes y dos buitres' },
   hard1: { name: 'El zarzal', about: 'Tres perritos y dos bisontes' },
   tricksters: { name: 'Las lomas', about: 'Dos perritos y dos bisontes' },
@@ -117,7 +117,7 @@ export const UI = { safe: 'Protegido',
   name: 'Beast hunter', menu: 'Mapa',
   road: 'El mapa. Las flechas avanzan por el camino, e Inicio va a la zona salvaje.',
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
-  scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
+  scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.', range: 'La estampida. Las flechas mueven un cursor, y Enter pone la bestia elegida o usa la herramienta.',
   wilds: 'La zona salvaje. Mantén presionado un animal para escanearlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Modo libre', 
   settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', screen: 'Pantalla', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
   you: 'Tú', herd: 'Ellos',        // "Manada" leaves no room for the number on a phone
@@ -130,6 +130,17 @@ export const USE = {
   taze: 'Paralizar: elige una bestia salvaje. Queda fuera el resto de la ronda, y desde entonces avanza un paso menos. Una vez por combate.',
   pull: 'Arrastrar: elige una de tus bestias y luego a dónde, atrás o adelante. Desde entonces avanza un paso más. Una vez por combate.',
   haul: 'Levantar: elige un árbol o una roca, y luego a dónde. Ahí se queda. Una vez por combate.',
+};
+// la estampida. goal: qué hay que hacer, sin decir por cuánto tiempo
+export const STAMPEDE = {
+  name: '¡Estampida!', goal: '¡Aguanta!', about: 'Tu nave está dañada. Que tus bestias no pierdan el valor hasta que esté reparada.', won: '¡Nave reparada!', lost: 'Te arrollaron',
+  place: 'Coloca a las cinco. Se quedan ahí hasta que la nave esté reparada.', tools: 'La manada se detiene. Usa una herramienta, o sigue y la nave se repara más rápido.',
+  tool: { bait: 'Cebo', taze: 'Paralizar', haul: 'Levantar' },
+  use: {
+    bait: 'Cebo: elige un lugar. Tus bestias que estén cerca van hacia él. Una vez por ronda.',
+    taze: 'Paralizar: elige una de las tres columnas de la manada. Se detiene un rato. Una vez por ronda.',
+    haul: 'Levantar: elige un árbol, una roca o una piedra, y luego a dónde. Detiene a quien choque con ella hasta que se rompa. Una vez por ronda.',
+  },
 };
 // el nombre de cada paso de un combate cuando empieza, y qué hacer, solo la primera vez
 export const STEP = { place: 'Colocación', tap: 'Toca para colocar', fight: '¡A luchar!', turn: 'Tu turno', pick: 'Elige una', over: 'Fin de ronda' };

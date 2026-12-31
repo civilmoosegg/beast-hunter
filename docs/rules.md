@@ -59,7 +59,6 @@ A brace you have already seen breaking, or wearing out, counts for nothing. **A 
 | **The meadow, the crossing and the anomaly** | 1 | 5 | 5 | 3 and 3 | 3 |
 | **Dog town** | 0 | 6 | 4, one in from each corner | 3 and 4 | 0 |
 | **Bare trees** | 1 | 8 | 5 | 3 and 3 | 0 |
-| **The steppe** | 3 | 0 | 5 | 4 and 3 | 2 |
 | **The rocks** | 6 | 0 | 5 | 3 and 2 | 0 |
 | **The hills** | 4 | 0 | 5 | 3 and 3 | 0 |
 | **The briar,** the first hard one | 5 | 1 | 4, none beside the herd | 3 and 3 | 0 |

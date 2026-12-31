@@ -38,7 +38,7 @@ They hold what has to be true before delivering. Use them without being asked:
 - `game/src/cues/` performs those events. It must not decide or change any result.
 - How a personality moves belongs in `game/src/body/`, how a sound is made in `game/src/audio/sounds.js`, and what happens on an event in `game/src/cues/handlers.js`. See `docs/cues.md`.
 - Every word is in `game/src/text/`, in one file for each language. A new word goes in all of them, and the tests say which one is missing. The game is in English and Spanish, and the docs and the code are in English.
-- Modules only talk through their front door, so any of them can be replaced. Only `fight.js`, `training.js`, `wild.js` and `main.js` know them all.
+- Modules only talk through their front door, so any of them can be replaced. Only `fight.js`, `training.js`, `stampede.js`, `wild.js` and `main.js` know them all.
 
 ## Rules for changes
 

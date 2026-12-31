@@ -7,13 +7,14 @@
 //   await t.demos()           every three-step demo as a row of pictures, at the size of a phone. A click takes them away
 //   await t.wild()           the wild area played with the pointer, from the first animal to the answers. t.wild({ right: 0 }) loses the bet
 //   await t.train(['wary', 'finisher', 'nimble'])     a whole training with random choices, as fast as it goes. It counts as one of yours, so not at the player's address
+//   await t.rush()           a whole stampede with random choices. t.rush({ until: 'turn' }) stops at the first turn, with everybody placed
 //   await t.start(['restless', 'wary', 'dominant'], ['r', 'd', 'p2', 'w', 't', 's'], [['p2', 1, 2], ['r', 3, 2]])      sets a board up
 // It turns the clock by hand, so it works in a tab nobody is looking at. It never touches the settings.
 import { createDemo } from '../src/demo.js';
 import { move, play } from '../src/ui/moves.js';
 import { screen } from '../src/core/screen.js';
 import { text } from '../src/text/index.js';
-import { DUMMY, KINDS, LEVELS, OFFERED, ROSTER, SPAR, TOOLS, TRAINING, TRAITS, TUNE, aims, canPlace, newTraining, opening, says, usable } from '../src/rules/index.js';
+import { DUMMY, KINDS, LEVELS, OFFERED, ROSTER, SPAR, TOOLS, TRAINING, TRAITS, TUNE, aims, canPlace, newTraining, opening, says, stampede as herds, usable } from '../src/rules/index.js';
 
 const { world, fight, steps, clock, speak, language } = globalThis.game, $ = id => document.getElementById(id);
 steps.off = true;      // the names of the steps take real time, and here nobody reads them
@@ -125,6 +126,22 @@ export async function train(kinds = ['wary', 'finisher', 'nimble'], each = () =>
   return { top: globalThis.game.records.top[0], last: globalThis.game.records.last, seconds: Math.round((performance.now() - t0) / 1000), errors: await drawn() };
 }
 
+// --- the stampede ---
+// until: 'place', 'turn' or 'end'. each: called with a name whenever there is something to look at
+export async function rush({ squad = ['r', 'w', 'v', 'p1', 'd'], until = 'end', each = () => {} } = {}) {
+  const { open } = globalThis.game; open('stampede'); const R = globalThis.game.run, t0 = performance.now(), { cells } = herds.range; R.start({ id: 'rush', squad, free: true }); let was = '';
+  const say = async name => { if (name !== was) await each(was = name); }, turn = async (ms, there) => { for (let t = 0; t < ms && !there?.(); t += 20) { R.update(20); await hop(); } };
+  while ($('ended').hidden && performance.now() - t0 < 300000) {
+    const { placing: p, visiting: v, s } = R.state ?? {};
+    if (p) { await turn(300); await say('placing'); if (until === 'place') return; for (let i = 0; i < 2000 && p.hand; i++) R.choose(Math.floor(Math.random() * cells)); await say('all placed'); R.begin(); }
+    else if (v) { await turn(1500); await say('your turn'); if (until === 'turn') return; const act = pickOne([null, ...herds.choices(s)]); if (act) { R.tool(act.type); await say(`your turn, ${act.type}`); if (act.type === 'haul') R.choose(s.solids[act.target].pos); if (act.type === 'taze') act.to = [...Array(cells).keys()].find(h => herds.columnOf(s.lane, h) === act.target); R.choose(act.to); if (R.state?.visiting === v) R.choose(act.to); } if (R.state?.visiting === v) R.begin(); }
+    await turn(20);
+  }
+  const { s } = R.state; await say('the end');
+  return { over: s.over, rounds: s.round, bravery: s.bravery, seconds: Math.round((performance.now() - t0) / 1000), errors: await drawn() };
+}
+async function range(note) { await rush({ each: name => note('stampede, ' + name) }); }
+
 // Returns how long each demo takes, in seconds.
 export async function demos(kinds = Object.keys(KINDS), shots = 6, w = 206, h = 85) {
   const sheet = document.createElement('div'), took = {}, box = c => { c.style.cssText = `width:${w}px;height:${h}px;background:#dd9b20`; return c; };
@@ -179,10 +196,10 @@ export function fits() {
   const out = [], box = screen.box, name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = screen.w, H = screen.h;
   const over = $('options'), o = box(over);
   if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
-  const aside = e => e.closest('#strip li:not(.view)'), panels = [...document.querySelectorAll(`#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,${screen.wide ? '#watch>*' : '#watch'},#step div,#band div,#aim,#card,#corner button,.edge,#roster button,#lap,#took,#brave,#strip i,#show,#duo,#team button,#kit button,#next,#sheet>div`)].filter(e => seen(e) && !aside(e)), sheet = e => !!e.closest('#sheet');
+  const aside = e => e.closest('#strip li:not(.view)'), panels = [...document.querySelectorAll(`#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,${screen.wide ? '#watch>*' : '#watch'},#step div,#band div,#aim,#card,#corner button,.edge,#roster button,#lap,#took,#brave,#strip i,#show,#duo,#team button,#kit button,#next,#sheet>div,#nerve,#five button,#means button,#dash,#ended`)].filter(e => seen(e) && !aside(e)), sheet = e => !!e.closest('#sheet');
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
-    if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || [a.id, b.id].some(id => id === 'end' || id === 'aim') || sheet(a) || sheet(b) || a.closest('#strip') && b.closest('#strip') || screen.wide && [a, b].some(e => e.closest('#step:not(.near),#band'))) return;      // tabs that hang from a bar, the result and the goal on top of everything, and the name of a step over the columns
+    if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || [a.id, b.id].some(id => id === 'end' || id === 'ended' || id === 'aim') || sheet(a) || sheet(b) || a.closest('#strip') && b.closest('#strip') || screen.wide && [a, b].some(e => e.closest('#step:not(.near),#band'))) return;      // tabs that hang from a bar, the result and the goal on top of everything, and the name of a step over the columns
     const p = box(a), q = box(b); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) out.push(`${name(a)} covers ${name(b)}`);
   }));
   // the portraits of the order stick out of their circles
@@ -194,7 +211,7 @@ export function fits() {
   // a thin button can be pressed a little outside of it, on an ::after that sticks out
   const more = (e, a, b) => { const o = getComputedStyle(e, '::after'); return o.content !== 'none' && o.position === 'absolute' ? Math.max(0, -parseFloat(o[a])) + Math.max(0, -parseFloat(o[b])) : 0; };
   if (Math.min(W, H) < 600) for (const e of [...document.querySelectorAll('button,summary')].filter(seen)) if (Math.min(box(e).height + more(e, 'top', 'bottom'), box(e).width + more(e, 'left', 'right')) < 40) out.push(`${name(e)} is a small target: ${Math.round(box(e).width)} by ${Math.round(box(e).height)}`);
-  const place = !$('training').hidden ? $('sheet').hidden && !$('dim').className && globalThis.game.training.world : !$('hud').hidden && $('end').hidden && $('goal').hidden && world;
+  const place = !$('run').hidden ? $('ended').hidden && globalThis.game.run.world : !$('training').hidden ? $('sheet').hidden && !$('dim').className && globalThis.game.training.world : !$('hud').hidden && $('end').hidden && $('goal').hidden && world;
   if (place && $('band').hidden) {
     const at = [...Array(place.map.cells).keys()].map(p => { const s = place.spot(p); return place.camera.toScreen(s.x, s.y); }), under = at.filter(p => p.x < 0 || p.x > W || p.y < 0 || p.y > H || panels.some(e => { const b = box(e); return p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom; })).length;
     if (under) out.push(`${under} hexes are covered or off the screen`);
@@ -266,6 +283,6 @@ export async function look(id = language()) {
   for (const n of [1, 2, 3]) { panel.step(n, 3000, n === 2 && { x: screen.w / 2, y: screen.h / 2 }); for (const a of $('step').getAnimations({ subtree: true })) { a.pause(); a.currentTime = 1000; } note('wild, step ' + n + ' begins'); panel.step(n, 0); }
  
   for (const k of Object.keys(KINDS)) { panel.step(2, 0); panel.watch(k, three(k)); await hop(); note('wild, observing ' + k); panel.step(3, 0); panel.bet(k, three(k), 3); await hop(); note('wild, betting on ' + k); }
-  panel.caught('territorial'); await hop(); note('wild, caught'); panel.lost(); await hop(); note('wild, lost'); await yard(note); home(); speak(was);
+  panel.caught('territorial'); await hop(); note('wild, caught'); panel.lost(); await hop(); note('wild, lost'); await yard(note); await range(note); home(); speak(was);
   return { ...out, errors: await drawn() };
 }

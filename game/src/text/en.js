@@ -69,7 +69,7 @@ export const HERDS = {
   colony: { name: 'Dog town', about: 'Six prairie dogs' },
   throwers: { name: 'Bare trees', about: 'Three vultures' },
   mixed: { name: 'Crossing', about: 'A bison, a prairie dog and a vulture' },
-  stampede: { name: 'The steppe', about: 'Five bison' },
+  rush: { name: 'Stampede', about: 'A whole herd of bison' },
   shelter: { name: 'The rocks', about: 'Two bison and two vultures' },
   hard1: { name: 'The briar', about: 'Three prairie dogs and two bison' },
   tricksters: { name: 'The hills', about: 'Two prairie dogs and two bison' },
@@ -123,7 +123,7 @@ export const UI = { safe: 'Protected',
   name: 'Beast hunter', menu: 'Map',
   road: 'The map. Arrow keys move along the road, and Home goes to the wild area.',
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
-  scores: 'High scores', yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.',
+  scores: 'High scores', yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.', range: 'The stampede. Arrow keys move a cursor, Enter places the selected beast or uses the tool.',
   wilds: 'The wild area. Hold on to an animal to scan it. Arrow keys move the map, plus and minus zoom, and the space bar presses in the middle.', caught: 'Caught', all: 'Free roam', 
   settings: 'Settings', language: 'Language', speed: 'Speed', screen: 'Screen', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
   you: 'You', herd: 'Herd', last: 'Last round', result: 'Result', which: 'Which one?',
@@ -136,6 +136,17 @@ export const USE = {
   taze: 'Taze: choose a wild beast. It is out for the rest of the round, and from then on it goes one step less. Once a fight.',
   pull: 'Pull: choose one of your beasts, and then where to, back or forward. From then on it goes one step more. Once a fight.',
   haul: 'Lift: choose a tree or a boulder, and then where to. It stays there. Once a fight.',
+};
+// the stampede. goal: what to do, without saying for how long
+export const STAMPEDE = {
+  name: 'Stampede!', goal: 'Hold on!', about: 'Your ship is damaged. Keep your beasts brave until it is fixed.', won: 'Ship fixed!', lost: 'You were run over',
+  place: 'Place all five. They stay there until the ship is fixed.', tools: 'The herd stops. Use one tool, or go on and the ship gets fixed faster.',
+  tool: { bait: 'Bait', taze: 'Taze', haul: 'Lift' },
+  use: {
+    bait: 'Bait: choose a place. Whichever of your beasts are close to it go there. Once a round.',
+    taze: 'Taze: choose one of the three columns of the herd. It stops for a while. Once a round.',
+    haul: 'Lift: choose a tree, a boulder or a stone, and then where to. It stops whoever runs into it until it breaks. Once a round.',
+  },
 };
 // the name of each step of a fight as it begins, and what to do, only the first time
 export const STEP = { place: 'Placement', tap: 'Tap to place', fight: 'Fight!', turn: 'Your turn', pick: 'Pick one', over: 'Round over' };

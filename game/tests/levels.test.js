@@ -117,7 +117,7 @@ test('what a regular herd adds to its hits is only said once it has been investi
   assert.equal(told(f, 'e0'), null); f.known.e0 = f.read.restless = true;
   assert.equal(told(f, 'e0'), 1 + LEVELS.regular.wild); assert.equal(beyond(f, 'wary'), 0);
   assert.equal(beyond(newFight(['nimble', ...Array(5).fill('territorial')], SQUADS[0], { area: 'colony', shifts: { nimble: 1, territorial: 1 } }), 'territorial'), 1);
-  assert.deepEqual([breaksIn('plains'), breaksIn('colony'), breaksIn('steppe')], [[3, 3], [3, 3], [4, 3]]);
+  assert.deepEqual([breaksIn('plains'), breaksIn('colony'), breaksIn('rocks')], [[3, 3], [3, 3], [3, 2]]);
 });
 
 test('the throwers have a wood of their own and never hit harder', () => {

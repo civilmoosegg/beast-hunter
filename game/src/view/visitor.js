@@ -7,8 +7,8 @@ const SIZE = 150;      // how wide the ship is, in pixels, on a big screen
 const OWN = { main: VIOLET, deep: DEEP, high: '#8d6bff', glow: GLOW };
 
 // Drawn around 0, 0, the middle of the hull. look: -1 to 1, where its eyes go. mood: 0 calm, 1 happy, -1 puzzled. lit: how much its light shines
-// coat: the colors of the hull, for another ship than the player's
-export function drawShip(ctx, { t = 0, look = { x: 0, y: 0.4 }, mood = 0, lit = 0, coat = OWN } = {}) {
+// coat: the colors of the hull, for another ship than the player's. fixed: how much of it works, 0 to 1. Its lights come back one at a time
+export function drawShip(ctx, { t = 0, look = { x: 0, y: 0.4 }, mood = 0, lit = 0, coat = OWN, fixed = 1 } = {}) {
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   // the dome, and who is in it
   ctx.beginPath(); ctx.arc(0, -8, 41, Math.PI, 0); ctx.closePath(); ctx.fillStyle = '#2f6f9e'; ctx.fill();
@@ -16,11 +16,12 @@ export function drawShip(ctx, { t = 0, look = { x: 0, y: 0.4 }, mood = 0, lit = 
   ctx.beginPath(); ctx.arc(0, -8, 41, Math.PI, 0); ctx.fillStyle = coat.glow + '26'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = coat.glow; ctx.stroke();
   ctx.beginPath(); ctx.arc(0, -8, 33, Math.PI * 1.13, Math.PI * 1.36); ctx.lineWidth = 5; ctx.strokeStyle = '#ffffffb0'; ctx.stroke();
   // the hull
-  ctx.fillStyle = coat.glow; ctx.globalAlpha = 0.55 + 0.45 * lit; ctx.beginPath(); ctx.ellipse(0, 19, 25, 11, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.fillStyle = coat.glow; ctx.globalAlpha = (0.55 + 0.45 * lit) * (0.35 + 0.65 * fixed); ctx.beginPath(); ctx.ellipse(0, 19, 25, 11, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
   ctx.fillStyle = coat.deep; ctx.beginPath(); ctx.ellipse(0, 7, 72, 17, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = coat.main; ctx.beginPath(); ctx.ellipse(0, 0, 75, 16, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = coat.high; ctx.beginPath(); ctx.ellipse(0, -5, 52, 8, 0, 0, TAU); ctx.fill();
-  for (let i = 0; i < 5; i++) { const on = 0.35 + 0.65 * Math.max(lit, 0.5 + 0.5 * Math.sin(t * 5 - i * 1.25)); ctx.globalAlpha = on; ctx.fillStyle = coat.glow; ctx.beginPath(); ctx.arc((i - 2) * 27, 6.5 - Math.abs(i - 2) * 1.6, 4, 0, TAU); ctx.fill(); }
+  for (let i = 0; i < 5; i++) { const works = fixed * 5 - i, on = works >= 1 ? 0.35 + 0.65 * Math.max(lit, 0.5 + 0.5 * Math.sin(t * 5 - i * 1.25)) : works > 0 ? (Math.sin(t * 23) * Math.sin(t * 7.3) > 0.2 ? 0.85 : 0.08) : 0.06; ctx.globalAlpha = on; ctx.fillStyle = coat.glow; ctx.beginPath(); ctx.arc((i - 2) * 27, 6.5 - Math.abs(i - 2) * 1.6, 4, 0, TAU); ctx.fill(); }
+  if (fixed < 1) { ctx.globalAlpha = Math.min(1, (1 - fixed) * 1.6); ctx.strokeStyle = coat.deep; ctx.lineWidth = 3.4; ctx.stroke(new Path2D('M-52-4l9 5-4 5 10 5M38-11l-5 6 8 4-4 6')); ctx.fillStyle = '#160b36'; ctx.beginPath(); ctx.ellipse(48, -2, 12, 5, 0.2, 0, TAU); ctx.fill(); }
   ctx.restore();
 }
 function drawAlien(ctx, { t, look, mood }) {
@@ -50,9 +51,9 @@ function drawAlien(ctx, { t, look, mood }) {
 // Seconds it takes for time to wind down and for everything to turn violet, both at once. They come back much faster.
 const WINDS = 2;      // seconds until time has almost stopped. Half of that in the wild area, where it only stops to say who was right
 
-// corner: it waits in a corner of the window, because the map moves under it
-export function createVisitor({ camera, corner = false }) {
-  const v = { here: 0, wants: false, t: 0, mood: 0, dusk: 0, stops: false, look: { x: -0.6, y: 0.6 }, eye: null, job: null, beam: null, zap: 0, at: { x: 0, y: 0 }, k: 1 };
+// corner: it waits in a corner of the window, because the map moves under it. brisk: time winds down in half of that too
+export function createVisitor({ camera, corner = false, brisk = false }) {
+  const winds = corner || brisk ? WINDS / 2 : WINDS, v = { fixed: 1, here: 0, wants: false, t: 0, mood: 0, dusk: 0, stops: false, look: { x: -0.6, y: 0.6 }, eye: null, job: null, beam: null, zap: 0, at: { x: 0, y: 0 }, k: 1 };
   // Beside the board if there is room, and otherwise above it, away from the plate that hangs from the herd's bar. In pixels, because it isn't on the ground.
   function perch() {
     const { w, h, top } = camera.view, b = camera.bounds, k = clamp(Math.min(w / 700, h / 640), 0.6, 1), edge = camera.toScreen(b.right, b.top), half = SIZE * k / 2;
@@ -80,6 +81,8 @@ export function createVisitor({ camera, corner = false }) {
     // Its light on something on the ground, for as long as `k` says: 0 is off, 1 is full. sweep: where a line crosses it, 0 to 1
     // wrong: the player was, and so the light turns
     shine(at, k, { sweep = null, wide = 58, tall = 96, wrong = false } = {}) { v.beam = k > 0 ? { at, k, sweep, wide, tall, color: wrong ? WRONG : GLOW } : null; },
+    // how much of it works. 1 is all of it, and the stampede is the only time it isn't
+    mend(k) { v.fixed = k; },
     // lightning down its light
     spark(k) { v.zap = k; },
     clear() { v.zap = 0; v.here = 0; v.wants = v.stops = false; v.beam = v.eye = v.job = null; v.mood = 0; v.dusk = 0; },
@@ -90,7 +93,7 @@ export function createVisitor({ camera, corner = false }) {
       const home = perch(), p = v.job ? above(v.job, home.k) : home, s = real / 1000, near = 1 - Math.exp(-real / 200);
       v.t += s;
       v.here = clamp(v.here + (v.wants ? s / 0.6 : -s / 0.45));
-      v.dusk = clamp(v.dusk + (v.stops ? s / (corner ? WINDS / 2 : WINDS) : -s / 0.35));
+      v.dusk = clamp(v.dusk + (v.stops ? s / winds : -s / 0.35));
       if (v.fresh || !v.px) { v.px = p.x; v.py = p.y; v.fresh = false; }
       v.px = mix(v.px, p.x, near); v.py = mix(v.py, p.y, near); v.k = p.k;
       const k = v.wants ? ease.out(v.here) : ease.both(v.here), bob = Math.sin(v.t * 2.1) * 5 * p.k;
@@ -117,8 +120,8 @@ export function createVisitor({ camera, corner = false }) {
         if (sweep !== null) { const y = low - sweep * tall; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(f.x, y, side * 0.94, side * 0.3, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = GLOW; ctx.lineWidth = 13; ctx.globalAlpha = on * 0.4; ctx.stroke(); }
         ctx.restore();
       }
-      ctx.save(); ctx.translate(v.at.x, v.at.y); ctx.scale(k, k); ctx.rotate(Math.sin(v.t * 1.3) * 0.045 + (1 - v.here) * 0.3);
-      drawShip(ctx, { t: v.t, look: v.look, mood: v.mood, lit: v.beam?.k ?? 0 });
+      ctx.save(); ctx.translate(v.at.x, v.at.y); ctx.scale(k, k); ctx.rotate(Math.sin(v.t * 1.3) * 0.045 + (1 - v.here) * 0.3 + (1 - v.fixed) * (0.17 + Math.sin(v.t * 5.3) * 0.025));
+      drawShip(ctx, { t: v.t, look: v.look, mood: v.mood, lit: v.beam?.k ?? 0, fixed: v.fixed });
       ctx.restore();
     },
   };

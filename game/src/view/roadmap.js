@@ -298,7 +298,7 @@ export function createRoadmap() {
       ring(ctx, p.x, y, r * 0.74, r * 0.47, '#ffffffa0', 3 * K);
       if (s === 'won') symbol(ctx, 'yes', p.x, y, r * 0.95, '#ffffff');
       else if (s === 'locked') padlock(ctx, p.x, y, r, '#5c472a');
-      else symbol(ctx, 'hit', p.x, y, r * 0.85, '#ffffff');
+      else symbol(ctx, HERDS[n.id]?.runs ? 'rush' : 'hit', p.x, y, r * 0.85, '#ffffff');
     }
     if (s === 'won') flag(f, p.x + r * 0.72, y - r * 0.1, n.type === 'training' ? VIOLET : '#3b8f3b', n.s);
     if (s === 'new') badge(ctx, p.x + r * 0.85, y - r * 1.05, K);
