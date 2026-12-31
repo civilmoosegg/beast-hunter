@@ -13,7 +13,7 @@ Where beasts are met, recognized and caught, before and between fights. Agreed w
 | Field | 20 by 20, open. It is dragged around, and zoomed with the wheel or two fingers. With the keyboard, the arrows move it, plus and minus zoom, and the space bar presses in the middle |
 | Animals | 27, all in the plain coat of their species |
 | Species | All three |
-| Of each personality | Three or four, so two or three others match the one you identify. Two of those you have caught |
+| Of each personality | Three or four, so two or three others match the one you identify. Two of those you have caught. With six or more caught, up to 5, 6 and then 8 of each one that is left |
 | Groups | Four, hidden. Animals of the same group are friends, and all the others are enemies. Nothing on the screen says who is with whom |
 | Yours | None. Only you, in the ship |
 | Never shown | Bravery, breaks, how hard anybody hits, turns, rounds |
@@ -37,6 +37,7 @@ Time never stops, except for the drumroll at the end.
 ## Step 1. Observe
 
 - Press on an animal and hold. The bar fills in **5 seconds**. A finger works like a mouse.
+- **On a kind you have already caught it fills in 2 seconds.** Running into one you know costs little, and a good player learns to let go when the bar races.
 - If it moves away from under you, the bar goes down slowly, so there is time to go after it without letting go.
 - **If another animal gets in the way, nothing is lost for a second.** The bar stays as it was, and a thin white ring closes around the other one. Only when it is complete does it take the place of the first.
 - When the bar is full, you are observing it. From then on the bar goes down on its own, slowly, and holding the animal again fills it back up.
@@ -84,7 +85,7 @@ You have three tokens. Place each one on an animal you think is the same as the 
 - **Otherwise all four run away:** the identified one and the three with tokens. Four others come in at once. The one you had identified can come back later, looking like any other, and if you happen to observe it again its cards are still there.
 - A wrong token only says no. It doesn't say what that animal was.
 
-Without looking, among the ones of its species, the bet is won 11% of the time when only two others match, and 23% when three do.
+Without looking, among the ones of its species, the bet is won 11% of the time when only two others match, and 23% when three do. With many of a missing kind it is far easier: about 40% with six caught, 50% with seven and 65% with eight.
 
 ## The taze
 

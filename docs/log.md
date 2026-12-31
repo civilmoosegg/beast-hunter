@@ -507,7 +507,11 @@ Newest at the bottom.
 
 **95. A bouquet and not a potpourri.** Seen on the map, there was too much variety. Now each map picks one or two trees, burrows, grasses and flowers, and uses only those. The next map picks again, so all of them still come up.
 
+**96. A short ring for who you know.** Testers kept coming back to the wild area and running into kinds they had. Now the bar fills in 2 seconds on a caught kind. At least three of each missing kind live there already, and the tests now check it with five and eight caught.
+
 **97. Bravery changes hands.** The restless and dominant bison and the thrower no longer win bravery by hitting, the finisher's dive wins 1 to 4, a bellow gives 2 for each that hears it and 1 for itself, a stone does nothing extra to a brace, and not using a tool gives 1. The numbers are measured, and the outliers are still to be gone over.
+
+**98. The last ones don't hide.** The ceiling on a missing kind goes up with six caught or more, to 8 when one is left, which is 3 in 10 of the field. A saved field makes room for them. Blind bets get easier with it, about 65% for the last kind.
 
 **99. Other herds.** Six more fights: a colony of prairie dogs, three throwers, one of each species, and three of our own (five restless bison; two wary with a finisher and a scavenger; two cheeky dogs with two dominant bison). The dominant bison can't be dazed any more, and the scavenger's bravery stops at three snatches a round.
 

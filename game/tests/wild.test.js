@@ -17,6 +17,12 @@ import { ALL } from '../src/text/index.js';
 import { rng } from './helpers.js';
 import { run, watch } from './stage.js';
 
+test('one of a kind that has been caught fills the bar much faster', () => {
+  const g = createGaze(key => key === 'a'), hold = (ms, key) => { for (let t = 0; t < ms; t += 20) g.update(20, key); return g.on; };
+  assert.ok(GAZE.known < GAZE.fill / 2); assert.ok(hold(GAZE.known + 40, 'a'));
+  g.drop(); assert.ok(!hold(GAZE.known + 40, 'b'), 'one that hasn\'t been caught fills as fast');
+});
+
 const store = () => { const all = {}; return { getItem: k => all[k] ?? null, setItem: (k, v) => { all[k] = v; } }; };
 const breathe = () => new Promise(r => setImmediate(r));
 

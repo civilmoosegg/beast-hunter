@@ -234,7 +234,7 @@ The same habits and the same rounds of five beats, in an open field: 20 by 20, 2
 - The rest are idle, and choose what to do with the same chances whatever they are: eat for 3 to 7 beats, stepping 22% of the time, sleep for 6 to 13, stand for 2 to 4, or wander for 3 to 6. Prairie dogs can also go to a burrow within 4 hexes and stay 4 to 8. Vultures land first, and take a beat to go up again.
 - Nobody chooses one that sleeps or is in a burrow. Whoever is hurt wakes up and stands for 3 beats.
 - Every 30 beats, 30% of them leave, one every two beats, and for each one another comes in from the left, the right or the bottom. Those that never leave are in [The wild area](wild-area.md#the-place).
-- There are 3 of each kind, and what is left up to 27 goes to those not caught yet, up to 4 of each. Of a kind that has been caught there are at least 2.
+- There are 3 of each kind, and what is left up to 27 goes to those not caught yet, up to 4 of each. With 6 caught that ceiling is 5, with 7 it is 6, and with 8 it is 8, so the last one is 3 in 10 of the field. Of a kind that has been caught there are at least 2. On coming in with 6 or more caught, known ones with nothing registered make way for the others.
 - Whoever has been hurt twice, with two bites counting as once, is left alone at once and runs up to 3 hexes away from everybody in its next turn. Nobody chooses it for 4 beats, unless it hurts somebody again.
 - Each group has bravery, but no breaks, and it is never shown.
 - The taze puts one out for 3 beats, brings it down if it was flying, and needs 16 beats to be ready again.

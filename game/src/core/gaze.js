@@ -4,12 +4,14 @@ import { clamp } from './math.js';
 
 export const GAZE = {
   fill: 5000,      // holding on to one, from nothing to full
+  known: 2000,     // the same for one of a kind that has already been caught, so running into it costs little
   fade: 15000,     // and back to nothing when it got away
   last: 26000,     // the same once it is being observed
   turn: 1000,      // how long another one has to be held before letting go of this one. Until then its bar stays as it was, so nobody is lost to a slip
 };
 
-export function createGaze() {
+// known(key): whether that one is of a kind that has already been caught. It only shows while holding it
+export function createGaze(known = () => false) {
   let key = null, level = 0, on = false, other = 0, next = null;
   const g = {
     get key() { return key; }, get level() { return level; },
@@ -25,7 +27,7 @@ export function createGaze() {
       }
       if (!key) return null;
       if (held === key) {
-        other = 0; next = null; level = clamp(level + dt / GAZE.fill);
+        other = 0; next = null; level = clamp(level + dt / (known(key) ? GAZE.known : GAZE.fill));
         if (level < 1 || on) return null;
         on = true; return 'full';
       }

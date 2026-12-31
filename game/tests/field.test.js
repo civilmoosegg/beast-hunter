@@ -1,10 +1,10 @@
 // The wild area: who lives there, what they do while nobody wins or loses, and how a beast gives itself away.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { KINDS, TRAITS, ENOUGH, TUNE, WILDS, createField, missing, wanderers, kindsOf, shows, mapOf } from '../src/rules/index.js';
+import { KINDS, TRAITS, ENOUGH, TUNE, WILDS, createField, missing, surplus, wanderers, kindsOf, shows, mapOf } from '../src/rules/index.js';
 import { rng } from './helpers.js';
 
-const map = mapOf('wilds'), ALL = Object.keys(KINDS), SPECIES = [...new Set(ALL.map(k => KINDS[k].species))], CAUGHT = [[], ['restless'], kindsOf('bison'), [...kindsOf('bison'), ...kindsOf('dog')], ALL];
+const map = mapOf('wilds'), ALL = Object.keys(KINDS), SPECIES = [...new Set(ALL.map(k => KINDS[k].species))], CAUGHT = [[], ['restless'], kindsOf('bison'), [...kindsOf('bison'), ...kindsOf('dog')], ALL, ALL.slice(0, 5), ALL.slice(0, 8)];
 const herd = (caught, rand) => missing(caught, [], rand).map((h, i) => ({ ...h, key: 'e' + i }));
 const field = (seed, caught = []) => { const rand = rng(seed), who = herd(caught, rand); return { who, rand, f: createField(who, { rand }) }; };
 const count = (list, k) => list.filter(h => h.kind === k).length;
@@ -13,7 +13,7 @@ test('every kind lives there, three or four of those there are to catch and fewe
   for (const caught of CAUGHT) for (let i = 0; i < 20; i++) {
     const who = herd(caught, rng(i)), open = ALL.filter(k => !caught.includes(k));
     assert.equal(who.length, WILDS.herd);
-    for (const k of ALL) assert.ok(open.includes(k) || !open.length ? count(who, k) >= WILDS.least && count(who, k) <= WILDS.most : count(who, k) >= WILDS.known, `${count(who, k)} of ${k}`);
+    for (const k of ALL) assert.ok(open.includes(k) || !open.length ? count(who, k) >= WILDS.least && count(who, k) <= (WILDS.more[ALL.length - open.length] ?? WILDS.most) : count(who, k) >= WILDS.known, `${count(who, k)} of ${k}`);
     // while a kind is out there to catch, there are enough like it to be right, and enough unlike it to be wrong
     for (const k of open) { const others = who.filter(h => h.kind !== k && KINDS[h.kind].species === KINDS[k].species).length; assert.ok(count(who, k) - 1 >= WILDS.right && others > WILDS.tokens); }
     const sizes = Array.from({ length: WILDS.groups }, (_, g) => who.filter(h => h.side === g).length); assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 2, `groups of ${sizes}`);
@@ -34,6 +34,21 @@ test('whoever is taken is replaced, and nobody else comes', () => {
     const rand = rng(i), who = herd([], rand), gone = who.filter(h => rand() < 0.2), left = who.filter(h => !gone.includes(h)), more = missing([], left, rand);
     assert.equal(more.length, gone.length); for (const k of ALL) assert.ok(count([...left, ...more], k) >= WILDS.tokens);
   }
+});
+
+test('with many caught, those that are left are easier to come by, also in a field that was left full of the others', () => {
+  const share = (who, caught) => who.filter(h => !caught.includes(h.kind)).length / who.length;
+  for (const [n, least] of [[5, 0.55], [6, 0.55], [7, 0.44], [8, 0.29]]) for (let i = 0; i < 20; i++) {
+    const caught = ALL.slice(0, n), rand = rng(i);
+    assert.ok(share(herd(caught, rand), caught) >= least, `a new field with ${n} caught`);
+    // three of each, as the field of somebody who has caught nothing, and one of the known with something registered
+    const old = herd([], rand).map(h => ({ ...h, seen: [] })); old[old.findIndex(h => h.kind === caught[0])].seen.push('x');
+    const gone = surplus(caught, old), left = old.filter(h => !gone.includes(h.key)), now = [...left, ...missing(caught, left, rand)];
+    assert.ok(now.length === WILDS.herd && share(now, caught) >= Math.min(least, (ALL.length - n) * (WILDS.more[n] ?? 3) / WILDS.herd) - 0.04, `an old field with ${n} caught: ${share(now, caught)}`);
+    for (const h of old) if (gone.includes(h.key)) assert.ok(caught.includes(h.kind) && !h.seen.length);
+    for (const k of caught) assert.ok(count(left, k) >= WILDS.known);
+  }
+  assert.deepEqual(surplus(ALL.slice(0, 4), herd([], rng(1)).map(h => ({ ...h, seen: [] }))), []);
 });
 
 test('the same chance always gives the same field', () => {

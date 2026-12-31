@@ -8,6 +8,7 @@ import { table } from './round.js';
 export const WILDS = {
   herd: 27,                       // how many beasts there are, of every species
   least: 3, most: 4, known: 2,    // of each kind there is to catch, and of each one that has been caught
+  more: { 6: 5, 7: 6, 8: 8 },     // and with this many kinds caught, up to this many of each one that is left, so it doesn't get lost among the known
   wander: 0.3, every: 30,         // this share of them wanders off, every so many beats, and others come
   groups: 4,                      // friends are the ones in the same group. Nothing says who is with whom
   awake: 0.09,                    // the share of them that is up to something, in turns. The rest are idle, so it isn't a battle
@@ -35,6 +36,8 @@ const LOOKS = { eat: 'graze', sleep: 'asleep', stand: 'calm', wander: 'calm', hi
 const shuffle = (list, rand) => { list = [...list]; return Array.from({ length: list.length }, () => list.splice(Math.floor(rand() * list.length), 1)[0]); };
 export const kindsOf = species => Object.keys(KINDS).filter(k => KINDS[k].species === species);
 
+// of each kind there is to catch, at most
+const most = caught => WILDS.more[Object.keys(KINDS).filter(k => caught.includes(k)).length] ?? WILDS.most;
 // Who has to come so the field is as it should be: [{ kind, side }]. have: who is there, or on their way back, as [{ kind, side }]
 export function missing(caught, have, rand) {
   const out = [], all = () => [...have, ...out], kinds = Object.keys(KINDS), fresh = k => !caught.includes(k), done = !kinds.some(fresh), count = k => all().filter(h => h.kind === k).length;
@@ -43,8 +46,21 @@ export function missing(caught, have, rand) {
   for (const k of kinds) while (count(k) < (done || fresh(k) ? WILDS.least : WILDS.known)) add(k);
   // and the rest, one more of those there are to catch, and then of any
   const fewest = list => shuffle(list, rand).sort((a, b) => count(a) - count(b))[0];
-  while (all().length < WILDS.herd) add(fewest(kinds.filter(k => fresh(k) && count(k) < WILDS.most)) ?? fewest(kinds));
+  while (all().length < WILDS.herd) add(fewest(kinds.filter(k => fresh(k) && count(k) < most(caught))) ?? fewest(kinds));
   return shuffle(out, rand);      // or whoever comes in together would be alike
+}
+// A field that was left full of known ones has no room for the rest: who of those makes way for them, by key. Only with many caught,
+// only of the kind there is most of, and never one with something registered. have: [{ key, kind, seen }]
+export function surplus(caught, have) {
+  if (!WILDS.more[Object.keys(KINDS).filter(k => caught.includes(k)).length]) return [];
+  const count = new Map(Object.keys(KINDS).map(k => [k, have.filter(h => h.kind === k).length])), gone = [];
+  let over = [...count].reduce((n, [k, c]) => n + (caught.includes(k) ? 0 : Math.max(0, most(caught) - c)), have.length - WILDS.herd);
+  for (; over > 0; over--) {
+    const spare = have.filter(h => caught.includes(h.kind) && !h.seen.length && !gone.includes(h.key) && count.get(h.kind) > WILDS.known).sort((a, b) => count.get(b.kind) - count.get(a.kind))[0];
+    if (!spare) break;
+    gone.push(spare.key); count.set(spare.kind, count.get(spare.kind) - 1);
+  }
+  return gone;
 }
 // Now and then some of them have been there long enough. stays(h): whether one can't go
 export const wanderers = (have, stays, rand) => shuffle(have.filter(h => !stays(h)), rand).slice(0, Math.round(have.length * WILDS.wander)).map(h => h.key);

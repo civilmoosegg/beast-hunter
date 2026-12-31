@@ -1,6 +1,6 @@
 // Runs the wild area: lets its beasts live, and turns what the player does with them into what the player knows. Observing, identifying and betting,
 // as docs/wild-area.md says. What the beasts do is decided in rules/field.js, and this never changes it.
-import { createField, missing, wanderers, shows, KINDS, ENOUGH, WILDS } from './rules/index.js';
+import { createField, missing, surplus, wanderers, shows, KINDS, ENOUGH, WILDS } from './rules/index.js';
 import { COMES, createRoam, outside } from './cues/roam.js';
 import { createGaze } from './core/gaze.js';
 import { Clock } from './core/clock.js';
@@ -22,7 +22,7 @@ const NAME = 1500;            // how long the name of a step is on the screen
 
 // panel: the screen around the map, see ui/field.js. canvas: where the player points. rand: chance, so a test can repeat a visit
 export function createWild({ canvas, world, stage, signals, sound, settings, journal, panel, rand = Math.random }) {
-  const { clock, camera, visitor } = world, gaze = createGaze(), show = new Clock();      // show: the ship's own time, which goes on while everybody else's almost stops
+  const { clock, camera, visitor } = world, gaze = createGaze(key => journal.has(kindOf(key))), show = new Clock();      // show: the ship's own time, which goes on while everybody else's almost stops
   let field = null, turn = 0;
   let mode = 'off';           // 'watch', 'named' for the moment after identifying one, 'bet', and 'judge' while the answers come
   let found = null;           // the key of the one that has just been identified
@@ -278,7 +278,8 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
     heeds: at => (at.key !== undefined && at.key === subject() ? 1 : !camera.sees(at.x, at.y) ? 0 : subject() ? 0.16 : 0.3),
     enter() {
       wild.leave(); turn++;
-      const caught = journal.caught, more = missing(caught, journal.herd, rand); if (more.length) journal.settle(more);
+      const caught = journal.caught; journal.leave(surplus(caught, journal.herd));      // nobody is looking yet
+      const more = missing(caught, journal.herd, rand); if (more.length) journal.settle(more);
       field = createField(journal.herd.map(({ key, kind, side }) => ({ key, kind, side })), { rand });
       world.clear(); clock.speed = SPEEDS[settings.get('speed')];
       for (const h of field.here) join(h);
