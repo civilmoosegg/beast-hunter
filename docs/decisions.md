@@ -115,6 +115,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **They come from the beast's temperament, and each area has its own.** ([Win conditions](win-conditions.md))
 - **Per area:** 60% break the herd, 30% the area's own condition, 10% boss.
 - **The plains come first:** bison, and survive eight rounds. ([The plains](areas/plains.md))
+- **The stampede is the second kind of round of the road:** the ship is broken, a herd runs along a lane the player can see, and yours have to last until it is fixed. Only its rules are built. With it, hard fights will have to be won to go on. ([The stampede](stampede.md))
 
 ## Other modes
 

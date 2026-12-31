@@ -17,7 +17,7 @@ export function groundOf(s) {
 // solids: the boulders first, and then the trees. what: which of the two the one in that place of the list is
 const stand = (map, solids) => ({ ...map, solids, boulders: solids.slice(0, map.rocks), trees: solids.slice(map.rocks), solid: p => solids.includes(p) });
 
-function build(a) {
+export function build(a) {
   const { cols, rows } = a, cells = cols * rows;
   const at = ([c, r]) => r * cols + c;
   const burrows = a.burrows.map(at);

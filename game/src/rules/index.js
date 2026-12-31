@@ -16,4 +16,5 @@ export { WILDS, createField, missing, surplus, wanderers, kindsOf } from './fiel
 export { reach } from './reach.js';
 export { demo } from './demos.js';
 export { RACE, THINGS, GRASS, BRAMBLE, EDGES, RIVALS, along, course, createRace, createRival } from './race.js';
+export * as stampede from './stampede.js';
 export { TRAINING, DUMMY, SPAR, newTraining, tallied, reset, dealt, visited, spars, invite, doer, together, report } from './training.js';

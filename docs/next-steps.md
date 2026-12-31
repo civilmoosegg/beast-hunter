@@ -36,6 +36,14 @@ Then, one at a time:
 
 [High score](modes.md#high-score) and [the hidden beast](modes.md#the-hidden-beast) come later, in no order yet.
 
+## And: the stampede
+
+[Its rules are built and measured](stampede.md), and it has no screen yet. Next, one at a time:
+
+1. **Decide what is left there:** how often it should be won, and the two beasts that stand out.
+2. **Its screen:** the lane on the ground, the herd, cracks, bait, and the ship getting fixed.
+3. **On the road,** in the place of the steppe, with hard fights that have to be won.
+
 ## Pending, asked for by the designer
 
 **Decide where the game lives,** and whether it leaves JavaScript. The pros and cons, and a recommendation, are in [Where the game lives](platform.md). The first step is a list of the gestures that fail.

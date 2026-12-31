@@ -557,4 +557,6 @@ Newest at the bottom.
 
 **120. The nine kinds in a strip.** On a phone held sideways, the block of three by three took a corner of the field. The designer's idea: a strip beside the name of the step. Both share one thin line on top now, with the way to the fights at its end.
 
+**126. The stampede, only its rules.** The designer's idea, for after the first hard fight: the ship is broken, a herd runs along a lane three columns wide that the player sees, and yours have to last until it is fixed. Obstacles break, bait takes the place of investigating, and a round without a tool fixes the ship faster. The first numbers were won every time by doing nothing, so the ship takes longer now. A casual player wins 59%.
+
 **127. Pinch and drag in fights.** The designer's, for phones: two fingers bring the map closer, and one moves it. One of yours, or its card, can be dragged to its place, a little above the finger so it can be seen. When the round starts the camera goes back. The training has it too.
