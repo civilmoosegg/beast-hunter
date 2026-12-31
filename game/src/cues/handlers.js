@@ -36,8 +36,11 @@ async function fly(w, e) {
 // Whoever has a brace turns to the attack when it sees it coming, and plants its feet.
 function plant(w, t, e) { if (e.guard) { t.turnTo(w.get(e.key).x); t.state = 'brace'; w.perform(t, 'brace', { wait: false }); } }
 
+// A brace that has stopped all it could: it only drops its guard, and isn't scared.
+function worn(w, t) { if (t.state === 'brace') t.state = null; w.play('crack', t, { power: 0.5 }); w.say(t, text.SAY.open, 'hurt', -56); }
+
 // The brace holds: nothing is lost, and the attacker reels.
-async function stopped(w, hud, a, t) {
+async function stopped(w, hud, a, t, e) {
   const f = t.foot();
   w.play('block', t, { power: 0.9 });
   w.fx.ring(f.x, f.y, { size: 58, color: '#fff3d6', width: 8 }); w.fx.dust(f.x, f.y, { n: 5, power: 0.5, dir: a.face });
@@ -46,6 +49,7 @@ async function stopped(w, hud, a, t) {
   w.perform(a, 'hurt', { wait: false }); if (!KINDS[a.kind].steady) a.state = 'dazed';
   w.perform(t, 'held', { wait: false });      // and it stays planted until its next move
   await w.clock.wait(200);
+  if (e.spent) worn(w, t);
 }
 const relax = a => { if (a.state === 'brace') a.state = a.tazed ? 'dazed' : null; };
 function shaken(w, t, e) {
@@ -159,7 +163,8 @@ async function tunnel(w, t, to) {
   await w.clock.tween(150, k => { t.sink = 1 - k; });
   t.held = false;
 }
-async function dodge(w, x) {
+// low: its word goes under it, because it was hurt too and the dial is above
+async function dodge(w, x, low = false) {
   const t = w.get(x.key), from = { x: t.x, y: t.y }, to = w.spot(x.to);
   w.play('whoosh', t, { power: 0.7 });
   if (x.burrow) await tunnel(w, t, x.to);
@@ -169,7 +174,7 @@ async function dodge(w, x) {
     await w.clock.tween(190, k => { const v = 1 - (1 - k) ** 3; t.x = mix(from.x, to.x, v); t.y = mix(from.y, to.y, v); });
     w.put(t, x.to);
   }
-  w.say(t, text.SAY.dodged);
+  w.say(t, text.SAY.dodged, undefined, low ? -56 : undefined);
 }
 
 // One in the air leaves room for whoever ends up right below it
@@ -243,17 +248,17 @@ async function dive(w, e, hud, tally) {
   a.start({ ms: 1, marks: [] });
   plant(w, t, e);
   await w.perform(a, 'windup');
-  if (e.sum) await w.sum?.play(w, a, t, e.sum, e.dmg ?? e.sum.base + e.sum.more);      // where its number comes from
+  if (e.sum) await w.sum?.play(w, a, t, e.sum, e.whole ?? e.dmg);      // where its number comes from. Slipping it leaves only part of that
   const top = a.z, start = { x: a.x + a.ox, y: a.y + a.oy };
   a.ox = a.oy = 0; Object.assign(a, start); a.px = a.x; a.py = a.y;
   w.play('swoop', a, { power: 0.8 });
   let going;
-  const close = toward(start, t, 0.86);
+  const close = toward(start, t, 0.86), caught = !slip || e.dmg || e.immune, late = caught ? 0.8 : 0.55;      // whoever slips it leaves so late that part of it lands
   a.air = false;                                     // from here it comes down, and can be reached
-  await w.travel(a, [close], 250, { gait: 'charge', by: 'in', rise: k => { if (slip && k > 0.55) going ??= dodge(w, slip); return mix(top, 14, k * k); } });
+  await w.travel(a, [close], 250, { gait: 'charge', by: 'in', rise: k => { if (slip && k > late) going ??= dodge(w, slip, caught); return mix(top, 14, k * k); } });
   w.sum?.end();
-  if (slip) await (going ??= dodge(w, slip));
-  else { w.perform(a, 'strike', { wait: false }); await impact(w, hud, tally, a, t, e); }
+  if (caught) { w.perform(a, 'strike', { wait: false }); await impact(w, hud, tally, a, t, e); }
+  if (slip) await (going ??= dodge(w, slip, caught));
   const at = { x: a.x, y: a.y, z: a.z };
   if (slip) w.perform(a, 'miss', { wait: false });
   await w.clock.tween(300, k => { Object.assign(a, toward(at, land, 1 - (1 - k) ** 2)); a.z = at.z * (1 - k) + hump(k) * 16; });
@@ -299,7 +304,7 @@ async function strike(w, e, hud, tally) {
   w.say(a, text.SAY.strike); plant(w, t, e);
   w.perform(a, 'smash', { wait: false });
   await w.clock.tween(clip.ms * clip.hit, k => Object.assign(a, toward(home, near, k * k)));
-  await (e.guard === 'held' ? stopped(w, hud, a, t) : impact(w, hud, tally, a, t, e));
+  await (e.guard === 'held' ? stopped(w, hud, a, t, e) : impact(w, hud, tally, a, t, e));
   a.worked = e.worked ?? 0; a.spends = false;
   await w.clock.tween(300, k => Object.assign(a, toward(near, home, k)));
   w.put(a, a.hex);
@@ -318,7 +323,7 @@ async function nip(w, e, hud, tally) {
   w.perform(a, 'strike', { wait: false });
   await w.clock.tween(85, k => { Object.assign(a, toward(home, near, k)); a.z = hump(k) * 10; });
   w.play('nip', a, { power: 0.8 });
-  await (e.guard === 'held' ? stopped(w, hud, a, t) : impact(w, hud, tally, a, t, e, { part: 0.5 }));
+  await (e.guard === 'held' ? stopped(w, hud, a, t, e) : impact(w, hud, tally, a, t, e, { part: 0.5 }));
   await w.clock.tween(120, k => { Object.assign(a, toward(near, home, k)); a.z = hump(k) * 8; });
   a.z = 0;
   if (e.broke) await breaks(w, tally, t, e);
@@ -351,7 +356,7 @@ async function peck(w, e, hud, tally) {
   await w.travel(a, [near], 130 + far * 0.45, { gait: 'charge', by: 'in', rise: k => mix(top, 9, k * k) });
   a.turnTo(t.x);
   w.perform(a, 'strike', { wait: false }); w.play('nip', a, { power: 0.8 });
-  await (e.guard === 'held' ? stopped(w, hud, a, t) : impact(w, hud, tally, a, t, e, { part: 0.6 }));
+  await (e.guard === 'held' ? stopped(w, hud, a, t, e) : impact(w, hud, tally, a, t, e, { part: 0.6 }));
   await w.clock.wait(70);
   const home = w.spot(a.hex);
   w.play('flap', a, { power: 0.6 });
@@ -367,7 +372,7 @@ async function counter(w, e, hud, tally) {
   await w.clock.wait(110);
   w.play('snort', a, { power: 0.7 }); w.perform(a, 'strike', { wait: false });
   await w.clock.tween(95, k => Object.assign(a, toward(home, near, k * k)));
-  await (e.guard === 'held' ? stopped(w, hud, a, t) : impact(w, hud, tally, a, t, e, { part: 0.7 }));
+  await (e.guard === 'held' ? stopped(w, hud, a, t, e) : impact(w, hud, tally, a, t, e, { part: 0.7 }));
   await w.clock.tween(190, k => Object.assign(a, toward(near, home, k)));
   w.put(a, a.hex);
   if (e.broke) await breaks(w, tally, t, e);

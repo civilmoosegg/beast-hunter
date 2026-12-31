@@ -13,12 +13,14 @@ export const TUNE = {
   // attacks in a line
   reach: 5,         // longest charge, in hexes
   runup: 2,         // shortest one: a neighbor is too close to charge
+  holds: 2,         // how many attacks in place a brace stops in a round. The last one wears it out
   shatter: 2,       // extra damage when a charge or a dive breaks a brace. A stone breaks it too, with nothing extra
   crash: 3,         // running into something solid
   slam: 2,          // being pushed into something solid
   charge: 4,        // of whoever has no charge of its own: anybody that attacks can be provoked into one
   lob: 3,           // how far from it a thrower can drop something, in hexes
-  hunt: 3,          // the first beat a finisher may dive
+  hunt: 3,          // the beat a finisher dives on in the training, where nobody breaks. In a fight, any beat will do
+  glance: 0.5,      // the part of a dive that whoever slips it still takes, and of the bravery it wins. Rounded up
   grows: 4,         // how much bravery the other side has to be missing for each 1 more that its dive takes
   flees: 2,         // how far it gets away once it has landed, in hexes a beat
 

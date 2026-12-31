@@ -1,15 +1,15 @@
 import { TUNE } from '../tuning.js';
 
 // Circles, and dives once a round. The more bravery the other side is missing, the harder it hits, see weigh(). It dives as soon as that
-// would break them, or on the last beat. If it lands with beats to spare it cowers away from whoever is close. If somebody slipped it,
-// it stays where it fell, within reach.
+// would break them, on any beat, or else on the last one. If it lands with beats to spare it cowers away from whoever is close. If somebody
+// slipped it, it only takes part of that, and it stays where it fell, within reach.
 export function finisher(u, R) {
   const { s } = R;
-  if (!u.air) return u.landed ? cower(u, R) : R.log(u, 'grounded');
+  if (!u.air) return u.landed && !u.missed ? cower(u, R) : R.log(u, 'grounded');
   const sum = side => weigh(u, s, side), open = R.foes(u).filter(t => R.landing(u, t) >= 0);      // it needs room to come down beside them
   const dive = t => { const w = sum(t.side); R.dive(u, t, w.base + w.more, R.landing(u, t), w); };
   if (s.training) return open.length && R.beat + 1 >= TUNE.hunt ? dive(R.nearest(u, open)) : R.circle(u);      // nobody breaks there, so there is nothing to wait for
-  const prey = R.beat + 1 >= TUNE.hunt && R.nearest(u, open.filter(t => { if (s.safe?.[t.side]) return false; const w = sum(t.side); return R.expect(u, t, w.base + w.more) >= s.pool[t.side]; }));
+  const prey = R.nearest(u, open.filter(t => { if (s.safe?.[t.side]) return false; const w = sum(t.side); return R.expect(u, t, w.base + w.more) >= s.pool[t.side]; }));
   if (prey) return dive(prey);
   if (R.beat === TUNE.beats - 1 && open.length) return dive(R.nearest(u, open));
   R.circle(u);

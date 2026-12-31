@@ -1,7 +1,7 @@
 import { TUNE } from '../tuning.js';
 
 // Stays near its partner, close enough to call, and bellows: that gives its side bravery for itself and for each of its own that hears it, and never anything else.
-// Once a charge or a dive breaks its brace, it runs back to its partner and stays quiet for the rest of the round.
+// Its brace wears out after stopping a few attacks, and that changes nothing in what it does. Once a charge, a dive or a stone breaks it, it runs back to its partner and stays quiet for the rest of the round.
 export function wary(u, R) {
   const { map } = R, a = R.ally(u), far = a ? map.dist(u.pos, a.pos) : 0, back = p => map.dist(p, a.pos);
   if (u.quiet) return far > 1 ? R.walk(u, 2, back, 'back', true) : R.log(u, 'wait');

@@ -122,12 +122,14 @@ The same as a fight, with these on top. What is decided about it is in [Game mod
 | Whose each beast is | A white ring for yours, and a red one with a red glow around the whole beast for the herd. In the wild area nobody has either | |
 | Hit | Short freeze, knockback, dust | Dull thud, heavier with more damage |
 | Brace holds | It turns to the attack, rears, and stomps down low and wide with its horns first. It slides back a little and heaves the attacker off. Pale ring, and the attacker reels. It stays planted until its next move | Knock of horn on horn |
+| Brace worn out | The last one it can hold. The same, and then "Brace gone" under it, and it stands up again. It isn't scared | Knock of horn on horn, and a crack |
 | Brace breaks | Startled jump back, and it comes down curled up. It stays like that for the rest of the round, also when it is hit again | Crack |
 | Crash | Shake, chips or leaves fly, dazed wobble | Crack for a tree, stone boom for the boulder |
 | Clash | The same as a hit, on one of its own, with "Own side!" over it | The same as a hit |
 | Hits harder from now on | **A red plate with claw marks,** and how much. It never uses the dial, and no particles fly, because no bravery changes hands. A wild one that works itself up shows the plate without a number, and a prairie dog only once you are certain of it | The call or the grinding that caused it |
 | Provoked | Head up, then low and glaring, steam, and it paws until it charges. A prairie dog drops on all fours and shakes, a vulture stretches its neck and half opens its wings | Snort and a stomp, a yelp, or a cry |
 | Slip aside | Quick lean and a dust trail | Whoosh |
+| Slip a dive | It leaves too late: the dive lands for half, and then it is gone. The plate says the whole dive and the dial what is lost. "Dodged" goes under it, because the dial is above | Thud and whoosh |
 | Worked up | Breathes harder and faster, with more steam, until it attacks. It lasts between rounds. Yours also keep a small plate at their feet, which swells as they strike and is gone. Wild ones don't | Heavier breathing |
 | How much more or less its kind does in this fight, once you know | **A pill in the ship's colors, beside its symbol** and on its card: claws and +1, −1 or =. For the wary bison, the waves of its call instead of claws, because claws never mean bravery. All of its kind that you are certain of wear it. The moment you find out, the same pill appears big over it | The same as when you find out what it is |
 | A bellow from a wild one you aren't certain of | **The same for a wary one and for a dominant one that gets enraged** (`cry`, in `game/src/body/bison.js`): head up, waves, and "Bellow!". No particles, no dial. If it gave bravery, the number on the bar goes up without a flash | The same long bellow |
@@ -170,7 +172,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 | `taunt` | Cheeky prairie dog, once a round, after walking there in the same beat | `from`, `path`, `target` |
 | `tunnel` | Cheeky prairie dog travelling by burrow | `from`, `out` |
 | `rise`, `drop`, `land` | Thrower vulture taking off, throwing, coming down | `from` (the tree or boulder), `target`, `dmg`, `slips`, `path` |
-| `fly`, `dive`, `grounded` | Vultures in the air, and the finisher. `grounded` is one that stays where it is | `path`, `target`, `slips`, `dmg`. `sum`: what a dive is made of, `base` and `more`, 1 for `each` so much that is gone from `full`, `most` at the most, and what is `left` |
+| `fly`, `dive`, `grounded` | Vultures in the air, and the finisher. `grounded` is one that stays where it is | `path`, `target`, `slips`, `dmg`. `whole`: only when it is slipped, what it would have taken. `sum`: what a dive is made of, `base` and `more`, 1 for `each` so much that is gone from `full`, `most` at the most, and what is `left` |
 | `dazed`, `wait` | Nothing to do | |
 | `idle` | The dummy's turn, in the training | `how`: `stretch`, `signal`, `spin`, or `fizz` when it is tazed |
 | `scan` | You investigate, at the start of beat 3 (2, counting from 0) | `target`, `as` (what the player said), `kind`, `right`, `gain`. It has no `key`. When what it is was already certain there is no bet, so only `target`, `kind` and `shift`: how much more or less it does. The light goes over it once instead of twice. **No other event ever says it** |
@@ -179,7 +181,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 | `haul` | You move a tree or the boulder | `target`: which one, in `s.solids`. `from`, `to`, `on` (`boulder` or `tree`) |
 | `cheer` | You have nothing left to use, so the round goes on without stopping. The ship flies over your beasts, with nothing going dark, and its lights reach each of them | `gain`. It has no `key` |
 
-`guard` says what a brace did: `held` or `broken`. A bite with `out` goes under it, so it never has one. `might` says how much breaks add to each side's hits after the event.
+`guard` says what a brace did: `held` or `broken`. `spent`: it held, and that was the last one it could. A bite with `out` goes under it, so it never has one. `might` says how much breaks add to each side's hits after the event.
 
 `broke: true` means a side broke. On a crash or a clash it is the side that charged, otherwise the side that was hit.
 

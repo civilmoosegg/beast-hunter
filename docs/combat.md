@@ -33,8 +33,8 @@ Plans (press, hold, stay clear, bait) were tried until entry 21 of the [log](log
 
 Everything a beast can do is one of these: **move, attack in a line, attack in place, evade, brace, buff, heal.** Each defense answers one kind of attack:
 
-- **Evasion** beats an attack in a line and does nothing against one in place.
-- **A brace** beats an attack in place and is broken by one in a line.
+- **Evasion** beats an attack in a line and does nothing against one in place. A finisher's dive still lands for half.
+- **A brace** beats two attacks in place in a round, and is broken by one in a line.
 - **A burrow** gets past both. A bite that comes out of another one hits whoever evades and whoever braces, but only next to a burrow.
 
 A **taunt** is support too. It does no damage: it decides who gets attacked next, and from where. Whoever is provoked charges, even if it never does by nature, so together with evasion it turns the strength of any beast that attacks against its own side. Beasts that never attack can't be provoked.

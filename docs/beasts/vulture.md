@@ -8,12 +8,12 @@
 
 ### A. Finisher
 - It circles, lower the weaker the other side is.
-- From beat 3 on, it dives as soon as that would break the other side.
+- It dives as soon as that would break the other side, on any beat, even the first.
 - If it never could, it dives on the last beat anyway.
 - The more bravery the other side is missing, the harder it hits. Before it strikes, time almost stops and the sum is seen.
-- Once it has landed a dive, it cowers away from everybody. One that was dodged stays where it fell.
+- Once it has landed a dive, it cowers away from everybody. One that was dodged still takes half, and wins half, but it stays where it fell.
 - **Tell:** the height it circles at. A low finisher is a warning.
-- **Answer:** stay above its reach, or put a beast that evades nearest to it. Then it stays on the ground, within reach.
+- **Answer:** start the round above its reach, or put a beast that evades nearest to it. Then half of it lands, and it stays on the ground, within reach.
 
 ### B. Scavenger
 - It hovers just off the ground, about 4 hexes from every foe.

@@ -45,7 +45,8 @@ const MOMENTS = {
   'Run back to its partner': { state: 'shaken', me: at(4, 1), foe: at(7, 1), e: { type: 'back', path: row(3, 2) }, only: ['wary'] },
   'Dive': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 8, gain: 4, broke: true, sum: { base: 3, more: 5, each: 4, most: 5, full: 28, left: 8 } }, at: 'restless', only: ['finisher'] },
   'Dive on the last beat': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 5, gain: 2, sum: { base: 3, more: 2, each: 4, most: 5, full: 28, left: 18 } }, at: 'restless', only: ['finisher'] },
-  'Dive, dodged': { e: { type: 'dive', path: row(3), target: 'foe', slips: [{ key: 'foe', from: at(4, 1), to: at(5, 2), i: 0 }] }, only: ['finisher'] },
+  'Dive, dodged': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 4, whole: 8, gain: 2, sum: { base: 3, more: 5, each: 4, most: 5, full: 28, left: 8 }, slips: [{ key: 'foe', from: at(4, 1), to: at(5, 2), i: 0 }] }, only: ['finisher'] },
+  'Dive, dodged into a burrow': { e: { type: 'dive', path: row(3), target: 'foe', dmg: 4, whole: 8, gain: 2, sum: { base: 3, more: 5, each: 4, most: 5, full: 28, left: 8 }, slips: [{ key: 'foe', from: at(4, 1), to: at(7, 3), i: 0, burrow: true }] }, at: 'nimble', only: ['finisher'] },
   'Cower away': { state: 'shaken', me: at(4, 1), foe: at(5, 1), grounded: true, e: { type: 'back', path: row(3, 2) }, at: 'restless', only: ['finisher'] },
   'Hit back': { e: { type: 'counter', target: 'foe', dmg: 1, gain: 0 }, only: ['restless'] },
   'Snatch': { e: { type: 'peck', target: 'foe', dmg: 3, gain: 3 }, at: 'restless', only: ['scavenger'] },
@@ -66,6 +67,7 @@ const MOMENTS = {
   'Throw, dodged': { me: at(2, 1), foe: at(5, 1), up: 'stone', e: { type: 'drop', target: 'foe', slips: [{ key: 'foe', from: at(5, 1), to: at(5, 2), i: 0 }] }, only: ['thrower'] },
   'Come down': { me: at(2, 1), foe: at(7, 4), up: 'none', e: { type: 'land', path: [at(5, 2)] }, only: ['thrower'] },
   'Stop a strike': { by: 'foe', foe: at(2, 1), e: { type: 'strike', target: 'me', dmg: 0, guard: 'held' }, at: 'dominant', only: ['wary'] },
+  'Stop the last one it can': { by: 'foe', foe: at(2, 1), e: { type: 'strike', target: 'me', dmg: 0, guard: 'held', spent: true }, at: 'dominant', only: ['wary'] },
   'Lose its brace': { by: 'foe', me: at(3, 1), foe: at(6, 1), e: { type: 'charge', path: row(5, 4), slips: [], end: 'hit', target: 'me', dmg: 6, gain: 1, guard: 'broken', push: at(2, 1) }, at: 'restless', only: ['wary'] },
   'Dazed': { e: { type: 'dazed' } },
 };

@@ -53,23 +53,24 @@ test('evasion slips attacks in a line, and never attacks in place', () => {
   }
 });
 
-test('a brace stops attacks in place until one in a line breaks it, and is no help against a bite from below', () => {
-  let held = 0, broken = 0, under = 0, after = 0;
+test('a brace stops two attacks in place in a round unless one in a line breaks it first, and is no help against a bite from below', () => {
+  let held = 0, broken = 0, under = 0, after = 0, worn = 0; assert.equal(TUNE.holds, 2);
   for (const { events, kind } of ROUNDS) {
-    const open = new Set();
+    const open = new Set(), stops = {};
     events.forEach((e, i) => {
       if (!(LINE.has(e.type) || PLACE.has(e.type)) || !e.target || !KINDS[kind[e.target]].braces || (e.slips?.length && !e.dmg && !e.immune)) return;
       if (open.has(e.target)) { after += PLACE.has(e.type); assert.equal(e.guard, undefined); assert.ok(e.dmg > 0 || e.immune); return; }
       if (e.out !== undefined || e.again) { under++; assert.equal(e.guard, undefined); assert.ok(e.dmg > 0 || e.immune); return; }      // and the brace is still there for the next one
       if (PLACE.has(e.type)) {
         held++;
-        assert.deepEqual([e.guard, e.dmg], ['held', 0]);
+        const n = stops[e.target] = (stops[e.target] || 0) + 1;
+        assert.deepEqual([e.guard, e.dmg, !!e.spent], ['held', 0, n === TUNE.holds]); if (e.spent) { worn++; open.add(e.target); }
         const next = events.slice(i + 1).find(x => x.key === e.key && !['peck', 'enrage'].includes(x.type));
         if (next && !KINDS[kind[e.key]].steady) assert.equal(next.type, 'dazed', 'the attacker should lose its next beat');
       } else { broken++; assert.equal(e.guard, 'broken'); open.add(e.target); }
     });
   }
-  often(held, 'a stopped attack'); often(broken, 'a broken brace'); often(under, 'a bite from below'); often(after, 'an attack in place once the brace is open');
+  often(held, 'a stopped attack'); often(broken, 'a broken brace'); often(worn, 'a brace that was worn out'); often(under, 'a bite from below'); often(after, 'an attack in place once the brace is open');
 });
 
 test('a charge needs a run-up', () => {
@@ -82,23 +83,26 @@ test('a charge needs a run-up', () => {
 });
 
 test('a finisher dives once a round, harder the more bravery the other side is missing, to break it or else on the last beat', () => {
-  let missed = 0, grazed = 0, fooled = 0; const took = new Set();
+  let missed = 0, grazed = 0, fooled = 0, early = 0; const took = new Set();
   often(each((e, r, i) => {
     if (e.type !== 'dive') return false;
     assert.ok(!r.events.slice(0, i).some(x => x.type === 'dive' && x.key === e.key), 'it dove twice');
-    assert.ok(e.beat + 1 >= TUNE.hunt, 'too early');
-    const base = e.dmg - e.might[e.side] - (e.side ? LEVELS.regular.wild : 0) - (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0) - (e.guard ? TUNE.shatter : 0);
+    early += e.beat + 1 < TUNE.hunt;
+    const base = (e.whole ?? e.dmg) - e.might[e.side] - (e.side ? LEVELS.regular.wild : 0) - (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0) - (e.guard ? TUNE.shatter : 0);
     // what it shows is where its number comes from
     const { dive, graze } = STATS.finisher, foe = 1 - e.side, had = i ? r.events[i - 1] : r.before, left = had.safe[foe] || had.pool[foe],/* a protected side counts as what it is getting back */ more = Math.min(dive - graze, Math.floor((TUNE.max[foe] - left) / TUNE.grows));
     assert.deepEqual([e.sum.full, e.sum.left, e.sum.base, e.sum.more], [TUNE.max[foe], left, graze, more]);
-    if (e.slips) { missed++; return true; }
+    if (!e.immune || e.slips) assert.equal(base, graze + more);
+    // whoever slips it still takes half, and half is won
+    assert.equal(e.gain, e.slips ? Math.ceil(e.sum.won / 2) : e.sum.won);
+    if (e.slips) { missed++; assert.equal(e.dmg, e.immune ? 0 : Math.ceil(e.whole / 2)); assert.equal(e.guard, undefined); return true; }
     if (e.immune) return true;
-    assert.equal(base, graze + more); took.add(base);
+    took.add(base);
     if (!e.broke && e.beat < TUNE.beats - 1) { fooled++; assert.ok(!e.side && takes(r, e, e.target)?.braces && !e.guard, 'it broke nothing, it was not the last beat, and nobody had told it wrong'); }
     else if (!e.broke) grazed++;
     return true;
   }), 'a dive');
-  often(missed, 'a dodged dive'); often(grazed, 'a dive that broke nothing'); assert.ok(fooled > 0, 'a wrong name never misled it'); assert.deepEqual([...took].sort(), [3, 4, 5, 6, 7, 8]);
+  often(missed, 'a dodged dive'); often(early, 'a dive before the third beat'); often(grazed, 'a dive that broke nothing'); assert.ok(fooled > 0, 'a wrong name never misled it'); assert.deepEqual([...took].sort(), [3, 4, 5, 6, 7, 8]);
   // it never lets a round end without diving, as long as there is somebody to dive at and room to land
   for (const r of ROUNDS) follow(r, (e, { pos, air, side, map }) => {
     if (r.kind[e.key] !== 'finisher' || e.type !== 'fly' || e.beat < TUNE.beats - 1) return;
@@ -107,7 +111,7 @@ test('a finisher dives once a round, harder the more bravery the other side is m
     assert.equal(foes.length, 0, 'it circled on the last beat');
   });
   // the number a player can learn: your dive breaks an open herd at 8 bravery or less
-  const breaks = pool => { const s = newFight(['restless', 'restless'], ['v', 's', 'r', 'd']); s.pool[1] = pool; return playRound(s, [{ id: 'v', pos: at(0, 0) }, { id: 's', pos: at(0, 6) }]).some(e => e.type === 'dive' && e.beat < TUNE.beats - 1); };
+  const breaks = pool => { const s = newFight(['restless', 'restless'], ['v', 's', 'r', 'd']); s.pool[1] = pool; return playRound(s, [{ id: 'v', pos: at(0, 0) }, { id: 's', pos: at(0, 6) }]).some(e => e.type === 'dive' && e.beat === 0); };      // and on the first beat
   assert.deepEqual([7, 8, 9, 10].map(breaks), [true, true, false, false]);
 });
 
@@ -355,7 +359,7 @@ test('a thrower prefers whoever you take for one that braces within its reach, a
         assert.ok(list.includes(e.target), 'it passed over a brace'); assert.equal(far(e.target), Math.min(...list.map(far)));
         braced += braces.length > 0; passed += far(e.target) > Math.min(...near.map(far));
       }
-      if (e.guard === 'broken') open.add(e.target);
+      if (e.guard === 'broken' || e.spent) open.add(e.target);
     });
   }
   often(braced, 'a throw at a brace'); often(passed, 'a throw past somebody closer');
@@ -370,7 +374,7 @@ test('a beast can stay two rounds in a row, and then rests for one', () => {
 });
 
 test('a wary bison only supports: it bellows until its brace breaks, and a bellow only gives bravery, for each of its own that hears it', () => {
-  const heals = [0, 0, 0]; let full = 0, bitten = 0;
+  const heals = [0, 0, 0]; let full = 0, bitten = 0, worn = 0;
   for (const r of ROUNDS) {
     const { kind, before } = r, quiet = new Set(); let pool = before.pool;
     follow(r, (e, { pos, side, map }) => {
@@ -379,7 +383,7 @@ test('a wary bison only supports: it bellows until its brace breaks, and a bello
         if (quiet.has(e.key)) assert.ok(['back', 'wait'].includes(e.type), 'it should stay quiet');
         if (e.type === 'bellow') { const near = Object.keys(pos).filter(k => k !== e.key && side(k) === e.side && map.dist(pos[k], pos[e.key]) <= TUNE.call); assert.ok(near.length); assert.deepEqual([...e.heard].sort(), near.sort()); assert.equal(e.heal, Math.min(STATS.wary.rally * e.heard.length + STATS.wary.own, TUNE.max[e.side] - pool[e.side])); assert.equal(e.pool[e.side], pool[e.side] + e.heal); assert.equal(e.pool[1 - e.side], pool[1 - e.side]); if (e.heal) heals[e.heard.length]++; else full++; }
       }
-      if (e.guard === 'broken') quiet.add(e.target);
+      if (e.guard === 'broken') quiet.add(e.target);      // one that is only worn out scares nobody
       pool = e.pool;
     });
   }
@@ -388,9 +392,10 @@ test('a wary bison only supports: it bellows until its brace breaks, and a bello
   for (const { events } of ROUNDS) events.forEach((e, i) => {
     if (e.type !== 'nip' || e.guard !== 'held') return;
     const next = events.slice(i + 1).find(x => x.key === e.target), hit = events.slice(i + 1, events.indexOf(next)).some(x => x.target === e.target && x.guard === 'broken');
-    if (next && !hit && next.type === 'bellow') bitten++;
+    if (!next || hit) return;
+    if (next.type === 'bellow') { bitten++; worn += !!e.spent; } else if (e.spent) assert.notEqual(next.type, 'back', 'it cowers');
   });
-  often(bitten, 'a bellow right after a stopped bite');
+  often(bitten, 'a bellow right after a stopped bite'); often(worn, 'and with its brace worn out');
 });
 
 test('what happens before the round stops is the same whatever the player does then', () => {
@@ -489,7 +494,7 @@ test('your beasts believe the names you give, right or wrong, and the wild ones 
   let spared = 0;
   for (const r of ROUNDS) { const open = new Set(); follow(r, (e, { pos, air, side }) => {
     if (e.type === 'strike' && !side(e.key) && !open.has(e.target)) { const near = Object.keys(pos).filter(k => side(k) && !air.has(k) && map.dist(pos[e.key], pos[k]) === 1), soft = near.filter(k => !takes(r, e, k)?.braces || open.has(k)); if (soft.length) assert.ok(soft.includes(e.target), 'it struck a brace'); spared += soft.length && soft.length < near.length; }
-    if (e.guard === 'broken') open.add(e.target);
+    if (e.guard === 'broken' || e.spent) open.add(e.target);
   }); }
   assert.ok(spared > 10, `only ${spared}`);
 });
@@ -563,7 +568,7 @@ test('what a hit wins depends on who lands it, and a stone breaks a brace with n
   for (const r of ROUNDS) for (const e of r.events) {
     if (!['charge', 'strike', 'nip', 'drop', 'dive'].includes(e.type) || !e.dmg) continue;
     const kind = r.kind[e.key], own = e.target[0] === 'e' ? e.side === 1 : e.side === 0;
-    const wins = e.type === 'dive' ? e.sum.won : ['restless', 'dominant', 'thrower'].includes(kind) ? 0 : 1;
+    const wins = e.type === 'dive' ? Math.ceil(e.sum.won * (e.slips ? TUNE.glance : 1)) : ['restless', 'dominant', 'thrower'].includes(kind) ? 0 : 1;
     assert.equal(e.gain, own ? 0 : wins, `${kind} ${e.type}`);
     if (e.type === 'dive' && !own) { assert.equal(e.sum.won, [1, 2, 2, 3, 3, 4][e.sum.more]); dives.add(e.sum.won); }
     if (e.type === 'drop' && e.guard === 'broken' && !e.side) { stones++; assert.equal(e.dmg, STATS.thrower.stone + e.might[0] + (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0)); }
