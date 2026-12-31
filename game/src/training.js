@@ -73,9 +73,13 @@ export function createTraining({ canvas, world, stage, light, sound, settings, s
         if (t && e.side === 0 && solo) panel.light(t);
         if (by && e.dmg && e.target === DUMMY) panel.hurt(slot, by, e.dmg);
         if (e.type === 'bellow' && e.heal) panel.gave(slot, e.key, e.heal);
-        if (tie && !solo) { panel.duo(tie.map(x => ({ ...x, kind: kindIn(x.id) }))); panel.tie(slot, tie.filter(x => x.trait).map(x => x.id)); }
+        if (tie && !solo) { const both = tie.map(x => ({ ...x, kind: kindIn(x.id) })); panel.duo(both); panel.tie(slot, tie.filter(x => x.trait).map(x => x.id), both); }
         // getting out of the way, or holding: it is somebody else's turn, and it is one of its cards
-        if (e.key === SPAR) for (const id of ids) { const own = trait(e, id); if (own && solo) panel.light(own); else if (own) panel.duo([{ id: SPAR, kind: 'sparring', trait: e.type === 'charge' ? 'charge' : 'bite' }, { id, kind: kindOf(id), trait: own }], 'to'); }
+        if (e.key === SPAR) for (const id of ids) {
+          const own = trait(e, id); if (!own) continue;
+          const both = [{ id: SPAR, kind: 'sparring', trait: e.type === 'charge' ? 'charge' : 'bite' }, { id, kind: kindOf(id), trait: own }];
+          panel.because(slot, SPAR, both, 'to'); if (solo) panel.light(own); else panel.duo(both, 'to');
+        }
       };
       // whoever acts is lit on its place. What does nothing to anybody is told as it begins, and a hit once it lands
       let lit = null, pool = [...had];

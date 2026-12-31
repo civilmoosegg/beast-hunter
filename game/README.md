@@ -76,6 +76,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 
 | Who plays in each round of the training, what counts at the end, and when the prairie dog comes to spar | `rules/training.js`. What the dummy does with its turn, `rules/habits/dummy.js`. The map, `yard` in `rules/areas.js` |
 | What the training looks like | `ui/training.js` and `css/training.css` for what is over the map, `view/spotlight.js` for the light, `cues/yard.js` for the dummy coming down and the surprise inside it |
+| The turns of the training, and swiping them | `ui/strip.js` |
 | How every training is remembered | `core/records.js`. How many are shown is `ROWS` in `ui/training.js` |
 | Where each thing is on the map, who is in each fight, and what opens what | `core/road.js`. What has been won is kept by `core/progress.js` |
 | What the map looks like, and who lives on it | `view/roadmap.js`, `view/life.js` and `view/areas.js` (the lands of the other modes), with `css/map.css` for the card and the arrows, and `view/backdrop.js` for the land behind a herd |

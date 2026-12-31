@@ -76,3 +76,6 @@ A restless one with 1 more looks easier only because then somebody else has 1 le
 - **Multiplayer.** The unknown would come naturally from which beasts the other player brings, but it demands balance we don't need yet.
 - **Army-scale battles** with commanders and automatic troops. A different, larger game.
 - **Wolf ridge and the deer and hare woods.** Next areas, once the plains work.
+
+- **Going back through a round on the map itself.** Swiping the order of the training shows again what each one did, and the map stays as it ended. The designer left the map for another occasion, because it is a big change.
+- **A strip like that one in the fights.** Theirs is only the order, and what each one did isn't kept. With it, the game could work out for the player who a wild one is.

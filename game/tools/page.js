@@ -196,7 +196,7 @@ export function fits() {
   const out = [], box = screen.box, name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = screen.w, H = screen.h;
   const over = $('options'), o = box(over);
   if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
-  const panels = [...document.querySelectorAll(`#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,${screen.wide ? '#watch>*' : '#watch'},#step div,#band div,#aim,#card,#corner button,.edge,#roster button,#lap,#took,#brave,#strip i,#show,#duo,#team button,#kit button,#next,#sheet>div,#nerve,#five button,#means button,#dash,#ended`)].filter(seen), sheet = e => !!e.closest('#sheet');
+  const aside = e => e.closest('#strip li:not(.view)'), panels = [...document.querySelectorAll(`#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,${screen.wide ? '#watch>*' : '#watch'},#step div,#band div,#aim,#card,#corner button,.edge,#roster button,#lap,#took,#brave,#strip i,#show,#duo,#team button,#kit button,#next,#sheet>div,#nerve,#five button,#means button,#dash,#ended`)].filter(e => seen(e) && !aside(e)), sheet = e => !!e.closest('#sheet');
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
     if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || [a.id, b.id].some(id => id === 'end' || id === 'ended' || id === 'aim') || sheet(a) || sheet(b) || a.closest('#strip') && b.closest('#strip') || screen.wide && [a, b].some(e => e.closest('#step:not(.near),#band'))) return;      // tabs that hang from a bar, the result and the goal on top of everything, and the name of a step over the columns
@@ -243,7 +243,7 @@ async function yard(note) {
     if (round === 4) { const { s: half } = opening(s, [{ id: 'w', pos: 0 }, { id: 'v', pos: 12 }]); p.kit({ s: half, act: { type: 'taze' } }); await turn(300); note('training, your turn'); p.kit(null); }
   }
   let on = true; const rows = ids => ids.map((id, i) => ({ kind: ROSTER.find(b => b.id === id).kind, hits: [0, 12, 10, 0, 14], gave: [6, 0, 0, 0, 0], tied: [true, false, false, true, false], won: i ? 18 : 0, took: 64 })), shut = f => { on = true; f(() => on); arrive(); for (const e of $('sheet').querySelectorAll('li,.total,.ring,.times')) e.classList.add('in', 'done'); };
-  shut(ok => p.result(7, rows(squad), { damage: 188, bravery: 87 }, { damage: 224, bravery: 105 }, ok)); await hop(); note('training, how a round went'); on = false;
+  shut(ok => p.result(7, rows(squad), { damage: 188, bravery: 87 }, { damage: 224, bravery: 105 }, ok)); await hop(); note('training, how a round went'); on = false; p.close();
   shut(ok => p.over(rows(squad), { damage: 224, bravery: 105, total: 539 }, ok)); $('sheet').querySelector('.grand').textContent = 539; await hop(); note('training, over'); on = false;
   p.scores(best, best[5], { again() {}, leave() {} }); await hop(); note('training, the high scores');
 }

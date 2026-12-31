@@ -20,7 +20,8 @@ Seven rounds with a dummy that can't be broken, to see how combat works before t
 To watch when somebody plays:
 
 - **Are breaks and resting understood in the first real fight,** without being taught? The training leaves both out.
-- Do they see why the order goes the way it goes, and that the dummy has a turn?
+- Do they see why the order goes the way it goes, that it is the same in every turn, and that the dummy has one? Only one turn is seen at a time now.
+- **Do they find out that the strip can be swiped,** and do they go back to look at anything?
 - Do they understand that bravery counts three times, and does it change where they place anybody?
 - Do they try the tools in rounds 4 to 6, or press go on?
 - Do they finish it, and do they want to beat their number?
