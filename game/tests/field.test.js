@@ -138,7 +138,7 @@ test('a tazed one does nothing for a few beats, comes down if it was flying, and
     const at = () => f.here.find(h => h.key === me).pos;
     for (let b = 0; b < WILDS.nap; b++) {
       const was = at(); assert.ok(f.out(me)); const now = f.step(me); assert.ok(!now.some(e => e.key === me), 'it did something');
-      assert.ok(at() === was || now.some(e => e.target === me && e.push === at() || e.slips?.some(x => x.key === me)), 'it moved on its own');
+      assert.ok(at() === was || now.some(e => e.target === me && e.push === at()), 'it moved on its own');
     }
     f.step(me); assert.ok(!f.out(me));
     for (let b = 0; b < WILDS.recharge; b++) f.step(me);

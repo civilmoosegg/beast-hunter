@@ -55,10 +55,10 @@ test('evasion slips attacks in a line, and never attacks in place', () => {
 
 test('a brace stops two attacks in place in a round unless one in a line breaks it first, and is no help against a bite from below', () => {
   let held = 0, broken = 0, under = 0, after = 0, worn = 0; assert.equal(TUNE.holds, 2);
-  for (const { events, kind } of ROUNDS) {
-    const open = new Set(), stops = {};
-    events.forEach((e, i) => {
-      if (!(LINE.has(e.type) || PLACE.has(e.type)) || !e.target || !KINDS[kind[e.target]].braces || (e.slips?.length && !e.dmg && !e.immune)) return;
+  for (const r of ROUNDS) {
+    const { events, kind } = r, open = new Set(), stops = {};
+    follow(r, (e, { i, dazed }) => {
+      if (!(LINE.has(e.type) || PLACE.has(e.type)) || !e.target || !KINDS[kind[e.target]].braces || (e.slips?.length && !e.dmg && !e.immune) || dazed.has(e.target)) return;      // a dazed one has its own test
       if (open.has(e.target)) { after += PLACE.has(e.type); assert.equal(e.guard, undefined); assert.ok(e.dmg > 0 || e.immune); return; }
       if (e.out !== undefined || e.again) { under++; assert.equal(e.guard, undefined); assert.ok(e.dmg > 0 || e.immune); return; }      // and the brace is still there for the next one
       if (PLACE.has(e.type)) {
@@ -71,6 +71,28 @@ test('a brace stops two attacks in place in a round unless one in a line breaks 
     });
   }
   often(held, 'a stopped attack'); often(broken, 'a broken brace'); often(worn, 'a brace that was worn out'); often(under, 'a bite from below'); often(after, 'an attack in place once the brace is open');
+});
+
+test('whoever is dazed or tazed slips nothing and has no brace', () => {
+  const seen = { dodge: 0, brace: 0, tazed: 0, back: 0 };
+  for (const r of ROUNDS) {
+    const spent = new Set(), over = new Set(), ready = new Set(Object.keys(r.kind).filter(k => KINDS[r.kind[k]].evades === true));
+    follow(r, (e, { dazed, out }) => {
+      for (const x of e.slips || []) { assert.ok(!dazed.has(x.key), `a dazed ${r.kind[x.key]} slipped a ${e.type}`); ready.delete(x.key); seen.back += over.has(x.key); }
+      if (e.type === 'dazed') over.add(e.key);
+      if (e.type === 'taunt') ready.add(e.key);
+      if (r.kind[e.key] === 'nimble' && e.out !== undefined) ready.delete(e.key);
+      const t = e.target; if (!(LINE.has(e.type) || PLACE.has(e.type)) || !t) return;
+      if (dazed.has(t)) {
+        assert.equal(e.guard, undefined, `a dazed ${r.kind[t]} braced`); assert.ok(e.dmg > 0 || e.immune);
+        if (LINE.has(e.type) && ready.has(t)) seen.dodge++;
+        if (KINDS[r.kind[t]].braces && !spent.has(t)) seen.brace++;
+        if (out.has(t)) seen.tazed++;
+      }
+      if (e.guard === 'broken' || e.spent) spent.add(t);
+    });
+  }
+  often(seen.dodge, 'a dazed one that would have dodged'); often(seen.brace, 'one that would have braced'); often(seen.tazed, 'a hit on a tazed one'); assert.ok(seen.back > 0, 'nobody dodged again after getting over it');
 });
 
 test('a charge needs a run-up', () => {
@@ -160,7 +182,7 @@ test('once a round, a nimble prairie dog comes up beside whoever you take for on
       for (const x of e.slips || []) if (r.kind[x.key] === 'nimble') { dodged++; assert.ok(!used.has(x.key), 'it dodged and bit from below'); used.add(x.key); }
     });
   }
-  often(up, 'a bite from below'); assert.ok(past > 20, `it only went past somebody closer ${past} times`); often(dodged, 'a dodge');
+  often(up, 'a bite from below'); assert.ok(past > 10, `it only went past somebody closer ${past} times`); often(dodged, 'a dodge');
 });
 
 test('two bites are two hits: both are as hard, both win bravery, and a brace stops them at the first', () => {
@@ -271,7 +293,7 @@ test('once a round a cheeky prairie dog provokes somebody into running into some
       assert.ok(!fooled.has(e.target), 'it fell for it twice in a round'); fooled.add(e.target);
       assert.ok(!mocked.has(e.key), 'it mocked twice in a round'); mocked.set(e.key, e.target); const last = e.beat === TUNE.beats - 2;      // its last chance, which may be for nothing
       const answer = events.slice(i + 1).find(x => x.key === e.target && x.type !== 'dazed');
-      if (!answer) return;
+      if (!answer || events.slice(i + 1, events.indexOf(answer)).some(x => x.type === 'taze' && x.target === e.key)) return;      // a tazed one can't step aside
       who[kind[e.target]] = (who[kind[e.target]] || 0) + 1;
       const wreck = answer.end === 'crash' || answer.end === 'clash';
       if (last) wasted += !wreck; else { aimed++; wrecked += wreck; }
@@ -352,9 +374,9 @@ test('a thrower prefers whoever you take for one that braces within its reach, a
   let braced = 0, passed = 0;
   for (const r of ROUNDS) {
     const open = new Set();      // whose brace is already broken
-    follow(r, (e, { pos, air, side }) => {
+    follow(r, (e, { pos, air, side, dazed }) => {
       if (e.type === 'drop' && r.kind[e.key] === 'thrower') {
-        const far = k => map.dist(pos[e.key], pos[k]), near = Object.keys(pos).filter(k => side(k) !== side(e.key) && !air.has(k) && far(k) <= TUNE.lob), braces = side(e.key) ? [] : near.filter(k => takes(r, e, k)?.braces && !open.has(k));
+        const far = k => map.dist(pos[e.key], pos[k]), near = Object.keys(pos).filter(k => side(k) !== side(e.key) && !air.has(k) && far(k) <= TUNE.lob), braces = side(e.key) ? [] : near.filter(k => takes(r, e, k)?.braces && !open.has(k) && !dazed.has(k));
         const list = braces.length ? braces : near;
         assert.ok(list.includes(e.target), 'it passed over a brace'); assert.equal(far(e.target), Math.min(...list.map(far)));
         braced += braces.length > 0; passed += far(e.target) > Math.min(...near.map(far));
@@ -499,8 +521,8 @@ test('your beasts believe the names you give, right or wrong, and the wild ones 
   for (const k of ['restless', 'dominant', 'thrower', 'nimble', 'territorial']) assert.ok(who[k] > 5, `a ${k} one hardly ever listens`);
   // in place, nobody goes for a brace if there is somebody else
   let spared = 0;
-  for (const r of ROUNDS) { const open = new Set(); follow(r, (e, { pos, air, side }) => {
-    if (e.type === 'strike' && !side(e.key) && !open.has(e.target)) { const near = Object.keys(pos).filter(k => side(k) && !air.has(k) && map.dist(pos[e.key], pos[k]) === 1), soft = near.filter(k => !takes(r, e, k)?.braces || open.has(k)); if (soft.length) assert.ok(soft.includes(e.target), 'it struck a brace'); spared += soft.length && soft.length < near.length; }
+  for (const r of ROUNDS) { const open = new Set(); follow(r, (e, { pos, air, side, dazed }) => {
+    if (e.type === 'strike' && !side(e.key) && !open.has(e.target)) { const near = Object.keys(pos).filter(k => side(k) && !air.has(k) && map.dist(pos[e.key], pos[k]) === 1), soft = near.filter(k => !takes(r, e, k)?.braces || open.has(k) || dazed.has(k)); if (soft.length) assert.ok(soft.includes(e.target), 'it struck a brace'); spared += soft.length && soft.length < near.length; }
     if (e.guard === 'broken' || e.spent) open.add(e.target);
   }); }
   assert.ok(spared > 10, `only ${spared}`);

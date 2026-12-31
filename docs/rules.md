@@ -30,7 +30,7 @@ You are an alien studying Earth's animals, and you know nothing about them. **Th
 |---|---|---|
 | **Investigate** | A wild beast, and what you say it is | Says for certain what it is. If you were right, you win 3 bravery. If you weren't, you lose nothing. As many times in a fight as you want |
 | **Investigate, once you are certain of it** | The same one | Shows [how it differs](#how-the-herd-differs-in-each-fight), and that goes for all of its kind. Nothing to guess, and no bravery to win |
-| **Taze** | A wild beast | It is out for the rest of the round. If it was in the air, it falls. From then on it moves and charges **one hex less**, and never less than one. Once a fight |
+| **Taze** | A wild beast | It is out for the rest of the round, and can't dodge or brace. If it was in the air, it falls. From then on it moves and charges **one hex less**, and never less than one. Once a fight |
 | **Pull** | One of yours, and then where to | Goes one or two hexes straight back or forward, along its row. On the ground it can't go through anything, and it never stops where another beast is. From then on it moves and charges **one hex more**. Once a fight |
 | **Lift** | A tree or the boulder, and then where to | Goes to any free hex up to 3 away, and stays there for the rest of the fight. Whatever used it, for good or bad, uses it there. Once a fight |
 
@@ -119,6 +119,7 @@ The exception is the scavenger's snatch, which happens right after someone else'
 - **Evasion** works once a round. A cheeky prairie dog's is only ready once it has mocked somebody, and until then a charge hits it. A nimble prairie dog escapes to the farthest free burrow, unless it has already come up to bite this round. Any other animal steps to a neighboring hex. If there is nowhere to go, the hit lands.
 - **A brace** stops two attacks in place in a round, and then it is worn out. Two bites in a row are one of them, because it stops them at the first. An attack in a line breaks it before that. Only that scares a wary bison: one with its brace worn out goes on as before. It is back the next round.
 - **A dive that is dodged still lands for half,** of everything it would have taken and of the bravery it would have won, both rounded up. It breaks no brace.
+- **Whoever is dazed can't dodge or brace,** on either side, until it has lost its beat. A tazed one can't for the rest of the round. Its brace is only down, not broken, so it isn't scared, and an attack in a line takes nothing extra. Whatever it hadn't used is back once it gets over it. Your beasts can see who is dazed, and don't count on its brace.
 
 ## Damage
 
@@ -196,7 +197,7 @@ Nobody recovers bravery at the end of a round. It comes from some hits that land
 
 | Fight | Without tools | Target | With tools | Target |
 |---|---|---|---|---|
-| **Regular** | 76% | 65% | 90% | 80% |
+| **Regular** | 76% | 65% | 91% | 80% |
 
 **It was 73% and 90% before the brace that wears out, the dive on any beat and the sturdier territorial prairie dog.** On the road, where each herd is always the same, they moved much more. Without tools, 800 fights each, so off by about 3 points:
 
