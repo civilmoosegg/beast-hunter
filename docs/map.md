@@ -38,6 +38,7 @@ Red arrows on the ground show where a wild bison can charge, **once you are cert
 - **Boulders:** block the way and hurt whoever crashes into them. Most maps have one, and the open ones have more and no trees.
 - **Trees:** block and hurt in the same way. Thrower vultures take off beside trees and boulders, and land there. Dominant bison work themselves up on both.
 - **Burrows:** prairie dogs drop into one and come out of another. Standing next to one is dangerous if a territorial prairie dog is around, and standing on one plugs it.
+- **Brambles:** three cross the map from any side as the round starts, and hurt whoever they meet, of either side. Trees, boulders and a brace break them, and some take root for the rest of the round. Only the first hard fight has them. ([Rules](rules.md#brambles))
 - **Grass and flowers:** only to look at. No beast notices them.
 
 **Every tree, stone and burrow looks different, and it never means anything.** A tree is a cottonwood or a bur oak, in leaf, in autumn, bare, young or bent by the wind. A boulder is one of eight stones, and a burrow one of five. Each map keeps to one or two kinds of tree and one or two of burrow. A fight only has what its preview shows and some flowers around the edge, and both read it from `game/src/view/lands.js`: the vultures' trees are always bare. They change with every fight and every visit to the wild area, and stay the same until it ends. What falls off them, and what a vulture takes from them, has their colors.

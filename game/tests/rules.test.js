@@ -106,7 +106,7 @@ test('a finisher dives once a round, harder the more bravery the other side is m
   // it never lets a round end without diving, as long as there is somebody to dive at and room to land
   for (const r of ROUNDS) follow(r, (e, { pos, air, side, map }) => {
     if (r.kind[e.key] !== 'finisher' || e.type !== 'fly' || e.beat < TUNE.beats - 1) return;
-    const taken = new Set(Object.keys(r.kind).filter(k => !air.has(k)).map(k => pos[k])), room = p => p >= 0 && !map.solid(p) && !taken.has(p);
+    const taken = new Set(Object.keys(r.kind).filter(k => k !== e.key).map(k => pos[k])),/* not even under somebody in the air */ room = p => p >= 0 && !map.solid(p) && !taken.has(p);
     const foes = Object.keys(r.kind).filter(k => side(k) !== side(e.key) && !air.has(k) && map.next[pos[k]].some(room));
     assert.equal(foes.length, 0, 'it circled on the last beat');
   });
@@ -388,14 +388,21 @@ test('a wary bison only supports: it bellows until its brace breaks, and a bello
     });
   }
   often(heals[1], 'a bellow only one hears'); often(heals[2], 'a bellow both hear'); often(full, 'a bellow with nothing left to win');
+  // on beat 1 it only gets ready, and after a bellow it rests, so it never does it more than twice
+  let twice = 0;
+  for (const { events, kind } of ROUNDS) for (const key of Object.keys(kind).filter(k => kind[k] === 'wary')) {
+    const on = events.filter(e => e.key === key && e.type === 'bellow').map(e => e.beat); twice += on.length === 2;
+    assert.ok(on.length <= 2 && on.every((b, i) => b > 0 && (!i || b - on[i - 1] >= 2)), on.join()); assert.ok(events.every(e => e.key !== key || !e.ready || !e.beat));
+  }
+  often(twice, 'two bellows in a round');
   // a prairie dog biting it doesn't silence it
   for (const { events } of ROUNDS) events.forEach((e, i) => {
     if (e.type !== 'nip' || e.guard !== 'held') return;
     const next = events.slice(i + 1).find(x => x.key === e.target), hit = events.slice(i + 1, events.indexOf(next)).some(x => x.target === e.target && x.guard === 'broken');
     if (!next || hit) return;
-    if (next.type === 'bellow') { bitten++; worn += !!e.spent; } else if (e.spent) assert.notEqual(next.type, 'back', 'it cowers');
+    if (next.type === 'bellow' || next.type === 'watch' && !next.ready) { bitten++; worn += !!e.spent; } else if (e.spent) assert.notEqual(next.type, 'back', 'it cowers');
   });
-  often(bitten, 'a bellow right after a stopped bite'); often(worn, 'and with its brace worn out');
+  often(bitten, 'it goes on after a stopped bite'); often(worn, 'and with its brace worn out');
 });
 
 test('what happens before the round stops is the same whatever the player does then', () => {

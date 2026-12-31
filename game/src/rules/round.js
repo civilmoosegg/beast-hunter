@@ -17,6 +17,7 @@ import { LEVELS, breaksIn, learned, might, join } from './levels.js';
 import { AREAS } from './areas.js';
 import { STATS, gives } from './stats.js';
 import { unread, read } from './shifts.js';
+import { hazards } from './hazards.js';
 
 // The first beats of a round, up to where it stops for the player: { events, s }. s.now says where everybody is by then,
 // and it isn't there if the fight ended before. The fight it is asked about stays as it was.
@@ -274,9 +275,10 @@ export function table(s, cast, tricks = []) {
   // --- moves ---
   // Down into the ground and out of a burrow.
   function tunnel(u, out) { const from = u.pos; u.pos = out; log(u, 'tunnel', { from, out }); }
-  // Down from the air, beside the nearest tree or boulder.
+  // Down from the air, beside the nearest tree or boulder. With few of them there may be no room, and then wherever there is.
   function settle(u) {
-    const land = shelter.filter(p => free(p, u)).sort((a, b) => dist(a, u.pos) - dist(b, u.pos) || gap(u, b) - gap(u, a))[0], from = u.pos;
+    const spots = [shelter, [...Array(map.cells).keys()]].map(all => all.filter(p => free(p, u))).find(all => all.length), from = u.pos;
+    const land = spots.sort((a, b) => dist(a, u.pos) - dist(b, u.pos) || gap(u, b) - gap(u, a))[0];
     u.air = u.loaded = false; u.pos = land;
     log(u, 'land', { from, path: [land] });
   }
@@ -331,6 +333,8 @@ export function table(s, cast, tricks = []) {
     }
     KINDS[u.kind].habit(u, R);
   }
+  // What is on the map and is no animal. It only happens in a fight
+  const wild = hazards({ s: s.open ? {} : s, units, events, log, lose, hold, safe, scraps, done, get map() { return map; } });
   // The beats are over.
   function close() {
     R.beat = TUNE.beats;
@@ -341,14 +345,15 @@ export function table(s, cast, tricks = []) {
   // Only in an open field: one more, and one less.
   const enter = o => { const u = unit(o); units.push(u); queue.push(u); queue.sort(first); return u; };
   const leave = key => { for (const l of [units, queue]) l.splice(l.findIndex(u => u.key === key), 1); for (const u of units) if (u.taunted?.key === key) u.taunted = null; };
-  return { R, units, queue, events, act, done, close, enter, leave, refill };
+  return { R, units, queue, events, act, done, close, enter, leave, refill, hazards: wild };
 }
 
 // mine: [{ id, pos }, ...], as many as TUNE.field says. In a demo, `still` keeps a beast from acting until that beat.
 // names and act: what the player says and does when the round stops. The beats before it are the same without them.
 // With nothing done, the player cheers theirs on, unless nobody is there to do it (alone, for the demos).
 export function playRound(s, mine, { names, act: does, stop, alone } = {}) {
-  const { R, units, queue, events, act, done, close, refill } = table(s, [...mine.map(m => ({ ...m, key: m.id, kind: kindOf(m.id), side: 0 })), ...s.wild.map(w => ({ ...w, side: 1 }))], learned(s));
+  const { R, units, queue, events, act, done, close, refill, hazards: wild } = table(s, [...mine.map(m => ({ ...m, key: m.id, kind: kindOf(m.id), side: 0 })), ...s.wild.map(w => ({ ...w, side: 1 }))], learned(s));
+  wild.roll();
   for (; R.beat < TUNE.beats && !done(); R.beat++) {
     if (R.beat === TUNE.pause) {
       s.now = units.map(({ key, side, pos, air }) => ({ key, side, pos, air }));
@@ -357,9 +362,10 @@ export function playRound(s, mine, { names, act: does, stop, alone } = {}) {
       delete s.now;
       if (names) s.names = { ...names };
       s.wild.forEach(w => { if (s.known[w.key]) s.names[w.key] = w.kind; });
-      if (does && !rest) use(does, R); else if (!s.training && !alone) cheer(R);
+      const n = events.length;
+      if (does && !rest) { use(does, R); wild.step(n); } else if (!s.training && !alone) cheer(R);
     }
-    for (const u of queue) { if (done()) break; act(u); }
+    for (const u of queue) { if (done()) break; const n = events.length; act(u); wild.step(n); }
     if (!done()) refill();
   }
 

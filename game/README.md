@@ -11,7 +11,7 @@ The browser version of Beast hunter. Plain JavaScript modules, no build step, no
 | Bison run | http://localhost:8123/race.html, or its land on the map with the three bison caught. `node game/tools/race.js` says how often a pretend player beats each level |
 | Play the wild area alone | `(await import('/tools/page.js')).wild()` in the browser's console, with a pointer, from the first animal to the answers. `.cards()` draws every behavior card |
 | Look | `await (await import('/tools/page.js')).look()` in the browser's console: words on each screen, and what doesn't fit. `.look('es')` does it in Spanish. `.demos()` draws every demo as a row of pictures. `.train(['wary', 'finisher', 'nimble'])` plays a whole training |
-| Simulate | `node game/tools/simulate.js 500 restless,wary,dominant`, or `any` for random herds |
+| Simulate | `node game/tools/simulate.js 500 restless,wary,dominant`, `any` for random herds, or a fight of the road, like `hard1` |
 
 ## Modules
 
@@ -45,6 +45,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | How a beast behaves | `rules/habits/` |
 | The stampede | `rules/stampede.js`, with every number in `STAMPEDE`. It has no screen yet. `node game/tools/stampede.js` plays it with pretend players, see [The stampede](../docs/stampede.md) |
 | Pinching, and dragging the map or a beast | `ui/fingers.js`, for fights and the training |
+| Brambles | What they do, `rules/hazards.js`. How many a ground has, `brambles` in `rules/areas.js`. How they roll, `view/brambles.js`, and what is seen when they meet somebody, `roll` in `cues/handlers.js`. The wind that brings them, `view/wind.js`. The color of the ground, `coat` in `view/lands.js` and `COATS` in `view/scenery.js`. Around a fight on the map, `THORNS` in `view/roadmap.js` |
 | What an action does when it meets a defense | `hit` and `slip` in `rules/round.js` |
 | How a personality looks | Its file in `body/`. A clip is a length, a pose from 0 to 1, and marks for sounds and effects |
 | A sound | Its entry in `audio/sounds.js`. For a recording, replace `play` with `files: ['sounds/thud-1.ogg']` |

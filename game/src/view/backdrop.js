@@ -3,6 +3,7 @@ import { dice } from '../core/math.js';
 import { stamp } from './stamp.js';
 import { LANDS, looksOf } from './lands.js';
 import { GRASS } from './things/meadow.js';
+import { BRAMBLES } from './things/brambles.js';
 
 const HIGH = 92, PATCH = [70, 70, 98, 36];      // the height it is drawn at, whatever the picture's is
 const GRASSES = [GRASS.tall(14), GRASS.sweet(5), GRASS.tall(3)];
@@ -26,6 +27,7 @@ export function backdrop(canvas, area, seed = 1) {
   for (const o of all.sort((a, b) => a.y - b.y)) {
     g.save(); g.translate(o.x, o.y); g.scale(o.size, o.size);
     if (o.what === 'grass') stamp(g, pick(GRASSES), PATCH);
+    else if (o.what === 'bramble') stamp(g, BRAMBLES[0].draw, BRAMBLES[0].box);
     else if (o.what === 'burrow') { const look = pick(looksOf('burrow', area)); stamp(g, look.body, look.box); }
     else {
       const look = pick(looksOf(o.what, area));

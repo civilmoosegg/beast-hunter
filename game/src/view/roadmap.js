@@ -6,15 +6,20 @@ import { LOOKS, deal } from './things/index.js';
 import { TREES } from './things/trees.js';
 import { GRASS, FLOWERS, bed } from './things/meadow.js';
 import { BRAMBLES } from './things/brambles.js';
+import { rolling, bounce } from './brambles.js';
 import { pond, river, cattails, lilies, steppingStone } from './things/water.js';
 import { oval, fill } from './things/brush.js';
 import { WIDE, HEX, SLANT } from './layout.js';
 import { icon } from '../ui/icons.js';
 import { createAreas } from './areas.js';
 import { TAU, dice, clamp, mix } from '../core/math.js';
-import { NODES, ROAD } from '../core/road.js';
+import { NODES, ROAD, HERDS } from '../core/road.js';
+import { AREAS as GROUNDS } from '../rules/index.js';
 
 const STEP = 230, ACROSS = 150;
+// The fights with brambles have them around, and one that rolls by. Where, from the middle of the mark: on a tall screen the race is right beside it
+const BRIARS = NODES.filter(n => GROUNDS[HERDS[n.id]?.area]?.brambles), ROLL = { far: 190, lasts: 5, aside: 0.4, hops: 6 };
+const THORNS = { wide: { rest: [[-62, 100], [-198, -31], [10, -148], [42, 99]], roll: 112 }, tall: { rest: [[-78, -108], [-68, -185], [-86, -32]], roll: -138 } };
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 // Who is where, as [species, s, a, what it does, size]. The wild area is a land of its own, with its own ground
 export const LAND = 0.55;
@@ -106,6 +111,12 @@ export function createRoadmap() {
       for (let k = 0, n = 1 + Math.floor(rnd() * 3); k < n; k++) { const p = k ? { x: first.x + (rnd() - 0.5) * 150, y: first.y + (rnd() - 0.5) * 80 } : first; if (!k || (free(p, 75) && apart(p, 80))) patches.push({ ...p, draw }); }
     }
     beyond(rnd, { free, apart, patched: (p, far) => !patches.some(q => near(q, p, far)), tree, bare, stone, hole, bramble, green });
+    // around those fights, instead of whatever grew there
+    for (const n of BRIARS) {
+      const at = pos(n), ring = THORNS[tall ? 'tall' : 'wide'].rest.map(([x, y]) => ({ x: at.x + x, y: at.y + y })).filter(p => !damp(p.x, p.y) && !lived.some(q => near(q, p, 60)));
+      things = things.filter(q => !ring.some(p => near(p, q, 95))); patches = patches.filter(q => !ring.some(p => near(p, q, 70)));
+      ring.forEach((p, i) => things.push({ ...p, kind: 'bramble', look: BRAMBLES[i % 2] }));
+    }
     for (const [s, a] of TOWN) things.push({ ...spot(s, a), kind: 'burrow', look: hole(), phase: 0 });
     things.sort((a, b) => a.y - b.y); patches.sort((a, b) => a.y - b.y);
     flowers = [];
@@ -221,7 +232,7 @@ export function createRoadmap() {
   function badge(ctx, x, y, K) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 16 * K, 0, TAU); ctx.fill(); ring(ctx, x, y, 16 * K, 16 * K, '#dd3516', 3 * K); letter(ctx, '!', x, y + K, 21 * K, '#dd3516'); }
 
   // Claws count how hard it is. A hard one is a taller, dark stone with a gold rim. The boss is a ring of horns around it, with a red light
-  function harder({ ctx, K, t, calm }, boss, x, y, r) {
+  function harder({ ctx, K, t, calm }, boss, x, y, r, shut) {
     const horns = front => {
       for (let i = 0; i < 8; i++) {
         const a = (i + 0.5) / 8 * TAU, hx = x + Math.cos(a) * r * 1.22, hy = y + Math.sin(a) * r * 0.78;
@@ -237,8 +248,9 @@ export function createRoadmap() {
       disc(ctx, x, y + r * 0.22, r * 1.38, '#7a5a3a', '#54391f'); horns(false);
     }
     const cy = y - r * 0.08, n = boss ? 3 : 2, size = r * (boss ? 0.52 : 0.62);
-    disc(ctx, x, cy, r, boss ? '#3a0d12' : '#8e1f2c', boss ? '#1d0508' : '#520e18');
-    ring(ctx, x, cy, r * 0.82, r * 0.52, '#f3b62f', (boss ? 6 : 5) * K);
+    disc(ctx, x, cy, r, boss ? '#3a0d12' : shut ? '#7d5c56' : '#8e1f2c', boss ? '#1d0508' : shut ? '#553d39' : '#520e18');
+    ring(ctx, x, cy, r * 0.82, r * 0.52, shut ? '#c9ab6a' : '#f3b62f', (boss ? 6 : 5) * K);
+    if (shut) return padlock(ctx, x, cy, r, '#f0e2c4');
     for (let i = 0; i < n; i++) symbol(ctx, 'hit', x + (i - (n - 1) / 2) * size * 0.88, cy - (n === 3 && i === 1 ? size * 0.16 : 0), size, '#fff3d6');
     if (boss) horns(true);
   }
@@ -274,7 +286,7 @@ export function createRoadmap() {
     if (n.type === 'anomaly') return anomaly(f, p, K * pop, s);
     if (n.type === 'race' || n.type === 'dummy') { if (s === 'new') badge(ctx, p.x, p.y - 70 * K - hop, K * 1.3); if (s === 'won') flag(f, p.x, p.y + 12 * K, VIOLET, n.s); return; }
     if (s === 'new') for (let i = 0; i < 2; i++) { const q = calm ? 0.4 + i * 0.3 : (t * 0.8 + i * 0.5) % 1; ring(ctx, p.x, p.y, r * (1 + q), r * 0.64 * (1 + q), `rgba(255,255,255,${1 - q})`, 5 * K); }
-    if (n.type === 'hard' || n.type === 'boss') harder(f, n.type === 'boss', p.x, y, r);
+    if (n.type === 'hard' || n.type === 'boss') harder(f, n.type === 'boss', p.x, y, r, s === 'locked');
     else if (n.type === 'wild' || n.type === 'training') {
       const shut = s === 'locked';
       disc(ctx, p.x, y, r, shut ? '#8d7aa8' : DEEP, shut ? '#5d4d78' : '#140a30');
@@ -304,6 +316,13 @@ export function createRoadmap() {
       else { stamp(ctx, look.trunk, look.box); if (look.crown) { const [x, y] = look.pivot; ctx.translate(x, y); ctx.rotate(calm ? 0 : Math.sin(t * 1.1 + p.phase) * 0.02); ctx.translate(-x, -y); stamp(ctx, look.crown, look.box); } }
     }
     ctx.restore();
+  }
+
+  // It comes down past the fight, like in it, and starts over. With the calm the player asked for, it rests there
+  const passing = (n, { t, calm }) => { const at = pos(n), k = calm ? 0.62 : (t / ROLL.lasts) % 1; return { x: at.x + THORNS[tall ? 'tall' : 'wide'].roll + (k * 2 - 1) * ROLL.far * ROLL.aside, y: at.y + (k * 2 - 1) * ROLL.far, k, turn: k * ROLL.far * 2 / 38, lift: calm ? 0 : bounce(k * ROLL.hops) }; };
+  function rolls({ ctx, K, toScreen }, p) {
+    const at = toScreen(p);
+    ctx.save(); ctx.globalAlpha = clamp(Math.min(p.k, 1 - p.k) * 9); ctx.translate(at.x, at.y); ctx.scale(K * 0.6, K * 0.6); rolling(ctx, p.turn, p.lift); ctx.restore();
   }
 
   // The ship over a node. at: where on the screen it is over. look: where it looks. beam: it has arrived, and lights what it is over
@@ -349,7 +368,7 @@ export function createRoadmap() {
       const standing = [...things, ...around];
       for (const p of standing) if (p.kind === 'burrow') thing(f, p);
       // far to near, so a tree in front of a node covers it
-      const all = [...standing.filter(p => p.kind !== 'burrow').map(p => ({ y: p.y, draw: () => thing(f, p) })), ...NODES.map(n => ({ y: pos(n).y - (n.type === 'anomaly' ? 40 : 0), draw: () => mark(f, n, states[n.id], f.age(n.id)) })), ...MODES.flatMap(id => areas.standing(ctx, id, pos(byId[id]), states[id], calm ? 0 : f.t)).map(one => ({ y: one.y, draw: () => f.onMap(one.draw) })), ...life.list().map(c => ({ y: c.a.y, draw: () => f.onMap(() => life.draw(ctx, c)) }))];
+      const all = [...standing.filter(p => p.kind !== 'burrow').map(p => ({ y: p.y, draw: () => thing(f, p) })), ...BRIARS.map(n => passing(n, f)).map(p => ({ y: p.y, draw: () => rolls(f, p) })), ...NODES.map(n => ({ y: pos(n).y - (n.type === 'anomaly' ? 40 : 0), draw: () => mark(f, n, states[n.id], f.age(n.id)) })), ...MODES.flatMap(id => areas.standing(ctx, id, pos(byId[id]), states[id], calm ? 0 : f.t)).map(one => ({ y: one.y, draw: () => f.onMap(one.draw) })), ...life.list().map(c => ({ y: c.a.y, draw: () => f.onMap(() => life.draw(ctx, c)) }))];
       for (const one of all.sort((a, b) => a.y - b.y)) one.draw();
       f.onMap(() => life.drawBits(ctx));
       ship(f, byId[f.chosen], toScreen(f.at), f.how);

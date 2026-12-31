@@ -56,6 +56,21 @@ test('a break is said once for the whole side, and hitting harder never looks li
   }
 });
 
+test('bellows in a row are heard together, and the bar only goes up while they last', async t => {
+  t.mock.method(console, 'warn', m => assert.fail(m));
+  for (const sure of [false, true]) {
+    const { world, clock } = setup(true), bars = [], said = []; let both = 0;
+    const hud = { beat() {}, tell: e => said.push(e.key), broke() {}, bravery: ([, n]) => bars.push(n), might() {}, judge() {} };
+    world.clear();
+    for (const [key, kind, hex] of [['e0', 'nimble', 12], ['e1', 'wary', 20], ['e2', 'wary', 30]]) world.add({ key, kind, side: 1, hex }).sure = sure;
+    const call = (key, heard, n) => ({ beat: 1, key, side: 1, type: 'bellow', heard, heal: 5, pool: [20, n], breaks: [0, 0] });
+    await run(world, clock, playback(world, hud, [call('e1', ['e0', 'e2'], 10), call('e2', ['e0', 'e1'], 15)], { pool: [20, 5], breaks: [0, 0] }), () => { if (world.get('e1').acts && world.get('e2').acts) both++; });
+    assert.ok(both > 10, `together for ${both} frames`);
+    assert.deepEqual(said, ['e1', 'e2']);
+    assert.ok(bars.every((n, i) => !i || n >= bars[i - 1]) && bars.at(-1) === 15, bars.join());
+  }
+});
+
 test('a wild one that encourages its side and one that gets enraged look and sound the same until it is certain what they are, and so do a taunt and a call', async t => {
   t.mock.method(console, 'warn', m => assert.fail(m));
   // everything that can be seen and heard of it, and how long each movement takes. bar: what the bar was told

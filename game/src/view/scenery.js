@@ -13,9 +13,15 @@ export const SKY = '#8ccbc9', SOIL = '#dd9b20';
 export const DRY = {
   soil: SOIL, fade: ['#eebf55', '#e5a62a'], hills: ['#e3b45a', '#d29a3a'], edge: ['#e8b037', '#eeb83f'], floor: '#f4bf49', light: '#f9cd6440', dark: '#e9ad3440', inside: '#dda02c', tufts: ['#c98718', '#b87612'],
 };
+// The briar is on clay, redder and paler, under a sky full of dust.
+const CLAY = {
+  soil: '#cb8f4c', fade: ['#e4b67c', '#d69d58'], hills: ['#d8ab74', '#c6945a'], edge: ['#dba765', '#e2b172'], floor: '#eabf82', light: '#f3cf9a40', dark: '#dba76440', inside: '#c9955a', tufts: ['#ae7436', '#9c632c'], sky: ['#c3bfa6', '#f2d8b4'],
+};
 const GREEN = {
   soil: '#879c3a', fade: ['#a9bc4e', '#95ab42'], hills: ['#b3bd62', '#93a548'], edge: ['#96aa41', '#a0b447'], floor: '#a7ba4c', light: '#bccd6240', dark: '#8aa03a40', inside: '#86993a', tufts: ['#738a2e', '#637a26'],
 };
+
+export const COATS = { dry: DRY, clay: CLAY, green: GREEN };
 
 // The ground they fight on: a clearing, with no hexes to be seen. It wears off at the edge, and has lighter and darker patches.
 export function clearing(map, layout, rnd, coat = DRY) {
@@ -30,8 +36,9 @@ export function clearing(map, layout, rnd, coat = DRY) {
   };
 }
 
-export function paintGround(map, layout, { green = false } = {}) {
-  const coat = green ? GREEN : DRY;
+// coat: the name of one of COATS
+export function paintGround(map, layout, name = 'dry') {
+  const coat = COATS[name], [high, low] = coat.sky ?? [SKY, '#f9e3a6'];
   const c = document.createElement('canvas'), AREA = around(layout);
   c.width = AREA.w * DETAIL; c.height = AREA.h * DETAIL;
   const g = c.getContext('2d');
@@ -39,7 +46,7 @@ export function paintGround(map, layout, { green = false } = {}) {
   const rnd = dice();      // the same plains every time
 
   const sky = g.createLinearGradient(0, AREA.y, 0, HORIZON);
-  sky.addColorStop(0, SKY); sky.addColorStop(1, '#f9e3a6');
+  sky.addColorStop(0, high); sky.addColorStop(1, low);
   g.fillStyle = sky; g.fillRect(AREA.x, AREA.y, AREA.w, HORIZON - AREA.y + 2);
   for (const [color, base, high, step] of [[coat.hills[0], HORIZON + 2, 46, 210], [coat.hills[1], HORIZON + 4, 24, 130]]) {
     g.fillStyle = color; g.beginPath(); g.moveTo(AREA.x, base);
@@ -67,7 +74,7 @@ export function paintGround(map, layout, { green = false } = {}) {
       ctx.drawImage(c, AREA.x, AREA.y, AREA.w, AREA.h);
       for (const edge of [AREA.x, AREA.x + AREA.w]) { if (edge === AREA.x ? from > edge : to < edge) continue; ctx.save(); ctx.translate(edge, 0); ctx.scale(-1, 1); ctx.drawImage(c, edge === AREA.x ? 0 : -AREA.w, AREA.y, AREA.w, AREA.h); ctx.restore(); }
     },
-    HORIZON, soil: coat.soil,
+    name, HORIZON, soil: coat.soil, sky: high,
   };
 }
 

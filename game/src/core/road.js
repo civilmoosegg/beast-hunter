@@ -8,12 +8,14 @@ export const HERDS = {
   mixed: { of: [['restless', 'wary', 'dominant'], ['nimble', 'territorial', 'cheeky'], ['finisher', 'scavenger', 'thrower']], area: 'plains', hidden: true },
   stampede: { of: times(5, 'restless'), area: 'steppe' },
   shelter: { of: ['wary', 'wary', 'finisher', 'scavenger'], area: 'rocks' },
+  // the first hard one: brambles roll over it, and all of its herd can deal with them
+  hard1: { of: [...times(3, 'nimble'), 'wary', 'wary'], area: 'briar' },
   tricksters: { of: ['cheeky', 'cheeky', 'dominant', 'dominant'], area: 'hills' },
   unknown: { of: null, area: 'meadow', hidden: true },
 };
 
 // Where everything is: `s` along the road, in steps, and `a` across it, from -1 to 1. from: the node a side road leaves from.
-// A fight has the name of its herd. The harder ones and the boss have their place, and nobody in it yet
+// A fight has the name of its herd. The second hard one and the boss have their place, and nobody in it yet
 export const NODES = [
   { id: 'wild', type: 'wild', s: -0.35, a: 0 },
   { id: 'training', type: 'training', s: 1.25, a: -0.5 },
@@ -35,23 +37,25 @@ export const NODES = [
 ];
 export const ROAD = NODES.filter(n => !n.from);
 export const FIGHTS = NODES.filter(n => n.type === 'fight');
+// The hard ones that are made. Nobody needs them to go on along the road, but the boss will ask for every hard one won
+export const HARD = NODES.filter(n => n.type === 'hard' && HERDS[n.id]);
 
 // What each node is: 'locked', 'new' (open and never looked at), 'open', 'won', or 'soon' for what isn't made yet.
 // free: free roam, where everything that is made is open. caught: how many kinds. trained: a training has been finished.
 // bison: every kind of bison has been caught, which is what the race takes. won, seen: sets of node names. brings, squad: how many kinds the training and a fight take
 export function states({ free, caught, bison = false, trained, won, seen, brings, squad }) {
   const ready = free || (trained && caught >= squad), open = id => (free || seen.has(id) ? 'open' : 'new');
-  return Object.fromEntries(NODES.map(({ id, type }) => {
+  return Object.fromEntries(NODES.map(({ id, type, s }) => {
     if (type === 'wild') return [id, 'open'];
-    // the harder ones, the boss and the game with the dummy aren't made yet
-    if (['hard', 'boss', 'dummy'].includes(type)) return [id, 'soon'];
+    // the second hard one, the boss and the game with the dummy aren't made yet
+    if (['boss', 'dummy'].includes(type) || type === 'hard' && !HERDS[id]) return [id, 'soon'];
     // never 'won': there is always another medal to go for, with another bison or a harder rival
     if (type === 'race') return [id, won.has(id) ? 'open' : free || bison ? open(id) : 'locked'];
     if (type === 'training') return [id, trained ? 'won' : free || caught >= brings ? open(id) : 'locked'];
     if (type === 'anomaly') return [id, ready ? open(id) : 'locked'];
     if (won.has(id)) return [id, 'won'];
-    // a win opens the next two, so one that is hard doesn't stop anybody
-    const i = FIGHTS.findIndex(f => f.id === id), reached = free || i === 0 || [1, 2].some(k => won.has(FIGHTS[i - k]?.id));
+    // a win opens the next two, so one that is hard doesn't stop anybody. A hard one opens with the fight that comes after it, and opens nothing
+    const i = type === 'hard' ? FIGHTS.findIndex(f => f.s > s) : FIGHTS.findIndex(f => f.id === id), reached = free || i === 0 || [1, 2].some(k => won.has(FIGHTS[i - k]?.id));
     return [id, ready && reached ? open(id) : 'locked'];
   }));
 }

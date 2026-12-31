@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { AREAS, KINDS, newFight, playRound } from '../src/rules/index.js';
+import { AREAS, KINDS, newFight, playRound, strew } from '../src/rules/index.js';
 import { ALL, LANGUAGES, text, use, language, preferred } from '../src/text/index.js';
 import { SPEEDS } from '../src/core/settings.js';
 import { icon } from '../src/ui/icons.js';
@@ -46,6 +46,13 @@ test('everything that happens in a round can be said in every language', () => {
       if (told.has(e.type)) for (const l in ALL) assert.ok(ALL[l].DID[e.type], `${l}.DID.${e.type}`);
     }
   }
+  // and brambles, on the ground that has them
+  let rolled = 0;
+  for (let i = 0; i < 60; i++) {
+    const s = newFight(['nimble', 'wary', 'restless'], SQUADS[(i * 4) % SQUADS.length], { area: 'briar', limit: ENOUGH });
+    while (!s.over) { strew(s, rand); for (const e of playRound(s, randomChoice(s, rand))) if (e.type === 'roll') { const said = Object.keys(ALL).map(l => ALL[l].sentence(e, true)); rolled += !!said[0]; for (const t of said) { assert.equal(!!t, e.hits.length > 0); assert.doesNotMatch(t, /undefined|null|NaN|\[object|  | a el |^,|,,/, t); } } }
+  }
+  assert.ok(rolled > 40);
   for (const l in ALL) assert.ok(ALL[l].DID.yip && ALL[l].DID.rally && ALL[l].SAY.rally !== ALL[l].SAY.bellow, l);
   for (const t of told) assert.ok(seen.has(t), `${t} never happened, so nobody knows how it reads`);
 });

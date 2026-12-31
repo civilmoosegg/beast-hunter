@@ -4,6 +4,11 @@
 // Replacing a sound means replacing its entry. Nothing else has to know.
 // gap: shortest time between two of the same, in milliseconds. over: heard while everything else is hushed.
 
+// One blow on a big war drum, from the synth. deep: how low it is, 1 or less. The knock and the skin are for speakers that can't go that low
+const drum = ({ tone, noise }, at, v, deep, dur) => {
+  tone({ at, dur, attack: 0.003, hz: [128 * deep, 58 * deep, 44 * deep], gain: 0.85 * v }); tone({ at, dur: dur * 0.3, attack: 0.002, wave: 'triangle', hz: [235 * deep, 118 * deep], gain: 0.42 * v });
+  noise({ at, dur: 0.05, attack: 0.001, gain: 0.4 * v, filter: { hz: [1500 * deep, 300] } }); noise({ at, dur: dur * 0.9, attack: 0.01, gain: 0.22 * v, filter: { hz: [260 * deep, 90] } });
+};
 export const SOUNDS = {
   // --- feet ---
   hoof: { gap: 24, play({ tone, noise }, v) {
@@ -40,7 +45,7 @@ export const SOUNDS = {
     noise({ dur: 0.4, attack: 0.03, gain: 0.12 * v, filter: { hz: 600 } });
   } },
   // one long call that climbs and hangs there
-  bellow: { gap: 500, play({ tone, noise }, v) {
+  bellow: { gap: 300, play({ tone, noise }, v) {
     for (const [k, gain] of [[1, 0.3], [1.006, 0.24], [2.01, 0.09]]) tone({ dur: 1.35, attack: 0.16, hold: 0.7, wave: 'sawtooth', hz: [98 * k, 128 * k, 196 * k, 214 * k, 158 * k], gain: gain * v, vibrato: { rate: 6.2, depth: 5 }, filter: [{ type: 'lowpass', hz: [420, 900, 1500, 700], q: 1.5 }] });
     noise({ dur: 1.1, attack: 0.3, gain: 0.07 * v, filter: { type: 'bandpass', hz: [500, 1300], q: 0.8 } });
   } },
@@ -95,6 +100,11 @@ export const SOUNDS = {
   boom: { gap: 60, play({ tone, noise }, v) {
     tone({ dur: 0.75, hz: [92, 27], gain: 1 * v }); noise({ dur: 0.45, attack: 0.002, gain: 0.55 * v, filter: { hz: [900, 110] } });
     for (const at of [0.2, 0.29, 0.41, 0.56]) noise({ at, dur: 0.04, gain: 0.16 * v, filter: { type: 'bandpass', hz: 900 + Math.random() * 900, q: 3 } });
+  } },
+  // the wind that brings the brambles: it swells, howls a little and dies away
+  gust: { gap: 600, play({ noise }, v) {
+    noise({ dur: 2.1, attack: 0.35, hold: 0.35, gain: 0.85 * v, filter: { type: 'bandpass', hz: [320, 1050, 260], q: 0.8 }, am: { rate: 5, depth: 0.3 } });
+    noise({ dur: 1.7, attack: 0.4, hold: 0.3, gain: 0.5 * v, filter: { type: 'bandpass', hz: [620, 1350, 540], q: 7 } });
   } },
   whoosh: { gap: 60, play({ noise }, v) { noise({ dur: 0.26, attack: 0.09, hold: 0.45, gain: 0.95 * v, filter: { type: 'bandpass', hz: [500, 2300, 700], q: 1.2 } }); } },
   // the herd breaks: a roll that climbs, louder and faster, and bursts at 0.46. handlers.js holds the picture until then
@@ -159,6 +169,9 @@ export const SOUNDS = {
   tap: { gap: 30, play({ tone }, v) { tone({ dur: 0.05, wave: 'triangle', hz: [620, 480], gain: 0.2 * v }); } },
   // the bell of a fight: struck twice, and what rings are the parts of a real one, which are never in tune with each other
   bell: { gap: 300, over: true, play({ tone, noise }, v) { for (const [at, k] of [[0, 0.75], [0.2, 1]]) { [[1, 1.5, 0.3], [2.01, 1.1, 0.2], [2.74, 0.75, 0.16], [4.1, 0.4, 0.1], [5.43, 0.22, 0.08]].forEach(([r, dur, g]) => tone({ at, dur, attack: 0.002, hz: 830 * r, gain: g * k * v })); noise({ at, dur: 0.03, gain: 0.3 * k * v, filter: { type: 'highpass', hz: 3200 } }); } } },
+  // a hard fight has no bell, but a drum: three slow blows, each harder than the one before. And at the end of a round three that go away
+  drums: { gap: 600, over: true, play(synth, v) { [0.62, 0.78, 1].forEach((k, i) => drum(synth, i * 0.42, k * v, 1, i === 2 ? 2.6 : 1.6)); } },
+  drumsOver: { gap: 600, over: true, play(synth, v) { [0.85, 0.62, 0.42].forEach((k, i) => drum(synth, i * 0.5, k * v, 0.86 - i * 0.06, i === 2 ? 2.8 : 1.8)); } },
   won: { gap: 900, play({ tone }, v) { [196, 247, 294, 392].forEach((hz, i) => { tone({ at: i * 0.14, dur: i === 3 ? 1.3 : 0.4, attack: 0.02, wave: 'triangle', hz, gain: 0.26 * v }); tone({ at: i * 0.14, dur: 0.24, hz: [hz / 2, hz / 4], gain: 0.3 * v }); }); } },
   lost: { gap: 900, play({ tone }, v) { [220, 185, 147].forEach((hz, i) => tone({ at: i * 0.27, dur: i === 2 ? 1.4 : 0.5, attack: 0.03, wave: 'triangle', hz: [hz, hz * 0.97], gain: 0.28 * v })); } },
 };

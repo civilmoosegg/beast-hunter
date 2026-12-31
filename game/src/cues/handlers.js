@@ -329,7 +329,7 @@ async function nip(w, e, hud, tally) {
   if (e.broke) await breaks(w, tally, t, e);
   if (e.more) return;
   a.worked = 0; a.spends = false;
-  await w.clock.wait(260);
+  await w.clock.wait(150);
   w.camera.relax();
 }
 // up to whoever it is about to bite
@@ -411,7 +411,9 @@ async function chatter(w, e) {
 export const certain = a => !a?.side || a.sure;
 // Encouraging its side and getting enraged look and sound the same in a wild one until then: the same word, movement and sound, and nothing else.
 // When it does it, and what it does later, are what tells them apart
-async function cry(w, a) { w.say(a, text.SAY.bellow); await w.perform(a, 'cry'); }
+// The next thing starts while its head still comes down
+const CRY = 900;
+async function cry(w, a) { w.say(a, text.SAY.bellow); w.perform(a, 'cry', { wait: false }); await w.clock.wait(CRY); }
 // And so do mocking somebody and working itself up in a prairie dog. Then somebody charges it, or its bites are harder
 async function yip(w, a) { w.say(a, text.SAY.yip, undefined, a.rig.tall + 46); await w.perform(a, 'yip'); }
 
@@ -422,18 +424,21 @@ async function enrage(w, e) {
   a.raging = true;
 }
 
+const HEARD = 700;      // how far into a bellow the others take heart
 async function bellow(w, e, hud, tally) {
   const a = w.get(e.key), friends = e.heard.map(k => w.get(k)), color = '#ffe27a';      // whoever was too far away gets nothing, and shows it
   relax(a); hud.tell();
-  if (!certain(a)) { await cry(w, a); return tally.quiet(e.side, e.pool[e.side]); }      // the bar never lies, but nothing points at it
+  if (!certain(a)) { await cry(w, a); return tally.quiet(e.side, Math.max(tally.now(e.side), e.pool[e.side])); }      // the bar never lies, but nothing points at it
   w.say(a, text.SAY.rally);
-  await w.perform(a, 'bellow');
-  if (!e.heal) return;      // its side has all the bravery it can have
+  w.perform(a, 'bellow', { wait: false });
+  if (!e.heal) return w.clock.wait(CRY);      // its side has all the bravery it can have
+  await w.clock.wait(HEARD);
   for (const f of friends) w.fx.motes(a.foot(), f, { n: 5, color });        // the others take heart
   await w.clock.wait(380);
   for (const x of [a, ...friends]) { const f = x.foot(); w.fx.ring(f.x, f.y, { color, size: 56 }); }      // itself too
   tally.gain(e.side, friends[0] ?? a, e.pool[e.side]);
-  await Promise.all(friends.map(f => w.perform(f, 'recover')));
+  for (const f of friends) if (!f.acts) w.perform(f, 'recover', { wait: false });      // one that is bellowing too goes on with it
+  await w.clock.wait(200);
 }
 
 // Runs up to where it wants to be, and mocks. Whoever it mocks keeps glaring until it gets to answer.
@@ -478,7 +483,8 @@ async function land(w, e) {
 
 async function dazed(w, e) { const a = w.get(e.key); a.state = 'dazed'; w.say(a, text.SAY.dazed); await w.clock.wait(560); a.state = null; }
 async function grounded(w, e) { await w.perform(w.get(e.key), 'grounded'); }
-async function watch(w, e) { const a = w.get(e.key); relax(a); await w.perform(a, 'watch'); }
+// ready: its brace. Only one the player is certain of shows it, and any other just stands there, or it would give itself away
+async function watch(w, e) { const a = w.get(e.key); relax(a); if (e.ready && certain(a) && !a.tazed) { a.state = 'brace'; await w.perform(a, 'brace'); } else await w.perform(a, 'watch'); }
 
 
 // --- the player in person ---
@@ -574,6 +580,58 @@ async function haul(w, e, hud) {
   w.visitor.go();
 }
 
+// --- hazards ---
+// One that comes apart, in twigs and leaves
+const TWIGS = ['#85593a', '#5a3722', '#86a23a', '#5d7a26'];
+export function crumble(w, i, { hex, dir = 1 } = {}) {
+  const o = w.brambles.at(i), rock = hex === undefined ? null : w.props.at(hex);
+  w.brambles.burst(i); w.play('crack', o, { power: 0.45 }); w.play('rustle', o, { power: 0.8 }); w.fx.leaves(o.x, o.y + 12, { n: 22, power: 0.9, z: 36, colors: TWIGS });
+  if (rock) { rock.jolt = 0.6; rock.dir = dir; if (rock.kind === 'tree') sheds(w, rock, 5, 0.5); }
+}
+// It touches the ground on its way, and goes on
+function lands(w, i) { const o = w.brambles.at(i); if (o && !o.gone && o.shown > 0.5) w.fx.dust(o.x, o.y + 16, { n: 2, power: 0.3, dir: -Math.sign(o.go.x) }); }
+// Up and over it, and down again in the same place
+async function leap(w, t) {
+  const top = t.z; t.held = true; w.play('whoosh', t, { power: 0.6 }); w.fx.dust(t.foot().x, t.foot().y, { n: 4, power: 0.5 });
+  await w.clock.tween(LEAP, k => { t.z = top + hump(k) * 104; });
+  t.z = top; t.held = false; w.fx.dust(t.foot().x, t.foot().y, { n: 4, power: 0.4 });
+}
+const LAP = 200, LEAP = 460, GUST = 260;      // how long it takes from one place to the next, how long a leap over it does, and how long before it the wind comes
+// A bramble crosses the map, and meets whoever is in its way. Without a way it is on the ground, and somebody has stepped on it
+async function roll(w, e, hud, tally) {
+  const { brambles } = w, met = n => e.hits.filter(h => h.after === n), going = [], last = e.way.length;
+  // the wind gets there first, and takes it along
+  if (last) { const o = brambles.at(e.bramble); w.play('gust', o); w.wind.gust(o); await w.clock.wait(GUST); w.play('rustle', o, { power: 0.6 }); }
+  // whoever leaps starts before it gets there, and is as high as it goes when it does
+  for (const h of e.hits) if (h.leaps) going.push(w.clock.wait(Math.max(1, h.after * LAP - LEAP / 2)).then(() => { const t = w.get(h.target); if (!t.held) { w.say(t, text.SAY.dodged); return leap(w, t); } }));
+  for (let n = 0; n <= last; n++) {
+    if (n) {
+      const crash = e.end === 'crash' && n === last;      // it only gets as far as the edge of what breaks it
+      await brambles.step(w.clock, e.bramble, n - (crash ? 1.45 : 1), crash ? LAP * 0.55 : LAP); if (!crash) lands(w, e.bramble);
+    }
+    for (const h of met(n)) if (!h.leaps) await prick(w, hud, tally, e, h);
+  }
+  if (e.end === 'out') await brambles.step(w.clock, e.bramble, last, LAP, { out: true });
+  if (e.end === 'crash') crumble(w, e.bramble, { hex: e.into });
+  if (e.end === 'root' && last) { const o = brambles.at(e.bramble); brambles.root(e.bramble); w.play('dig', o, { power: 0.8 }); w.fx.dirt(o.x, o.y + 14, { n: 12, power: 0.7, z: 4 }); w.fx.ring(o.x, o.y + 14, { size: 74, color: '#5a3722', width: 8 }); }
+  await Promise.all(going);
+  if (e.hits.length) await w.clock.wait(e.hits.every(h => h.leaps) ? 60 : 240);
+}
+async function prick(w, hud, tally, e, h) {
+  const t = w.get(h.target), o = w.brambles.at(e.bramble), f = t.foot();
+  if (h.guard) {
+    if (t.state !== 'dazed') { t.turnTo(o.x); t.state = 'brace'; w.perform(t, 'brace', { wait: false }); }
+    w.play('block', t, { power: 0.8 }); w.fx.ring(f.x, f.y, { size: 58, color: '#fff3d6', width: 8 }); w.camera.shake(0.15); w.say(t, text.SAY.blocked); if (h.spent) worn(w, t);
+    return crumble(w, e.bramble);
+  }
+  if (h.immune) { w.play('block', t, { power: 0.5 }); w.fx.ring(f.x, f.y, { size: 58, color: '#cfeeff', width: 8 }); w.say(t, text.SAY.safe); return; }
+  w.play('rustle', o, { power: 1 }); w.play('thud', t, { power: 0.35 }); t.flash = 1; w.perform(t, 'hurt', { wait: false });
+  w.fx.leaves(o.x, o.y + 10, { n: 9, power: 0.7, z: 34, colors: TWIGS }); w.fx.ring(f.x, f.y, { size: 58 }); w.camera.shake(0.25); w.clock.freeze(60);
+  tally.lose(t.side, t, tally.now(t.side) - h.dmg, h.dmg, { dir: 1 });
+  hud.tell();
+  if (h.broke) await breaks(w, tally, t, e);
+}
+
 // The turn of the training's dummy, which does nothing with it. Tazed, it only spins and sparks
 const TURNS = { spin: 1, fizz: 2 };
 async function idle(w, { key, how }) {
@@ -590,6 +648,6 @@ export const CUES = { refill,
   charge, dive, drop, strike, nip, peck, counter,
   rise, land, tunnel: dig,
   taunt, horn, chatter, enrage, bellow, dazed, grounded,
-  scan, taze, pull, haul, cheer,
+  scan, taze, pull, haul, cheer, roll,
   idle,
 };

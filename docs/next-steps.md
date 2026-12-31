@@ -36,6 +36,18 @@ Then, one at a time:
 
 [High score](modes.md#high-score) and [the hidden beast](modes.md#the-hidden-beast) come later, in no order yet.
 
+## And: the first hard fight
+
+The briar is on the road, with brambles. The designer has played it: the arrows are understood, they change where the beasts go, and one taking root is a good surprise. Still to watch, with other people:
+
+- Do the wind and the drums make them careful, or are they in the way?
+- Do they use a brace, or hit the herd right after it dodges or braces?
+- Is it too much to follow with five wild animals and three brambles? **Half of its rounds take more than about 32 seconds,** for a limit of 30. Bites are 10 of them.
+- The bison fight is won about 77% of the time and stays that easy, because it is the first one. Is it?
+- With two bison bellowing at once, is it still clear which ones did?
+
+Then the second hard fight, and the boss, which opens with both won.
+
 ## And: the stampede
 
 [Its rules are built and measured](stampede.md), and it has no screen yet. Next, one at a time:
@@ -102,9 +114,11 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 ## Known weak spots
 
-**The mixed fight went from 40% to 28%** when a brace started to wear out, the finisher to dive on any beat and the territorial prairie dog stopped being fragile. **The finisher stands out,** at 76% of regular fights won with it in the squad. Both are in [Rules](rules.md#simulated-win-rates).
+**The mixed fight went from 42% to 32%** when a brace started to wear out, the finisher to dive on any beat and the territorial prairie dog stopped being fragile. The rocks are at 87%. The colony and the vultures' woods have been balanced again. All of them are in [Rules](rules.md#simulated-win-rates).
 
-A regular fight is won 69% of the time, and 90% with tools. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
+**The finisher stands out.** A regular fight is won 84% of the time with it in the squad and 66% without it, whoever comes with it: from 79% beside a dominant bison to 88% beside a restless one or a scavenger. It was already the best one before it could dive on any beat. The simulated player sees which dives will break the herd, so a person may win less with it.
+
+A regular fight is won 76% of the time, and 90% with tools. **Only the campaign has to be fair, and random battles don't,** so what is below about herds is only a problem for a fight that goes in the campaign. What stays outside its limits:
 
 - **Tools count for too much:** 22 points, for a target of 15. With 30 rounds and a herd that hits 1 harder, somebody who uses them wins 87% and somebody who never does 65%. A stronger herd only hurts whoever doesn't use them. The numbers behind it are in [Rules](rules.md#simulated-win-rates). The rest of this list was measured with eight rounds and before the herd hit harder.
 - **The scavenger and the cheeky prairie dog are over their limit** of 70%, at 73% and 71%. The scavenger joins each of a prairie dog's bites, and both went up 3 points with everybody else when the finisher changed. The dominant bison is at the other end, at 59%.

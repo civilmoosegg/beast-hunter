@@ -1,4 +1,4 @@
-// Brambles: arches of thorny cane, one over another. Only looks, so far: no rule knows of them.
+// Brambles: arches of thorny cane, one over another. What they do in a fight is in rules/hazards.js.
 import { TAU, dice } from '../../core/math.js';
 import { line, oval, shadow } from './brush.js';
 
@@ -16,6 +16,9 @@ const berry = (c, x, y) => { for (const [a, b] of [[-2.6, 0], [2.6, 0], [0, 3], 
 const CANE = ['#3a2115', '#5a3722', '#85593a'];
 const ball = (c, x, y, tones, seed) => { oval(c, '#2c190fd0', x, y, 31, 31); tangle(c, x, y, 35, tones, seed); };
 
+const berries = (c, all) => { for (const [x, y] of all) berry(c, x, y); };
+// Around its own middle, so it can turn, and without a shadow, because that stays on the ground
+export const ROLLING = { box: [54, 54, 54, 54], draw: c => { ball(c, 0, 0, CANE, 17); berries(c, [[-14, -12], [12, 10], [18, -16], [-20, 14]]); } };
 // Each is drawn around the point of the ground it stands on. box: as in view/stamp.js
 export const BRAMBLES = [
   { box: [70, 70, 90, 30], draw: c => { shadow(c, 40, 11); ball(c, 0, -34, CANE, 17); for (const [x, y] of [[-14, -46], [12, -24], [18, -50], [-20, -20]]) berry(c, x, y); } },
