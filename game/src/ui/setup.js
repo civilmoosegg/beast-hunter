@@ -70,7 +70,7 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
   const point = e => { const b = e.target.closest?.('[data-id]'); clearTimeout(waiting); if (b && !b.disabled && e.pointerType !== 'touch') waiting = setTimeout(() => watch(ROSTER.find(x => x.id === b.dataset.id).kind), 160); };
   $('roster').onpointerover = point; $('roster').onpointerleave = () => clearTimeout(waiting);
   $('roster').onfocusin = e => { if (e.target.matches(':focus-visible')) watch(ROSTER.find(x => x.id === e.target.dataset.id).kind); };
-  $('start').onclick = () => onStart({ id: herd, herd: HERDS[herd].of, squad: [...squad], level: levels[level] });
+  $('start').onclick = () => onStart({ id: herd, herd: HERDS[herd].of, area: HERDS[herd].area, squad: [...squad], level: levels[level] });
   // id: the fight picked on the map. Without one, the last there was
   return { write, show(v, id) { $('setup').hidden = !v; clearTimeout(waiting); demo.stop(); if (v) { if (id) herd = id; against(); sync(); if (calm()) { const first = ROSTER.find(b => owns(b.kind)); if (first) watch(first.kind, { times: 1 }); } else tour(0); } } };
 }

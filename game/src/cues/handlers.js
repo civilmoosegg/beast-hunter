@@ -57,6 +57,13 @@ function shaken(w, t, e) {
 // A wall takes its part later.
 async function impact(w, hud, tally, a, t, e, { dir = a.face, part = 1 } = {}) {
   const power = heavy(e.dmg) * part, f = t.foot();
+  // nothing gets through to a protected side, and whoever hit it takes heart all the same
+  if (e.immune) {
+    w.play('block', t, { power: 0.5 }); w.fx.ring(f.x, f.y, { size: 58, color: '#cfeeff', width: 8 }); w.say(t, text.SAY.safe); hud.tell();
+    if (e.guard === 'broken') shaken(w, t, e);
+    if (e.gain) { w.fx.motes(t.foot(), a, { n: 2 + e.gain * 3 }); w.play('brave', a, { power: 0.5 }); tally.gain(a.side, a, e.pool[a.side], { delay: 430, dir: -dir }); }
+    return;
+  }
   w.play('thud', t, { power });
   t.flash = 1;
   w.perform(t, 'hurt', { wait: false });
@@ -76,7 +83,7 @@ async function shoved(w, tally, t, e, dir) {
     await w.clock.tween(210, k => { const v = 1 - (1 - k) ** 2; t.x = mix(from.x, to.x, v); t.y = mix(from.y, to.y, v); t.z = hump(k) * lift; });
     w.put(t, e.push); t.z = 0;
     w.fx.dust(t.foot().x, t.foot().y, { n: 4, power: 0.5, dir: -dir }); w.play('hoof', t, { power: 0.7 });
-  } else if (e.slam) {
+  } else if (e.against !== undefined) {
     const from = { x: t.x, y: t.y }, wall = toward(t, w.spot(e.against), 0.36);
     await w.clock.tween(90, k => Object.assign(t, toward(from, wall, k)));
     solidHit(w, e.against, dir, 0.6);
@@ -368,6 +375,8 @@ async function counter(w, e, hud, tally) {
 }
 
 // --- everything else ---
+// Some of the bravery of a protected side comes back.
+async function refill(w, e, hud, tally) { tally.quiet(e.side, e.pool[e.side]); await w.clock.wait(90); }
 async function horn(w, e, hud) {
   const a = w.get(e.key);
   a.state = null;
@@ -570,7 +579,7 @@ async function idle(w, { key, how }) {
   a.pose.spin = 0;
 }
 
-export const CUES = {
+export const CUES = { refill,
   walk: stroll, run: stroll, back: stroll, fly,
   wait: async () => {}, watch,
   charge, dive, drop, strike, nip, peck, counter,

@@ -118,7 +118,7 @@ export const ROAD = {
 };
 
 // --- the screen around the map. index.html asks for some of these by name ---
-export const UI = {
+export const UI = { safe: 'Protected',
   name: 'Beast hunter', menu: 'Map',
   road: 'The map. Arrow keys move along the road, and Home goes to the wild area.',
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
@@ -150,17 +150,19 @@ export const RESULT = { won: 'Herd broken!', lost: 'You were broken', left: 'Out
 
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
+  safe: 'Protected',
   charge: 'Charge!', dive: 'Dive!', drop: 'Throw!', strike: 'Strike!', peck: 'Snatch!', counter: 'Back at you!', bellow: 'Bellow!', rally: 'Rally!', yip: 'Yip!', taunt: 'Taunt!', enrage: 'Enraged!',
   dodged: 'Dodged', blocked: 'Blocked!', open: 'Brace gone', braces: 'Brace!', provoked: 'Provoked', dazed: 'Dazed', clash: 'Own side!',
 };
 export const DID = { charge: 'Charge', dive: 'Dive', drop: 'Throw', taunt: 'Taunt', strike: 'Strike', nip: 'Bite', peck: 'Snatch', counter: 'Hit back', bellow: 'Bellow', rally: 'Rally', yip: 'Yip', horn: 'Worked up', chatter: 'Worked up', enrage: 'Enraged', scan: 'Investigate', taze: 'Taze', pull: 'Pull', haul: 'Lift', cheer: 'Cheer' };
-export const CAME = { right: 'Right', wrong: 'Wrong', dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
+export const CAME = { safe: 'Protected', right: 'Right', wrong: 'Wrong', dodged: 'Dodged', blocked: 'Blocked', crash: 'Crash', clash: 'Own side' };
 
 const name = (key, first) => { const t = wild(key) ? `${called(key)} ${letter(key)}` : `your ${NAMES[kindOf(key)].toLowerCase()}`; return first ? t[0].toUpperCase() + t.slice(1) : t; };
 const broken = side => (side ? ' The herd breaks!' : ' You are broken!');
 
 // One sentence about an event. sure: whether it is certain what did it. Without it, it says no more than what anybody can see
 export function sentence(e, sure) {
+  if (e.type === 'refill') return '';
   if (e.type === 'scan' && e.shift !== undefined) return `You investigate ${name(e.target)}.${differs(e.kind, e.shift)}`;
   if (e.type === 'scan') return `You investigate ${name(e.target)}: it is ${SHORT[e.kind].toLowerCase()}. ${e.right ? `You were right: +${e.gain}.` : `You said ${SHORT[e.as].toLowerCase()}, so you win no bravery.`}`;
   if (e.type === 'taze') return `You taze ${name(e.target)}. It is out for the rest of the round, and slower from now on.`;
@@ -169,16 +171,16 @@ export function sentence(e, sure) {
   if (e.type === 'cheer') return `You cheer your beasts on: +${e.gain}.`;
   const who = name(e.key, true), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' vanishes into a burrow' : ' slips aside')).join(', ');
   const at = e.target && name(e.target), foe = 1 - e.side, end = (e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '') + (e.shows ? ` Now you know ${name(e.shows.key)}: it is ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');
-  const hit = `${e.guard === 'broken' ? ' and breaks its brace' : ''}: −${e.dmg}.`;
+  const hit = e.immune ? ': it is protected.' : `${e.guard === 'broken' ? ' and breaks its brace' : ''}: −${e.dmg}.`;
   if (e.type === 'charge') {
     const t = `${who} charges${slips && `, ${slips}`}`;
     if (e.end === 'hit') return `${t}${slips ? ', and it hits' : ' into'} ${at}${hit}${e.slam ? ` Slammed for ${e.slam} more.` : ''}${end}`;
-    if (e.end === 'crash') return `${t}${slips ? ', and it crashes' : ' and crashes'} into the ${e.on}: −${e.self}.${end}`;
+    if (e.end === 'crash') return `${t}${slips ? ', and it crashes' : ' and crashes'} into the ${e.on}: ${e.immune ? '0' : `−${e.self}`}.${end}`;
     if (e.end === 'clash') return `${t} and it hits ${at}, on its own side${hit}${e.slam ? ` Slammed for ${e.slam} more.` : ''}${end}`;
     return t + (slips ? ' and it runs past.' : '.');
   }
-  if (e.type === 'dive') return e.dmg ? `${who} dives on ${at}${hit}${end}` : `${who} dives, but ${slips}.`;
-  if (e.type === 'drop') return e.dmg ? `${who} throws something heavy at ${at}${hit}${end}` : `${who} throws something heavy, but ${slips}.`;
+  if (e.type === 'dive') return e.dmg || e.immune ? `${who} dives on ${at}${hit}${end}` : `${who} dives, but ${slips}.`;
+  if (e.type === 'drop') return e.dmg || e.immune ? `${who} throws something heavy at ${at}${hit}${end}` : `${who} throws something heavy, but ${slips}.`;
   if (!sure && ['taunt', 'chatter'].includes(e.type)) return `${who} jumps and yips.`;
   if (e.type === 'taunt') return `${who} taunts ${at}.`;
   const verb = { strike: 'strikes', nip: e.out === undefined ? 'bites' : 'comes out of a burrow and bites', peck: 'snatches at', counter: 'hits back at' }[e.type];

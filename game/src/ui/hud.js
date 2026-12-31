@@ -21,6 +21,7 @@ export function createHud({ settings, portraits, demo, on }) {
   // what came of it: a number, or one word
   const outcome = (e, sure) => {
     const out = [];
+    if (e.immune) out.push(text.CAME.safe);
     if (e.type === 'scan' && e.shift !== undefined) out.push(differs(e.kind, e.shift));
     else if (e.type === 'scan') out.push(e.right ? text.CAME.right : text.CAME.wrong, ...(e.gain ? [`+${e.gain}`] : []));
     if (e.type === 'cheer') out.push(`+${e.gain}`);
@@ -52,6 +53,10 @@ export function createHud({ settings, portraits, demo, on }) {
   const hud = {
     // what the player says a wild one is, and whether that was right. Without an event it is over
     bet, judge(e) { if (e) bet.judge(e); else bet.close(); },
+    // which sides can't be hurt right now
+    safe(list) {
+      list.forEach((n, i) => { const el = $('s' + i); $('p' + i).classList.toggle('safe', n > 0); el.hidden = !n; if (n && !el.innerHTML) el.innerHTML = `${icon('brace')}<b></b>`; if (n) el.querySelector('b').textContent = text.UI.safe; });
+    },
     // quiet: a number changes, and nothing calls attention to it
     bravery(pool, breaks, { quiet } = {}) {
       [0, 1].forEach(i => {

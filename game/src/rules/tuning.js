@@ -8,6 +8,7 @@ export const TUNE = {
   // bravery: your side, the herd
   max: [25, 28], start: [20, 24], reset: [15, 21], breaks: [3, 4],
   frail: 2,         // extra damage to frail beasts
+  refill: 3,        // a side that breaks can't be hurt while it gets back what it restarts with: in this many beats, or sooner
 
   // attacks in a line
   reach: 5,         // longest charge, in hexes

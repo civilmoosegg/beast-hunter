@@ -13,6 +13,7 @@ import { GOALS } from './goals.js';
 import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
 import { use, idle, cheer, learn, taken } from './tools.js';
 import { LEVELS, learned, might, join } from './levels.js';
+import { AREAS } from './areas.js';
 import { STATS, gives } from './stats.js';
 import { unread, read } from './shifts.js';
 
@@ -71,7 +72,7 @@ export function table(s, cast, tricks = []) {
   const landing = (u, t) => next[t.pos].filter(p => free(p, u)).sort((a, b) => dist(a, u.pos) - dist(b, u.pos))[0] ?? -1;
 
   let fell = s.breaks[0];
-  const log = (u, type, o = {}) => { const e = { beat: R.beat, key: u ? u.key : null, side: u ? u.side : o.side, type, pool: [...s.pool], breaks: [...s.breaks], might: might(s), ...o, ...(!s.open && s.breaks[0] > fell && !done() && lesson(u)) }; events.push(e); return e; };
+  const log = (u, type, o = {}) => { const e = { beat: R.beat, key: u ? u.key : null, side: u ? u.side : o.side, type, pool: [...s.pool], breaks: [...s.breaks], safe: [...(s.safe ?? [0, 0])], might: might(s), ...o, ...(!s.open && s.breaks[0] > fell && !done() && lesson(u)) }; events.push(e); return e; };
   // Being broken teaches the player one thing, about the one that did it if there is any left: what it is, and once that is certain, how it
   // differs from its default values. Otherwise about another one, and what somebody is comes first.
   function lesson(u) {
@@ -85,23 +86,33 @@ export function table(s, cast, tricks = []) {
   const done = () => !s.open && s.breaks.some((n, i) => n >= TUNE.breaks[i]);
 
   // --- bravery ---
+  const safe = side => (s.safe?.[side] ?? 0) > 0, fresh = new Set();      // fresh: whoever broke on this beat
   const mark = (name, side) => TUNE[name][s.open ? 0 : side];      // in an open field every group has as much as yours would
   function lose(side, n) {
     if (s.training) { if (side) s.pool[side] -= n; return false; }      // only the dummy, and there is no end to it
+    if (safe(side)) return false;
     s.pool[side] -= n;
     if (s.pool[side] > 0) return false;
     s.breaks[side]++; s.pool[side] = mark('reset', side);
+    // nobody breaks in an open field, so only in a fight: it starts from nothing, and can't be hurt until it has that back
+    if (!s.open) { s.safe[side] = s.pool[side]; s.pool[side] = 0; fresh.add(side); }
     return true;
   }
   function gain(side, n) {
     const before = s.pool[side];
     s.pool[side] = Math.min(s.training ? Infinity : mark('max', side), before + n);
+    if (safe(side) && s.pool[side] >= s.safe[side]) s.safe[side] = 0;
     return s.pool[side] - before;
+  }
+
+  // The end of a beat: whoever broke before it gets some of its bravery back.
+  function refill() {
+    for (const side of [0, 1]) if (safe(side) && !fresh.delete(side)) { const heal = gain(side, Math.min(Math.ceil(s.safe[side] / TUNE.refill), s.safe[side] - s.pool[side])); log(null, 'refill', { side, heal }); }
   }
 
   // --- attacks meet defenses ---
   const damage = (u, t, base, line, brace = t.brace) =>
-    Math.max(1, base + (gives(u.kind) ? 0 : u.shift)) + might(s)[u.side] + (!s.open && u.side === 1 ? LEVELS[s.level].wild : 0) + (KINDS[t.kind].frail ? TUNE.frail : 0) + (line && brace ? TUNE.shatter : 0);
+    Math.max(1, base + (gives(u.kind) ? 0 : u.shift)) + might(s)[u.side] + (!s.open && u.side === 1 ? AREAS[s.area].extra ?? LEVELS[s.level].wild : 0) + (KINDS[t.kind].frail ? TUNE.frail : 0) + (line && brace ? TUNE.shatter : 0);
   const expect = (u, t, base) => damage(u, t, base, true, braced(u, t));      // what it thinks an attack in a line will take
 
   // An attack reaches its target. Returns what the event should tell.
@@ -109,12 +120,12 @@ export function table(s, cast, tricks = []) {
   function hit(u, t, base, { line = false, below = false, shatter = true, wins = u.stats.wins ?? 1, steals = false, flat = false } = {}) {
     if (spars(t)) return { dmg: 0, gain: 0 };
     if (t.brace && !line && !below) { if (!KINDS[u.kind].steady) u.dazed = true; return { dmg: 0, guard: 'held' }; }
-    const dmg = flat ? base : damage(u, t, base, line && shatter), guard = t.brace && line ? 'broken' : undefined;
+    const immune = safe(t.side), dmg = flat ? base : damage(u, t, base, line && shatter), guard = t.brace && line ? 'broken' : undefined;
     if (guard) { t.brace = false; t.quiet = true; }
     if (t.side !== u.side) u.landed = true;
-    const broke = lose(t.side, dmg), won = t.side === u.side || spars(u) ? 0 : steals ? dmg : wins;
+    const broke = !immune && lose(t.side, dmg), won = t.side === u.side || spars(u) ? 0 : steals ? dmg : wins;
     gain(u.side, won);
-    return { dmg, gain: won, broke, ...(guard && { guard }) };
+    return { dmg: immune ? 0 : dmg, gain: won, broke, ...(guard && { guard }), ...(immune && { immune }) };
   }
 
   // A beast that slips a hit. Burrowers drop into a burrow, the rest step aside. Returns where it went, or null.
@@ -134,7 +145,7 @@ export function table(s, cast, tricks = []) {
     for (const u of queue) {
       if (done() || u.side === t.side || !KINDS[u.kind].snatches || u.dazed || dist(u.pos, t.pos) > TUNE.scraps) continue;
       const e = hit(u, t, Math.max(1, u.stats.peck - TUNE.fades * u.snatched), u.snatched < u.stats.takes ? { steals: true } : { wins: 0 });
-      if (e.dmg) u.snatched++;
+      if (e.dmg || e.immune) u.snatched++;
       log(u, 'peck', { target: t.key, ...e });
     }
   }
@@ -166,10 +177,10 @@ export function table(s, cast, tricks = []) {
       const e = hit(u, t, base, { below: also.out !== undefined });
       if (last) last.more = true;
       last = log(u, 'nip', { target: t.key, ...e, ...(again ? { again } : also) });
-      if (!e.dmg) break;
-      scraps(t);
+      if (!e.dmg && !e.immune) break;
+      if (e.dmg) scraps(t);
       if (done()) break;
-      if (again || once) answer(t, u);
+      if (e.dmg && (again || once)) answer(t, u);
     }
     if (worked !== undefined) last.worked = worked;      // spent, once it is over
   }
@@ -190,8 +201,8 @@ export function table(s, cast, tricks = []) {
       const p = next[u.pos][d];
       if (p < 0) { end = 'edge'; break; }
       if (solid(p)) {
-        const cost = spars(u) ? 0 : TUNE.crash, broke = lose(u.side, cost);
-        bled = cost ? u : null; end = 'crash'; extra = { into: p, on: what(p), self: cost, broke };
+        const cost = spars(u) || safe(u.side) ? 0 : TUNE.crash, broke = lose(u.side, cost);
+        bled = cost ? u : null; end = 'crash'; extra = { into: p, on: what(p), self: cost, broke, ...(safe(u.side) && !broke && { immune: true }) };
         if (KINDS[u.kind].steady) extra.worked = s.worked[u.key] = Math.max(0, (s.worked[u.key] || 0) - 1); else u.dazed = true;
         break;
       }
@@ -206,7 +217,7 @@ export function table(s, cast, tricks = []) {
           const b = next[t.pos][d];
           if (KINDS[t.kind].firm) break;
           if (passes(b)) { extra.push = b; t.pos = b; }
-          else if (b >= 0 && solid(b) && !done()) { extra.slam = TUNE.slam; extra.against = b; if (lose(t.side, TUNE.slam)) extra.broke = true; }
+          else if (b >= 0 && solid(b) && !done()) { extra.slam = safe(t.side) ? 0 : TUNE.slam; extra.against = b; if (lose(t.side, TUNE.slam)) extra.broke = true; }
           break;
         }
       }
@@ -214,7 +225,7 @@ export function table(s, cast, tricks = []) {
     }
     const aside = giveWay();
     log(u, 'charge', { from, path, slips, end, ...extra, ...(aside.length && { aside }) });
-    if (bled) { scraps(bled); if (bled !== u) answer(bled, u); }
+    if (bled && !extra.immune) { scraps(bled); if (bled !== u) answer(bled, u); }
   }
 
   // Charges the nearest target in a clear line, or whoever it takes for one that braces, because a charge breaks that.
@@ -232,16 +243,18 @@ export function table(s, cast, tricks = []) {
     const from = u.pos, sl = slip(t, 0);
     if (!free(land, u)) land = sl.from;      // it stepped aside to right there, and left its own place empty
     u.air = false; u.pos = land;
-    log(u, 'dive', { from, path: [land], target: t.key, sum, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true, wins: sum?.won })) });
-    if (!sl) { scraps(t); answer(t, u); }
+    const e = sl ? { slips: [sl] } : hit(u, t, base, { line: true, wins: sum?.won });
+    log(u, 'dive', { from, path: [land], target: t.key, sum, ...e });
+    if (e.dmg) { scraps(t); answer(t, u); }
   }
 
   // Something heavy, dropped from the air. It flies, so it can be slipped, and it breaks a brace.
   function drop(u, t, base) {
     const sl = slip(t, 0);
     u.loaded = false;
-    log(u, 'drop', { target: t.key, ...(sl ? { slips: [sl] } : hit(u, t, base, { line: true, shatter: false })) });
-    if (!sl) scraps(t);
+    const e = sl ? { slips: [sl] } : hit(u, t, base, { line: true, shatter: false });
+    log(u, 'drop', { target: t.key, ...e });
+    if (e.dmg) scraps(t);
   }
 
   // Walks and calls out in the same beat. Whoever is taunted charges on its next beat, and the taunter is ready to step aside, once.
@@ -322,14 +335,14 @@ export function table(s, cast, tricks = []) {
   // Only in an open field: one more, and one less.
   const enter = o => { const u = unit(o); units.push(u); queue.push(u); queue.sort(first); return u; };
   const leave = key => { for (const l of [units, queue]) l.splice(l.findIndex(u => u.key === key), 1); for (const u of units) if (u.taunted?.key === key) u.taunted = null; };
-  return { R, units, queue, events, act, done, close, enter, leave };
+  return { R, units, queue, events, act, done, close, enter, leave, refill };
 }
 
 // mine: [{ id, pos }, ...], as many as TUNE.field says. In a demo, `still` keeps a beast from acting until that beat.
 // names and act: what the player says and does when the round stops. The beats before it are the same without them.
 // With nothing done, the player cheers theirs on, unless nobody is there to do it (alone, for the demos).
 export function playRound(s, mine, { names, act: does, stop, alone } = {}) {
-  const { R, units, queue, events, act, done, close } = table(s, [...mine.map(m => ({ ...m, key: m.id, kind: kindOf(m.id), side: 0 })), ...s.wild.map(w => ({ ...w, side: 1 }))], learned(s));
+  const { R, units, queue, events, act, done, close, refill } = table(s, [...mine.map(m => ({ ...m, key: m.id, kind: kindOf(m.id), side: 0 })), ...s.wild.map(w => ({ ...w, side: 1 }))], learned(s));
   for (; R.beat < TUNE.beats && !done(); R.beat++) {
     if (R.beat === TUNE.pause) {
       s.now = units.map(({ key, side, pos, air }) => ({ key, side, pos, air }));
@@ -341,6 +354,7 @@ export function playRound(s, mine, { names, act: does, stop, alone } = {}) {
       if (does && !rest) use(does, R); else if (!s.training && !alone) cheer(R);
     }
     for (const u of queue) { if (done()) break; act(u); }
+    if (!done()) refill();
   }
 
   if (!done()) close();

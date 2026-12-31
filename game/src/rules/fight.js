@@ -15,6 +15,7 @@ export function newFight(wild, squad, { area = 'plains', goal = 'break', level =
     area, goal, level, spare, shifts, limit, ...(training && { training }), round: 1, over: null, squad,
     pool: [...TUNE.start], // bravery: yours, theirs
     breaks: [0, 0],
+    safe: [0, 0],                     // a side that has just broken can't be hurt until it has this much bravery again
     worked: {},                       // what the boulder has added, per beast
     raging: {},                       // who ended its last round without landing an attack, and will charge in its next one: { e0: true }
     names: {},                        // what the player takes each wild beast for, right or wrong: { e0: 'wary' }

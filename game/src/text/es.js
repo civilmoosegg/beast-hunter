@@ -112,7 +112,7 @@ export const ROAD = {
 };
 
 // --- the screen around the map ---
-export const UI = {
+export const UI = { safe: 'Protegido',
   name: 'Beast hunter', menu: 'Mapa',
   road: 'El mapa. Las flechas avanzan por el camino, e Inicio va a la zona salvaje.',
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
@@ -144,11 +144,12 @@ export const RESULT = { won: '¡Manada doblegada!', lost: 'Te doblegaron', left:
 
 // --- a round: one word over a beast, and one for each line of the list of the last round ---
 export const SAY = {
+  safe: '¡Protegido!',
   charge: '¡Embestida!', dive: '¡Picada!', drop: '¡Tiro!', strike: '¡Golpe!', peck: '¡Picotazo!', counter: '¡Toma!', bellow: '¡Bramido!', rally: '¡Ánimo!', yip: '¡Chillido!', taunt: '¡Burla!', enrage: '¡Rabia!',
   dodged: 'Esquivó', blocked: '¡Bloqueado!', open: 'Sin guardia', braces: '¡En guardia!', provoked: 'Provocado', dazed: 'Aturdido', clash: '¡A los suyos!',
 };
 export const DID = { charge: 'Embestida', dive: 'Picada', drop: 'Tiro', taunt: 'Burla', strike: 'Golpe', nip: 'Mordida', peck: 'Picotazo', counter: 'Revancha', bellow: 'Bramido', rally: 'Ánimo', yip: 'Chillido', horn: 'Furia', chatter: 'Furia', enrage: 'Rabia', scan: 'Investigar', taze: 'Paralizar', pull: 'Arrastrar', haul: 'Levantar', cheer: 'Aliento' };
-export const CAME = { right: 'Acierto', wrong: 'Error', dodged: 'Esquivado', blocked: 'Bloqueado', crash: 'Choque', clash: 'A los suyos' };
+export const CAME = { safe: 'Protegido', right: 'Acierto', wrong: 'Error', dodged: 'Esquivado', blocked: 'Bloqueado', crash: 'Choque', clash: 'A los suyos' };
 
 const name = key => (wild(key) ? `el ${called(key)} ${letter(key)}` : `tu ${NAMES[kindOf(key)].toLowerCase()}`);
 const to = key => (wild(key) ? `al ${called(key)} ${letter(key)}` : `a ${name(key)}`);
@@ -158,6 +159,7 @@ const broken = side => (side ? ' ¡La manada queda doblegada!' : ' ¡Te doblegan
 // One sentence about an event. sure: whether it is certain what did it. Without it, it says no more than what anybody can see
 const ON = { boulder: 'la roca', tree: 'el árbol' };
 export function sentence(e, sure) {
+  if (e.type === 'refill') return '';
   if (e.type === 'scan' && e.shift !== undefined) return `Investigas ${to(e.target)}.${differs(e.kind, e.shift)}`;
   if (e.type === 'scan') return `Investigas ${to(e.target)}: es ${SHORT[e.kind].toLowerCase()}. ${e.right ? `Acertaste: +${e.gain}.` : `Dijiste ${SHORT[e.as].toLowerCase()}, así que no ganas valentía.`}`;
   if (e.type === 'taze') return `Paralizas ${to(e.target)}. Queda fuera el resto de la ronda, y desde ahora es más lento.`;
@@ -166,16 +168,16 @@ export function sentence(e, sure) {
   if (e.type === 'haul') return `Mueves ${ON[e.on]}.`;
   const who = first(name(e.key)), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' desaparece en una madriguera' : ' se aparta')).join(', ');
   const at = e.target && name(e.target), whom = e.target && to(e.target), foe = 1 - e.side, end = (e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '') + (e.shows ? ` Ahora conoces ${to(e.shows.key)}: es ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');
-  const hit = `${e.guard === 'broken' ? ' y rompe su guardia' : ''}: −${e.dmg}.`, slam = e.slam ? ` El choque le quita ${e.slam} más.` : '';
+  const hit = e.immune ? ': está protegido.' : `${e.guard === 'broken' ? ' y rompe su guardia' : ''}: −${e.dmg}.`, slam = e.slam ? ` El choque le quita ${e.slam} más.` : '';
   if (e.type === 'charge') {
     const t = `${who} embiste${slips && `, ${slips}`}`;
     if (e.end === 'hit') return `${t}${slips && ', y golpea'} ${whom}${hit}${slam}${end}`;
-    if (e.end === 'crash') return `${t}${slips && ','} y se estrella contra ${ON[e.on]}: −${e.self}.${end}`;
+    if (e.end === 'crash') return `${t}${slips && ','} y se estrella contra ${ON[e.on]}: ${e.immune ? '0' : `−${e.self}`}.${end}`;
     if (e.end === 'clash') return `${t}${slips && ','} y golpea ${whom}, de su propio bando${hit}${slam}${end}`;
     return t + (slips ? ', y pasa de largo.' : '.');
   }
-  if (e.type === 'dive') return e.dmg ? `${who} se lanza en picada sobre ${at}${hit}${end}` : `${who} se lanza en picada, pero ${slips}.`;
-  if (e.type === 'drop') return e.dmg ? `${who} le lanza algo pesado ${whom}${hit}${end}` : `${who} lanza algo pesado, pero ${slips}.`;
+  if (e.type === 'dive') return e.dmg || e.immune ? `${who} se lanza en picada sobre ${at}${hit}${end}` : `${who} se lanza en picada, pero ${slips}.`;
+  if (e.type === 'drop') return e.dmg || e.immune ? `${who} le lanza algo pesado ${whom}${hit}${end}` : `${who} lanza algo pesado, pero ${slips}.`;
   if (!sure && ['taunt', 'chatter'].includes(e.type)) return `${who} salta y chilla.`;
   if (e.type === 'taunt') return `${who} provoca ${whom}.`;
   const verb = { strike: 'golpea', nip: e.again ? 'vuelve a morder' : e.out === undefined ? 'muerde' : 'sale de una madriguera y muerde', peck: 'le da un picotazo', counter: 'le devuelve el golpe' }[e.type];

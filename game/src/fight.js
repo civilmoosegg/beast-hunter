@@ -9,8 +9,9 @@ import { text, letter, seat } from './text/index.js';
 const TOLD = new Set(['charge', 'dive', 'drop', 'taunt', 'strike', 'nip', 'peck', 'counter', 'bellow', 'horn', 'chatter', 'enrage', 'scan', 'taze', 'pull', 'haul', 'cheer']);   // worth a line in the recap
 
 // over: told how each fight ended, with what it was started with
-export function createFight({ world, stage, sound, settings, steps, over, area = 'plains' }) {
-  const map = mapOf(area), { board } = stage;
+export function createFight({ world, stage, sound, settings, steps, over }) {
+  const { board } = stage;
+  let area = 'plains', map = mapOf(area);      // of the fight there is
   let hud, st = null, busy = false, turn = 0, grazing = 0;
 
   const planning = () => st && !busy && !st.fight.over;
@@ -26,7 +27,7 @@ export function createFight({ world, stage, sound, settings, steps, over, area =
     world.side(0).forEach(a => { a.sign = a.kind; a.name = text.SHORT[a.kind]; });
   }
   const any = l => l[Math.floor(Math.random() * l.length)];
-  const bars = s => { hud.round(s.round, s.limit); hud.bravery(s.pool, s.breaks); hud.might(might(s), learned(s)); };
+  const bars = s => { hud.round(s.round, s.limit); hud.bravery(s.pool, s.breaks); hud.safe(s.safe); hud.might(might(s), learned(s)); };
   const shuffle = list => { const l = [...list]; return list.map(() => l.splice(Math.floor(Math.random() * l.length), 1)[0]); };
   function anyHerd() {
     const kinds = AREAS[area].wild; let h;
@@ -222,12 +223,13 @@ export function createFight({ world, stage, sound, settings, steps, over, area =
   const fight = {
     set hud(h) { hud = h; },
     get state() { return st; },
-    start({ herd, squad, level = 'regular', id, free = false }) {
-      turn++; busy = false; steps.skip(); world.clear();
+    start({ herd, squad, level = 'regular', id, free = false, area: ground = 'plains' }) {
+      area = ground; map = mapOf(area);
+      turn++; busy = false; steps.skip(); world.use(area); world.clear();
       // a place in a herd can be a list: any one of those
       const wild = herd ? shuffle(herd.map(k => (Array.isArray(k) ? any(k) : k))) : anyHerd(), spare = LEVELS[level].joins ? any(AREAS[area].wild) : null;
       // mine: where the player has placed beasts this round. before: where they were placed last round
-      st = { chosen: { herd, squad, level, id, free }, squad, fight: newFight(wild, squad, { area, level, spare, shifts: any(deals(spare ? [...wild, spare] : wild)) }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] }; hud.bet.close();
+      st = { chosen: { herd, squad, level, id, free, area }, squad, fight: newFight(wild, squad, { area, level, spare, shifts: any(deals(spare ? [...wild, spare] : wild)) }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] }; hud.bet.close();
       seat(st.fight.wild);
       st.fight.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
       hud.show(true); hud.hideEnd();

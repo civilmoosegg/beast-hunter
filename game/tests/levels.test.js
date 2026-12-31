@@ -94,3 +94,25 @@ test('once all of them have learned to charge, whoever is certain shows where, a
 test('what the round does up to where it stops is the same at every level', () => {
   for (const r of ALL.filter((_, i) => i % 7 === 0)) { const { events, s } = opening(r.before, r.mine); assert.deepEqual(events, r.events.filter(e => (s.now ? e.beat < TUNE.pause : true))); }
 });
+
+
+test('a side that breaks cannot be hurt until it has its bravery back, and hitting it still wins some', () => {
+  const s = newFight(['restless', 'restless', 'restless'], SQUADS[0]);
+  let shut = 0, back = 0;
+  for (let i = 0; i < 400; i++) {
+    const f = newFight(HERDS[i % HERDS.length], SQUADS[(i * 5) % SQUADS.length], { limit: ENOUGH }), rand = rng(i);
+    while (!f.over) {
+      let was = [...f.safe], pool = [...f.pool];
+      for (const e of playRound(f, randomChoice(f, rand))) {
+        e.pool.forEach((n, side) => { if (was[side] && e.safe[side]) { assert.ok(n >= pool[side], 'a protected side lost bravery'); shut++; } if (was[side] && !e.safe[side]) { assert.ok(n >= was[side]); back++; } });
+        was = e.safe; pool = e.pool;
+      }
+    }
+  }
+  assert.ok(shut > 40 && back > 10, `${shut} ${back}`); assert.equal(s.safe.join(), '0,0');
+});
+
+test('the colony never hits harder', () => {
+  const s = newFight(['nimble', ...Array(5).fill('territorial')], SQUADS[0], { area: 'colony' });
+  s.breaks[1] = 2; assert.equal(might(s)[1], 0);
+});

@@ -19,7 +19,10 @@ const SLOW = 0.07, SOUNDS_SLOW = 2.6, HUSH = 140;
 // small: a stage in a corner of the screen. Only their dial is shown on it, and nothing gets much bigger to be readable
 // heeds: only in the wild area, where all of them are wild and nothing may show who is with whom. How much of one is heard and felt, 0 to 1
 export function createWorld({ clock, sound, settings, area = 'plains', small = false, heeds = null }) {
-  const map = mapOf(area), layout = createLayout(map), camera = createCamera(settings), fx = createFx(), props = createProps(map, layout, small), meadow = small ? null : createMeadow(map, layout);      // a demo has only what it is about
+  let map = mapOf(area), props, meadow;
+  const layout = createLayout(map), camera = createCamera(settings), fx = createFx();
+  const stock = () => { props = createProps(map, layout, small); meadow = small ? null : createMeadow(map, layout); };      // a demo has only what it is about
+  stock();
   camera.bounds = layout.bounds;
   const yard = area === 'yard', dials = createDials({ camera, max: yard ? [TRAINING.plenty, TRAINING.plenty] : TUNE.max, breaks: TUNE.breaks, ...(yard && { counts: TUNE.dummy.full }), ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
   const sum = heeds || small ? null : createSum({ camera, clock });      // in the wild area nothing stops, and a demo has no room for it
@@ -46,6 +49,12 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
         ghosts.set(key, a);
       }
       a.alpha = o.alpha; a.sign = o.sign ?? null; a.name = o.name ?? ''; w.put(a, o.hex);
+    },
+    // Another ground of the same size, for the next fight: its burrows and trees.
+    use(name) {
+      if (name === area) return;
+      area = name; map = mapOf(name); stock();
+      Object.assign(w, { map, props, meadow });
     },
     // From the beginning, and somewhere else on the plains: everything on the map looks different. A demo stays as it is, because it starts over and over
     clear() { if (!small) { props.dress(); meadow.grow(); } actors.clear(); ghosts.clear(); fx.clear(); dials.clear(); sum?.end(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = w.hush = false; still = 0; },

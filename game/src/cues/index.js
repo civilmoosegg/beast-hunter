@@ -54,6 +54,7 @@ async function cue(world, hud, e, tally) {
   await (CUES[e.type] || (() => world.clock.wait(200)))(world, e, hud, tally);
   if (e.worked !== undefined) world.get(e.key).worked = e.worked;      // how worked up it is now shows in its body
   if (e.might) hud.might(e.might);
+  if (e.safe) hud.safe?.(e.safe);
 }
 
 export function settle(world) {

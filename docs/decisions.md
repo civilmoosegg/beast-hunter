@@ -162,3 +162,5 @@ Used in the game, and not yet confirmed by play:
 - The final engine and platform. The browser version is for feedback, not a commitment. The options are compared in [Where the game lives](platform.md).
 - How the journal and traps work in detail, and whether you can own two beasts of the same kind.
 - The name.
+- **A side that breaks is protected for a moment, in every fight.** Its bravery drops to nothing, it can't be hurt, and it gets back what it restarts with in three beats, or sooner if something else gives it bravery. It still acts, and can be dazed and taunted. Hitting it wins the attacker's bravery all the same. It stops one break from leading into the next, and makes fights longer. ([Rules](rules.md#when-a-side-breaks))
+- **The prairie dogs' colony has ground of its own and never hits harder:** one nimble and five territorial, four burrows one in from each corner, and no extra damage, neither from the start nor for each break. Simulated, a casual player wins it 70% of the time in 4.5 rounds, against 5% in 2.4 before.

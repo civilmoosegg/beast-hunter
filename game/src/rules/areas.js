@@ -45,3 +45,7 @@ export const AREAS = {
     unfair: [['restless', 'restless', 'dominant'], ['wary', 'wary', 'dominant'], ['restless', 'wary', 'wary'], ['restless', 'dominant', 'dominant']],
   },
 };
+// A fight of the road can have ground of its own, and its own answer to breaks. extra: what every hit of the herd takes on top,
+// and rage: how much more for each break, instead of the level's.
+// The prairie dogs' colony: the plains, with one burrow in from each corner, and a herd that never hits harder.
+AREAS.colony = { ...AREAS.plains, burrows: [[1, 1], [9, 1], [1, 7], [9, 7]], wild: [], unfair: [], extra: 0, rage: 0 };

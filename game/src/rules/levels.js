@@ -4,6 +4,7 @@
 //   joins    one more beast, that nobody has seen yet, comes after this many breaks
 //   learns   what all of them can do from the next round on, one thing for each of the first breaks, in this order
 import { TUNE } from './tuning.js';
+import { AREAS } from './areas.js';
 
 export const LEVELS = {
   regular: { wild: 1, rage: 1 },
@@ -19,7 +20,7 @@ export const OFFERED = ['regular'];
 export const learned = s => (LEVELS[s.level].learns || []).slice(0, s.breaks[1]);
 
 // What breaks have added to every hit of each side: only the herd's grow, and the break that ends the fight adds nothing. In an open field nobody's do.
-export const might = s => s.pool.map((_, side) => (side === 1 && !s.open ? LEVELS[s.level].rage * Math.min(s.breaks[1], TUNE.breaks[1] - 1) : 0));
+export const might = s => s.pool.map((_, side) => (side === 1 && !s.open ? (AREAS[s.area].rage ?? LEVELS[s.level].rage) * Math.min(s.breaks[1], TUNE.breaks[1] - 1) : 0));
 
 // The new one comes in from the side the herd started on, as far as it can from everybody.
 export function join(s, map) {

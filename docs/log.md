@@ -518,3 +518,7 @@ Newest at the bottom.
 **102. The map goes on past the screen.** Zoomed out, on a fold phone or panned to the anomaly there was bare ground, and held upright the river was a long lake. Trees, rocks, burrows, ponds and grass now carry on well past the usual view, the river runs off both sides, and on an upright phone the camera leans further to the anomaly, so the ship fits.
 
 **103. Lands for the other modes.** The anomaly's land was liked so much that the three '?' dots are gone, and the dummy and the race each have a land: a bison charging the dummy, and two running round a track with stones in the way. Tried first as a mockup. Both stay locked until each is connected.
+
+**106. The colony gets its own fight.** Simulated, a casual player won it 5% of the time: every break made twelve bites a turn hit harder, and five burrows reached most of the map. Now it never hits harder, four burrows sit one in from each corner, and one nimble became territorial. Six breaks were tried to make it longer, and only made it harder.
+
+**107. A broken side is protected.** The designer's idea, for every fight: a side that breaks can't be hurt while its bravery comes back, a third each beat, and hitting it still wins bravery. The colony is won 70% of the time in 4.5 rounds. Regular fights went from 47% to 41% and from 6.3 rounds to 7.7, and are the next to balance.

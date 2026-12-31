@@ -162,6 +162,7 @@ Any event also says how things are after it: `pool`, `breaks` and `might`, what 
 | `watch`, `bellow` | Wary | `heard`: who of its own is close enough to hear it. `heal`: the bravery its side wins, 0 when it can't have more |
 | `horn` | Dominant working itself up | `worked`: how many times it has. `boost()` says how much harder it hits. `into`: where the tree or the boulder is, and `on`: which of the two. A `charge` that crashes has `on` too |
 | `strike`, `nip` | Attacks in place: dominant, prairie dogs | `target`, `dmg`, `gain`. A bite from another burrow adds `from` and `out`, and a dash before it adds `from` and `path`. Bites come in twos, one event each: the first has `more` and the second `again`. A cheeky one's only bite has neither. `worked: 0` when it spends what was built up |
+| `refill` | The end of a beat, for a side that broke on an earlier one and is still protected | `side`, `heal`. It has no `key`. Every event also says what each side still has to get back, in `safe`, and a hit that a protected side shrugs off has `immune` and no `dmg` |
 | `enrage` | A dominant one that landed no attack in the whole round, at the end of it, beat 5 counting from 0 | None. Over a wild one that isn't certain it is the same as `bellow` |
 | `peck` | Scavenger's snatch, always right after the hit that caused it, so one after each bite | `target`, `dmg`, `gain` |
 | `counter` | The restless bison hits back at whoever just hurt it from beside it. Out of turn too | `target`, `dmg`, `guard` |

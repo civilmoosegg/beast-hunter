@@ -1,9 +1,9 @@
 // The road across the map: where everything stands, who is in each fight, and what is open. It only knows names and places.
 const times = (n, kind) => Array(n).fill(kind);
-// Who is in each fight. of: a list in a place is any one of those, and null is three at random. hidden: who they are is only seen in the fight
+// Who is in each fight. area: its own ground and goal, in rules/areas.js, instead of the plains'. of: a list in a place is any one of those, and null is three at random. hidden: who they are is only seen in the fight
 export const HERDS = {
   each: { of: ['restless', 'wary', 'dominant'] },
-  colony: { of: [...times(2, 'nimble'), ...times(4, 'territorial')] },
+  colony: { of: ['nimble', ...times(5, 'territorial')], area: 'colony' },
   throwers: { of: times(3, 'thrower') },
   mixed: { of: [['restless', 'wary', 'dominant'], ['nimble', 'territorial', 'cheeky'], ['finisher', 'scavenger', 'thrower']], hidden: true },
   stampede: { of: times(5, 'restless') },

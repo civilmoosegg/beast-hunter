@@ -45,7 +45,7 @@ test('evasion slips attacks in a line, and never attacks in place', () => {
     for (const x of e.slips || []) { assert.ok(LINE.has(e.type), `${e.type} was slipped`); assert.ok(KINDS[r.kind[x.key]].evades); }
     return e.slips?.length;
   }), 'a slip');
-  each((e, r) => { if (PLACE.has(e.type)) assert.ok(e.dmg > 0 || e.guard === 'held', `${e.type} did nothing`); });
+  each((e, r) => { if (PLACE.has(e.type)) assert.ok(e.dmg > 0 || e.immune || e.guard === 'held', `${e.type} did nothing`); });
   // once a round, and a cheeky one only after its taunt
   for (const { events, kind } of ROUNDS) {
     const spent = new Set(), mocked = new Set();
@@ -58,9 +58,9 @@ test('a brace stops attacks in place until one in a line breaks it, and is no he
   for (const { events, kind } of ROUNDS) {
     const open = new Set();
     events.forEach((e, i) => {
-      if (!(LINE.has(e.type) || PLACE.has(e.type)) || !e.target || !KINDS[kind[e.target]].braces || (e.slips?.length && !e.dmg)) return;
-      if (open.has(e.target)) { after += PLACE.has(e.type); assert.equal(e.guard, undefined); assert.ok(e.dmg > 0); return; }
-      if (e.out !== undefined || e.again) { under++; assert.equal(e.guard, undefined); assert.ok(e.dmg > 0); return; }      // and the brace is still there for the next one
+      if (!(LINE.has(e.type) || PLACE.has(e.type)) || !e.target || !KINDS[kind[e.target]].braces || (e.slips?.length && !e.dmg && !e.immune)) return;
+      if (open.has(e.target)) { after += PLACE.has(e.type); assert.equal(e.guard, undefined); assert.ok(e.dmg > 0 || e.immune); return; }
+      if (e.out !== undefined || e.again) { under++; assert.equal(e.guard, undefined); assert.ok(e.dmg > 0 || e.immune); return; }      // and the brace is still there for the next one
       if (PLACE.has(e.type)) {
         held++;
         assert.deepEqual([e.guard, e.dmg], ['held', 0]);
@@ -89,9 +89,10 @@ test('a finisher dives once a round, harder the more bravery the other side is m
     assert.ok(e.beat + 1 >= TUNE.hunt, 'too early');
     const base = e.dmg - e.might[e.side] - (e.side ? LEVELS.regular.wild : 0) - (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0) - (e.guard ? TUNE.shatter : 0);
     // what it shows is where its number comes from
-    const { dive, graze } = STATS.finisher, foe = 1 - e.side, left = (i ? r.events[i - 1] : r.before).pool[foe], more = Math.min(dive - graze, Math.floor((TUNE.max[foe] - left) / TUNE.grows));
+    const { dive, graze } = STATS.finisher, foe = 1 - e.side, had = i ? r.events[i - 1] : r.before, left = had.safe[foe] || had.pool[foe],/* a protected side counts as what it is getting back */ more = Math.min(dive - graze, Math.floor((TUNE.max[foe] - left) / TUNE.grows));
     assert.deepEqual([e.sum.full, e.sum.left, e.sum.base, e.sum.more], [TUNE.max[foe], left, graze, more]);
     if (e.slips) { missed++; return true; }
+    if (e.immune) return true;
     assert.equal(base, graze + more); took.add(base);
     if (!e.broke && e.beat < TUNE.beats - 1) { fooled++; assert.ok(!e.side && takes(r, e, e.target)?.braces && !e.guard, 'it broke nothing, it was not the last beat, and nobody had told it wrong'); }
     else if (!e.broke) grazed++;
@@ -187,7 +188,8 @@ test('a scavenger adds a hit whenever something near it is hurt, takes less each
         pecks++;
         assert.equal(e.target, bled, 'it pecked someone who was not just hurt');
         assert.equal(due.shift(), e.key, 'out of turn');
-        assert.equal(e.gain ?? 0, e.dmg && took[e.key] >= STATS.scavenger.takes ? 0 : e.dmg);      // only the first ones of a round
+        if (!e.immune) assert.equal(e.gain ?? 0, e.dmg && took[e.key] >= STATS.scavenger.takes ? 0 : e.dmg);      // only the first ones of a round
+        else took[e.key] = (took[e.key] || 0) + 1;
         if (e.dmg) { const n = took[e.key] = (took[e.key] || 0) + 1; if (!side(e.key)) { assert.equal(e.dmg, Math.max(1, STATS.scavenger.peck - TUNE.fades * (n - 1)) + (KINDS[kind[e.target]].frail ? TUNE.frail : 0)); faded += n > 2; } }      // the wild ones differ in each fight
         if (e.guard) { stopped++; dazed.add(e.key); }      // whoever was bitten from below still has its brace
         return;
@@ -315,7 +317,7 @@ test('running into one of its own hurts its own side, and nobody wins bravery fo
   let n = 0;
   for (const r of ROUNDS) follow(r, (e, { side }) => {
     if (e.type !== 'charge' || e.end !== 'clash') return;
-    n++; assert.equal(side(e.target), side(e.key)); assert.ok(e.dmg > 0 && e.gain === 0 && e.slips.length, 'only a beast that missed runs into its own');
+    n++; assert.equal(side(e.target), side(e.key)); assert.ok((e.dmg > 0 || e.immune) && e.gain === 0 && e.slips.length, 'only a beast that missed runs into its own');
   });
   often(n, 'a clash');
 });
@@ -519,7 +521,7 @@ test('a dominant bison that hurts nobody in a whole round ends it enraged, and t
   for (const r of ROUNDS) {
     const { events, before, after, kind } = r, ours = k => !before.wild.some(w => w.key === k);
     for (const k in kind) if (kind[k] === 'dominant') {
-      const landed = events.some(e => e.key === k && e.dmg && ours(e.target) !== ours(k)), said = events.filter(e => e.key === k && e.type === 'enrage');
+      const landed = events.some(e => e.key === k && (e.dmg || e.immune && e.target) && ours(e.target) !== ours(k)), said = events.filter(e => e.key === k && e.type === 'enrage');
       charged += !!before.raging[k] && events.some(e => e.key === k && e.type === 'charge');
       if (after.over && !said.length) continue;       // nobody gets angry once the fight is over
       assert.equal(said.length, +!landed); assert.equal(!!after.raging[k], !landed); if (landed) calmed += !!before.raging[k]; else { angry++; assert.equal(said[0].beat, TUNE.beats); }
@@ -548,7 +550,7 @@ test('a dominant bison goes for whatever is closer: an enemy, or something solid
 });
 
 test('bravery stays within its limits, and events tell the truth about it', () => {
-  each((e, r) => { e.pool.forEach((n, i) => assert.ok(n > 0 && n <= TUNE.max[i])); });
+  each((e, r) => { e.pool.forEach((n, i) => assert.ok((n > 0 || e.safe[i] > 0) && n >= 0 && n <= TUNE.max[i])); });
   for (const { events, after } of ROUNDS) assert.deepEqual([events.at(-1).pool, events.at(-1).breaks], [after.pool, after.breaks]);
 });
 

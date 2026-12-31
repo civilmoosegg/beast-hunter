@@ -28,7 +28,7 @@ export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, 
   const free = s => [...Array(mapOf(s.area).cells).keys()].filter(p => canPlace(s, p));
   const option = s => { const at = draw(free(s), TUNE.field); return draw(s.squad.filter(id => !resting(s, id)), TUNE.field).map((id, i) => ({ id, pos: at[i] })); };
   // bravery a side has left before it loses, counting the breaks to come
-  const life = (s, i) => s.pool[i] + TUNE.reset[i] * (TUNE.breaks[i] - s.breaks[i]);
+  const life = (s, i) => (s.safe?.[i] || s.pool[i]) + TUNE.reset[i] * (TUNE.breaks[i] - s.breaks[i]);
   const value = s => (s.over === 'won' ? 500 : s.over ? -500 : 0) + life(s, 0) - life(s, 1) + 10 * (s.breaks[1] - s.breaks[0]);
   const best = (s, options) => { let top, tv = -Infinity; for (const o of options) { const c = structuredClone(s); playRound(c, o); const v = value(c); if (v > tv) { tv = v; top = o; } } return top; };
   // The herd has wandered before each round, in the versions where it does.
