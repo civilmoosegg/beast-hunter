@@ -1,6 +1,6 @@
 // What announces each step of a fight: the goal, a band with the name of the step that crosses the screen, and what a round leaves behind.
 // It runs in real time, whatever the speed of the fight. A tap skips it, and it never decides anything.
-import { TUNE, boost, kindOf, roundsLeft } from '../rules/index.js';
+import { TUNE, breaksIn, boost, kindOf, roundsLeft } from '../rules/index.js';
 import { text, letter } from '../text/index.js';
 import { icon } from './icons.js';
 import { screen } from '../core/screen.js';
@@ -32,10 +32,10 @@ export function createSteps({ sound, portraits, calm }) {
 
   // The goal, without words: their bravery runs out, one of yours takes a dot away with a big hit, and when all of them are gone so is the herd.
   // Then their bar flies to where it is for the rest of the fight.
-  function goal() {
+  function goal(area) {
     const g = $('goal'), top = TUNE.start[1], home = $('p1');
     g.innerHTML = `<div id="aim"><h2>${text.GOAL.title}</h2><div id="arena"><canvas class="runner"></canvas><span class="herd">${'<canvas></canvas>'.repeat(3)}</span></div>
-      <div class="side wild"><b class="who">${text.UI.herd}</b><span class="num"></span><div class="bar"><i class="ghost"></i><i></i></div><span class="pips">${'<i></i>'.repeat(TUNE.breaks[1])}</span></div></div>`;
+      <div class="side wild"><b class="who">${text.UI.herd}</b><span class="num"></span><div class="bar"><i class="ghost"></i><i></i></div><span class="pips">${'<i></i>'.repeat(breaksIn(area)[1])}</span></div></div>`;
     const all = s => [...g.querySelectorAll(s)], [box] = all('.side'), [num] = all('.num'), [runner] = all('.runner'), herd = all('.herd canvas'), dots = all('.pips i');
     const level = n => { num.textContent = n; all('.bar i').forEach(b => { b.style.width = n / top * 100 + '%'; }); };
     const jolt = (e, far) => { if (!calm()) e.animate([{ transform: 'none' }, { transform: `translate(${far}px,${-far / 3}px)` }, { transform: `translate(${-far * 0.7}px,${far / 4}px)` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); };

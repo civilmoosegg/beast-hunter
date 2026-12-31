@@ -64,7 +64,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **Beasts move on a [map](map.md)** and act for five beats a round.
 - **Beasts can be placed anywhere nothing stands,** also right beside a wild one. With a distance to keep, the player had to wait for the herd to move away, and waiting isn't fun.
 - **The herd wanders while you place, and stops when you press go.** So a place is only right for a while, and when to start is a choice too. All of them step at the same pace whatever they are: what they do in a fight is saved for the fight.
-- **Every break changes the fight, for both sides.** When you break the herd it answers and gets stronger. When it breaks you, you learn for certain what one of them is. So whoever is behind gets help, and what you have found out matters most at the end.
+- **Every break changes the fight, for both sides.** In a harder fight, when you break the herd it answers and gets stronger. When it breaks you, you learn for certain what one of them is. So whoever is behind gets help, and what you have found out matters most at the end.
 - **The harder the fight, the stranger the answer:** only numbers in a regular one, an unknown fourth beast in a medium one, and something new that all of them do in a boss. The boss only uses what the player has already seen some beast do.
 - **Regular fights come first.** The harder ones are hidden from the start screen until a regular one is right, because they are built from it.
 - **The rules count in hexes, and the player never sees one.** Reaches are circles, charges are wide arrows, and the ground is a clearing with a soft edge. With a grid, and a smaller map, it looked like chess.
@@ -73,7 +73,7 @@ What is settled, on one page. Details live in the linked documents. Anything can
 - **Weaknesses belong to actions, not to species.** An attack in a line misses evasion and breaks a brace. An attack in place always hits, and a brace stops it. A bite that comes out of another burrow gets past both. This has to work for animals from anywhere in the world.
 - **A charge needs a run-up.** Without it, attacks in a line beat everything.
 - **Boosts come back later** as something you can use once per event, unlocked by the win condition, to face stronger and slightly unfair beasts.
-- **A regular fight without boosts should be won about 65% of the time,** a harder one 55% and a boss 45%, with randomly chosen beasts. That is for fights won by breaking the herd. The herd has more bravery, a fourth break and harder hits for that.
+- **A regular fight without boosts should be won about 65% of the time,** a harder one 55% and a boss 45%, with randomly chosen beasts. That is for fights won by breaking the herd. The herd has more bravery and harder hits for that.
 - **A boost is worth 15 points:** 80%, 70% and 60%. It has to be decisive and not an afterthought.
 - **You place your beasts again every round,** over see-through marks of the last placement. Where they stand is a choice each time, not something left over.
 - **The map shows only what is certain about your own beasts:** the places that suit them, how far they reach and the lines they can charge along. Never a prediction. An arrow for the first move was tried, and it distracted more than it helped because the herd could change it.
@@ -161,18 +161,19 @@ Only the training is built. ([Game modes](modes.md))
 Used in the game, and not yet confirmed by play:
 
 - Being broken three times is how you lose.
-- Four breaks for the herd, and three for you.
+- **Three breaks for the herd, as for you, and its extra damage never grows in a regular fight.** A herd that hit harder after each break was won 37% of the time in 7.6 rounds with one of each bison. Now it is 61% in 6. The prairie dogs' colony takes four.
+- **The 3 extra damage of a regular herd is found out, never said:** investigating an animal you are already certain of, or being broken, shows it together with how its kind differs, so it reads as +3 to +5.
 - **Not every hit wins bravery.** The restless and dominant bison and the thrower win none: they are there to take it. The bites win 1 each, the scavenger what it takes, and the finisher's dive 1 to 4, more the harder it hits. The wary bison's bellow gives 2 for each that hears it and 1 for itself.
 - **A dominant bison is never dazed.** Each time it would be, it loses one of its work-ups instead. The same for yours and the herd's.
 - **A scavenger wins bravery with its first three snatches of a round only.**
 - **There are six more fights to choose from,** some with prairie dogs and vultures in the herd, and more than three of them. They aren't balanced yet.
 - **A stone breaks a brace with no extra damage.** The 2 extra are for charges and dives.
 - All the numbers in [Rules](rules.md).
+- **A side that breaks is protected for a moment, in every fight.** Its bravery drops to nothing, it can't be hurt, and it gets back what it restarts with in three beats, or sooner if something else gives it bravery. It still acts, and can be dazed and taunted. Hitting it wins the attacker's bravery all the same. It stops one break from leading into the next, and makes fights longer. ([Rules](rules.md#when-a-side-breaks))
+- **The prairie dogs' colony has ground of its own and never hits harder:** one nimble and five territorial, four burrows one in from each corner, four breaks for the herd, and no extra damage, neither from the start nor for each break. Simulated, a casual player wins it 70% of the time in 4.5 rounds, against 5% in 2.4 before.
 
 ## Not decided
 
 - The final engine and platform. The browser version is for feedback, not a commitment. The options are compared in [Where the game lives](platform.md).
 - How the journal and traps work in detail, and whether you can own two beasts of the same kind.
 - The name.
-- **A side that breaks is protected for a moment, in every fight.** Its bravery drops to nothing, it can't be hurt, and it gets back what it restarts with in three beats, or sooner if something else gives it bravery. It still acts, and can be dazed and taunted. Hitting it wins the attacker's bravery all the same. It stops one break from leading into the next, and makes fights longer. ([Rules](rules.md#when-a-side-breaks))
-- **The prairie dogs' colony has ground of its own and never hits harder:** one nimble and five territorial, four burrows one in from each corner, and no extra damage, neither from the start nor for each break. Simulated, a casual player wins it 70% of the time in 4.5 rounds, against 5% in 2.4 before.

@@ -11,7 +11,7 @@ Exactly what `game/src/rules/` does today. If this and the code disagree, the co
 | Sides | Three against three. You bring six beasts |
 | Your bravery | Starts at 20, maximum 25, back to 15 after a break |
 | The herd's bravery | Starts at 24, maximum 28, back to 21 after a break |
-| You win | Break the herd four times |
+| You win | Break the herd three times |
 | You lose | Broken three times, or 30 rounds pass. A fight of the campaign can have its own number of rounds |
 | After a break | The side can't be hurt until its bravery is back |
 | Resting | After two rounds in a row on the map, a beast rests for one |
@@ -48,11 +48,11 @@ A brace you have already seen breaking counts for nothing. **A named beast also 
 
 ## When a side breaks
 
-**When you break the herd, it hits harder.** When it breaks you, you learn something. So losing a break helps you read them, and winning one makes reading them matter more. `game/src/rules/levels.js`
+**A regular herd hits 3 harder from the first beat, and breaking it doesn't change that.** When it breaks you, you learn something, so losing a break helps you read them. The 3 are never said: they are part of how the herd differs, which the player finds out, see below. `game/src/rules/levels.js`
 
 **A side that breaks is protected.** Its bravery drops to 0, and **nothing hurts it until it has back what it restarts with** (15 for you, 21 for the herd): a third at the end of each beat after the one it broke in, and sooner if a rally, a snatch or a bite gives it more. It acts as usual, and can be dazed, taunted and pushed. Hitting it wins the attacker the same bravery as always, and the scavenger what it would have taken. A finisher waits instead of diving on it, unless it is the last beat. In the game it is a "Protected" sign under the side's bar, until it gets its own look and sound.
 
-**A fight of the road can have its own ground and its own answer to breaks** (`extra` and `rage`, in `game/src/rules/areas.js`). Only the prairie dogs' colony does: the plains with four burrows, one in from each corner, one nimble and five territorial prairie dogs, and a herd that never hits harder.
+**A fight of the road can have its own ground, number of breaks and damage** (`breaks`, `extra` and `rage`, in `game/src/rules/areas.js`). Only the prairie dogs' colony does: the plains with four burrows, one in from each corner, one nimble and five territorial prairie dogs, four breaks for the herd, and no extra damage.
 
 **Only regular fights can be chosen for now.** The other two are built and tested, and come back once a regular one is right (`OFFERED`, in the same file).
 
@@ -118,10 +118,11 @@ What each kind of the herd does more or less in this fight is added too, see bel
 
 ## How the herd differs in each fight
 
-**Each kind in the herd that attacks hits as always, 1 harder or 2 harder.** The wary bison gives 1 less, the same or 1 more. Your own beasts never differ. `game/src/rules/shifts.js`
+**In a regular fight, each kind in the herd that attacks hits 3, 4 or 5 harder.** In the colony it is 0, 1 or 2. The wary bison gives 1 less, the same or 1 more. Your own beasts never differ. `game/src/rules/shifts.js`
 
 - It counts for everything its kind takes with an attack, never for less than 1 in total. Hitting back stays at 1. For the wary bison it is what each bellow gives for those who hear it, however many they are. The 1 it gives for itself never changes, and with nobody to hear it there is nothing to add to.
 - First each kind gets 1 more, 1 less or nothing, at random, and all of them add up to 0. With two kinds in the herd it is one of three ways, and with three, one of seven. **Then everybody that attacks gets 1 more** (`harder`). That way at least one kind differs in every fight. Without it, in one of every seven none did, and with two kinds in one of every three.
+- **In a regular fight they also all get the level's 3** (`wild`, in `levels.js`), the wary bison's own attacks too. It is shown in the same number.
 - **Nobody says so.** You can investigate one you are certain of, which just shows it, be broken, or work it out from the numbers. Until you are certain of what an animal is, nothing even says there is something else to find out.
 - An animal with no values of its own would have nothing to find out. Today all of them have some.
 

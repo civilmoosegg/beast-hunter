@@ -1,7 +1,7 @@
 // The harder a fight is, the stranger the herd's answer to each break. And being broken teaches the player something.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newFight, playRound, opening, learned, might, threatened, lanes, groundOf, kindOf, KINDS, charges, LEVELS, TUNE } from '../src/rules/index.js';
+import { newFight, playRound, opening, told, beyond, breaksIn, learned, might, threatened, lanes, groundOf, kindOf, KINDS, charges, LEVELS, TUNE } from '../src/rules/index.js';
 import { rng, randomChoice, randomNames, randomTurn, HERDS, SQUADS, ENOUGH } from './helpers.js';
 
 const PLACE = new Set(['strike', 'nip', 'peck', 'counter']), kinds = Object.keys(KINDS);
@@ -110,6 +110,14 @@ test('a side that breaks cannot be hurt until it has its bravery back, and hitti
     }
   }
   assert.ok(shut > 40 && back > 10, `${shut} ${back}`); assert.equal(s.safe.join(), '0,0');
+});
+
+test('what a regular herd adds to its hits is only said once it has been investigated, and the colony adds nothing', () => {
+  const herd = ['restless', 'wary', 'dominant'], f = newFight(herd, SQUADS[0], { shifts: { restless: 1, wary: 0, dominant: 2 } });
+  assert.equal(told(f, 'e0'), null); f.known.e0 = f.read.restless = true;
+  assert.equal(told(f, 'e0'), 1 + LEVELS.regular.wild); assert.equal(beyond(f, 'wary'), 0);
+  assert.equal(beyond(newFight(['nimble', ...Array(5).fill('territorial')], SQUADS[0], { area: 'colony', shifts: { nimble: 1, territorial: 1 } }), 'territorial'), 1);
+  assert.deepEqual([breaksIn('plains'), breaksIn('colony')], [[3, 3], [3, 4]]);
 });
 
 test('the colony never hits harder', () => {

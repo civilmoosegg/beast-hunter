@@ -72,7 +72,7 @@ export const HERDS = {
   unknown: { name: 'Anomalía', about: 'Tres bisontes al azar' },
 };
 export const LEVELS = {
-  regular: { name: 'Normal', about: 'La manada golpea más fuerte cada vez que la doblegas' },
+  regular: { name: 'Normal', about: 'Los golpes de la manada no crecen' },
   medium: { name: 'Media', about: 'Golpea más fuerte, y un desconocido se le une después de doblegarla dos veces' },
   boss: { name: 'Jefe', about: 'Golpea más fuerte, y las primeras veces que la doblegas todos aprenden algo nuevo' },
 };

@@ -1,9 +1,9 @@
 // How a fight ends. Each goal looks at the fight after a round and says 'won', 'lost', 'left' or null.
-import { TUNE } from './tuning.js';
+import { breaksIn } from './levels.js';
 
 export const GOALS = {
   break: s =>
-    s.breaks[0] >= TUNE.breaks[0] ? 'lost'
-      : s.breaks[1] >= TUNE.breaks[1] ? 'won'
+    s.breaks[0] >= breaksIn(s.area)[0] ? 'lost'
+      : s.breaks[1] >= breaksIn(s.area)[1] ? 'won'
         : s.round >= s.limit ? 'left' : null,
 };

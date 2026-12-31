@@ -20,7 +20,7 @@ function spotted(events, all) {
 }
 
 // rules: everything rules/index.js exports, from this version of the game or an older one. The first tools had no acts()
-export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, resting, playRound, opening, aims, acts = (s, type) => aims(s, type).map(a => a.act), TOOLS, deals }, seed, K = 6) {
+export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, resting, playRound, opening, aims, acts = (s, type) => aims(s, type).map(a => a.act), TOOLS, deals, breaksIn = () => TUNE.breaks }, seed, K = 6) {
   const rand = rng(seed);
   // how each kind of a herd differs in one fight. It has chance of its own, so the rest of the fight is the same with it or without it
   const luck = rng(seed + 5000), any = l => l[Math.floor(luck() * l.length)], deal = herd => (deals ? any(deals(herd)) : {});
@@ -28,7 +28,7 @@ export function player({ TUNE, KINDS, AREAS, mapOf, canPlace, strolls, learned, 
   const free = s => [...Array(mapOf(s.area).cells).keys()].filter(p => canPlace(s, p));
   const option = s => { const at = draw(free(s), TUNE.field); return draw(s.squad.filter(id => !resting(s, id)), TUNE.field).map((id, i) => ({ id, pos: at[i] })); };
   // bravery a side has left before it loses, counting the breaks to come
-  const life = (s, i) => (s.safe?.[i] || s.pool[i]) + TUNE.reset[i] * (TUNE.breaks[i] - s.breaks[i]);
+  const life = (s, i) => (s.safe?.[i] || s.pool[i]) + TUNE.reset[i] * (breaksIn(s.area)[i] - s.breaks[i]);
   const value = s => (s.over === 'won' ? 500 : s.over ? -500 : 0) + life(s, 0) - life(s, 1) + 10 * (s.breaks[1] - s.breaks[0]);
   const best = (s, options) => { let top, tv = -Infinity; for (const o of options) { const c = structuredClone(s); playRound(c, o); const v = value(c); if (v > tv) { tv = v; top = o; } } return top; };
   // The herd has wandered before each round, in the versions where it does.

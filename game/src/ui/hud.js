@@ -1,5 +1,5 @@
 // The bars, the squad and the start button around the map. It shows what it is told and reports what is clicked.
-import { TUNE, TOOLS, boost, gives, kindOf, roundsLeft, told, unread, usable } from '../rules/index.js';
+import { TUNE, TOOLS, boost, gives, kindOf, roundsLeft, told, beyond, unread, usable } from '../rules/index.js';
 import { signed } from '../core/shapes.js';
 import { screen } from '../core/screen.js';
 import { text, letter } from '../text/index.js';
@@ -11,6 +11,7 @@ const $ = id => document.getElementById(id);
 // demo: a small stage that shows what the beast in hand does
 export function createHud({ settings, portraits, demo, on }) {
   const shown = [null, null], lost = [0, 0];
+  let needs = TUNE.breaks;
   let planned = 0, taught = [], crying;      // the round the cards were last drawn for, and when the sign of a break goes away
   // the rounds in a row it can play, and then its rest: a dot for each one, empty once it is used, and a moon. spent: one was used just now
   const track = (left, spent) => Array.from({ length: TUNE.stay }, (_, n) => { const used = TUNE.stay - left; return `<u class="${n < used ? 'out' : ''}${spent && n === used - 1 ? ' spent' : ''}"></u>`; }).join('') + icon('rest');
@@ -53,6 +54,8 @@ export function createHud({ settings, portraits, demo, on }) {
   const hud = {
     // what the player says a wild one is, and whether that was right. Without an event it is over
     bet, judge(e) { if (e) bet.judge(e); else bet.close(); },
+    // how many breaks end this fight, yours and theirs
+    needs(list) { needs = list; },
     // which sides can't be hurt right now
     safe(list) {
       list.forEach((n, i) => { const el = $('s' + i); $('p' + i).classList.toggle('safe', n > 0); el.hidden = !n; if (n && !el.innerHTML) el.innerHTML = `${icon('brace')}<b></b>`; if (n) el.querySelector('b').textContent = text.UI.safe; });
@@ -64,8 +67,8 @@ export function createHud({ settings, portraits, demo, on }) {
         el.num.textContent = pool[i];
         el.bar.style.width = el.ghost.style.width = pool[i] / TUNE.max[i] * 100 + '%';
         el.box.classList.toggle('low', pool[i] <= 5);
-        el.pips.innerHTML = Array.from({ length: TUNE.breaks[i] }, (_, n) => `<i class="${n < breaks[i] ? 'out' : ''}"></i>`).join('');
-        el.pips.setAttribute('aria-label', text.BROKEN(breaks[i], TUNE.breaks[i]));
+        el.pips.innerHTML = Array.from({ length: needs[i] }, (_, n) => `<i class="${n < breaks[i] ? 'out' : ''}"></i>`).join('');
+        el.pips.setAttribute('aria-label', text.BROKEN(breaks[i], needs[i]));
         if (!quiet && before !== null && pool[i] !== before) { const c = pool[i] < before ? 'hit' : 'gain'; el.box.classList.remove('hit', 'gain'); void el.box.offsetWidth; el.box.classList.add(c); }
         shown[i] = pool[i]; lost[i] = breaks[i];
       });
@@ -87,7 +90,7 @@ export function createHud({ settings, portraits, demo, on }) {
       const c = $('cry'), ms = i ? 2300 : 1900;
       hud.calm(); void c.offsetWidth;       // from the start, also when another one was still there
       c.className = i ? 'theirs' : 'yours'; $('hud').style.setProperty('--cry', ms + 'ms');
-      c.innerHTML = `${settings.get('words') ? `<b>${text.UI.broken}</b>` : ''}<span class="pips">${Array.from({ length: TUNE.breaks[i] }, (_, n) => `<i class="${n < lost[i] - 1 ? 'out' : n < lost[i] ? 'now' : ''}"></i>`).join('')}</span>`;
+      c.innerHTML = `${settings.get('words') ? `<b>${text.UI.broken}</b>` : ''}<span class="pips">${Array.from({ length: needs[i] }, (_, n) => `<i class="${n < lost[i] - 1 ? 'out' : n < lost[i] ? 'now' : ''}"></i>`).join('')}</span>`;
       c.hidden = $('grey').hidden = false; crying = setTimeout(hud.calm, ms);
     },
     calm() { clearTimeout(crying); $('cry').hidden = $('grey').hidden = true; },
@@ -136,7 +139,7 @@ export function createHud({ settings, portraits, demo, on }) {
     end(st) {
       const s = st.fight, as = w => s.names[w.key], how = w => (s.known[w.key] ? 'sure' : as(w) ? (as(w) === w.kind ? 'right' : 'wrong') : ''), SIGN = { sure: 'scan', right: 'yes', wrong: 'no' };
       $('end').innerHTML = `<h2>${text.RESULT[s.over]}</h2>
-        <ul>${s.wild.map(w => `<li class="${how(w)}" aria-label="${text.WAS(letter(w.key), w.kind, s.known[w.key] ? '' : as(w), s.shifts[w.kind], w.key)}"><b>${letter(w.key)}</b><canvas></canvas><span>${text.SHORT[w.kind]}</span>${sign(w.kind)}${differs(w.kind, s.shifts[w.kind] ?? null)}${how(w) && icon(SIGN[how(w)])}</li>`).join('')}</ul>
+        <ul>${s.wild.map(w => `<li class="${how(w)}" aria-label="${text.WAS(letter(w.key), w.kind, s.known[w.key] ? '' : as(w), beyond(s, w.kind), w.key)}"><b>${letter(w.key)}</b><canvas></canvas><span>${text.SHORT[w.kind]}</span>${sign(w.kind)}${differs(w.kind, beyond(s, w.kind))}${how(w) && icon(SIGN[how(w)])}</li>`).join('')}</ul>
         <div><button class="go" data-again>${icon('again')}${text.UI.again}</button><button data-squad aria-label="${text.UI.squad}" title="${text.UI.squad}">${icon('back')}</button><button data-map aria-label="${text.UI.menu}" title="${text.UI.menu}">${icon('map')}</button></div>`;
       $('end').querySelectorAll('canvas').forEach((c, i) => portraits.show(c, s.wild[i].kind));      // who they were, in the coat you know them by
       $('end').hidden = false;

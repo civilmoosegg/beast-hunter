@@ -12,7 +12,7 @@ import { groundOf } from './map.js';
 import { GOALS } from './goals.js';
 import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
 import { use, idle, cheer, learn, taken } from './tools.js';
-import { LEVELS, learned, might, join } from './levels.js';
+import { LEVELS, breaksIn, learned, might, join } from './levels.js';
 import { AREAS } from './areas.js';
 import { STATS, gives } from './stats.js';
 import { unread, read } from './shifts.js';
@@ -83,7 +83,7 @@ export function table(s, cast, tricks = []) {
     if (blank(w)) { learn(s, w.key); return { shows: { key: w.key, kind: w.kind } }; }
     return { shows: { key: w.key, kind: w.kind, shift: read(s, w.key) } };
   }
-  const done = () => !s.open && s.breaks.some((n, i) => n >= TUNE.breaks[i]);
+  const done = () => !s.open && s.breaks.some((n, i) => n >= breaksIn(s.area)[i]);
 
   // --- bravery ---
   const safe = side => (s.safe?.[side] ?? 0) > 0, fresh = new Set();      // fresh: whoever broke on this beat

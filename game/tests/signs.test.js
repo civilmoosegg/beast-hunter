@@ -13,7 +13,7 @@ test('the bar has everybody in the order they act, and a wild one only in the pl
   t.mock.method(console, 'warn', m => assert.fail(m));
   const rand = rng(9), { world, clock } = setup(true), silent = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {}, judge() {} }, keys = l => l.map(a => a.key); let seen = 0, named = 0;
   for (let i = 0; i < 12; i++) {
-    const s = newFight(HERDS[(i * 13) % HERDS.length], SQUADS[(i * 5) % SQUADS.length]), mine = randomChoice(s, rand), names = s.names = i % 3 ? randomNames(s, rand) : {};
+    const s = newFight(HERDS[(i * 13) % HERDS.length], SQUADS[(i * 5) % SQUADS.length]), mine = randomChoice(s, rand), names = s.names = i % 3 ? randomNames(s, rand) : {}, said = { ...names };      // the round corrects the ones it teaches
     world.clear();
     // each one wears what it does on the map: its symbol, or a letter while nobody has said what it is
     mine.forEach(m => Object.assign(world.add({ key: m.id, kind: kindOf(m.id), side: 0, hex: m.pos }), { sign: kindOf(m.id) }));
@@ -28,7 +28,7 @@ test('the bar has everybody in the order they act, and a wild one only in the pl
     await run(world, clock, playback(world, { ...silent, beat: b => { beat = b; } }, events, before), () => { for (const a of world.actors.values()) { if (a.acts && !on.has(a.key)) { on.add(a.key); lit.push([beat, a.key]); } else if (!a.acts) on.delete(a.key); } });
     const acted = new Set(events.filter(e => e.key && !['peck', 'counter'].includes(e.type)).map(e => e.key)), first = lit.filter(([b, k]) => !b && line.some(a => a.key === k)).map(([, k]) => k);
     assert.deepEqual(new Set(lit.map(([, k]) => k)), acted, 'somebody acted and wasn\'t lit, or the other way around'); seen += lit.length;
-    if (s.wild.every(w => !names[w.key] || names[w.key] === w.kind)) assert.deepEqual(first, keys(line).filter(k => first.includes(k)));
+    if (s.wild.every(w => !said[w.key] || said[w.key] === w.kind)) assert.deepEqual(first, keys(line).filter(k => first.includes(k)));
     assert.ok([...world.actors.values()].every(a => !a.acts && !a.waits && !a.spends));
     // being broken teaches what one of them is, and it takes its place at that moment
     for (const { shows } of events) if (shows) { const now = lineUp(world).line.find(a => a.key === shows.key); assert.ok(now && now.sign === shows.kind && !now.guess); }

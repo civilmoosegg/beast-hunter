@@ -76,7 +76,7 @@ export const HERDS = {
 };
 // how hard the fight is
 export const LEVELS = {
-  regular: { name: 'Regular', about: 'The herd hits harder each time it breaks' },
+  regular: { name: 'Regular', about: 'The herd\'s hits don\'t grow' },
   medium: { name: 'Medium', about: 'It hits harder, and a stranger joins it after the second break' },
   boss: { name: 'Boss', about: 'It hits harder, and all of them learn something new after each of the first breaks' },
 };

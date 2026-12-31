@@ -1,6 +1,6 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, canCome, mayBe, learned, might, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
+import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, canCome, mayBe, learned, might, breaksIn, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
 import { playback } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { screen } from './core/screen.js';
@@ -27,7 +27,7 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
     world.side(0).forEach(a => { a.sign = a.kind; a.name = text.SHORT[a.kind]; });
   }
   const any = l => l[Math.floor(Math.random() * l.length)];
-  const bars = s => { hud.round(s.round, s.limit); hud.bravery(s.pool, s.breaks); hud.safe(s.safe); hud.might(might(s), learned(s)); };
+  const bars = s => { hud.round(s.round, s.limit); hud.needs(breaksIn(s.area)); hud.bravery(s.pool, s.breaks); hud.safe(s.safe); hud.might(might(s), learned(s)); };
   const shuffle = list => { const l = [...list]; return list.map(() => l.splice(Math.floor(Math.random() * l.length), 1)[0]); };
   function anyHerd() {
     const kinds = AREAS[area].wild; let h;
@@ -76,7 +76,7 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
   // The goal when the fight begins, and the name of the step in every round. What to do goes under it only the first time.
   async function announce() {
     const me = turn, first = st.fight.round === 1;
-    if (first) { await steps.goal(); if (me !== turn) return; }
+    if (first) { await steps.goal(area); if (me !== turn) return; }
     steps.band('place', { on: text.ROUND(st.fight.round, st.fight.limit), title: text.STEP.place, sub: first ? text.STEP.tap : '', ms: first ? 1900 : 1200, sound: 'whoosh' });
   }
   // Another one comes in from outside the map.

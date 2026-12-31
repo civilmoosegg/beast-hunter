@@ -1,7 +1,7 @@
 // Everything on the stage, and the few verbs the cues use to direct it: perform, travel, say, shake.
 // It has no idea what the rules are, and it runs without a screen, which is how the tests play whole fights.
 import { mix, ease, clamp, rand } from '../core/math.js';
-import { mapOf, boost, TUNE, TRAINING } from '../rules/index.js';
+import { mapOf, breaksIn, boost, TUNE, TRAINING } from '../rules/index.js';
 import { bodyOf } from '../body/index.js';
 import { createLayout } from './layout.js';
 import { createCamera } from './camera.js';
@@ -24,7 +24,8 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
   const stock = () => { props = createProps(map, layout, small); meadow = small ? null : createMeadow(map, layout); };      // a demo has only what it is about
   stock();
   camera.bounds = layout.bounds;
-  const yard = area === 'yard', dials = createDials({ camera, max: yard ? [TRAINING.plenty, TRAINING.plenty] : TUNE.max, breaks: TUNE.breaks, ...(yard && { counts: TUNE.dummy.full }), ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
+  const breaks = [...breaksIn(area)];
+  const yard = area === 'yard', dials = createDials({ camera, max: yard ? [TRAINING.plenty, TRAINING.plenty] : TUNE.max, breaks, ...(yard && { counts: TUNE.dummy.full }), ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
   const sum = heeds || small ? null : createSum({ camera, clock });      // in the wild area nothing stops, and a demo has no room for it
   const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera, corner: !!heeds });
   let pace = 1, waited = false, still = 0;
@@ -53,7 +54,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
     // Another ground of the same size, for the next fight: its burrows and trees.
     use(name) {
       if (name === area) return;
-      area = name; map = mapOf(name); stock();
+      area = name; map = mapOf(name); stock(); breaks.splice(0, 2, ...breaksIn(name));
       Object.assign(w, { map, props, meadow });
     },
     // From the beginning, and somewhere else on the plains: everything on the map looks different. A demo stays as it is, because it starts over and over

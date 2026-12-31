@@ -1,7 +1,7 @@
 // Each animal has its default values, and in a fight each kind of the herd can be a little above or below them. That is found out, never told.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newFight, playRound, opening, deals, differences, told, unread, gives, aims, whole, usable, KINDS, STATS, TUNE } from '../src/rules/index.js';
+import { newFight, playRound, opening, deals, differences, told, beyond, unread, gives, aims, whole, usable, KINDS, STATS, TUNE } from '../src/rules/index.js';
 import { text, use, language, LANGUAGES } from '../src/text/index.js';
 import { rng, randomChoice, randomTurn, HERDS, SQUADS, ENOUGH } from './helpers.js';
 
@@ -54,7 +54,7 @@ test('investigating a certain one just shows how it differs, with nothing to gue
       const kind = kindIn(before, e.target);
       if (e.shift === undefined) continue;
       assert.ok(before.known[e.target] || events.slice(0, events.indexOf(e)).some(x => x.shows?.key === e.target), 'nobody knew what it was'); assert.ok(!before.read[kind]);
-      assert.equal(e.kind, kind); assert.equal(e.shift, before.shifts[kind]); found++;
+      assert.equal(e.kind, kind); assert.equal(e.shift, beyond(before, kind)); found++;
       assert.deepEqual([e.as, e.right, e.gain], [undefined, undefined, undefined]); assert.deepEqual(e.pool, events[events.indexOf(e) - 1].pool);
       for (const w of after.wild) if (w.kind === kind && after.known[w.key]) assert.equal(told(after, w.key), e.shift);
     }
@@ -82,7 +82,7 @@ test('being broken teaches one thing: about whoever did it if there is any left,
       const { key, kind, shift } = e.shows, me = left.find(w => w.key === e.key); assert.equal(kind, kindIn(s, key));
       if (me) { own++; assert.equal(key, me.key); }
       if (blank({ key })) { what++; assert.equal(shift, undefined); s.known[key] = true; }
-      else { how++; assert.ok(me || !left.some(blank), 'somebody was still unknown'); assert.equal(shift, s.shifts[kind]); s.read[kind] = true; }
+      else { how++; assert.ok(me || !left.some(blank), 'somebody was still unknown'); assert.equal(shift, beyond(s, kind)); s.read[kind] = true; }
     }
     assert.deepEqual([after.known, after.read], [s.known, s.read]);
   }
@@ -93,7 +93,7 @@ test('nothing says how one differs until it is found out, and it can be said in 
   let shown = 0;
   for (const { before, events, after } of ROUNDS) {
     for (const e of events) for (const [f, v] of Object.entries(e)) if (f === 'shift' || !Array.isArray(v) && v?.shift !== undefined) assert.ok(e.type === 'scan' || f === 'shows', `a ${e.type} says it`);
-    for (const s of [before, after]) for (const w of s.wild) { const n = told(s, w.key); assert.equal(n, s.known[w.key] && s.read[w.kind] ? s.shifts[w.kind] : null); shown += n !== null; }
+    for (const s of [before, after]) for (const w of s.wild) { const n = told(s, w.key); assert.equal(n, s.known[w.key] && s.read[w.kind] ? beyond(s, w.kind) : null); shown += n !== null; }
   }
   often(shown, 'one the player knows all about');
   const was = language();

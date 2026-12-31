@@ -3,9 +3,9 @@
 export { TUNE } from './tuning.js';
 export { KINDS, ROSTER, kindOf, boost, charges } from './kinds.js';
 export { STATS, gives } from './stats.js';
-export { deals, differences, unread, told } from './shifts.js';
+export { deals, differences, unread, told, beyond } from './shifts.js';
 export { AREAS } from './areas.js';
-export { LEVELS, OFFERED, learned, might } from './levels.js';
+export { LEVELS, OFFERED, breaksIn, learned, might } from './levels.js';
 export { mapOf, groundOf } from './map.js';
 export { canCome, fairHerd, mayBe } from './herds.js';
 export { newFight, resting, roundsLeft, canPlace, strolls, lanes, threatened } from './fight.js';

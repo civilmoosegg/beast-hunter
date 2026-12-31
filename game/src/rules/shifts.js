@@ -3,6 +3,8 @@
 // which just shows it, or by being broken. Only the herd differs, never the player's side.
 import { STATS, gives } from './stats.js';
 import { TUNE } from './tuning.js';
+import { AREAS } from './areas.js';
+import { LEVELS } from './levels.js';
 
 // NOT DECIDED YET. What all of them add up to, before `harder`: above 0 the herd is stronger, and below 0 weaker. It can depend on
 // how many animals there are and on the goal, but it doesn't have to make every fight fair: only the campaign has to be, see docs/decisions.md.
@@ -21,7 +23,9 @@ export function deals(herd, goal = 'break') {
 
 // Whether there is still something to find out about how this one differs. What is learned about one is true for all of its kind.
 export const unread = (s, key) => { const { kind } = s.wild.find(w => w.key === key); return kind in s.shifts && !s.read[kind]; };
+// Everything a kind does more or less than by default in this fight: how it differs, and what the level adds to whatever attacks.
+export const beyond = (s, kind) => (kind in s.shifts ? s.shifts[kind] + (gives(kind) || s.open ? 0 : AREAS[s.area].extra ?? LEVELS[s.level].wild) : null);
 // How much more or less this one does, or null while the player doesn't know it for certain. Nothing on the screen may say more than this.
-export const told = (s, key) => { const { kind } = s.wild.find(w => w.key === key); return s.known[key] && s.read[kind] ? s.shifts[kind] : null; };
+export const told = (s, key) => { const { kind } = s.wild.find(w => w.key === key); return s.known[key] && s.read[kind] ? beyond(s, kind) : null; };
 // The player finds out, and can't be wrong about it any more.
-export function read(s, key) { const { kind } = s.wild.find(w => w.key === key); s.read[kind] = true; return s.shifts[kind]; }
+export function read(s, key) { const { kind } = s.wild.find(w => w.key === key); s.read[kind] = true; return beyond(s, kind); }

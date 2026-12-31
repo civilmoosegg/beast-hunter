@@ -476,7 +476,7 @@ test('taze, pull and move work once a fight, and only investigating works every 
 test('your beasts believe the names you give, right or wrong, and the wild ones have none', () => {
   // the same round with other names: only your own beasts can be the first to do something else
   let changed = 0; const who = {};
-  for (const r of ROUNDS.slice(0, 5000)) {
+  for (const r of ROUNDS.slice(0, 8000)) {
     const plain = structuredClone(r.before), quiet = l => l.map(({ shows, ...e }) => e); plain.names = {}; plain.known = {};
     const events = quiet(playRound(plain, r.mine, {})), told = quiet(playRound(structuredClone(r.before), r.mine, {})), i = told.findIndex((e, n) => JSON.stringify(e) !== JSON.stringify(events[n]));
     if (i < 0) continue;

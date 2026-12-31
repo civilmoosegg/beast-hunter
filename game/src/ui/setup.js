@@ -1,5 +1,5 @@
 // Choosing the squad, against the herd picked on the map. One stage shows what a beast does: the one you point at, or each of them in turn.
-import { ROSTER, OFFERED, TUNE } from '../rules/index.js';
+import { ROSTER, OFFERED, TUNE, breaksIn } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { icon, sign } from './icons.js';
 import { HERDS, ROAD, NODES } from '../core/road.js';
@@ -40,10 +40,10 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
   // nobody has touched anything yet: each beast has its turn
   const tour = i => { const mine = ROSTER.filter(b => owns(b.kind)); if (mine.length) watch(mine[i % mine.length].kind, { times: 1, then: () => tour(i + 1) }); };
 
-  $('goal-pips').innerHTML = '<i></i>'.repeat(TUNE.breaks[1]);
   // who it is against
   function against() {
-    const h = HERDS[herd], { name, about } = text.HERDS[herd];
+    const h = HERDS[herd], { name, about } = text.HERDS[herd], needed = breaksIn(h.area ?? 'plains')[1];
+    $('goal-pips').innerHTML = '<i></i>'.repeat(needed); $('goal-pips').setAttribute('aria-label', text.BROKEN(0, needed));
     $('herds').innerHTML = `<div class="${h.hidden ? 'hidden' : ''}${h.of?.length > 3 ? ' many' : ''}" role="img" aria-label="${name}. ${about}"><span><canvas class="flair"></canvas>${'<canvas></canvas>'.repeat(h.of?.length ?? TUNE.field)}</span><b>${name}</b></div>`;
   }
   $('levels').innerHTML = levels.map((_, i) => `<button data-i="${i}"><b></b><i>${icon('hit').repeat(i + 1)}</i></button>`).join('');       // the harder, the more claws
@@ -52,7 +52,7 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
   // the words, again for each language
   function write() {
     const { GOAL } = text, put = (b, name, about) => { b.querySelector('b').textContent = name; b.setAttribute('aria-label', about); };
-    $('goal-title').textContent = GOAL.title; $('goal-pips').setAttribute('aria-label', GOAL.times); $('goal-about').textContent = `${GOAL.about} ${GOAL.how}`;
+    $('goal-title').textContent = GOAL.title; $('goal-about').textContent = `${GOAL.about} ${GOAL.how}`;
     against();
     [...$('levels').children].forEach((b, i) => { const { name, about } = text.LEVELS[levels[i]]; put(b, name, `${name}. ${about}`); b.title = about; });
     sync();
