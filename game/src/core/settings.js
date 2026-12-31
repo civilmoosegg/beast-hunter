@@ -5,7 +5,6 @@ const DEFAULTS = {
   speed: 'normal',
   volume: 0.7,
   muted: false,
-  screen: 'auto',   // which way the game is held: one of WAYS in screen.js
   body: true,       // body language. Off means every bison stands and moves the same
   words: true,      // text on the map and in the message strip
   all: false,       // play with every beast, also the ones that haven't been caught

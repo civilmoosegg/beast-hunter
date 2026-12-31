@@ -49,7 +49,7 @@ export function createStampedePanel({ portraits, on, calm }) {
     },
     words() { if (ended !== null) panel.end(ended); },
     insets() { const { columns } = screen; high = Math.max(high, $('below').offsetHeight); // with room for whoever comes from the horizon, that isn't hidden by the bars
-      return columns ?? { top: screen.box($('hull')).bottom + (screen.w > 760 ? 34 : 4), bottom: Math.max(24, high + 18) }; },
+      return columns ?? { top: screen.box($('hull')).bottom + 34, bottom: Math.max(24, high + 18) }; },
     // where the ship is in its bar, on the window. leaves: from now on it isn't there
     dock(leaves) { gone = !!leaves; const b = screen.box($('hull').firstElementChild); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; },
     // where its bar is, for the scene before it to end there

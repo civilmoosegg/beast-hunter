@@ -103,7 +103,7 @@ It keeps an animal still for a while, to observe it or to put a token on it, and
 
 ## On the screen
 
-The panel at the bottom is the one from the fights, with other things in it: the bar, the cards, the tokens and the taze. On a phone held sideways it comes apart, so the field has the whole height: the bar and the cards at the left, the tokens and the taze at the right. On the map there is only the ship and its light over the animal, the mark that closes, the tokens, the arrows, and the violet shadow of the one that ran out. On top, the nine symbols, lit as they are caught. Sideways they are a thin strip, on the same line as the name of the step.
+The panel at the bottom is the one from the fights, with other things in it: the bar, the cards, the tokens and the taze. On a phone it comes apart, so the field has the whole height: the bar and the cards at the left, the tokens and the taze at the right. On the map there is only the ship and its light over the animal, the mark that closes, the tokens, the arrows, and the violet shadow of the one that ran out. On top, the nine symbols, lit as they are caught. Sideways they are a thin strip, on the same line as the name of the step.
 
 **Each step is announced when it begins,** as a card game announces its phases: a band flies across the middle of the screen from left to right, with its name, huge.
 
@@ -117,7 +117,7 @@ The panel at the bottom is the one from the fights, with other things in it: the
 - **Time almost stops while the name is there,** for the animals, the bar and the mark, so nothing can be missed behind it.
 - It lasts a second and a half. Until the first kind is caught it lasts two and a half, with what to do under the name. A tap takes it away.
 - Turning to another animal goes back to the first step without a band, because the player is already doing it.
-- **Then it stays above the panel,** or on top on a phone, small. Upright it goes beside the buttons of the corner, where it covers no animals. It has three dots with the current one lit, and its name. What to do isn't written anywhere: the ring, the mark that closes and the tokens show it. It is only spoken, for whoever can't see the map.
+- **Then it stays above the panel,** or on top on a phone, small. It has three dots with the current one lit, and its name. What to do isn't written anywhere: the ring, the mark that closes and the tokens show it. It is only spoken, for whoever can't see the map.
 - **Whoever does nothing for ten seconds is shown what to do,** whatever they have caught: a ring fills over the animal closest to the middle, and the name of the step moves. A tap on an animal, which isn't enough, brings it at once. The name also moves when a mark closed and nobody tapped it. Never in the last step: comparing the animals takes long, and that isn't doing nothing.
 - **How far the fights are is under the nine kinds:** a bar with a step for each kind it takes, three for the training and then six for the fight. It is gold, because red looked like something bad. With enough of them it is a button that goes there, on every visit.
 

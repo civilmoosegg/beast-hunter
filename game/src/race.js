@@ -7,6 +7,7 @@ import { screen } from './core/screen.js';
 import { text, use, preferred } from './text/index.js';
 import { icon } from './ui/icons.js';
 import { createPortraits } from './ui/portrait.js';
+import { createTilt } from './ui/tilt.js';
 import { createMedals, LEVELS } from './core/medals.js';
 import { createProgress } from './core/progress.js';
 
@@ -122,13 +123,15 @@ $('run-go').onclick = start;
 for (const [id, by] of [['run-before', -1], ['run-after', 1]]) { const b = $(id); b.type = 'button'; b.innerHTML = '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M5 5v22l15-11z"/></svg>'; b.setAttribute('aria-label', by < 0 ? text.RACE.before : text.RACE.after); b.onclick = () => swap(by); }
 canvas.setAttribute('aria-label', text.RACE.field);
 
-// a phone held upright is turned, so the run has room to go
-const turn = () => screen.turn('wide');
-addEventListener('resize', turn); turn();
-document.addEventListener('visibilitychange', () => (document.hidden ? mixer.pause() : mixer.resume()));
+// a phone held upright: the run waits until it is turned
+const tilt = createTilt({ portraits, on: up => { let_go(); if (up) mixer.pause(); else mixer.resume(); } });
+const fit = () => { screen.fit(); tilt.fit(); };
+screen.watch(fit); fit();
+document.addEventListener('visibilitychange', () => (document.hidden || tilt.up ? mixer.pause() : mixer.resume()));
 
 function frame(now) {
   const ms = Math.min(50, now - last || 16); last = now;
+  if (tilt.up) { portraits.update(ms); requestAnimationFrame(frame); return; }
   if (phase === 'count') {
     wait -= ms / 1000;
     const n = String(Math.max(1, Math.ceil(wait)));

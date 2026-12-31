@@ -1,9 +1,9 @@
 :root{color-scheme:light;--ink:#2a150b;--gold:#f3b62f;--cream:#fff3d6;--hot:#dd3516;--drop:0 4px 10px #2a150b80;--head:"Alfa Slab One",Rockwell,serif}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}html{background:#dd9b20}
+html,body{height:100%}html{background:var(--ink)}
 /* The whole game measures itself against the body and never against the window: @container instead of @media, and cqw and cqh instead of vw and vh. That way
-   core/screen.js can turn it, and it looks the same as if the phone had been turned */
-body:not(.workshop){position:fixed;inset:0;container-type:size}body.turned{inset:0 auto auto 0;transform-origin:0 0}
+   core/screen.js can turn it and make it smaller. It is always horizontal: a phone, up to 500 high and at least 640 wide, or a desktop, at least 1024 wide */
+body:not(.workshop){position:fixed;inset:0;container-type:size}body.put{inset:0 auto auto 0;transform-origin:0 0}
 body{margin:0;overflow:hidden;background:#dd9b20;color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 h1,h2,h3,p,ol{margin:0}h1,h2,.num,#rn{font-family:var(--head);font-weight:400;line-height:1.1}
 [hidden]{display:none!important}
@@ -118,9 +118,6 @@ button:disabled{cursor:default}
 #end h2{font-size:27px;text-align:center}#end div{display:flex;gap:8px;justify-content:center}#end button{display:flex;align-items:center;gap:8px;min-height:52px}#end div button:not(.go){background:#fff;font-weight:800;font-size:17px;padding:0 20px}
 #end ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}#end li{position:relative;background:#fff;border-radius:12px;padding:4px 4px 8px;display:grid;justify-items:center;font-weight:800;line-height:1.2;border:4px solid #fff}#end li canvas{width:100%;max-width:104px;height:76px}#end li>b{position:absolute;left:8px;top:3px;font:400 19px/1.3 var(--head);color:#a92409}
 #end li>.icon{position:absolute;right:5px;top:5px}#end .right{border-color:#127a72}#end .right>.icon{color:#127a72}#end .sure{border-color:var(--violet)}#end .sure>.icon{color:var(--glow);background:var(--deep);border-radius:50%;padding:3px;width:26px;height:26px}#end .wrong{border-color:#2a150b40}#end .wrong>.icon{color:#a92409}
-/* on a narrow screen the names don't fit under six of them, so their symbols say who they were */
-#end li>.sign{display:none}
-@container (max-width:600px){#end li>span{display:none}#end li>.sign{display:inline-flex;margin:2px 0;background:var(--ink);color:#fff}#end ul{margin-top:8px}#end li>.icon{top:-20px;right:50%;translate:50% 0}#end .wrong>.icon,#end .right>.icon{background:#fff;border-radius:50%}}
 
 /* the order they act in: the line is the same for the whole round, and whoever acts stands out on it. The ones without a name wait after it */
 #order{position:absolute;left:0;right:0;top:calc(100% + 9px);height:46px;display:flex;align-items:center;justify-content:center;gap:20px;z-index:1}
@@ -233,32 +230,11 @@ button:disabled{cursor:default}
 #watch.bet #cards li,#watch.judge #cards li{height:70px}#watch:is(.bet,.judge) .move{width:48px;height:32px}#watch:is(.bet,.judge) #zap{width:58px;height:58px;justify-self:center}
 #watch:is(.won,.lost,.known){grid-template:"who" 1fr/1fr}#watch.judge #zap{visibility:hidden}#watch:is(.won,.lost,.known) :is(#cards,#zap){display:none}#watch:is(.won,.known,.lost) #who{--up:0px;--h:104px;width:auto;align-self:center;justify-self:center}#watch:is(.won,.known) #who{display:flex;align-items:center;justify-content:center;gap:12px}#watch:is(.won,.known) #who .sign{position:static}#watch.lost em{color:var(--bad)}
 
-@container (max-width:760px) or (max-height:500px){#bet{gap:17px}#bet button{width:54px;height:54px;box-shadow:0 0 0 3px var(--glow),0 4px 9px 2px #22124f80,0 0 18px 6px #74f1ff80}#bet i{width:26px;height:26px;right:-8px}#bet i .icon{width:17px;height:17px}#bet .false{box-shadow:0 0 0 3px var(--bad),0 4px 9px 2px #22124f80}#bet .false i,#bet .false i .icon{width:44px;height:44px}#bet em{font-size:18px;padding:7px 14px}}
+@container (max-height:500px){#bet{gap:17px}#bet button{width:54px;height:54px;box-shadow:0 0 0 3px var(--glow),0 4px 9px 2px #22124f80,0 0 18px 6px #74f1ff80}#bet i{width:26px;height:26px;right:-8px}#bet i .icon{width:17px;height:17px}#bet .false{box-shadow:0 0 0 3px var(--bad),0 4px 9px 2px #22124f80}#bet .false i,#bet .false i .icon{width:44px;height:44px}#bet em{font-size:18px;padding:7px 14px}}
 @container (max-width:1180px){#top{padding-top:62px;padding-inline:14px}#corner{left:14px;right:14px;justify-content:flex-end}#hint{top:196px}}
-@container (max-width:760px){
-#controls{grid-template-columns:1fr;padding-inline:10px;gap:7px}:is(#squad,#team,#five){grid-template-columns:repeat(3,1fr);gap:6px}:is(#go,#next,#dash){min-height:54px;display:flex;align-items:center;justify-content:center;gap:14px}
-:is(#squad,#team,#five) button{grid-template-columns:1fr;justify-items:center;gap:2px;padding:0 0 7px}:is(#squad,#team,#five) .sign{place-self:start end;margin:3px 3px 0 0;height:24px;min-width:24px;padding:0 4px}:is(#squad,#team,#five) canvas{width:100%;height:54px;border-radius:10px 10px 0 0}:is(#squad,#team,#five) b{font-size:14px;text-align:center}:is(#squad,#team,#five) em{min-height:16px}:is(#squad,#team,#five) em.rests .icon{width:20px;height:20px;margin-block:-2px;padding:3px}
-#top{gap:6px;padding-inline:8px}.side{padding:6px 9px 8px;column-gap:6px}.side .num{font-size:20px}#round{min-width:58px;padding-inline:8px}.side .pips{gap:3px}.side .pips i{width:10px;height:10px}#cry{--out:0px;padding:13px 16px 15px;gap:10px}#cry b{font-size:31px}#cry .pips i{width:22px;height:22px}
-#extra{gap:6px}#guess button{position:relative}#guess .marks{position:absolute;right:6px;top:-10px;display:flex;gap:2px}#guess .marks>*{margin:0;padding:3px 5px;font-size:12px}#guess canvas{width:52px;height:38px}#guess button{padding-left:10px}#guess .open::after{right:23px}#guess:has(>:nth-child(4)){gap:5px}#guess:has(>:nth-child(4)) button{padding:0 3px 0 7px;gap:0}#guess:has(>:nth-child(4)) canvas{width:46px}#guess:has(>:nth-child(4)) .open::after{right:19px}
-:is(#tools,#kit,#means){gap:7px}:is(#tools,#kit,#means) button{flex-direction:column;gap:3px;min-height:80px;padding:4px 2px;border-radius:26px;font-size:13px}:is(#tools,#kit,#means) .icon{width:32px;height:32px}
-#order{gap:16px;top:calc(100% + 24px);height:34px}#order span{gap:10px}#order i{width:34px;height:34px}#order b{width:17px;height:17px;font-size:11px}#order .open::before{font-size:18px}#order .now{scale:1.18;translate:0 3px}
-#recaplist{max-height:40cqh}
-#hint{left:0;right:0;margin-inline:auto;top:178px;width:206px;height:92px}
-#setup{padding:60px 10px 10px}.sheet{padding:14px 12px;gap:10px;grid-template-columns:1fr;grid-template-areas:"title" "against" "demo" "roster" "ready";grid-template-rows:none}.sheet h1{font-size:25px}:lang(es) .sheet h1{font-size:21px;gap:10px}      /* a longer title, still in one line */
-#demo{height:160px;min-height:0}#herds canvas{width:58px;height:46px}#levels{gap:7px}#levels button{padding:2px;gap:4px}#levels .icon{width:15px;height:15px}#roster{gap:7px}#roster canvas{height:62px}#roster .sign{height:26px;min-width:26px;right:3px;top:3px;padding:0 4px}#roster .sign .icon{width:17px;height:17px}#roster b{font-size:14px}#ready{position:sticky;bottom:0}}
-@container (max-width:760px){#nine{top:62px;gap:3px;padding:4px 7px}#nine i{width:30px;height:30px}#nine i:nth-child(3n+4){margin-left:6px}#nine .icon{width:18px;height:18px}#path u{height:9px}#nine #path .icon{width:20px;height:20px}
-#watch:is(.won,.known) #who{flex-wrap:wrap;gap:4px 10px}#who em{font-size:26px}#watch{left:10px;right:10px;width:auto;translate:none;padding:10px;gap:8px 9px;bottom:8px;border-radius:22px}/* beside the buttons of the corner, where there are no animals to cover */
-#ask{position:fixed;left:8px;top:10px;bottom:auto;translate:none;height:44px;padding:0 14px;border-radius:16px;font-size:18px;gap:9px}#ask .steps{font-size:11px}#cards{gap:6px}#cards li{height:68px}#cards b{font-size:12.5px}.move{width:51px;height:34px}#cards button{gap:2px}#watch.look{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"who gaze zap" "cards cards cards"}#zap{width:62px;height:62px}#zap .icon{width:32px;height:32px}
-#watch.named,#watch.bet,#watch.judge{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"who cards cards" "chips chips zap" "reveal reveal reveal"}#who{--w:104px;--h:88px;--up:26px;gap:4px}#watch:is(.named,.bet,.judge) #who{--w:92px}#watch:is(.named,.bet,.judge) #cards b{font-size:12px;padding:0 2px}#who canvas,#who.open::before{border-radius:18px}#who b{font-size:15px}#reveal{width:100%;min-height:46px}#watch:is(.bet,.judge) #zap{width:50px;height:50px}#watch:is(.bet,.judge,.named) #cards li{height:76px}}
-@container (max-width:760px){#aim .num{font-size:32px}#aim .pips i{width:21px;height:21px}#review>div{gap:6px}#review section{width:min(23cqw,104px);padding:6px 3px 9px;border-radius:14px}#review .wild{margin-left:5px}#review canvas{width:calc(100% + 6px);height:70px;margin:-6px -3px 0;border-radius:14px 14px 0 0}#review em{gap:6px}#review em u{width:15px;height:15px}#review em .icon{width:19px;height:19px}#review p{flex-direction:column;gap:4px;min-height:58px}.plate{font-size:16px;padding:5px 9px 6px 7px}.plate .icon{width:16px;height:16px}}
-@container (max-width:380px){.side{column-gap:4px;padding-inline:7px}.side .pips{gap:2px}.side .pips i{width:8px;height:8px}}
-/* a short phone: everything still fits without scrolling */
-@container (max-width:760px) and (max-height:740px){:lang(es) .sheet h1{font-size:19px}.sheet{padding:10px 12px;gap:8px}#setup{padding-top:58px}#herds canvas{width:50px;height:32px}#herds>div{padding-block:0 3px}#levels button{min-height:42px}#demo{height:92px}#roster canvas{height:44px}#roster canvas{margin-bottom:1px}#roster button{padding-bottom:3px}#start{min-height:48px}
-/* and the map gets the room, because that is what has to be tapped */
-#controls{gap:5px;padding-bottom:8px}:is(#squad,#team,#five){gap:5px}:is(#squad,#team,#five) button{padding:0 0 4px;min-height:0;gap:1px}:is(#squad,#team,#five) canvas{height:36px}:is(#squad,#team,#five) b{font-size:13px}:is(#squad,#team,#five) em{min-height:13px}:is(#squad,#team,#five) em u{width:10px;height:10px}:is(#squad,#team,#five) em .icon{width:14px;height:14px}:is(#go,#next,#dash){min-height:46px}#guess button{min-height:42px}#guess:has(>:nth-child(4)) canvas{width:38px;height:30px}#guess:has(>:nth-child(4)) .open::after{right:15px}#recap summary{height:42px}:is(#tools,#kit,#means) button{min-height:70px}}
-/* A phone held sideways: the map has the whole height, what you use is under your left thumb, and how it is going and going on, at your right.
+/* A phone: the map has the whole height, what you use is under your left thumb, and how it is going and going on, at your right.
    Both columns are as wide as screen.columns in core/screen.js says, and the cards of the wild area and the tools take half of that */
-@container (max-height:500px) and (min-width:640px){
+@container (max-height:500px){
 #hud,#corner,#options,#field{--col:clamp(128px,20cqw,176px);--thin:max(76px,calc(var(--col)/2))}
 #top{position:absolute;top:6px;right:8px;bottom:6px;width:var(--col);padding:0;gap:5px 6px;justify-content:stretch;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 40px}#p1{grid-area:1/1/2/3}#p0{grid-area:2/1/3/3}
 /* one button, with the others inside its panel. In a fight it is at the corner of the map, because the bars are where it was */
@@ -297,11 +273,18 @@ button:disabled{cursor:default}
 /* the name of a step crosses over both columns */
 #step{z-index:1}#deal{z-index:2;pointer-events:none}#step.near{padding:8px 16px 10px}#step.near div{gap:6px 9px}#step.near b{font-size:26px}
 #herds canvas{width:50px;height:38px}#herds>div{padding:0 4px 4px;font-size:14px}#demo{min-height:120px}#roster{gap:5px}#roster canvas{height:52px}#roster b{font-size:13px}#roster canvas{margin-bottom:2px}#roster button{padding:0 0 4px;border-width:3px}#start{min-height:46px;font-size:19px}}
-@container (max-height:500px) and (min-width:640px) and (max-width:760px){.side{padding-inline:8px}.side .num{font-size:17px}.side .pips i{width:8px;height:8px}:is(#tools,#kit,#means) button{font-size:11.5px}:is(#tools,#kit,#means) .icon{width:24px;height:24px}:is(#squad,#team,#five) b{font-size:11px}
+@container (max-height:500px) and (max-width:760px){.side{padding-inline:8px}.side .num{font-size:17px}.side .pips i{width:8px;height:8px}:is(#tools,#kit,#means) button{font-size:11.5px}:is(#tools,#kit,#means) .icon{width:24px;height:24px}:is(#squad,#team,#five) b{font-size:11px}
 .sheet{grid-template:"title title" auto "against roster" auto "demo roster" minmax(0,1fr) "demo ready" auto/minmax(0,1fr) minmax(0,1.1fr)}#demo{height:100%;min-height:90px}#herds canvas{width:38px;height:34px}#herds>div{font-size:13px}#roster canvas{height:44px}#roster b{font-size:12px}#levels{gap:4px}}
-@container (max-height:500px) and (min-width:640px) and (max-width:760px){#nine i{width:20px;height:20px}#nine .icon{width:14px;height:14px}#nine #path{width:70px}#hunted span{display:none}#hunted{padding:0 10px}#watch:is(.named,.bet,.judge) #who{--w:100%}}
+@container (max-height:500px) and (max-width:760px){#nine i{width:20px;height:20px}#nine .icon{width:14px;height:14px}#nine #path{width:70px}#hunted span{display:none}#hunted{padding:0 10px}#watch:is(.named,.bet,.judge) #who{--w:100%}}
 /* with the bars of a browser on top there is even less */
-@container (max-height:500px) and (min-width:640px){#end{bottom:6px;max-height:calc(100% - 12px);overflow:auto;padding:12px 16px;gap:7px}#end li canvas{height:min(76px,18cqh)}#end button{min-height:44px}}
+@container (max-height:500px){#end{bottom:6px;max-height:calc(100% - 12px);overflow:auto;padding:12px 16px;gap:7px}#end li canvas{height:min(76px,18cqh)}#end button{min-height:44px}}
+/* asking for the phone to be turned (ui/tilt.js). The game lies on its side while it is upright, and so does the phone drawn here, until it turns the way the arrows say */
+#tilt{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:0;border-radius:0;background:#dd9b20;overflow:hidden}#tilt>*{grid-area:1/1}
+#tilt svg{width:min(94cqmin,560px);aspect-ratio:1;fill:none;stroke:var(--cream);stroke-width:7;stroke-linecap:round;animation:arcs 3.2s infinite}#tilt .tip{fill:var(--cream);stroke-width:4;stroke-linejoin:round}
+#tilt .phone{width:min(62cqmin,370px);aspect-ratio:1.95;border:min(2.6cqmin,15px) solid var(--ink);border-radius:min(7cqmin,40px);overflow:hidden;background:linear-gradient(#ffe08a 52%,#f0b437 52%);box-shadow:var(--drop);animation:tilt 3.2s infinite}#tilt canvas{display:block;width:100%;height:100%}
+@keyframes tilt{0%,24%{rotate:0deg}48%{rotate:-90deg;animation-timing-function:ease-out}53%{rotate:-94deg}58%,90%{rotate:-90deg;opacity:1}96%{rotate:-90deg;opacity:0}96.1%{rotate:0deg;opacity:0}100%{rotate:0deg;opacity:1}}
+@keyframes arcs{0%{opacity:0}10%,28%{opacity:1;rotate:0deg}46%,100%{opacity:0;rotate:-55deg}}
+
 /* no motion, but a break still fades in and out, and the name of a step still crosses the screen, in one plain slide */
 @keyframes glide{from{transform:translateX(-150cqw) skewX(-12deg)}}@keyframes gone{to{transform:translateX(150cqw) skewX(-12deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#cry,#grey{animation:show var(--cry) both!important}#step,#band{animation:glide var(--in) ease-out,gone var(--out) calc(var(--ms) - var(--out)) ease-in forwards!important}#band.over{animation:glide var(--in) ease-out!important}#band.over.leaves{animation:gone var(--out) ease-in forwards!important}.flees{opacity:0}}

@@ -30,11 +30,12 @@ import { HERDS } from './core/road.js';
 import { createSetup } from './ui/setup.js';
 import { createPortraits } from './ui/portrait.js';
 import { createOptions } from './ui/options.js';
+import { createTilt } from './ui/tilt.js';
 import { createFingers } from './ui/fingers.js';
 
 const $ = id => document.getElementById(id), canvas = $('stage');
 const settings = createSettings(), clock = new Clock(), sound = createMixer(settings);
-shape.turn(settings.get('screen'));      // before anything is measured
+shape.fit();      // before anything is measured
 const world = createWorld({ clock, sound, settings }), stage = createStage(canvas, world), portraits = createPortraits(settings);
 const demos = { setup: createDemo($('demo')), hint: createDemo($('hint')) };       // what a beast does, while choosing the squad and with it in hand
 const steps = createSteps({ sound, portraits, calm: settings.calm });
@@ -100,16 +101,18 @@ addEventListener('keydown', e => {
   if (e.key === 'm' || e.key === 'M') settings.set('muted', !settings.get('muted'));
   if (e.key === 'r' || e.key === 'R') { if (training?.active) training.begin(); else if (run?.active) run.begin(); else if (fight.state) fight.begin(); }
 });
-const fit = () => { shape.turn(settings.get('screen')); options.fit(); fight.refit(); wild?.refit(); training?.refit(); run?.refit(); };
-addEventListener('resize', fit);
-settings.listen((k, v) => { if (k === 'words') fight.words(); if (k === 'language') speak(v); if (k === 'screen') fit(); if (k === 'all') { map.write(); setup.write(); panel.write(); } });
-document.addEventListener('visibilitychange', () => (document.hidden ? sound.pause() : sound.resume()));
+// a phone held upright: everything waits until it is turned
+const tilt = createTilt({ portraits, on: up => (up ? sound.pause() : sound.resume()) });
+const fit = () => { shape.fit(); tilt.fit(); options.fit(); fight.refit(); wild?.refit(); training?.refit(); run?.refit(); };
+shape.watch(fit); tilt.fit();
+settings.listen((k, v) => { if (k === 'words') fight.words(); if (k === 'language') speak(v); if (k === 'all') { map.write(); setup.write(); panel.write(); } });
+document.addEventListener('visibilitychange', () => (document.hidden || tilt.up ? sound.pause() : sound.resume()));
 
 let last = performance.now();
 requestAnimationFrame(function frame(now) {
   const real = Math.max(0, Math.min(50, now - last)); last = now;      // the first frame can say it began before this did
-  const dt = clock.tick(real);
-  if (wild?.active) wild.update(real); else if (training?.active) training.update(real); else if (run?.active) run.update(real);
+  const dt = tilt.up ? 0 : clock.tick(real);
+  if (tilt.up); else if (wild?.active) wild.update(real); else if (training?.active) training.update(real); else if (run?.active) run.update(real);
   else if (screen === 'menu') map.update(real);
   else { fingers.update(); world.update(dt, real); fight.follow(); order.follow(!!fight.state && $('end').hidden); demos.setup.update(real); demos.hint.update(real); stage.draw(); }
   portraits.update(real);

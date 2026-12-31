@@ -52,6 +52,5 @@
 .edge.latest s::after{border-left-color:var(--hot)}
 @keyframes throb{50%{scale:1.09}}
 
-@container (max-width:600px){#card h2{font-size:19px}#card{gap:6px 10px;padding:10px}#card .go{min-width:92px;font-size:20px;padding:12px}#card .who{height:78px}#card .who canvas:not(.flair){height:74px}#card .who .q{line-height:78px}#card.boss h2{font-size:23px}#card .who.many canvas:not(.flair){width:64px;margin:0 -10px 4px}}
 @container (max-height:520px){#card{width:min(580px,calc(100% - 20px));bottom:8px;padding:8px 10px;gap:4px 10px}#card .who{height:58px}#card .who canvas:not(.flair){height:56px;width:66px}#card .who .q{line-height:58px;font-size:32px}#card h2{font-size:18px}#card.soon:is(.hard,.boss){padding:12px}#card.boss h2{font-size:21px}}
 @media (prefers-reduced-motion:reduce){.edge{animation:none}}

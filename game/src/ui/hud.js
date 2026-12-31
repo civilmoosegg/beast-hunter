@@ -139,7 +139,7 @@ export function createHud({ settings, portraits, demo, on }) {
     end(st) {
       const s = st.fight, as = w => s.names[w.key], how = w => (s.known[w.key] ? 'sure' : as(w) ? (as(w) === w.kind ? 'right' : 'wrong') : ''), SIGN = { sure: 'scan', right: 'yes', wrong: 'no' };
       $('end').innerHTML = `<h2>${text.RESULT[s.over]}</h2>
-        <ul>${s.wild.map(w => `<li class="${how(w)}" aria-label="${text.WAS(letter(w.key), w.kind, s.known[w.key] ? '' : as(w), beyond(s, w.kind), w.key)}"><b>${letter(w.key)}</b><canvas></canvas><span>${text.SHORT[w.kind]}</span>${sign(w.kind)}${differs(w.kind, beyond(s, w.kind))}${how(w) && icon(SIGN[how(w)])}</li>`).join('')}</ul>
+        <ul>${s.wild.map(w => `<li class="${how(w)}" aria-label="${text.WAS(letter(w.key), w.kind, s.known[w.key] ? '' : as(w), beyond(s, w.kind), w.key)}"><b>${letter(w.key)}</b><canvas></canvas><span>${text.SHORT[w.kind]}</span>${differs(w.kind, beyond(s, w.kind))}${how(w) && icon(SIGN[how(w)])}</li>`).join('')}</ul>
         <div><button class="go" data-again>${icon('again')}${text.UI.again}</button><button data-squad aria-label="${text.UI.squad}" title="${text.UI.squad}">${icon('back')}</button><button data-map aria-label="${text.UI.menu}" title="${text.UI.menu}">${icon('map')}</button></div>`;
       $('end').querySelectorAll('canvas').forEach((c, i) => portraits.show(c, s.wild[i].kind));      // who they were, in the coat you know them by
       $('end').hidden = false;

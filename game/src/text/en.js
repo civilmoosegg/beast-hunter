@@ -125,7 +125,7 @@ export const UI = { safe: 'Protected',
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
   scores: 'High scores', yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.', ship: 'Ship', range: 'The stampede. Arrow keys move a cursor, Enter places the selected beast or uses the tool.',
   wilds: 'The wild area. Hold on to an animal to scan it. Arrow keys move the map, plus and minus zoom, and the space bar presses in the middle.', caught: 'Caught', all: 'Free roam', 
-  settings: 'Settings', language: 'Language', speed: 'Speed', screen: 'Screen', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
+  settings: 'Settings', language: 'Language', speed: 'Speed', turn: 'Turn your phone', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
   you: 'You', herd: 'Herd', last: 'Last round', result: 'Result', which: 'Which one?',
   pick: 'Pick', fight: 'Fight', begin: 'Start the fight', start: 'Start', round: 'Start round', again: 'Again', squad: 'Change squad', broken: 'Broken!', on: 'Go on', tools: 'What you can do',
 };
@@ -152,8 +152,6 @@ export const STAMPEDE = {
 export const STEP = { place: 'Placement', tap: 'Tap to place', fight: 'Fight!', turn: 'Your turn', pick: 'Pick one', over: 'Round over' };
 export const VISIT = 'The round stops. Change the names if you want, and use one tool or go on.';
 export const SPEED = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
-// which way the phone is held, whatever the phone thinks
-export const SCREEN = { auto: 'Auto', wide: 'Horizontal', tall: 'Vertical' };
 export const MUTE = { on: 'Sound on', off: 'Sound off' };
 export const MORE = { pick: n => `Pick ${n} more`, place: n => `Place ${n} more` };
 export const ROUND = (n, all) => `Round ${n} of ${all}`;

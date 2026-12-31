@@ -1,5 +1,5 @@
 /* The training with the dummy. Whom to place, the tools and the big button look as in a fight, and that is in style.css. Here is what only the training has.
-   Three shapes, as there: a desktop, a phone held upright, and one held sideways */
+   Two shapes, as there: a desktop and a phone */
 #training{position:fixed;inset:0;pointer-events:none}
 #dim{position:absolute;inset:0;background:#2a150ba6;opacity:0;transition:opacity .3s}#dim.on{opacity:1}
 
@@ -61,20 +61,8 @@
 .rows li:first-child{background:var(--gold)}.rows .none{opacity:.45}.rows .me{box-shadow:0 0 0 4px var(--hot);animation:me .5s steps(2) 5}@keyframes me{50%{opacity:.25}}.ends{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.ends .menu{background:var(--ink)}
 .nine{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:9px}.nine button{display:grid;justify-items:center;padding:4px 4px 9px;background:#fff;border-radius:14px;opacity:.6}.nine canvas{width:100%;max-width:104px;height:70px}.nine b{font-size:15px}.nine button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 4px var(--hot)}
 
-/* not wide enough for everything in one line: the turns go under it */
-@container (max-width:900px) and (min-width:761px) and (min-height:501px){#strip{left:50%;top:92px;--wide:min(620px,96cqw);--down:14cqh}#sheet.lap{padding-top:196px}}
-
-/* a phone held upright. On top the buttons of the corner need their room */
-@container (max-width:639px) or ((max-width:760px) and (min-height:501px)){
-#count{left:10px;width:calc(100% - 20px)}#lap{width:96px;padding-inline:10px}#lap b{font-size:20px}#lap u{width:7px;height:7px}#took{flex:none;padding-right:10px}#took canvas{width:36px;height:42px}#took b{font-size:24px}#brave{padding:1px 12px 2px}#brave b{font-size:18px}
-#strip{--wide:100cqw;--w:58px;--h:46px;--s:34px;--gap:18px;--in:9px;--tall:50px;--fade:26px;--big:1;--down:20cqh;left:50%;top:86px}#strip.n1{--w:70px}#strip.n3{--w:54px}#sheet.lap{padding-top:182px}
-#show{padding:14px 9px 9px}#show ul{gap:6px}#show li{height:78px;gap:3px}#show b{font-size:12.5px}.pair{padding:7px 8px;gap:5px}.pair figure{width:112px;height:84px}.pair b{font-size:12.5px}
-#training #team{grid-template-columns:repeat(var(--n),minmax(0,1fr))}#training #next{width:100%}
-#sheet>div{padding:14px 12px 16px;gap:10px}#sheet h2{font-size:30px}#sheet ul{--face:52px;--day:36px}#sheet ul>li{grid-template-columns:var(--face) auto 62px;gap:6px}#sheet ul>li>canvas{height:46px}#sheet ul ol{gap:4px}#sheet ul ol li{height:46px}#sheet ul b{font-size:18px}#sheet strong{flex-direction:column;gap:3px}#sheet .plate{font-size:17px;padding:3px 7px 4px 5px}
-.ring{--s:64px}.ring b{font-size:25px}.final .total b{font-size:36px}.grand{font-size:64px}.share{width:min(190px,44cqw)}.rows li{height:52px;gap:6px}.rows canvas{width:62px;height:46px}.rows b{font-size:24px}}
-
-/* a phone held sideways: the cards, whom to place and the tools at the left, the button at the right, and the map in between */
-@container (max-height:500px) and (min-width:640px){
+/* a phone: the cards, whom to place and the tools at the left, the button at the right, and the map in between */
+@container (max-height:500px){
 #training{--col:clamp(128px,20cqw,176px)}#count{left:8px;top:6px;flex-direction:column;flex-wrap:nowrap;width:var(--col);gap:5px}#lap,#took,#brave{flex:none;width:auto}#lap{padding:4px 10px 6px}#lap b{font-size:18px}#took canvas{width:34px;height:36px}#took b{font-size:22px}#brave{padding:1px 10px 2px}#brave b{font-size:17px}
 #strip{--wide:calc(100cqw - 2*clamp(128px,20cqw,176px) - 70px);--w:46px;--h:36px;--s:26px;--gap:18px;--in:7px;--tall:40px;--fade:34px;--big:1.25;--down:24cqh;left:calc(50% + 27px);top:0}#strip.n1{--w:56px}#strip.look{left:50%}#strip .film{padding:5px 0 9px}
 #strip li em{line-height:16px;height:16px;font-size:12px}#strip li{gap:3px}#strip i u{height:19px;min-width:19px;font-size:13px;line-height:19px;right:-6px;bottom:-6px;padding:0 3px}#strip .tied{outline-width:2px;outline-offset:2px}#strip .zap .icon{width:15px;height:15px;top:-6px;right:-5px}
@@ -87,11 +75,10 @@
 #sheet.plain{padding-top:8px}#sheet>div{padding:10px 20px 12px;gap:7px 22px;grid-template-columns:auto auto;align-items:center}#sheet :is(p,h2){grid-column:1/-1}#sheet h2{font-size:25px}#sheet p{margin-bottom:-6px;font-size:13px}
 #sheet ul{--face:60px;--day:36px;grid-row:3/5;gap:4px}#sheet ul>li{grid-template-columns:var(--face) auto minmax(110px,auto);gap:10px}#sheet ul>li>canvas{height:44px}#sheet ul ol li{height:42px}#sheet ul b{font-size:18px}#sheet .plate{font-size:17px;padding:3px 7px 4px 5px}.total canvas{width:52px;height:54px}.total b{font-size:34px}.ring{--s:54px}.ring b{font-size:21px}
 #sheet.final ul{grid-row:2/5}.final .total b{font-size:28px}.final .total canvas{width:42px;height:44px}.final .total{padding-right:18px}.adds em{font-size:24px}.adds .times{font-size:30px}.grand{font-size:48px}.share{width:min(190px,24cqw)}
-.rows li{height:40px;gap:8px;width:300px}.rows canvas{width:56px;height:38px}.rows b{font-size:21px}.ends{flex-direction:column}#sheet .ends .go{min-width:120px;font-size:16px;min-height:44px}
+.rows li{height:min(40px,10.4cqh);gap:8px;width:300px}.rows canvas{width:56px;height:min(38px,10cqh)}.rows b{font-size:21px}.ends{flex-direction:column}#sheet .ends .go{min-width:120px;font-size:16px;min-height:44px}
 #sheet.three>div{grid-template-columns:1fr auto}.nine{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,108px));justify-content:center}.nine canvas{width:82px;height:52px}.three .go{grid-area:1/2/2/3}#sheet.three h2{grid-column:1/2}}
 
-/* and smaller ones of both */
-@container (max-width:380px){#count{gap:6px}#lap{width:86px;padding-inline:8px}#took{padding-right:7px}#took canvas{width:30px}}
-@container (max-height:500px) and (min-width:640px) and (max-width:760px){
+/* and a smaller one */
+@container (max-height:500px) and (max-width:760px){
 #strip{--w:42px;--s:24px;--gap:12px;--big:1;left:calc(50% + 43px)}
 #training #team button{grid-template-columns:44px 1fr}#training #team canvas{width:44px;height:34px}#training #team b{font-size:12px}#training #kit button{font-size:12.5px;padding:0 6px}#show b,#duo b{font-size:11px}}

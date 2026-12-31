@@ -28,32 +28,30 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
   const bison = () => BISON.filter(k => journal.has(k)).length;
   const now = () => states({ free: free(), caught: caught(), bison: bison() === BISON.length, trained: records.trained, won: progress.won, seen: progress.seen, brings: TRAINING.brings, squad: WILDS.squad });
 
-  let W = 0, H = 0, K = 1, tall = false, t = 0, state = null, chosen = 'wild';
+  let W = 0, H = 0, K = 1, t = 0, state = null, chosen = 'wild';
   // With a mouse the camera only moves along the road, and aside is how far off it the camera leans by itself, to have the anomaly in sight when
   // the ship is near it. With fingers it never leans: it is dragged both ways, and pinched to come closer or go further
   // base: the size that suits the screen. zoom: what two fingers made of it. side: where aside was dragged to
   let aside = 0, side = 0, base = 1, zoom = 1;
   let cam = 0, goal = 0, trip = null, shipAt = null, happy = 0, tilt = 0, watched = null;
   const look = { x: 0, y: 0.6 }, popped = {};
-  const along = p => (tall ? p.y : p.x);
-  const clampCam = v => { const a = along(road.pos(byId.wild)), b = along(road.spot(byId.boss.s, 0)); return clamp(v, Math.min(a, b), Math.max(a, b)); };
-  const across = p => (tall ? p.x : p.y);
-  const clampSide = v => { const all = NODES.map(n => across(road.pos(n))); return clamp(v, Math.min(...all), Math.max(...all)); };
+  const clampCam = v => { const a = road.pos(byId.wild).x, b = road.spot(byId.boss.s, 0).x; return clamp(v, Math.min(a, b), Math.max(a, b)); };
+  const clampSide = v => { const all = NODES.map(n => road.pos(n).y); return clamp(v, Math.min(...all), Math.max(...all)); };
   // with fingers, it only goes sideways by itself for a place that would be out of sight
-  function reach(id) { const to = across(road.pos(byId[id])); if (Math.abs(to - side) * K > (tall ? W : H) * 0.3) side = clampSide(to); }
-  const middle = () => ({ x: W / 2, y: tall ? (H - 190) / 2 + 40 : (H - (H < 520 ? 90 : 150)) / 2 + 30 });
-  const toScreen = p => { const m = middle(); return tall ? { x: m.x + (p.x - aside) * K, y: m.y + (p.y - cam) * K } : { x: m.x + (p.x - cam) * K, y: m.y + (p.y - aside) * K }; };
+  function reach(id) { const to = road.pos(byId[id]).y; if (Math.abs(to - side) * K > H * 0.3) side = clampSide(to); }
+  const middle = () => ({ x: W / 2, y: (H - (H < 520 ? 90 : 150)) / 2 + 30 });
+  const toScreen = p => { const m = middle(); return { x: m.x + (p.x - cam) * K, y: m.y + (p.y - aside) * K }; };
   function lean() {
     if (screen.held) return side;
     return LANDS.reduce((sum, id) => {
-      const far = road.pos(byId[id]), across = tall ? far.x : far.y, near = clamp(1.6 - Math.abs(cam - along(far)) / 420);
+      const far = road.pos(byId[id]), near = clamp(1.6 - Math.abs(cam - far.x) / 420);
       // the one the ship is over comes well into sight, and while it is there the others don't pull
-      return sum + across * (chosen === id ? (tall ? (id === 'unknown' ? 0.85 : 1) : 0.6) : LANDS.includes(chosen) ? 0 : 0.4 * near);
+      return sum + far.y * (chosen === id ? 0.6 : LANDS.includes(chosen) ? 0 : 0.4 * near);
     }, 0);
   }
   // what is in sight, in the map's own measure, so that a scene comes where it is seen
   function view() {
-    const m = middle(), x0 = -m.x / K + (tall ? aside : goal), y0 = -m.y / K + (tall ? goal : aside);
+    const m = middle(), x0 = -m.x / K + goal, y0 = -m.y / K + aside;
     return { x0, x1: x0 + W / K, y0, y1: y0 + (H - 170) / K };
   }
   // the screen changed size, or was turned
@@ -61,11 +59,10 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
     // a browser's bars coming and going only change the height, and what was dragged stays
     const kept = W === screen.w && screen.held;
     W = screen.w; H = screen.h;
-    const dpr = Math.min(2, devicePixelRatio || 1), was = tall; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    base = H > W ? clamp(W / 380, 0.75, 1.3) : clamp((H - 130) / 520, 0.55, 1.35); K = base * zoom;
-    tall = H > W;
-    if (!shipAt || was !== tall) { const at = road.lay(tall); life.settle(at.wild, at.road); }
-    if (!kept || was !== tall) { cam = goal = clampCam(along(road.pos(byId[chosen]))); side = 0; reach(chosen); aside = lean(); }
+    const dpr = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    base = clamp((H - 130) / 520, 0.55, 1.35); K = base * zoom;
+    if (!shipAt) { const at = road.lay(); life.settle(at.wild, at.road); }
+    if (!kept) { cam = goal = clampCam(road.pos(byId[chosen]).x); side = 0; reach(chosen); aside = lean(); }
     trip = null; shipAt = road.pos(byId[chosen]);
   }
 
@@ -174,7 +171,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
     else if (fingers.size === 2) {
       // the spot between the two fingers stays under them
       const two = both(), m = middle(), x = (two.x - m.x) / K, y = (two.y - m.y) / K;
-      pinch = { zoom, far: two.far, along: cam + (tall ? y : x), across: aside + (tall ? x : y) }; dragged = true;
+      pinch = { zoom, far: two.far, along: cam + x, across: aside + y }; dragged = true;
     }
   });
   addEventListener('pointermove', e => {
@@ -183,11 +180,11 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
     if (pinch) {
       const two = both(), m = middle(); zoom = clamp(pinch.zoom * two.far / pinch.far, ZOOM.min, ZOOM.max); K = base * zoom;
       const x = (two.x - m.x) / K, y = (two.y - m.y) / K;
-      return move(pinch.along - (tall ? y : x), pinch.across - (tall ? x : y));
+      return move(pinch.along - x, pinch.across - y);
     }
-    const dx = p.x - held.x, dy = p.y - held.y, d = tall ? dy : dx, off = tall ? dx : dy;
-    if ((screen.held ? Math.hypot(dx, dy) : Math.abs(d)) > 8) { dragged = true; $('menu').classList.add('drag'); }
-    if (dragged) move(held.cam - d / K, held.side - off / K);
+    const dx = p.x - held.x, dy = p.y - held.y;
+    if ((screen.held ? Math.hypot(dx, dy) : Math.abs(dx)) > 8) { dragged = true; $('menu').classList.add('drag'); }
+    if (dragged) move(held.cam - dx / K, held.side - dy / K);
   });
   // a point of the screen, on the map
   const under = e => { const p = screen.at(e), m = toScreen({ x: 0, y: 0 }); return { x: (p.x - m.x) / K, y: (p.y - m.y) / K }; };
@@ -209,7 +206,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
     // one of the two is still down, and goes on dragging from where it is
     if (fingers.size === 1) { pinch = null; grab([...fingers.values()][0], null); }
   });
-  $('menu').addEventListener('wheel', e => { goal = clampCam(goal + (tall ? e.deltaY : e.deltaY + e.deltaX) / K); }, { passive: true });
+  $('menu').addEventListener('wheel', e => { goal = clampCam(goal + (e.deltaY + e.deltaX) / K); }, { passive: true });
   addEventListener('keydown', e => {
     if ($('menu').hidden || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,#options,#corner')) return;
     const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key], i = ROAD.indexOf(byId[chosen]);

@@ -58,7 +58,7 @@ Then the second hard fight, and the boss, which opens with both won.
 - Does anybody believe they have lost their beasts for good when they run away?
 - Does anybody go on without a tool on purpose, to fix it faster?
 - Does the first kick read as a kick, and does it feel fair?
-- On an upright phone, do they bring the map closer with two fingers, or miss the place they wanted?
+- On a phone, do they bring the map closer with two fingers, or miss the place they wanted?
 
 Next, one at a time: **hard fights that have to be won,** and what happens when a stampede is lost.
 
@@ -87,12 +87,12 @@ Playtests felt like an autochess, and the guess changed nothing. Five changes, a
 
 **And after that, the dominant bison gets enraged:** a round without landing an attack, and in the next one it charges.
 
-**The latest, because nobody knew what came next in a fight:** each step says its name, the order is a bar, "Round over" shows what each beast is left with, and the herd glows red. Sideways, a phone has a column on each side, and the settings can turn the game.
+**The latest, because nobody knew what came next in a fight:** each step says its name, the order is a bar, "Round over" shows what each beast is left with, and the herd glows red. A phone has a column on each side.
 
 Then play it, and even better, watch somebody who has never seen it:
 
 - **Do they say what comes next before it happens?** Do they look at the order, and at the cards of "Round over"? By the fifth round, does any of it get in the way?
-- On a phone, do they hold it upright or sideways, and do they find the setting when it doesn't turn?
+- Do they turn the phone as soon as they see the drawing, also when its rotation is locked? Does anybody miss playing upright?
 - Do they name anybody before being told to? Do they notice that their beasts listen?
 - Is stopping once a round the right rhythm, or does it cut the fight?
 - Do they understand that the ship is them?

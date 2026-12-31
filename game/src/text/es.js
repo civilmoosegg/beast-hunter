@@ -119,7 +119,7 @@ export const UI = { safe: 'Protegido',
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
   scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.', ship: 'Nave', range: 'La estampida. Las flechas mueven un cursor, y Enter pone la bestia elegida o usa la herramienta.',
   wilds: 'La zona salvaje. Mantén presionado un animal para escanearlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Modo libre', 
-  settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', screen: 'Pantalla', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
+  settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', turn: 'Gira el teléfono', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
   you: 'Tú', herd: 'Ellos',        // "Manada" leaves no room for the number on a phone
   last: 'Última ronda', result: 'Resultado', which: '¿Cuál es?',
   pick: 'Elige', fight: 'Luchar', begin: 'Empezar la pelea', start: 'Empezar', round: 'Empezar la ronda', again: 'Otra vez', squad: 'Cambiar de equipo', broken: '¡Doblegados!', on: 'Seguir', tools: 'Lo que puedes hacer',
@@ -146,8 +146,6 @@ export const STAMPEDE = {
 export const STEP = { place: 'Colocación', tap: 'Toca para colocar', fight: '¡A luchar!', turn: 'Tu turno', pick: 'Elige una', over: 'Fin de ronda' };
 export const VISIT = 'La ronda se detiene. Cambia los nombres si quieres, y usa una herramienta o sigue.';
 export const SPEED = { slow: 'Lenta', normal: 'Normal', fast: 'Rápida' };
-// cómo se sostiene el teléfono, piense lo que piense él
-export const SCREEN = { auto: 'Auto', wide: 'Horizontal', tall: 'Vertical' };
 export const MUTE = { on: 'Con sonido', off: 'Sin sonido' };
 export const MORE = { pick: n => `Elige ${n} más`, place: n => `Pon ${n} más` };
 export const ROUND = (n, all) => `Ronda ${n} de ${all}`;

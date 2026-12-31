@@ -1,5 +1,5 @@
 // The screen around the wild area: on top the kinds the player has caught, and below, where the squad goes in a fight, how long the one they are
-// observing will last, what has been registered of it, and the tokens. On a phone held sideways, what they observe is at the left and the tokens at the right. Across the middle, the name of each step when it begins. It shows what it is told and reports what is pressed.
+// observing will last, what has been registered of it, and the tokens. On a phone, what they observe is at the left and the tokens at the right. Across the middle, the name of each step when it begins. It shows what it is told and reports what is pressed.
 import { KINDS, ENOUGH, TRAINING, WILDS } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { icon, sign } from './icons.js';

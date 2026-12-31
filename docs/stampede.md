@@ -106,5 +106,5 @@ The first version stopped for everything: a tool, a bellow, each time the player
 ## To decide
 
 - **What happens when it is lost.** Yours are seen running away, but it costs nothing and it is played again.
-- **Whether an upright phone needs help.** The whole map fits, and there a place is 22 pixels wide. Two fingers bring it closer.
+- **Whether a phone needs help.** The whole map fits, and there a place is 27 pixels wide. Two fingers bring it closer.
 - When to make hard fights something that has to be won.

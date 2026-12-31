@@ -17,9 +17,9 @@ import { NODES, ROAD, HERDS } from '../core/road.js';
 import { AREAS as GROUNDS } from '../rules/index.js';
 
 const STEP = 230, ACROSS = 150;
-// The fights with brambles have them around, and one that rolls by. Where, from the middle of the mark: on a tall screen the race is right beside it
+// The fights with brambles have them around, and one that rolls by. Where, from the middle of the mark
 const BRIARS = NODES.filter(n => GROUNDS[HERDS[n.id]?.area]?.brambles), ROLL = { far: 190, lasts: 5, aside: 0.4, hops: 6 };
-const THORNS = { wide: { rest: [[-62, 100], [-198, -31], [10, -148], [42, 99]], roll: 112 }, tall: { rest: [[-78, -108], [-68, -185], [-86, -32]], roll: -138 } };
+const THORNS = { rest: [[-62, 100], [-198, -31], [10, -148], [42, 99]], roll: 112 };
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 // Who is where, as [species, s, a, what it does, size]. The wild area is a land of its own, with its own ground
 export const LAND = 0.55;
@@ -58,9 +58,9 @@ export const radius = n => (n.type === 'race' || n.type === 'dummy' ? 58 : n.typ
 export function createRoadmap() {
   const areas = createAreas(), MODES = ['dummy', 'race'];
   let last = 0;
-  let things = [], patches = [], around = [], tufts = [], flowers = [], waters = [], tall = false;
-  // the road goes to the right on a wide screen, and up on a tall one
-  const spot = (s, a) => (tall ? { x: a * ACROSS * 0.78, y: -s * STEP * 0.8 } : { x: s * STEP, y: a * ACROSS });
+  let things = [], patches = [], around = [], tufts = [], flowers = [], waters = [];
+  // the road goes to the right
+  const spot = (s, a) => ({ x: s * STEP, y: a * ACROSS });
   const pos = n => spot(n.s, n.a);
   const images = {};
   function symbol(c, name, x, y, size, color) {
@@ -70,7 +70,7 @@ export function createRoadmap() {
   }
 
   // how far along the road a point is, in steps
-  const stepOf = p => (tall ? -p.y / (STEP * 0.8) : p.x / STEP);
+  const stepOf = p => p.x / STEP;
   const near = (a, b, far) => Math.hypot(a.x - b.x, (a.y - b.y) * 0.8) < far;
   const wet = (x, y) => waters.some(w => w.draw.has(x, y));
   let roads = [];
@@ -113,7 +113,7 @@ export function createRoadmap() {
     beyond(rnd, { free, apart, patched: (p, far) => !patches.some(q => near(q, p, far)), tree, bare, stone, hole, bramble, green });
     // around those fights, instead of whatever grew there
     for (const n of BRIARS) {
-      const at = pos(n), ring = THORNS[tall ? 'tall' : 'wide'].rest.map(([x, y]) => ({ x: at.x + x, y: at.y + y })).filter(p => !damp(p.x, p.y) && !lived.some(q => near(q, p, 60)));
+      const at = pos(n), ring = THORNS.rest.map(([x, y]) => ({ x: at.x + x, y: at.y + y })).filter(p => !damp(p.x, p.y) && !lived.some(q => near(q, p, 60)));
       things = things.filter(q => !ring.some(p => near(p, q, 95))); patches = patches.filter(q => !ring.some(p => near(p, q, 70)));
       ring.forEach((p, i) => things.push({ ...p, kind: 'bramble', look: BRAMBLES[i % 2] }));
     }
@@ -148,7 +148,7 @@ export function createRoadmap() {
     const out = () => { for (;;) { const s = BEYOND.from + rnd() * (BEYOND.to - BEYOND.from), a = (rnd() * 2 - 1) * BEYOND.across; if (s < -3.5 || s > 13.5 || Math.abs(a) > 3.2) return spot(s, a); } };
     for (let i = 0, n = 0; i < 6000 && n < 230; i++) { const p = out(); if (free(p, 110) && apart(p, 135)) { stand(p, stepOf(p) > STONY ? (rnd() < 0.75 ? 'boulder' : 'tree') : any()); n++; } }
     for (let i = 0, n = 0; i < 4000 && n < 130; i++) if (grow(out(), 150)) n++;
-    for (let i = 0, n = 0; i < 1500 && n < 60; i++) { const p = spot(STONY + rnd() * (BEYOND.to - STONY), (rnd() * 2 - 1) * BEYOND.across); if (stepOf(p) > 13.5 || Math.abs(tall ? p.x / (ACROSS * 0.78) : p.y / ACROSS) > 2.6) if (free(p, 80) && apart(p, 80) && patched(p, 95)) { patches.push({ ...p, draw: pebbles, size: 0.6 + rnd() * 0.6, flip: rnd() < 0.5 ? -1 : 1 }); n++; } }
+    for (let i = 0, n = 0; i < 1500 && n < 60; i++) { const p = spot(STONY + rnd() * (BEYOND.to - STONY), (rnd() * 2 - 1) * BEYOND.across); if (stepOf(p) > 13.5 || Math.abs(p.y / ACROSS) > 2.6) if (free(p, 80) && apart(p, 80) && patched(p, 95)) { patches.push({ ...p, draw: pebbles, size: 0.6 + rnd() * 0.6, flip: rnd() < 0.5 ? -1 : 1 }); n++; } }
   }
   // in the water or too close to its edge
   const damp = (x, y) => [[0, 0], [-45, 0], [45, 0], [0, -26], [0, 26]].some(([dx, dy]) => wet(x + dx, y + dy));
@@ -159,8 +159,8 @@ export function createRoadmap() {
   function standAround(id) {
     const kinds = ['tree', 'tree', 'boulder', 'boulder', 'burrow', 'burrow'].sort(() => Math.random() - 0.5), looks = deal(kinds), at = pos(byId[id]), wider = id === 'race' ? 1.35 : 1;
     // all around it but on the side the road comes from
-    const from = tall ? 0 : Math.PI / 2, step = (TAU - 1.7) / (kinds.length - 1);
-    return kinds.map((kind, i) => { const a = from + 0.85 + i * step + (Math.random() - 0.5) * 0.3, far = (175 + Math.random() * 45) * wider; return { x: at.x + Math.cos(a) * far * (tall ? 0.8 : 1.15), y: at.y + Math.sin(a) * far * (tall ? 1.05 : 0.75), kind, look: looks[i], phase: Math.random() * 6 }; }).filter(p => !damp(p.x, p.y) && !roads.some(q => near(q, p, 95)) && !NODES.some(n => near(pos(n), p, n.from ? 60 : 120)) && !(id === 'dummy' && p.x < at.x && p.y > at.y - 60 && p.y < at.y + 150) && !(id === 'dummy' && Math.abs(p.x - at.x) < 90 && p.y > at.y));
+    const from = Math.PI / 2, step = (TAU - 1.7) / (kinds.length - 1);
+    return kinds.map((kind, i) => { const a = from + 0.85 + i * step + (Math.random() - 0.5) * 0.3, far = (175 + Math.random() * 45) * wider; return { x: at.x + Math.cos(a) * far * 1.15, y: at.y + Math.sin(a) * far * 0.75, kind, look: looks[i], phase: Math.random() * 6 }; }).filter(p => !damp(p.x, p.y) && !roads.some(q => near(q, p, 95)) && !NODES.some(n => near(pos(n), p, n.from ? 60 : 120)) && !(id === 'dummy' && p.x < at.x && p.y > at.y - 60 && p.y < at.y + 150) && !(id === 'dummy' && Math.abs(p.x - at.x) < 90 && p.y > at.y));
   }
 
   // --- what one frame draws. f: { ctx, K, W, H, t, calm, toScreen } ---
@@ -200,7 +200,7 @@ export function createRoadmap() {
     f.onMap(() => { for (const x of patches) { const p = toScreen(x); if (p.x < -90 || p.x > W + 90 || p.y < -50 || p.y > H + 120) continue; ctx.save(); ctx.translate(x.x, x.y); ctx.scale(0.72 * (x.size ?? 1) * (x.flip ?? 1), 0.72 * (x.size ?? 1)); stamp(ctx, x.draw, PATCH); ctx.restore(); } });
   }
   function path({ ctx, K, toScreen }, a, b, open) {
-    const p = toScreen(pos(a)), q = toScreen(pos(b)), bend = tall ? [{ x: p.x, y: (p.y + q.y) / 2 }, { x: q.x, y: (p.y + q.y) / 2 }] : [{ x: (p.x + q.x) / 2, y: p.y }, { x: (p.x + q.x) / 2, y: q.y }];
+    const p = toScreen(pos(a)), q = toScreen(pos(b)), bend = [{ x: (p.x + q.x) / 2, y: p.y }, { x: (p.x + q.x) / 2, y: q.y }];
     const line = (w, c, dash = []) => { ctx.lineWidth = w * K; ctx.strokeStyle = c; ctx.setLineDash(dash.map(d => d * K)); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.bezierCurveTo(bend[0].x, bend[0].y, bend[1].x, bend[1].y, q.x, q.y); ctx.stroke(); ctx.setLineDash([]); };
     ctx.lineCap = 'round';
     if (open) { line(30, '#c98718'); line(20, '#fbe2a0'); line(4, '#c98718', [4, 18]); }
@@ -211,7 +211,7 @@ export function createRoadmap() {
     f.onMap(() => {
       for (const w of waters) { w.draw(f.ctx); if (w.green) { lilies(f.ctx, w.green.x + 14, w.green.y + 16); cattails(f.ctx, w.green.x - 38, w.green.y + 26, 0.85); } }
       const at = spot(RIVER, CROSSING);
-      for (let i = -2; i <= 2; i++) steppingStone(f.ctx, at.x + (tall ? i % 2 * 6 : i * 23), at.y + 10 + (tall ? i * 21 : i % 2 * 5), 0.9);
+      for (let i = -2; i <= 2; i++) steppingStone(f.ctx, at.x + i * 23, at.y + 10 + i % 2 * 5, 0.9);
     });
   }
 
@@ -319,7 +319,7 @@ export function createRoadmap() {
   }
 
   // It comes down past the fight, like in it, and starts over. With the calm the player asked for, it rests there
-  const passing = (n, { t, calm }) => { const at = pos(n), k = calm ? 0.62 : (t / ROLL.lasts) % 1; return { x: at.x + THORNS[tall ? 'tall' : 'wide'].roll + (k * 2 - 1) * ROLL.far * ROLL.aside, y: at.y + (k * 2 - 1) * ROLL.far, k, turn: k * ROLL.far * 2 / 38, lift: calm ? 0 : bounce(k * ROLL.hops) }; };
+  const passing = (n, { t, calm }) => { const at = pos(n), k = calm ? 0.62 : (t / ROLL.lasts) % 1; return { x: at.x + THORNS.roll + (k * 2 - 1) * ROLL.far * ROLL.aside, y: at.y + (k * 2 - 1) * ROLL.far, k, turn: k * ROLL.far * 2 / 38, lift: calm ? 0 : bounce(k * ROLL.hops) }; };
   function rolls({ ctx, K, toScreen }, p) {
     const at = toScreen(p);
     ctx.save(); ctx.globalAlpha = clamp(Math.min(p.k, 1 - p.k) * 9); ctx.translate(at.x, at.y); ctx.scale(K * 0.6, K * 0.6); rolling(ctx, p.turn, p.lift); ctx.restore();
@@ -329,7 +329,7 @@ export function createRoadmap() {
   function ship({ ctx, K, t, calm }, n, at, { tilt, look, mood, beam, moving }) {
     const k = clamp(K, 0.7, 1.1) * 0.66, bob = calm ? 0 : Math.sin(t * 2.1) * 5 * k;
     const aside = ['anomaly', 'race', 'dummy'].includes(n.type);
-    const x = at.x - (aside ? { anomaly: 135, dummy: tall ? 150 : 215, race: tall ? 150 : 290 }[n.type] * k : 0), y = at.y - (n.type === 'boss' ? 160 : aside ? 75 : 112) * k - (radius(n) * K) * 0.4 + bob;
+    const x = at.x - (aside ? { anomaly: 135, dummy: 215, race: 290 }[n.type] * k : 0), y = at.y - (n.type === 'boss' ? 160 : aside ? 75 : 112) * k - (radius(n) * K) * 0.4 + bob;
     if (beam) {
       const g = ctx.createLinearGradient(x, y + 20 * k, at.x, at.y); g.addColorStop(0, '#74f1ffc0'); g.addColorStop(1, '#74f1ff20');
       const wide = radius(n) * K * 0.95;
@@ -344,14 +344,14 @@ export function createRoadmap() {
     spot, pos, shuffle, wet,
     // nothing stands there, and it is dry
     clear: (x, y) => !damp(x, y) && !['dummy', 'race'].some(id => near(pos(byId[id]), { x, y }, 250)) && ![...things, ...around].some(p => near(p, { x, y }, p.kind === 'burrow' ? 55 : 62)),
-    // tall: the road goes up. It gives back where the animals live and wait, as [species, x, y, what it does, size]
-    lay(up) {
-      tall = up; grow();
+    // It gives back where the animals live and wait, as [species, x, y, what it does, size]
+    lay() {
+      grow();
       const put = ([species, s, a, how, size]) => { const p = spot(s, a); return [species, p.x, p.y, how, size]; };
       return { wild: RESIDENTS.map(put), road: WAITING.map(put) };
     },
     // a point of the map is in the wild area
-    wild: p => (tall ? -p.y / (STEP * 0.8) : p.x / STEP) < LAND,
+    wild: p => stepOf(p) < LAND,
     // f, and also: states, age(id), chosen, at: where the ship is, how: of the ship, life: of view/life.js
     draw(f) {
       const { ctx, K, states, toScreen, life, calm } = f;

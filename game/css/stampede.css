@@ -1,5 +1,5 @@
 /* The stampede. Whom to place, the tools and the big button look as in a fight, and that is in style.css. Here is only where they go.
-   Three shapes, as there: a desktop, a phone held upright, and one held sideways */
+   Two shapes, as there: a desktop and a phone */
 #run{position:fixed;inset:0;pointer-events:none}
 #tops{position:absolute;left:50%;top:10px;translate:-50% 0;width:min(900px,calc(100% - 370px));display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
 #tops .side{min-height:61px}#tops .bar{height:15px;border-radius:8px}#tops .bar i{border-radius:8px}#nerve .num{grid-column:3}
@@ -21,13 +21,10 @@
 #ended{pointer-events:auto;position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--cream);border-radius:16px;padding:20px 24px;display:grid;gap:14px;width:min(420px,calc(100% - 24px));box-shadow:0 8px 0 #2a150b40;animation:rise .3s ease-out}
 #ended h2{font-size:27px;text-align:center}#ended div{display:flex;gap:8px;justify-content:center}#ended button{display:flex;align-items:center;gap:8px;min-height:52px}#ended button:not(.go){background:#fff;padding:0 20px}
 
-@container (max-width:760px){
-#tops{left:10px;top:68px;translate:none;width:calc(100% - 20px);gap:7px}#tops .side{min-height:55px}#hull{grid-template-columns:58px 1fr;column-gap:7px}#hull canvas{width:68px;height:56px;left:2px}#below{grid-template-columns:1fr;width:calc(100% - 20px);bottom:10px;gap:7px}
-#run #five{gap:5px}#run #five canvas{height:46px}#run #five b{font-size:11.5px}#run #five .sign{height:21px;min-width:21px;margin:2px 2px 0 0;padding:0 3px}#run #five .sign .icon{width:13px;height:13px}}
-
-/* a phone held sideways: whom to place and the tools at the left, the button at the right, and the map in between */
-@container (max-height:500px) and (min-width:640px){
+/* a phone: whom to place and the tools at the left, the button at the right, and the map in between */
+@container (max-height:500px){
 #run{--col:clamp(128px,20cqw,176px)}#tops{left:8px;top:6px;translate:none;width:var(--col);grid-template-columns:1fr;gap:5px}#tops .side{min-height:0}#tops .bar{height:9px}#hull{grid-template-columns:46px 1fr;padding-block:7px 9px}#hull canvas{width:54px;height:42px;left:2px}#need .far{height:17cqh;margin-top:8px}#need .near{height:33cqh;margin:4px 0 0}#need h2{font-size:38px}#need .side{padding:8px 16px 10px}#need .bar{height:14px;margin-top:4px}
 #below{inset:auto 8px 8px;translate:none;width:auto;height:0;display:block}#below>*{position:absolute;bottom:0}#run :is(#five,#means){left:0;width:var(--col);grid-auto-flow:row;grid-template-columns:1fr;gap:5px}#run #dash{right:0;width:var(--col);min-width:0;padding:0 8px}
-#run #five button{grid-template:auto/56px 1fr;justify-items:start;min-height:48px;padding:0 6px 0 0;gap:0 12px}#run #five canvas{width:56px;height:46px;border-radius:10px 0 0 10px}#run #five .sign{place-self:end;margin:0 -9px 2px 0}#run #five b{font-size:13.5px;text-align:left}
+#run #five button{grid-template:auto/56px 1fr;justify-items:start;min-height:min(48px,12cqh);padding:0 6px 0 0;gap:0 12px}#run #five canvas{width:56px;height:min(46px,11.6cqh);border-radius:10px 0 0 10px}#run #five .sign{place-self:end;margin:0 -9px 2px 0}#run #five b{font-size:13.5px;text-align:left}
 #run #means button{flex-direction:row;min-height:58px;gap:8px;font-size:15px}#ended{bottom:14px}}
+@container (max-height:500px) and (max-width:760px){#run #five button{grid-template-columns:42px 1fr;gap:0 7px;padding-right:2px}#run #five canvas{width:42px}#run #five b{font-size:12px}}
