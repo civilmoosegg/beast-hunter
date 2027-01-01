@@ -19,14 +19,13 @@ test('every animal has its default values', () => {
   for (const k in STATS) for (const [name, n] of Object.entries(STATS[k])) assert.ok(n > 0 || name === 'wins' && n === 0, k);
 });
 
-test('the kinds of a herd differ in every way that adds up, all that attack hit harder, and one with no values of its own never differs', () => {
-  const extra = k => (gives(k) ? 0 : TUNE.harder);
+test('the kinds of a herd differ in every way that adds up, and one with no values of its own never differs', () => {
   for (const herd of HERDS) {
     const all = deals(herd), kinds = [...new Set(herd)].filter(k => Object.keys(STATS[k]).length);
     assert.equal(new Set(all.map(w => JSON.stringify(w))).size, all.length); assert.ok(all.length);
-    for (const w of all) { assert.deepEqual(Object.keys(w), kinds); assert.ok(kinds.every(k => differences().includes(w[k] - extra(k)))); assert.equal(kinds.reduce((a, k) => a + w[k] - extra(k), 0), 0); }
+    for (const w of all) { assert.deepEqual(Object.keys(w), kinds); assert.ok(kinds.every(k => differences().includes(w[k]))); assert.equal(kinds.reduce((a, k) => a + w[k], 0), 0); }
     // two different ones are enough to have something to find out
-    if (kinds.length > 1) for (const k of kinds) assert.deepEqual(new Set(all.map(w => w[k] - extra(k))), new Set(differences()), `a ${k} one is always the same in ${herd}`);
+    if (kinds.length > 1) for (const k of kinds) assert.deepEqual(new Set(all.map(w => w[k])), new Set(differences()), `a ${k} one is always the same in ${herd}`);
   }
   const { vary } = TUNE; try { TUNE.vary = 0; assert.deepEqual(deals(HERDS[1]), [{}]); } finally { TUNE.vary = vary; }
 });
@@ -97,6 +96,6 @@ test('nothing says how one differs until it is found out, and it can be said in 
   }
   often(shown, 'one the player knows all about');
   const was = language();
-  for (const l of Object.keys(LANGUAGES)) { use(l); const all = [...differences(), TUNE.vary + TUNE.harder, 12]; for (const k in STATS) assert.equal(new Set(all.map(n => text.DIFFERS(k, n))).size, all.length); for (const { events } of ROUNDS.slice(0, 1200)) for (const e of events) if (e.type === 'scan' || e.shows) { const t = text.sentence(e, true); assert.ok(t && !/undefined|null|NaN/.test(t), t); } }
+  for (const l of Object.keys(LANGUAGES)) { use(l); const all = [...differences(), 12]; for (const k in STATS) assert.equal(new Set(all.map(n => text.DIFFERS(k, n))).size, all.length); for (const { events } of ROUNDS.slice(0, 1200)) for (const e of events) if (e.type === 'scan' || e.shows) { const t = text.sentence(e, true); assert.ok(t && !/undefined|null|NaN/.test(t), t); } }
   use(was);
 });

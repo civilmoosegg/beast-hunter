@@ -21,7 +21,7 @@ export const ABOUT = {
   thrower: 'Takes off beside a tree or a boulder, throws a beat later at whoever you call wary or else the closest, and lands beside one again. Placed beside one, it throws twice.',
   nimble: 'Once a round, it comes up from a burrow beside one you call wary, or else the closest, and bites, which no brace stops. Or it drops into one to dodge a charge. Otherwise it dashes in a short straight line and bites. Fragile.',
   territorial: 'Bites whoever stands next to any burrow. While nobody does, its next bite grows.',
-  cheeky: 'Once a round it taunts somebody into charging it, even one that never charges, and steps aside so it runs into a tree, a boulder or its own herd. Then it bites that one, twice each time. Bites anybody else only once. Beasts that never attack ignore its taunts. Fragile.',
+  cheeky: 'Never attacks. Twice a round it runs up to somebody and taunts them into charging it, even one that never charges, and steps aside so they run into a tree, a boulder or their own herd. Beasts that never attack ignore its taunts. Fragile.',
 };
 // what the marks on the ground mean for the beast in hand
 export const PLACE = {
@@ -68,12 +68,12 @@ export const HERDS = {
   each: { name: 'The meadow', about: 'Three bison' },
   colony: { name: 'Dog town', about: 'Six prairie dogs' },
   throwers: { name: 'Bare trees', about: 'Three vultures' },
-  mixed: { name: 'Crossing', about: 'A bison, a prairie dog and a vulture' },
+  mixed: { name: 'Crossing', about: 'Two bison, a prairie dog and a vulture' },
   rush: { name: 'Stampede', about: 'A whole herd of bison' },
   shelter: { name: 'The rocks', about: 'Two bison and two vultures' },
   hard1: { name: 'The briar', about: 'Three prairie dogs and two bison' },
-  tricksters: { name: 'The hills', about: 'Two prairie dogs and two bison' },
-  unknown: { name: 'Anomaly', about: 'Three bison at random' },
+  tricksters: { name: 'The hills', about: 'Four prairie dogs and two bison' },
+  unknown: { name: 'Anomaly', about: 'Four beasts at random' },
 };
 // how hard the fight is
 export const LEVELS = {
@@ -182,6 +182,7 @@ export function sentence(e, sure) {
   if (e.type === 'haul') return `You move the ${e.on}.`;
   if (e.type === 'cheer') return `You cheer your beasts on: +${e.gain}.`;
   if (e.type === 'roll') return e.hits.map(h => (h.leaps ? `${name(h.target, true)} jumps over a bramble.` : h.guard ? `${name(h.target, true)} braces, and a bramble falls apart.` : `A bramble reaches ${name(h.target)}: ${h.immune ? 'it is protected' : `−${h.dmg}`}.${h.broke ? broken(+wild(h.target)) : ''}`)).join(' ') + (e.shows ? ` Now you know ${name(e.shows.key)}: it is ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');
+  if (e.type === 'overrun') return ['A stampede crosses the map.', ...e.hits.map(h => (h.burrow ? `${name(h.target, true)} vanishes into a burrow.` : `It runs over ${name(h.target)}: ${h.immune ? 'it is protected' : `−${h.dmg}`}.${h.broke ? broken(+wild(h.target)) : ''}`))].join(' ') + (e.shows ? ` Now you know ${name(e.shows.key)}: it is ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');
   const who = name(e.key, true), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' vanishes into a burrow' : ' slips aside')).join(', ');
   const at = e.target && name(e.target), foe = 1 - e.side, end = (e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '') + (e.shows ? ` Now you know ${name(e.shows.key)}: it is ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');
   const hit = e.immune ? ': it is protected.' : `${e.guard === 'broken' ? ' and breaks its brace' : ''}: −${e.dmg}.`;

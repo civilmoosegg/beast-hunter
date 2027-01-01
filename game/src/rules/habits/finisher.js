@@ -1,4 +1,5 @@
 import { TUNE } from '../tuning.js';
+import { bravery } from '../levels.js';
 
 // Circles, and dives once a round. The more bravery the other side is missing, the harder it hits, see weigh(). It dives as soon as that
 // would break them, on any beat, or else on the last one. If it lands with beats to spare it cowers away from whoever is close. If somebody
@@ -28,5 +29,5 @@ export function weigh(u, s, side) {
     return { base, more, each, most, full, left, won: 1 + (most > 0 ? Math.round((u.stats.spoils - 1) * more / most) : 0) };
   };
   if (s.training) return { ...made(TUNE.dummy.grows, TUNE.dummy.full, TUNE.dummy.dive - base), up: true };
-  return made(TUNE.grows, TUNE.max[s.open ? 0 : side], u.stats.dive - base);      // in an open field everybody has as much as yours would
+  return made(TUNE.grows, s.open ? TUNE.max[0] : bravery(s.area, 'max', side), u.stats.dive - base);      // in an open field everybody has as much as yours would
 }

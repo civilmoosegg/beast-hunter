@@ -43,6 +43,18 @@ export const dog = {
     stagger: { ms: 1100, pose: (p, k) => { p.stand = 0.7; p.pitch = Math.sin(k * 15) * 0.22 * (1 - k); p.lid = 1; p.head = 0.4; } },
     dazed: { ms: 420 },
     brace: { ms: 220, marks: [{ at: 0, sound: 'step', power: 0.4 }] },
+    // its side won: two hops, turning around in each
+    happy: {
+      ms: 900, rate: 40,
+      pose: (p, k) => { const up = hump(k * 2 % 1); p.stand = 1; p.x = p.l0 = p.l1 = 0; p.y = 23 * up; p.sq = 0.95 + 0.17 * up; p.pitch = 0; p.head = -0.3 * up; p.paws = 1.4 * up; p.tail = Math.sin(k * 50) * 0.9; p.lid = 0; },
+      marks: [{ at: 0.04, sound: 'chirp', power: 0.5 }, { at: 0.2, turn: 'flip' }, { at: 0.5, sound: 'chirp', power: 0.5, fx: 'dust', n: 2 }, { at: 0.7, turn: 'flip' }, { at: 0.98, sound: 'step', power: 0.5, fx: 'dust', n: 2 }],
+    },
+    // things went wrong: it shrinks, and looks at the ground
+    sad: {
+      ms: 2400, rate: 9,
+      pose: (p, k) => { const v = span(k, 0, 0.25) * (1 - span(k, 0.85, 1)); p.stand = 1 - 0.5 * v; p.x = p.l0 = p.l1 = 0; p.y = 0; p.sq = 1 - 0.09 * v; p.pitch = 0.08 * v; p.head = 0.55 * v + 0.05 * Math.sin(k * 16) * v; p.paws = 0; p.tail = -0.7 * v; p.lid = 0.6 * v; },
+      marks: [{ at: 0.3, sound: 'yelp', power: 0.25 }],
+    },
     recover: { ms: 420, pose: (p, k) => { p.y = 8 * hump(k); p.sq = 1 + 0.08 * hump(k); }, marks: [{ at: 0.2, sound: 'chirp', power: 0.35 }] },
     arrive: { ms: 260, rate: 40, pose: (p, k) => { p.sq = 1 - 0.16 * hump(k); }, marks: [{ at: 0, sound: 'place', power: 0.5, fx: 'dust', n: 3 }] },
   },

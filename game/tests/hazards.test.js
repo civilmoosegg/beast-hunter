@@ -1,7 +1,7 @@
 // Brambles: what they hurt, what breaks them, and that nothing about them is unfair or a secret but where one takes root.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AREAS, KINDS, TUNE, kindOf, mapOf, newFight, playRound, strew, unsuspecting, waysOf } from '../src/rules/index.js';
+import { AREAS, KINDS, TUNE, anyBattle, kindOf, lanesOn, mapOf, newFight, playRound, stampede, strew, unsuspecting, waysOf } from '../src/rules/index.js';
 import { HERDS as ROAD } from '../src/core/road.js';
 import { rng, randomChoice, randomTurn, follow, SQUADS, ENOUGH } from './helpers.js';
 
@@ -113,6 +113,47 @@ test('a thrower comes down somewhere even when there is no room beside the few t
     for (const e of playRound(s, [{ id: 't', pos: at(4 + r % 2, 1) }, { id: 'w', pos: at(2, 1) }, { id: 'd', pos: at(3, 2) }])) if (e.type === 'land') { assert.ok(Number.isInteger(e.path[0])); far += !s.solids.some(p => map.dist(p, e.path[0]) === 1); }
     assert.ok([...s.wild, ...[]].every(w => Number.isInteger(w.pos)));
   }
+});
+
+// a stampede over a board of its own. Way 0 is from left to right, with its middle on row r
+const field = mapOf('meadow'), on = lanesOn(field);
+const stampedes = (wild, mine, r, solids = [[0, 0]]) => { const s = newFight(wild.map(w => w[0]), mine.map(m => m[0]), { area: 'meadow' }); s.wild.forEach((w, i) => { w.pos = at(...wild[i].slice(1)); }); s.solids = solids.map(p => at(...p)); s.lane = { way: 0, mid: on.spot(at(0, r)).y }; const before = structuredClone(s); return { s, before, e: playRound(s, mine.map(([id, c, q]) => ({ id, pos: at(c, q) })))[0] }; };
+
+test('a stampede comes once, in a round nobody chose, along a lane that crosses the middle of the map and is there to be seen', () => {
+  const rand = rng(8), ways = new Set();
+  for (let i = 0; i < 300; i++) {
+    const comes = 1 + i % 3, s = newFight(['wary', 'restless'], SQUADS[0], { area: 'meadow', hazard: { stampede: comes } });
+    for (s.round = 1; s.round < 6; s.round++) { strew(s, rand); assert.equal(!!s.lane, s.round === comes); assert.deepEqual(s.brambles, []); if (s.lane) { ways.add(s.lane.way); assert.ok([...Array(field.cells).keys()].some(p => field.dist(p, field.cells >> 1) <= 1 && on.columnOf(s.lane, p) === 1)); const { from, to } = on.ends(s.lane); assert.ok(to - from > 6); } }
+  }
+  assert.ok(ways.size > 50);
+});
+
+test('it runs over both sides alike before anybody acts, throws them out of the lane, and nobody wins anything for it', () => {
+  const { s, before, e } = stampedes([['wary', 6, 4], ['restless', 8, 5], ['dominant', 8, 0]], [['r', 3, 4], ['w', 1, 3], ['v', 4, 5]], 4), hurt = stampede.STAMPEDE.hurt, by = Object.fromEntries(e.hits.map(h => [h.target, h]));
+  assert.equal(e.type, 'overrun'); assert.deepEqual(e.hits.map(h => h.target), ['w', 'r', 'e0', 'e1'], 'in the order it gets to them, and never whoever flies');
+  assert.deepEqual([by.r.dmg, by.e1.dmg, by.w.dmg, by.w.guard, by.e0.guard], [hurt, hurt, hurt + TUNE.shatter, 'broken', 'broken']);
+  for (const h of e.hits) { assert.ok(on.columnOf(e.lane, h.from) >= 0 && on.columnOf(e.lane, h.to) < 0); }
+  assert.deepEqual(e.pool, before.pool.map((n, side) => n - e.hits.filter(h => (h.target[0] === 'e') === !!side).reduce((a, h) => a + h.dmg, 0)));
+  strew(s, rng(1)); assert.equal(s.lane, null, 'it came twice');
+});
+
+test('a tree or a boulder stops its column and shelters whoever is behind it, and a nimble one gets into a burrow', () => {
+  const behind = stampedes([['restless', 9, 0]], [['r', 6, 4], ['d', 6, 5], ['w', 2, 4]], 4, [[4, 4]]).e;
+  assert.deepEqual(behind.hits.map(h => h.target), ['w', 'd']); assert.equal(behind.moves[1].into, at(4, 4)); assert.ok(behind.moves[0].into === undefined && behind.moves[2].into === undefined);
+  const dug = stampedes([['restless', 9, 0]], [['p1', 6, 4], ['p3', 3, 4], ['w', 2, 8]], 4).e, [cheeky, nimble] = dug.hits;
+  assert.ok(nimble.burrow && nimble.dmg === undefined && field.burrows.includes(nimble.to)); assert.equal(cheeky.dmg, stampede.STAMPEDE.hurt + TUNE.frail);
+});
+
+test('a random battle is four beasts, sometimes of any species, and sometimes with a single bramble or a single stampede, never both', () => {
+  const rand = rng(12), n = 4000, seen = { any: 0, brambles: 0, stampede: 0 }, kinds = new Set(), rounds = new Set();
+  for (let i = 0; i < n; i++) {
+    const { herd, hazard } = anyBattle('meadow', rand); assert.equal(herd.length, TUNE.random.field); assert.ok(new Set(herd).size > 1 && herd.some(k => !KINDS[k].supports)); herd.forEach(k => kinds.add(k));
+    seen.any += herd.some(k => KINDS[k].species !== 'bison'); assert.ok(Object.keys(hazard).length < 2); for (const k in hazard) seen[k]++;
+    if (hazard.stampede) rounds.add(hazard.stampede);
+    const s = newFight(herd, SQUADS[0], { area: 'meadow', hazard }); strew(s, rand); assert.equal(s.brambles.length, hazard.brambles ? 1 : 0);
+  }
+  assert.deepEqual(kinds, new Set(Object.keys(KINDS))); assert.deepEqual(rounds, new Set(TUNE.random.comes));
+  assert.ok(Math.abs(seen.any / n - TUNE.random.mixed) < 0.04 && Math.abs(seen.brambles / n - TUNE.random.bramble) < 0.04 && Math.abs(seen.stampede / n - TUNE.random.stampede) < 0.04, JSON.stringify(seen));
 });
 
 test('only the grounds that say so have brambles, and the same choices always give the same round', () => {

@@ -41,23 +41,23 @@ export const AREAS = {
     burrows: [[1, 3], [5, 0], [9, 4], [5, 8], [4, 2]],
     wildStart: [[9, 2], [9, 6], [10, 4], [10, 1], [10, 7], [8, 4]],      // the first three, and more for the bigger herds
     wild: ['restless', 'wary', 'dominant'],
-    // Too hard, too easy or too slow for the campaign. Random battles send them anyway. game/tools/balance.js says when one becomes fair.
-    unfair: [['restless', 'restless', 'dominant'], ['wary', 'wary', 'dominant'], ['restless', 'wary', 'wary'], ['restless', 'dominant', 'dominant']],
   },
 };
 // Each fight of the road has ground of its own, with nothing on it that its preview doesn't show, see view/lands.js. All of them have
 // burrows, so prairie dogs are worth bringing anywhere. It can also have its own answer to breaks. breaks: how many it takes, yours and the
-// herd's, instead of the ones in tuning.js. extra: what every hit of the herd takes on top, and rage: how much more for each break, instead of the level's.
-const { plains } = AREAS, own = { wild: [], unfair: [] }, calm = { extra: 0, rage: 0 };
-// Where bison live, one of each or three at random: the plains as they are.
+// herd's, instead of the ones in tuning.js, and the same for start and reset. even: the herd has the same bravery as yours, and doesn't differ from its default values. rage: how much more every hit of the herd takes for each break, instead of the level's.
+const { plains } = AREAS, own = { wild: [] }, calm = { rage: 0 };
+// Where bison live, in the random battles: the plains as they are.
 AREAS.meadow = { ...plains };
-// The first fight of the road: the same ground, and a herd that hits for 2 extra and not 3. Losing it over and over drove players away, so somebody
-// casual without tools should win it 90% of the time. With 1 it is 97%, and with none nobody loses.
-AREAS.pasture = { ...plains, extra: 2 };
-// The prairie dogs' colony: trees and no rocks, and a burrow in from three of the corners. The second fight, so it is still a little easy: each
-// burrow more helps the herd, and with five it was won 67% of the time.
-AREAS.colony = { ...plains, ...own, ...calm, boulders: [], trees: [[5, 4], ...plains.trees], burrows: [[1, 1], [9, 1], [1, 7]] };
-// The vultures' woods: four more trees to take off from, one of them right beside the herd.
+// The first fight of the road: the same ground, and even. The herd has the same bravery as yours and doesn't differ, because a first
+// fight against somebody stronger felt unfair. That makes it an easy one, and it is meant to be.
+AREAS.pasture = { ...plains, ...calm, even: true };
+// Where one or two of each species cross. The same ground, with a herd that has more bravery. So have the hills, below.
+AREAS.crossing = { ...plains, ...own, ...calm, start: [20, 27], reset: [15, 24] };
+// The prairie dogs' colony: trees and no rocks, and a burrow in from three of the corners. The second fight, so it is still an easy one, won
+// close to 85% of the time. Its herd's bravery is what decides that, and not its ground, which is what these animals live from.
+AREAS.colony = { ...plains, ...own, ...calm, boulders: [], trees: [[5, 4], ...plains.trees], burrows: [[1, 1], [9, 1], [1, 7]], start: [20, 27], reset: [15, 24] };
+// The vultures' woods: four more trees to take off from, two of them near the herd. The third fight, won about 85% of the time.
 AREAS.throwers = { ...plains, ...own, ...calm, trees: [...plains.trees, [6, 1], [4, 6], [1, 7], [9, 3]] };
 // Where the herd stampedes: big and open. Nobody fights there, see stampede.js. stones: small ones, that break at once. The ship can move any of these.
 AREAS.range = {
@@ -71,6 +71,7 @@ AREAS.range = {
 // More rocks and no trees, for bison and vultures.
 AREAS.rocks = { ...plains, ...own, ...calm, trees: [], boulders: [[5, 4], [7, 2], [3, 6], [8, 6], [2, 2], [6, 7]], breaks: [3, 2] };
 // The plains with brambles that cross them, for the first hard fight, and without the burrow beside the herd. brambles: how many. The trees and the rock break them.
+// Somebody casual wins it about 70% of the time.
 AREAS.briar = { ...plains, ...own, ...calm, burrows: [[1, 3], [5, 0], [5, 8], [4, 2]], brambles: 3 };
 // In between, for prairie dogs and bison.
-AREAS.hills = { ...plains, ...own, ...calm, trees: [], boulders: [[5, 4], [7, 2], [3, 6], [8, 6]] };
+AREAS.hills = { ...plains, ...own, ...calm, trees: [], boulders: [[5, 4], [7, 2], [3, 6], [8, 6]], start: [20, 27], reset: [15, 24] };

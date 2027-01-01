@@ -15,7 +15,7 @@ import { STATS } from './stats.js';
 import { besides } from './besides.js';
 
 // order: who acts first in a beat                            charges: attacks in a line along the ground, so a taunt works on it from farther away
-// evades: slips the first attack in a line each round, or with 'taunt', the first one after it has mocked somebody
+// evades: slips the first attack in a line each round, or with 'taunt', the first one after each time it mocks somebody
 // braces: stops a few attacks in place, unless a line breaks it first
 // dashes: runs up to somebody in a straight line and bites in the same beat, half as far as a charge
 // leaps: jumps over whatever rolls along the ground, every time, see hazards.js
@@ -33,7 +33,7 @@ export const KINDS = besides({
   wary: { species: 'bison', order: 2, braces: true, supports: true, habit: wary },
   nimble: { species: 'dog', order: 3, dashes: true, evades: true, leaps: true, burrows: true, frail: true, habit: nimble },
   territorial: { species: 'dog', order: 4, habit: territorial },
-  cheeky: { species: 'dog', order: 5, evades: 'taunt', frail: true, habit: cheeky },
+  cheeky: { species: 'dog', order: 5, evades: 'taunt', supports: true, frail: true, habit: cheeky },
   finisher: { species: 'vulture', order: 6, flies: true, habit: finisher },
   scavenger: { species: 'vulture', order: 7, hovers: true, snatches: true, supports: true, habit: scavenger },
   thrower: { species: 'vulture', order: 8, habit: thrower },

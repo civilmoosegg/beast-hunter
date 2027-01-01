@@ -14,7 +14,7 @@ export const TRAITS = besides({
   dominant: { horn: does('horn'), strike: does('strike'), enrage: does('enrage'), charge: does('charge') },
   nimble: { bite: does('nip', e => !e.again && e.out === undefined && !e.path), dash: does('nip', e => !!e.path), ambush: does('nip', e => e.out !== undefined), vanish: slips(true) },
   territorial: { home: does('walk', e => e.home), chatter: does('chatter'), bite: does('nip', e => !e.again && e.out === undefined), ambush: does('nip', e => e.out !== undefined) },
-  cheeky: { taunt: does('taunt'), sidestep: slips(false), bite: does('nip', e => !e.again), tunnel: does('tunnel') },
+  cheeky: { taunt: does('taunt'), sidestep: slips(false), tunnel: does('tunnel') },
   finisher: { circle: does('fly'), dive: does('dive'), cower: either(does('back'), does('grounded')) },
   scavenger: { hover: does('fly'), still: does('wait'), peck: does('peck') },
   thrower: { rise: does('rise'), drop: does('drop'), land: does('land') },

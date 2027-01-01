@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 // demo: a small stage that shows what the beast in hand does
 export function createHud({ settings, portraits, demo, on }) {
   const shown = [null, null], lost = [0, 0];
-  let needs = TUNE.breaks;
+  let needs = TUNE.breaks, most = TUNE.max;
   let planned = 0, taught = [], crying;      // the round the cards were last drawn for, and when the sign of a break goes away
   // the rounds in a row it can play, and then its rest: a dot for each one, empty once it is used, and a moon. spent: one was used just now
   const track = (left, spent) => Array.from({ length: TUNE.stay }, (_, n) => { const used = TUNE.stay - left; return `<u class="${n < used ? 'out' : ''}${spent && n === used - 1 ? ' spent' : ''}"></u>`; }).join('') + icon('rest');
@@ -56,16 +56,18 @@ export function createHud({ settings, portraits, demo, on }) {
     bet, judge(e) { if (e) bet.judge(e); else bet.close(); },
     // how many breaks end this fight, yours and theirs
     needs(list) { needs = list; },
-    // which sides can't be hurt right now
+    // the most bravery each side can have
+    most(list) { most = list; },
+    // for how many more beats nothing hurts each side: a dot for each
     safe(list) {
-      list.forEach((n, i) => { const el = $('s' + i); $('p' + i).classList.toggle('safe', n > 0); el.hidden = !n; if (n && !el.innerHTML) el.innerHTML = `${icon('brace')}<b></b>`; if (n) el.querySelector('b').textContent = text.UI.safe; });
+      list.forEach((n, i) => { const el = $('s' + i); $('p' + i).classList.toggle('safe', n > 0); el.hidden = !n; if (n) { el.innerHTML = icon('brace') + `<i></i>`.repeat(n); el.setAttribute('aria-label', text.UI.safe); } });
     },
     // quiet: a number changes, and nothing calls attention to it
     bravery(pool, breaks, { quiet } = {}) {
       [0, 1].forEach(i => {
         const el = side(i), before = shown[i];
         el.num.textContent = pool[i];
-        el.bar.style.width = el.ghost.style.width = pool[i] / TUNE.max[i] * 100 + '%';
+        el.bar.style.width = el.ghost.style.width = pool[i] / most[i] * 100 + '%';
         el.box.classList.toggle('low', pool[i] <= 5);
         el.pips.innerHTML = Array.from({ length: needs[i] }, (_, n) => `<i class="${n < breaks[i] ? 'out' : ''}"></i>`).join('');
         el.pips.setAttribute('aria-label', text.BROKEN(breaks[i], needs[i]));
@@ -149,7 +151,7 @@ export function createHud({ settings, portraits, demo, on }) {
     // how much of the window the controls cover, so the map can fit in the rest. They slide in, and what counts is where they end up
     insets() {
       if (screen.columns) return screen.columns;
-      const top = screen.box($('order')).bottom + 6, c = $('controls');
+      const top = screen.box($('order')).bottom + 6, c = $('end').hidden ? $('controls') : $('end');      // the result, so whoever is celebrating stays in view
       const bottom = c.hidden ? 24 : screen.h - c.offsetTop;
       return { top, bottom };
     },

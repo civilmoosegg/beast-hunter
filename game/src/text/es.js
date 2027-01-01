@@ -22,7 +22,7 @@ export const ABOUT = {
   thrower: 'Despega junto a un árbol o a una roca, un tiempo después le lanza algo al que tú llames cauteloso o, si no, al más cercano, y vuelve a posarse junto a uno de ellos. Si empieza junto a uno, lanza dos veces.',
   nimble: 'Una vez por ronda sale de una madriguera junto al que tú llames cauteloso o, si no, al más cercano, y lo muerde, y ninguna guardia lo frena. O se mete en una para esquivar una embestida. Si no, corre un tramo corto en línea recta y muerde. Frágil.',
   territorial: 'Muerde a quien se ponga junto a cualquier madriguera. Mientras nadie lo haga, su próxima mordida crece.',
-  cheeky: 'Una vez por ronda provoca a alguien para que lo embista, incluso a uno que nunca embiste, y se aparta para que choque contra un árbol, una roca o su propia manada. Luego muerde a ese, dos veces cada vez. A los demás los muerde solo una. Las bestias que nunca atacan ignoran sus burlas. Frágil.',
+  cheeky: 'Nunca ataca. Dos veces por ronda corre hasta alguien y lo provoca para que lo embista, incluso a uno que nunca embiste, y se aparta para que choque contra un árbol, una roca o su propia manada. Las bestias que nunca atacan ignoran sus burlas. Frágil.',
 };
 export const PLACE = {
   restless: 'Inquieto: embiste en línea recta al más cercano dentro del borde.',
@@ -65,12 +65,12 @@ export const HERDS = {
   each: { name: 'La pradera', about: 'Tres bisontes' },
   colony: { name: 'La colonia', about: 'Seis perritos de la pradera' },
   throwers: { name: 'Árboles secos', about: 'Tres buitres' },
-  mixed: { name: 'El cruce', about: 'Un bisonte, un perrito y un buitre' },
+  mixed: { name: 'El cruce', about: 'Dos bisontes, un perrito y un buitre' },
   rush: { name: 'Estampida', about: 'Una manada entera de bisontes' },
   shelter: { name: 'Las rocas', about: 'Dos bisontes y dos buitres' },
   hard1: { name: 'El zarzal', about: 'Tres perritos y dos bisontes' },
-  tricksters: { name: 'Las lomas', about: 'Dos perritos y dos bisontes' },
-  unknown: { name: 'Anomalía', about: 'Tres bisontes al azar' },
+  tricksters: { name: 'Las lomas', about: 'Cuatro perritos y dos bisontes' },
+  unknown: { name: 'Anomalía', about: 'Cuatro bestias al azar' },
 };
 export const LEVELS = {
   regular: { name: 'Normal', about: 'Los golpes de la manada no crecen' },
@@ -179,6 +179,7 @@ export function sentence(e, sure) {
   if (e.type === 'cheer') return `Alientas a tus bestias: +${e.gain}.`;
   if (e.type === 'haul') return `Mueves ${ON[e.on]}.`;
   if (e.type === 'roll') return e.hits.map(h => (h.leaps ? `${first(name(h.target))} salta sobre una zarza.` : h.guard ? `${first(name(h.target))} se pone en guardia y deshace una zarza.` : `Una zarza alcanza ${to(h.target)}: ${h.immune ? 'está protegido' : `−${h.dmg}`}.${h.broke ? broken(+wild(h.target)) : ''}`)).join(' ') + (e.shows ? ` Ahora conoces ${to(e.shows.key)}: es ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');
+  if (e.type === 'overrun') return ['Una estampida cruza el mapa.', ...e.hits.map(h => (h.burrow ? `${first(name(h.target))} desaparece en una madriguera.` : `Arrolla ${to(h.target)}: ${h.immune ? 'está protegido' : `−${h.dmg}`}.${h.broke ? broken(+wild(h.target)) : ''}`))].join(' ') + (e.shows ? ` Ahora conoces ${to(e.shows.key)}: es ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');
   const who = first(name(e.key)), slips = (e.slips || []).map(x => name(x.key) + (x.burrow ? ' desaparece en una madriguera' : ' se aparta')).join(', ');
   const at = e.target && name(e.target), whom = e.target && to(e.target), foe = 1 - e.side, end = (e.broke ? broken(e.end === 'crash' || e.end === 'clash' ? e.side : foe) : '') + (e.shows ? ` Ahora conoces ${to(e.shows.key)}: es ${SHORT[e.shows.kind].toLowerCase()}.${differs(e.shows.kind, e.shows.shift)}` : '');
   const hit = e.immune ? ': está protegido.' : `${e.guard === 'broken' ? ' y rompe su guardia' : ''}: −${e.dmg}.`, slam = e.slam ? ` El choque le quita ${e.slam} más.` : '';

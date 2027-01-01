@@ -70,6 +70,12 @@ export const SOUNDS = {
     tone({ dur: 0.3, wave: 'triangle', hz: [430, 380], gain: 0.05 * v });
   } },
 
+  // --- a side that has just broken ---
+  // something hard closes around all of them
+  shell: { gap: 200, play({ tone, noise }, v) { for (const [at, hz] of [[0, 310], [0.09, 415]]) { tone({ at, dur: 0.26, attack: 0.004, wave: 'triangle', hz: [hz, hz * 0.94], gain: 0.34 * v }); noise({ at, dur: 0.05, attack: 0.001, gain: 0.45 * v, filter: { type: 'bandpass', hz: 1500, q: 1.6 } }); } } },
+  // and a layer of it bursts
+  chink: { gap: 80, play({ tone, noise }, v) { noise({ dur: 0.06, attack: 0.001, gain: 0.7 * v, filter: { type: 'highpass', hz: 1800 } }); [[0, 1250], [0.05, 1640], [0.11, 1080]].forEach(([at, hz]) => tone({ at, dur: 0.1, attack: 0.002, wave: 'triangle', hz: [hz, hz * 0.8], gain: 0.16 * v })); } },
+
   // --- the others ---
   cry: { gap: 200, play({ tone, noise }, v) {
     tone({ dur: 0.42, attack: 0.03, hold: 0.4, wave: 'sawtooth', hz: [1250, 1720, 980], gain: 0.42 * v, filter: { type: 'bandpass', hz: [1800, 2600, 1500], q: 1.6 }, vibrato: { rate: 38, depth: 70 } });

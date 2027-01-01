@@ -20,4 +20,5 @@ export const LANDS = {
 };
 // the first fight looks just like the meadow: only its herd is easier
 LANDS.pasture = LANDS.meadow;
+LANDS.crossing = LANDS.plains;
 export const looksOf = (kind, area) => LANDS[area]?.looks?.[kind] ?? LOOKS[kind];

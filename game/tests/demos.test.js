@@ -8,7 +8,7 @@ import { playback } from '../src/cues/index.js';
 
 const map = mapOf('clearing'), settings = { get: k => k === 'body', calm: () => true }, sound = { play() {}, hush() {} }, hud = { beat() {}, tell() {}, bravery() {}, broke() {}, might() {}, judge() {} };
 // what each one is brought for. A new beast needs its line here, and its board in rules/demos.js
-const THING = { restless: ['charge', 'run'], wary: ['watch', 'bellow'], dominant: ['horn', 'strike'], finisher: ['fly', 'dive'], scavenger: ['fly', 'peck'], thrower: ['rise', 'drop', 'land'], nimble: ['nip'], territorial: ['chatter', 'nip'], cheeky: ['taunt', 'nip'] };
+const THING = { restless: ['charge', 'run'], wary: ['watch', 'bellow'], dominant: ['horn', 'strike'], finisher: ['fly', 'dive'], scavenger: ['fly', 'peck'], thrower: ['rise', 'drop', 'land'], nimble: ['nip'], territorial: ['chatter', 'nip'], cheeky: ['taunt'] };
 
 test('every beast has a demo in which it does what it is brought for, and nothing gets in the way', () => {
   for (const kind of Object.keys(KINDS)) {
@@ -32,7 +32,7 @@ test('the parts that depend on somebody else are in them too', () => {
   has('nimble', e => e.type === 'nip' && e.out !== undefined);              // and comes up beside the other one
   has('territorial', e => e.type === 'nip' && e.out !== undefined);         // it comes out of another one
   has('cheeky', e => e.type === 'charge' && e.end === 'crash');             // the charge ends in a tree
-  has('cheeky', e => e.type === 'nip' && e.again);                          // and whoever it mocked gets bitten
+  has('cheeky', e => e.type === 'taunt' && e.path.length);                   // after running up to it, in the same beat
   has('finisher', e => e.type === 'dive' && e.broke);
 });
 

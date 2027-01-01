@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newFight, strew, playRound, opening, groundOf, mapOf, reach, breaksIn, kindOf, AREAS, KINDS, TUNE } from '../src/rules/index.js';
-import { playback } from '../src/cues/index.js';
+import { playback, gather } from '../src/cues/index.js';
 import { HERDS as ROAD } from '../src/core/road.js';
 import { rng, randomChoice, randomTurn, follow, SQUADS, ENOUGH } from './helpers.js';
 import { setup, run } from './stage.js';
@@ -49,4 +49,17 @@ test('what you see on each ground is what the rules decided', async t => {
       }
     }
   }
+  // and a stampede across the ground of the random battles, whether it was already waiting at the edge or not
+  const { world, clock } = setup(true, 'meadow'), hud = { beat() {}, tell() {}, broke() {}, bravery() {}, might() {}, judge() {} }; let hit = 0, stopped = 0;
+  for (let i = 0; i < 24; i++) {
+    const s = newFight(['restless', 'nimble', 'wary', 'thrower'], SQUADS[(i * 31 + 7) % SQUADS.length], { area: 'meadow', hazard: { stampede: 1 } }); if (i % 3 === 0) s.pool = [5, 5];
+    strew(s, rand); const mine = randomChoice(s, rand), before = structuredClone(s); world.clear();
+    mine.forEach(m => world.add({ key: m.id, kind: kindOf(m.id), side: 0, hex: m.pos })); s.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
+    const events = playRound(s, mine), e = events[0]; assert.equal(e.type, 'overrun'); hit += e.hits.length; stopped += e.moves.filter(m => m.into !== undefined).length;
+    if (i % 2) await run(world, clock, gather(world, world.herd, s.lane ?? before.lane, [0, 1, 2].map(() => e.start)));
+    await run(world, clock, playback(world, hud, events, before));
+    for (const w of s.wild) assert.equal(world.get(w.key).hex, w.pos, `${w.kind} is somewhere else`);
+    assert.equal(world.actors.size, mine.length + s.wild.length, 'some of the herd are still there'); assert.ok(!world.herd.lane);
+  }
+  assert.ok(hit > 10 && stopped > 10, `${hit} ${stopped}`);
 });

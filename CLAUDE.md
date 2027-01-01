@@ -21,7 +21,7 @@ Read `docs/decisions.md` first, then `docs/next-steps.md` for the current task.
 - Test: `node game/tools/check.js`, every test side by side in about half a minute. Run it after every change.
 - Measure: `node game/tools/balance.js --against HEAD` for the whole game, `node game/tools/beast.js thrower` for one beast.
 - Simulate a single herd: `node game/tools/simulate.js 500 restless,wary,dominant`
-  - The second argument is the herd: three of `restless`, `wary`, `dominant`, `any` for a random one each time, or a fight of the road, like `hard1`, on its own ground.
+  - The second argument is the herd: kinds separated by commas, `any` for a random battle each time, or a fight of the road, like `hard1`, on its own ground.
   - `K=6` sets how many options the simulated player weighs. `V=1` prints how often each wild beast does each thing. `TUNE='{"crash":5}'` overrides numbers, and `TUNE='{"stats":{"restless":{"charge":5}}}'` what one animal does by default.
 
 ## Skills

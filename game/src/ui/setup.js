@@ -17,7 +17,7 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
     [...$('levels').children].forEach((b, i) => b.setAttribute('aria-pressed', i === level));
     squad = squad.filter(id => owns(ROSTER.find(b => b.id === id).kind));
     const of = HERDS[herd].of;
-    $('herds').querySelectorAll('canvas:not(.flair)').forEach((c, n) => { if (drawn.has(c)) return; drawn.set(c, false); const kind = of?.[n]; portraits.show(c, (Array.isArray(kind) ? kind[0] : kind) ?? 'restless', { wild: true }); });
+    $('herds').querySelectorAll('canvas:not(.flair)').forEach((c, n) => { if (drawn.has(c)) return; drawn.set(c, false); const kind = of[n]; portraits.show(c, Array.isArray(kind) ? kind[0] : kind, { wild: true }); });
     const flair = $('herds').querySelector('.flair');
     if (flair) backdrop(flair, HERDS[herd].area, NODES.findIndex(n => n.id === herd) + 3);
     cards().forEach((b, i) => {
@@ -46,7 +46,7 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
     $('goal-title').textContent = h.runs ? text.STAMPEDE.goal : text.GOAL.title; $('goal-pips').hidden = !!h.runs;
     $('goal-about').textContent = h.runs ? text.STAMPEDE.about : `${text.GOAL.about(mine)} ${text.GOAL.how}`;
     $('goal-pips').innerHTML = '<i></i>'.repeat(needed); $('goal-pips').setAttribute('aria-label', text.BROKEN(0, needed));
-    $('herds').innerHTML = `<div class="${h.hidden ? 'hidden' : ''}${h.of?.length > 3 ? ' many' : ''}" role="img" aria-label="${name}. ${about}"><span><canvas class="flair"></canvas>${'<canvas></canvas>'.repeat(h.of?.length ?? TUNE.field)}</span><b>${name}</b></div>`;
+    $('herds').innerHTML = `<div class="${h.hidden ? 'hidden' : ''}${h.of?.length > 3 ? ' many' : ''}" role="img" aria-label="${name}. ${about}"><span><canvas class="flair"></canvas>${h.of ? '<canvas></canvas>'.repeat(h.of.length) : '<i class="q">?</i>'.repeat(TUNE.random.field)}</span><b>${name}</b></div>`;
   }
   $('levels').innerHTML = levels.map((_, i) => `<button data-i="${i}"><b></b><i>${icon('hit').repeat(i + 1)}</i></button>`).join('');       // the harder, the more claws
   $('levels').hidden = levels.length < 2;

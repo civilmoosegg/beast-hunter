@@ -5,8 +5,10 @@ import { stampede as rules } from '../rules/index.js';
 import { bodyOf } from '../body/index.js';
 import { text } from '../text/index.js';
 import { GLOW } from '../view/visitor.js';
+import { BEAT, bump, gather, leaves, pass, trample } from './running.js';
+import { escape } from './ending.js';
 
-const { STAMPEDE } = rules, BEAT = 860, BLOW = 300;      // how long a beat of running takes, and how long a kick is held, in real time
+const { STAMPEDE } = rules, BLOW = 300;      // how long a kick is held, in real time
 
 // brave(n): the bar has this much from now on. mended(k): how much of the ship works
 export function createRush(w, herd, { brave, mended }) {
@@ -14,7 +16,6 @@ export function createRush(w, herd, { brave, mended }) {
   // whoever is still in the middle of something finishes it first
   const then = (key, does) => { const p = (busy.get(key) ?? Promise.resolve()).then(does); busy.set(key, p); return p; };
   const lose = (a, n) => { left = Math.max(0, left - n); brave(left); const f = a.foot(); fx.word(f.x, f.y, `−${n}`, { style: 'hurt', z: a.rig.tall + 30 + a.z }); };
-  const leaves = (p, n, power) => { const { bits: colors, high } = p.look; if (p.kind === 'tree') fx.leaves(p.x, p.y + 10, { n, power, z: high, colors }); else fx.chips(p.x, p.y + 10, { n, power, z: 34, colors }); };
 
   // --- what the player does. It is quick, and the herd is already on its way: only something that is lifted has to be there before they are ---
   const DROP = 240;      // how long bait takes to fall
@@ -28,7 +29,7 @@ export function createRush(w, herd, { brave, mended }) {
     },
     async haul(e) {
       const p = w.props.at(e.from), from = { x: p.x, y: p.y }, to = w.spot(e.to), under = () => ({ x: p.x, y: p.y, z: 0 }), s = k => k * k * (3 - 2 * k);
-      p.jolt = 0.6; leaves(p, 8, 0.5); visitor.over(p); w.play('lift', p); visitor.shine(under(), 1, { wide: 66 });
+      p.jolt = 0.6; leaves(w, p, 8, 0.5); visitor.over(p); w.play('lift', p); visitor.shine(under(), 1, { wide: 66 });
       await clock.tween(140, k => { p.z = 84 * s(k); visitor.shine(under(), 1, { wide: 66 }); });
       await clock.tween(150 + Math.hypot(to.x - from.x, to.y - from.y) * 0.35, k => { p.x = mix(from.x, to.x, s(k)); p.y = mix(from.y, to.y, s(k)); visitor.shine(under(), 1, { wide: 66 }); });
       await clock.tween(110, k => { p.z = 84 * (1 - k * k); });
@@ -43,21 +44,13 @@ export function createRush(w, herd, { brave, mended }) {
 
   // --- what they run into, and over ---
   function meets(k, m) {
-    const p = w.props.at(m.into), a = herd.lead(k); if (!p) return;
-    p.jolt = 1.1; p.dir = a.face; w.perform(a, 'strike', { wait: false }); w.camera.shake(0.3); w.play(p.kind === 'tree' ? 'crack' : 'boom', p, { power: 0.7 }); leaves(p, 10, 0.6);
+    const p = bump(w, herd, k, m.into); if (!p) return;
     p.cracks = 1 - m.left / STAMPEDE.lasts[m.what];
   }
-  function breaks(m) { const p = w.props.at(m.into); if (!p) return; leaves(p, 24, 1); fx.dust(p.x, p.y + 22, { n: 10, power: 0.9 }); w.play('crack', p, { power: 1 }); w.play('boom', p, { power: 0.8 }); w.camera.shake(0.45); p.broken = true; p.cracks = 0; }
+  function breaks(m) { const p = w.props.at(m.into); if (!p) return; leaves(w, p, 24, 1); fx.dust(p.x, p.y + 22, { n: 10, power: 0.9 }); w.play('crack', p, { power: 1 }); w.play('boom', p, { power: 0.8 }); w.camera.shake(0.45); p.broken = true; p.cracks = 0; }
   function cave(hex) { const p = w.props.at(hex); if (!p || p.caved) return; p.caved = true; fx.dirt(p.x, p.y + 14, { n: 16, power: 0.9, z: 4 }); fx.dust(p.x, p.y + 14, { n: 6, power: 0.6 }); w.play('dig', p, { power: 1 }); w.play('thud', p, { power: 0.4 }); }
 
-  async function trample(e) {
-    const a = w.get(e.key), home = { x: a.x, y: a.y }, to = w.spot(e.to), f = a.foot(), top = a.z;
-    a.flash = 1; a.state = null; w.play('thud', a, { power: 1 }); w.play('yelp', a, { power: 0.5 }); w.camera.shake(0.45); fx.ring(f.x, f.y, { size: 82 }); fx.dust(f.x, f.y, { n: 9, power: 0.9 }); clock.freeze(30); lose(a, e.dmg);
-    w.perform(a, 'hurt', { wait: false }); a.held = true;
-    await clock.tween(440, k => { a.x = mix(home.x, to.x, k); a.y = mix(home.y, to.y, k); a.z = top * (1 - k) + hump(k) * 130; });
-    w.put(a, e.to); a.z = 0; a.held = false; const g = a.foot(); fx.dust(g.x, g.y, { n: 6, power: 0.6 }); w.play('thud', a, { power: 0.35 });
-    await w.perform(a, 'stagger');
-  }
+  const over = e => { const a = w.get(e.key); return trample(w, a, e.to, () => lose(a, e.dmg)); };
   // One of them kicks out to the side as it runs by, the way any bison does
   async function kick(e) {
     const a = w.get(e.key), m = herd.closest(a), { kick: clip } = bodyOf('restless', w.settings.get('body')).shown.clips, lands = clip.ms * clip.hit;
@@ -94,13 +87,7 @@ export function createRush(w, herd, { brave, mended }) {
     spare() { visitor.feel(1); w.play('block', null, { power: 0.6 }); w.play('eureka', null, { power: 0.4 }); },
     waits(v) { waits = v; visitor.come(v); },
     settle: () => Promise.all(busy.values()), start() { left = STAMPEDE.bravery; waits = false; busy.clear(); },
-    // they gather at the edge, and the lane shows where they are headed
-    async gather(lane, fronts) {
-      herd.set(lane, fronts.map(f => f.at - 2.6)); herd.there = 0; herd.going = [true, true, true];
-      w.play('herd', null); w.play('rumble', null); w.camera.shake(0.35);
-      await clock.tween(600, k => { herd.show = clamp(k * 3); herd.there = clamp(k * 1.6); herd.at = fronts.map(f => f.at - 2.6 * (1 - k)); });
-      herd.going = [false, false, false]; for (let k = 0; k < 3; k++) w.perform(herd.lead(k), 'bellow', { wait: false });
-    },
+    gather: (lane, fronts) => gather(w, herd, lane, fronts.map(f => f.at)),
     // events: those of one beat, without what the ship did
     async beat(events) {
       herd.room = null;
@@ -120,7 +107,7 @@ export function createRush(w, herd, { brave, mended }) {
         });
         for (const e of events) {
           if (e.type === 'cave') at(when(e.pos), () => cave(e.pos));
-          if (e.type === 'trample') then(e.key, () => at(when(e.from), () => trample(e)));
+          if (e.type === 'trample') then(e.key, () => at(when(e.from), () => over(e)));
           if (e.type === 'slip') { const hit = kicks.find(x => x.key === e.key); then(e.key, () => at(Math.max(0, when(e.from) - 120), () => slip(e, hit))); }
         }
         for (const e of kicks) if (!events.some(x => x.type === 'slip' && x.key === e.key)) then(e.key, () => at(when(w.get(e.key).hex), () => kick(e)));
@@ -130,24 +117,10 @@ export function createRush(w, herd, { brave, mended }) {
       for (const e of events) if (e.type === 'bellow') then(e.key, () => bellow(e));
       mended();
     },
-    // the last of them go by, and the dust settles
-    async pass() {
-      const from = [...herd.at]; herd.going = [true, true, true]; for (let k = 0; k < 3; k++) { const a = herd.lead(k); a.tazed = false; a.state = null; }
-      w.play('rumble', null, { power: 0.5 }); await clock.tween(850, k => { herd.at = from.map(f => f + 10 * k); herd.show = 1 - clamp(k * 1.6); herd.there = 1 - clamp(k * 2 - 1); });
-      herd.clear();
-    },
+    pass: () => pass(w, herd),
     // --- how it ends ---
     // All of them run off, each one its own way
-    async flee() {
-      visitor.come(); visitor.feel(-1); herd.ended = true; const { left: x0, right: x1 } = w.camera.bounds, mid = (x0 + x1) / 2, all = w.side(0);
-      w.play('gust', null, { power: 0.5 });
-      await Promise.all(all.map(async (a, i) => {
-        a.sign = a.state = null; a.held = false; w.perform(a, 'hurt', { wait: false }); await clock.wait(260 + i * 130);
-        const way = a.x < mid ? -1 : 1, to = { x: mid + way * (x1 - x0) * 1.6, y: a.y + (i % 2 ? 60 : -20) }; if (!a.air) fx.dust(a.foot().x, a.foot().y, { n: 8, power: 0.8 }); w.play('whoosh', a, { power: 0.5 });
-        await w.travel(a, [to], Math.abs(to.x - a.x) * 0.95, { gait: a.air ? 'walk' : 'charge', by: 'in' });
-      }));
-      for (const a of all) w.remove(a.key);
-    },
+    async flee() { visitor.come(); visitor.feel(-1); herd.ended = true; for (const a of w.side(0)) a.sign = null; await escape(w, 0); },
     // The ship leaves its bar, picks up all of them at once and goes off over the horizon. from: where it was, on the ground
     async leave(from) {
       visitor.come(); visitor.feel(1); herd.ended = true;

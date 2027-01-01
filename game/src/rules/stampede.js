@@ -16,6 +16,7 @@ import { TUNE } from './tuning.js';
 import { KINDS, kindOf } from './kinds.js';
 import { STATS } from './stats.js';
 import { mapOf } from './map.js';
+import { WAYS, HALF, NEAR, lanesOn } from './lane.js';
 
 export const STAMPEDE = {
   field: 5,                                   // how many of yours are out there. All of them stay from start to end
@@ -36,22 +37,9 @@ export const STAMPEDE = {
 const map = mapOf('range'), { cols, rows, cells, next, dist, burrows } = map;
 export const range = map;
 
-// --- the lane ---
-// A place on the ground. Hexes are one apart, and every other row is half of one to the right
-export const spot = p => { const r = Math.floor(p / cols); return { x: p % cols + (r & 1) / 2, y: r * Math.sqrt(3) / 2 }; };
-const SPOTS = Array.from({ length: cells }, (_, p) => spot(p)), WAYS = 72, HALF = 1.5, NEAR = 1e-9;
-const way = i => ({ c: Math.cos(i * 2 * Math.PI / WAYS), s: Math.sin(i * 2 * Math.PI / WAYS) }), TURNS = Array.from({ length: WAYS }, (_, i) => way(i));
-const across = (p, w) => SPOTS[p].y * w.c - SPOTS[p].x * w.s, far = (p, w) => SPOTS[p].x * w.c + SPOTS[p].y * w.s;
-// a lane is { way, mid }: which of the 72 ways it runs, and how far to the side its middle is. Which of its columns a place is in, 0, 1 or 2, or -1 outside.
-export function columnOf(lane, p) { const d = across(p, TURNS[lane.way]) - lane.mid; return Math.abs(d) > HALF + NEAR ? -1 : Math.max(0, Math.min(2, Math.round(d) + 1)); }
-export const along = (lane, p) => far(p, TURNS[lane.way]);
-// and back: the place on the ground that is so far along a lane and so far to the side of its middle. Where it begins and ends on the map
-export function ground(lane, at, side = 0) { const w = TURNS[lane.way], a = lane.mid + side; return { x: at * w.c - a * w.s, y: at * w.s + a * w.c }; }
-export function ends(lane) { let from = Infinity, to = -Infinity; for (let p = 0; p < cells; p++) if (columnOf(lane, p) >= 0) { from = Math.min(from, along(lane, p)); to = Math.max(to, along(lane, p)); } return { from, to }; }
-// the column a place is closest to, also outside of the lane
-export const nearest = (lane, p) => Math.max(0, Math.min(2, Math.round(across(p, TURNS[lane.way]) - lane.mid) + 1));
-// where the herd comes in: just before the first place of the lane that is on the map
-function mouth(lane) { let at = Infinity; for (let p = 0; p < cells; p++) if (columnOf(lane, p) >= 0) at = Math.min(at, along(lane, p)); return at - 0.5; }
+// --- the lane, see lane.js ---
+const { across, mouth } = lanesOn(map);
+export const { spot, along, columnOf, ground, ends, nearest } = lanesOn(map);
 // the closest place to another that will do, and the first of them on a tie
 const closest = (from, fits) => { let to = -1; for (let p = 0; p < cells; p++) if ((to < 0 || dist(p, from) < dist(to, from)) && fits(p)) to = p; return to; };
 export const swept = (s, p) => { const k = s.lane ? columnOf(s.lane, p) : -1; return k >= 0 && along(s.lane, p) <= s.fronts[k].at + NEAR; };
@@ -78,7 +66,7 @@ export const canStand = p => p >= 0 && p < cells && !map.solid(p);
 export function plan(s, rand) {
   const ground = s.mine.filter(u => !aloft(u)); let most = -1, best = [];
   for (let i = 0; i < WAYS; i++) {
-    const sides = ground.map(u => across(u.pos, TURNS[i])).sort((a, b) => a - b);
+    const sides = ground.map(u => across(u.pos, i)).sort((a, b) => a - b);
     for (let a = 0; a < sides.length; a++) {
       let b = a; while (b + 1 < sides.length && sides[b + 1] - sides[a] <= 2 * HALF) b++;
       if (b - a + 1 < most) continue;      // not even without anything in the way
@@ -86,7 +74,7 @@ export function plan(s, rand) {
       if (n > most) { most = n; best = [lane]; } else if (n === most) best.push(lane);
     }
   }
-  setOff(s, best[Math.floor(rand() * best.length)] ?? { way: 0, mid: across(s.mine[0].pos, TURNS[0]) });
+  setOff(s, best[Math.floor(rand() * best.length)] ?? { way: 0, mid: across(s.mine[0].pos, 0) });
   s.kicks = s.mine.filter(() => rand() < STAMPEDE.kick).map(u => u.key);
   return { type: 'plan', beat: 0, lane: s.lane, after: doomed(s, s.lane) };
 }

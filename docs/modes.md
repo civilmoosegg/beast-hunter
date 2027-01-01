@@ -86,6 +86,7 @@ The step between the training and the fights.
 - How many rounds, and how many beasts you bring.
 - Where the boulder goes. Today it is what stands in the center.
 - Whether a charge pushes it, as it would any beast. If it does, it doesn't stay in the center.
+- **What the cheeky one does in the training.** It doesn't bite any more, and what hurt the dummy were its bites: alone, it takes something from it in 1 of 59 places, from 44.
 - What the wary and the cheeky one do there. Neither ever attacks, so today they are useless in it. It could be fine: a beast can be a bad pick in one mode and a great one in another.
 - Whether the finisher hits for the damage so far here too, as in the training.
 - Which of the ship's tools work.

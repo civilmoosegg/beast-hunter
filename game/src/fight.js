@@ -1,7 +1,7 @@
 // Runs a fight: takes the player's choices, asks the rules for a round, and has it performed.
 // This is the only place where the rules, the stage and the screen meet.
-import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, strew, canCome, mayBe, learned, might, breaksIn, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
-import { playback, crumble } from './cues/index.js';
+import { newFight, deals, told, playRound, opening, aims, says, whole, canPlace, resting, strolls, lanes, reach, kindOf, mapOf, strew, anyBattle, lanesOn, mayBe, learned, might, most, guarded, breaksIn, AREAS, KINDS, LEVELS, TUNE } from './rules/index.js';
+import { playback, crumble, gather, escape, rejoice } from './cues/index.js';
 import { SPEEDS } from './core/settings.js';
 import { HARD } from './core/road.js';
 import { screen } from './core/screen.js';
@@ -24,17 +24,12 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
 
   function label() {
     const { wild, names, known } = now(), end = st.fight.over && !busy;
-    for (const w of wild) { const a = world.get(w.key), as = names[w.key], certain = known[w.key] || end; if (certain) a.reveal(text.SHORT[w.kind]); else Object.assign(a, { sign: as ?? letter(w.key), guess: !!as, name: as ? text.GUESS(as) : text.UI.which }); a.sure = certain && !end; a.shift = told(now(), w.key); }
+    for (const w of wild) { const a = world.get(w.key), as = names[w.key], certain = known[w.key] || end; if (!a) continue; if (certain) a.reveal(text.SHORT[w.kind]); else Object.assign(a, { sign: as ?? letter(w.key), guess: !!as, name: as ? text.GUESS(as) : text.UI.which }); a.sure = certain && !end; a.shift = told(now(), w.key); }
     world.side(0).forEach(a => { a.sign = a.kind; a.name = text.SHORT[a.kind]; });
   }
   const any = l => l[Math.floor(Math.random() * l.length)];
-  const bars = s => { hud.round(s.round, s.limit); hud.needs(breaksIn(s.area)); hud.bravery(s.pool, s.breaks); hud.safe(s.safe); hud.might(might(s), learned(s)); };
+  const bars = s => { hud.round(s.round, s.limit); hud.needs(breaksIn(s.area)); hud.most(most(s.area)); hud.bravery(s.pool, s.breaks); hud.safe(guarded(s)); world.guard(guarded(s), { still: true }); hud.might(might(s), learned(s)); };
   const shuffle = list => { const l = [...list]; return list.map(() => l.splice(Math.floor(Math.random() * l.length), 1)[0]); };
-  function anyHerd() {
-    const kinds = AREAS[area].wild; let h;
-    do h = Array.from({ length: TUNE.field }, () => any(kinds)); while (!canCome(h));
-    return h;
-  }
 
   // --- placing: every round starts with none of your beasts on the map ---
   // What choosing a hex would do right now: { id } puts that beast there, `instead` takes that one's place,
@@ -66,12 +61,14 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
     const joined = st.fight.wild.filter(w => !world.get(w.key)); joined.forEach(joins);
     label();
     world.clock.speed = 1;
-    for (const a of world.actors.values()) { a.air = !!(KINDS[a.kind].flies || KINDS[a.kind].hovers); a.missing = 1 - st.fight.pool[1 - a.side] / TUNE.max[1 - a.side]; a.worked = st.fight.worked[a.key] || 0; a.raging = !!st.fight.raging[a.key]; a.span = st.fight.span[a.key] || 0; }
+    for (const a of [...world.side(0), ...world.side(1)]) { a.air = !!(KINDS[a.kind].flies || KINDS[a.kind].hovers); a.missing = 1 - st.fight.pool[1 - a.side] / most(area)[1 - a.side]; a.worked = st.fight.worked[a.key] || 0; a.raging = !!st.fight.raging[a.key]; a.span = st.fight.span[a.key] || 0; }
     bars(st.fight);
     world.visitor.come(); if (st.fight.round === 1) sound.play('arrive');
     // what took root in the last round is gone, and others wait at the edge
     world.brambles.seen().forEach(o => { if (o.rooted) crumble(world, o.i); });
     strew(st.fight, Math.random); world.brambles.set(st.fight.brambles);
+    // and so does a herd that is nobody's, where its lane begins
+    const { lane } = st.fight; if (lane) st.walks.set('herd', gather(world, world.herd, lane, Array(3).fill(lanesOn(map).mouth(lane))));
     refresh(); graze();
     if (joined.length) hud.message(text.JOINS);
     const all = learned(st.fight); if (all.length > st.tricks) { st.tricks = all.length; rehearse(all.at(-1)); }
@@ -217,11 +214,16 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
     if (i >= 0 && !tool) fight.guess(i);
   }
 
-  function finish() {
-    world.clock.speed = 1; label(); refresh(); hud.message('');
-    sound.play(st.fight.over === 'won' ? 'won' : 'lost', { power: 0.8 });
-    hud.end(st);
+  // The ones that lost run off, and then it says who they were. The ones that won go on celebrating behind it.
+  async function finish() {
+    const me = turn, won = st.fight.over === 'won';
+    world.clock.speed = 1; label(); refresh(); hud.message(''); world.guard([0, 0], { still: true }); hud.safe([0, 0]);
+    sound.play(won ? 'won' : 'lost', { power: 0.8 });
     over?.(st.chosen, st.fight.over);
+    rejoice(world, won ? 0 : 1, () => me === turn);
+    await Promise.all([escape(world, won ? 1 : 0), won && world.clock.wait(2300)]);      // yours get a moment to themselves
+    if (me !== turn) return;
+    st.ended = true; hud.end(st); fight.refit();
   }
 
   const fight = {
@@ -233,9 +235,9 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
       area = ground; map = mapOf(area);
       turn++; busy = false; steps.skip(); world.use(area); world.clear();
       // a place in a herd can be a list: any one of those
-      const wild = herd ? shuffle(herd.map(k => (Array.isArray(k) ? any(k) : k))) : anyHerd(), spare = LEVELS[level].joins ? any(AREAS[area].wild) : null;
+      const fixed = herd ? shuffle(herd.map(k => (Array.isArray(k) ? any(k) : k))) : null, { herd: wild, hazard } = fixed ? { herd: fixed } : anyBattle(area, Math.random), spare = LEVELS[level].joins ? any(AREAS[area].wild) : null;
       // mine: where the player has placed beasts this round. before: where they were placed last round
-      st = { chosen: { herd, squad, level, id, free, area }, hard: HARD.some(n => n.id === id), squad, fight: newFight(wild, squad, { area, level, spare, shifts: any(deals(spare ? [...wild, spare] : wild)) }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] }; hud.bet.close();
+      st = { chosen: { herd, squad, level, id, free, area }, hard: HARD.some(n => n.id === id), squad, fight: newFight(wild, squad, { area, level, spare, hazard, shifts: any(deals(spare ? [...wild, spare] : wild)) }), tricks: 0, mine: [], before: [], selected: null, visit: null, last: [] }; hud.bet.close();
       seat(st.fight.wild);
       st.fight.wild.forEach(w => world.add({ key: w.key, kind: w.kind, side: 1, hex: w.pos }));
       hud.show(true); hud.hideEnd();
@@ -296,7 +298,7 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
       label();
       if (busy) return visiting() && refresh();       // the bars say it again when the round ends
       bars(st.fight);
-      if (st.fight.over) hud.end(st); else refresh();
+      if (st.ended) hud.end(st); else refresh();
     },
   };
   return fight;

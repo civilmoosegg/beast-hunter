@@ -1,5 +1,7 @@
 # The stampede
 
+**A random battle can have a single one,** once, in one round. That one has rules of its own: see [Rules](rules.md#random-battles).
+
 The ship breaks after the first hard fight and can't pick anybody up. A herd runs across the field again and again, and yours have to stay brave until it is fixed. Nobody fights: it is about the alien keeping everybody safe.
 
 **It can be played, and it is on the map right after the briar.** The rules are in `game/src/rules/stampede.js`, every number in `STAMPEDE`, and `node game/tools/stampede.js` plays it with pretend players. Its screen is described [below](#what-is-seen).

@@ -2,18 +2,20 @@
 import { TUNE } from './tuning.js';
 import { mapOf, groundOf } from './map.js';
 import { KINDS, kindOf, charges } from './kinds.js';
-import { learned } from './levels.js';
+import { learned, bravery } from './levels.js';
+import { AREAS } from './areas.js';
 
 // The state is plain data, so it can be copied, saved and simulated.
 // spare: the kind of the one that joins later, in a level where one does
-// shifts: how each kind of the herd differs from its default values, one of deals() in shifts.js. Without it nobody does, and there is nothing to find out
+// shifts: how each kind of the herd differs from its default values, one of deals() in shifts.js. Without it nobody does, and there is nothing to find out, which is always so on even ground
 // limit: how many rounds there are to break the herd. A fight of the campaign can have its own
+// hazard: what crosses the map in this fight and not in any other on the same ground, { brambles: how many } or { stampede: the round it comes in }, see hazards.js
 // training: nobody breaks. Yours lose no bravery and there is no most of it, and what the dummy loses is what counts, see training.js
-export function newFight(wild, squad, { area = 'plains', goal = 'break', level = 'regular', spare = null, shifts = {}, limit = TUNE.limit, training = false } = {}) {
+export function newFight(wild, squad, { area = 'plains', goal = 'break', level = 'regular', spare = null, shifts = {}, limit = TUNE.limit, training = false, hazard = {} } = {}) {
   const map = mapOf(area);
   return {
-    area, goal, level, spare, shifts, limit, ...(training && { training }), round: 1, over: null, squad,
-    pool: [...TUNE.start], // bravery: yours, theirs
+    area, goal, level, spare, shifts: AREAS[area].even ? {} : shifts, limit, ...(training && { training }), round: 1, over: null, squad,
+    pool: [0, 1].map(side => bravery(area, 'start', side)), // bravery: yours, theirs
     breaks: [0, 0],
     safe: [0, 0],                     // a side that has just broken can't be hurt until it has this much bravery again
     worked: {},                       // what the boulder has added, per beast
@@ -24,7 +26,9 @@ export function newFight(wild, squad, { area = 'plains', goal = 'break', level =
     used: {},                         // the tools that only work once a fight, once they have
     span: {},                         // how many hexes more or less a beast moves, since the ship has had it: { e0: -1 }
     solids: [...map.solids],          // where the boulder and the trees are, because the ship can move them
+    hazard,
     brambles: [],                     // what rolls over the map, once strew() in hazards.js has sent it: [{ way, root }]
+    lane: null,                       // where a herd is about to run through, in the round it does, see lane.js
     streak: Object.fromEntries(squad.map(id => [id, 0])),
     wild: wild.map((kind, i) => ({ key: 'e' + i, kind, pos: map.wildStart[i] })),
   };

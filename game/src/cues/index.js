@@ -1,10 +1,12 @@
 // Turns the list of events from a round into a performance. It follows the events and never changes them:
 // at the end every beast stands where the rules left it, and the bars show the rules' numbers. The tests check that.
-import { KINDS } from '../rules/index.js';
+import { KINDS, guarded } from '../rules/index.js';
 import { CUES, quiet, certain } from './handlers.js';
 import { createTally } from './tally.js';
 import { room } from './room.js';
 export { crumble } from './handlers.js';
+export { gather } from './running.js';
+export { escape, rejoice } from './ending.js';
 
 // between two that would move at once, the first time each one acts. How long whoever acts is lit on the bar, at least. Between two that bellow together
 const STEP = 340, LEAST = 420, CHORUS = 340;
@@ -68,7 +70,7 @@ async function cue(world, hud, e, tally) {
   await (CUES[e.type] || (() => world.clock.wait(200)))(world, e, hud, tally);
   if (e.worked !== undefined) world.get(e.key).worked = e.worked;      // how worked up it is now shows in its body
   if (e.might) hud.might(e.might);
-  if (e.safe) hud.safe?.(e.safe);
+  if (e.safe) { const list = guarded(e); hud.safe?.(list); world.guard(list); }
 }
 
 export function settle(world) {

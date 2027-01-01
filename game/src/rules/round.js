@@ -14,8 +14,7 @@ import { groundOf } from './map.js';
 import { GOALS } from './goals.js';
 import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
 import { use, idle, cheer, learn, taken } from './tools.js';
-import { LEVELS, breaksIn, learned, might, join } from './levels.js';
-import { AREAS } from './areas.js';
+import { bravery, breaksIn, learned, might, join } from './levels.js';
 import { STATS, gives } from './stats.js';
 import { unread, read } from './shifts.js';
 import { hazards } from './hazards.js';
@@ -42,7 +41,7 @@ export function table(s, cast, tricks = []) {
     dazed: false, turned: false, quiet: false, loaded: false,
     open: false, missed: false,      // its brace is gone, and whoever it dived on slipped it
     taunted: null,    // whoever taunted it, until it answers
-    fooled: false, mocked: null,      // it has been taunted this round, and whom it has taunted
+    fooled: false, mocked: null, mocks: 0,      // it has been taunted this round, whom it taunted last, and how many times it has
     answered: false,  // it has already hit back this round
     snatched: 0,      // times it has snatched something this round
   });
@@ -92,7 +91,7 @@ export function table(s, cast, tricks = []) {
 
   // --- bravery ---
   const safe = side => (s.safe?.[side] ?? 0) > 0, fresh = new Set();      // fresh: whoever broke on this beat
-  const mark = (name, side) => TUNE[name][s.open ? 0 : side];      // in an open field every group has as much as yours would
+  const mark = (name, side) => s.open ? TUNE[name][0] : bravery(s.area, name, side);      // in an open field every group has as much as yours would
   function lose(side, n) {
     if (s.training) { if (side) s.pool[side] -= n; return false; }      // only the dummy, and there is no end to it
     if (safe(side)) return false;
@@ -117,7 +116,7 @@ export function table(s, cast, tricks = []) {
 
   // --- attacks meet defenses ---
   const damage = (u, t, base, line, brace = up(t)) =>
-    Math.max(1, base + (gives(u.kind) ? 0 : u.shift)) + might(s)[u.side] + (!s.open && u.side === 1 ? AREAS[s.area].extra ?? LEVELS[s.level].wild : 0) + (KINDS[t.kind].frail ? TUNE.frail : 0) + (line && brace ? TUNE.shatter : 0);
+    Math.max(1, base + (gives(u.kind) ? 0 : u.shift)) + might(s)[u.side] + (KINDS[t.kind].frail ? TUNE.frail : 0) + (line && brace ? TUNE.shatter : 0);
   const expect = (u, t, base) => damage(u, t, base, true, braced(u, t));      // what it thinks an attack in a line will take
 
   // A brace stops something. It is worn out after a few of them, and that scares nobody: only an attack in a line does. Returns what the event should tell.
@@ -270,7 +269,7 @@ export function table(s, cast, tricks = []) {
   function taunt(u, t, path) {
     const from = u.pos;
     if (path.length) u.pos = path.at(-1);
-    u.evade = t.fooled = true; u.mocked = t.key; t.taunted = u;
+    u.evade = t.fooled = true; u.mocked = t.key; u.mocks++; t.taunted = u;
     log(u, 'taunt', { from, path, target: t.key });
   }
 

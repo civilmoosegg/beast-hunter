@@ -11,7 +11,7 @@ The browser version of Beast hunter. Plain JavaScript modules, no build step, no
 | Bison run | http://localhost:8123/race.html, or its land on the map with the three bison caught. `node game/tools/race.js` says how often a pretend player beats each level |
 | Play the wild area alone | `(await import('/tools/page.js')).wild()` in the browser's console, with a pointer, from the first animal to the answers. `.cards()` draws every behavior card |
 | Look | `await (await import('/tools/page.js')).look()` in the browser's console: words on each screen, and what doesn't fit. `.look('es')` does it in Spanish. `.demos()` draws every demo as a row of pictures. `.train(['wary', 'finisher', 'nimble'])` plays a whole training |
-| Simulate | `node game/tools/simulate.js 500 restless,wary,dominant`, `any` for random herds, or a fight of the road, like `hard1` |
+| Simulate | `node game/tools/simulate.js 500 restless,wary,dominant`, `any` for random battles, or a fight of the road, like `hard1` |
 
 ## Modules
 
@@ -47,6 +47,7 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | The stampede | `rules/stampede.js`, with every number in `STAMPEDE`. What is performed, `cues/stampede.js`. The lane, the herd and the bait, `view/stampede.js`. The broken ship, `view/wreck.js`. The scene before it, `mission` in `ui/steps.js`. What is over the map, `ui/stampede.js` and `css/stampede.css`. `node game/tools/stampede.js` plays it with pretend players, see [The stampede](../docs/stampede.md) |
 | Pinching, and dragging the map or a beast | `ui/fingers.js`, for fights and the training |
 | Brambles | What they do, `rules/hazards.js`. How many a ground has, `brambles` in `rules/areas.js`. How they roll, `view/brambles.js`, and what is seen when they meet somebody, `roll` in `cues/handlers.js`. The wind that brings them, `view/wind.js`. The color of the ground, `coat` in `view/lands.js` and `COATS` in `view/scenery.js`. Around a fight on the map, `THORNS` in `view/roadmap.js` |
+| A random battle | Who comes and what crosses the map, `anyBattle` in `rules/herds.js` with `random` in `rules/tuning.js`. The stampede that can cross it, `overrun` in `rules/hazards.js` and in `cues/handlers.js`. What it shares with the big one, `rules/lane.js`, `cues/running.js` and `view/stampede.js` |
 | What an action does when it meets a defense | `hit` and `slip` in `rules/round.js` |
 | How a personality looks | Its file in `body/`. A clip is a length, a pose from 0 to 1, and marks for sounds and effects |
 | A sound | Its entry in `audio/sounds.js`. For a recording, replace `play` with `files: ['sounds/thud-1.ogg']` |
@@ -56,12 +57,14 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | What stands on the ground of each fight, and in its preview | `rules/areas.js` for where, `view/lands.js` for the preview and the looks. The tests check that both have the same |
 | Grass and flowers, and how many there are | `view/meadow.js`: `FEW`, `MANY` and `CLINGS`. How they are drawn, `view/things/meadow.js` |
 | What happens on an event | Its cue in `cues/handlers.js` |
+| How a fight ends | `escape` and `rejoice` in `cues/ending.js`. How each species is happy or sad, `happy` and `sad` in its file in `body/`. Nothing uses `sad` yet |
 | A word, in any language | Its file in `text/`. Every language has the same names in it |
 | Another language | A new file in `text/`, and a line in `text/index.js`. The settings show it by themselves |
 | The bar with the order they act in | `ui/order.js`. It reads what each beast wears on the map |
 | The red plate for hitting harder | `view/badges.js`. The claw marks are in `core/shapes.js`, because the interface uses them too |
 | A beast's symbol | `SIGNS` in `core/shapes.js`, once for the map and the interface. `emblem` in `view/badges.js` puts it at its feet |
 | The herd's glow | `body` in `view/stage.js` |
+| The shell around a side that has just broken | `view/shells.js`. For how many beats, `refill` in `rules/tuning.js` and `guarded` in `rules/levels.js`. The tab under the bar, `safe` in `ui/hud.js` |
 | The bravery dial | Its look in `view/dials.js`. When and how much it moves in `cues/tally.js` |
 | Where everything goes on a phone, upright or sideways | The end of `css/style.css`. How much of the window the map gets is `insets()` in `ui/hud.js` and `ui/field.js`. What counts as sideways, and how wide its two columns are, `core/screen.js` |
 | Which way the game is held | `core/screen.js` turns the page. Nothing else may ask the window how big it is or where something is: it uses `screen.w`, `screen.h`, `screen.at()` and `screen.box()`, and the styles use `@container`, `cqw` and `cqh` |

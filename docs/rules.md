@@ -48,28 +48,29 @@ A brace you have already seen breaking, or wearing out, counts for nothing. **A 
 
 ## When a side breaks
 
-**A regular herd hits 3 harder from the first beat, and breaking it doesn't change that.** When it breaks you, you learn something, so losing a break helps you read them. The 3 are never said: they are part of how the herd differs, which the player finds out, see below. `game/src/rules/levels.js`
+**The herd never hits harder than yours.** The same animal takes the same on both sides, give or take the 1 it can differ by, see below. When a herd breaks you, you learn something, so losing a break helps you read them. Every hit of the herd used to take 3 more, never said, and everybody in it that attacks 1 more on top. Players found it unfair that the same animal hurt more for no reason.
 
-**A side that breaks is protected.** Its bravery drops to 0, and **nothing hurts it until it has back what it restarts with** (15 for you, 21 for the herd): a third at the end of each beat after the one it broke in, and sooner if a rally, a snatch or a bite gives it more. It acts as usual, and can be dazed, taunted and pushed. Hitting it wins the attacker the same bravery as always, and the scavenger what it would have taken. A finisher waits instead of diving on it, unless it is the last beat. In the game it is a "Protected" sign under the side's bar, until it gets its own look and sound.
+**A side that breaks is protected.** Its bravery drops to 0, and **nothing hurts it until it has back what it restarts with** (15 for you, 21 for the herd, unless the fight has its own): half at the end of each of the two beats after the one it broke in, and sooner if a rally, a snatch or a bite gives it more. It acts as usual, and can be dazed, taunted and pushed. Hitting it wins the attacker the same bravery as always, and the scavenger what it would have taken. A finisher waits instead of diving on it, unless it is the last beat. **Everybody on that side has a shell with a layer for each beat that is left,** and one bursts at the end of each. A tab under the bar has as many dots. It was three beats and a third at a time, and players found it too long. Two took the first fight from 88% to 93%, before it was on even ground, and hardly moved the rest.
 
-**A fight of the road can have its own ground, number of breaks and damage** (`breaks`, `extra` and `rage`, in `game/src/rules/areas.js`). None of them hits harder after a break:
+**A fight of the road can have its own ground, number of breaks and bravery** (`breaks`, `start` and `reset`, in `game/src/rules/areas.js`):
 
-| Fight | Rocks | Trees | Burrows | Breaks, yours and the herd's | Extra damage |
+| Fight | Rocks | Trees | Burrows | Breaks, yours and the herd's | The herd's bravery, at first and after a break |
 |---|---|---|---|---|---|
-| **The meadow,** the first one | 1 | 5 | 5 | 3 and 3 | 2 |
-| **The crossing and the anomaly** | 1 | 5 | 5 | 3 and 3 | 3 |
-| **Dog town,** the second one | 0 | 6 | 3, one in from three of the corners | 3 and 3 | 0 |
-| **Bare trees** | 1 | 8 | 5 | 3 and 3 | 0 |
-| **The rocks** | 6 | 0 | 5 | 3 and 2 | 0 |
-| **The hills** | 4 | 0 | 5 | 3 and 3 | 0 |
-| **The briar,** the first hard one | 5 | 1 | 4, none beside the herd | 3 and 3 | 0 |
+| **The meadow,** the first one, on even ground | 1 | 5 | 5 | 3 and 3 | 20 and 15, like yours |
+| **Dog town,** the second one | 0 | 6 | 3, one in from three of the corners | 3 and 3 | 27 and 24 |
+| **Bare trees** | 1 | 9 | 5 | 3 and 3 | 24 and 21 |
+| **The briar** | 1 | 5 | 4 | 3 and 3 | 24 and 21 |
+| **The crossing** | 1 | 5 | 5 | 3 and 3 | 27 and 24 |
+| **The rocks** | 6 | 0 | 5 | 3 and 2 | 24 and 21 |
+| **The hills** | 4 | 0 | 5 | 3 and 3 | 27 and 24 |
+| **The anomaly** | 1 | 5 | 5 | 3 and 3 | 24 and 21 |
 
 ### Brambles
 
-Hazards have rules of their own, in `game/src/rules/hazards.js`. For now there is one, and only in the briar: **three brambles,** that cross the map once, as the round starts.
+Hazards have rules of their own, in `game/src/rules/hazards.js`. The briar has **three brambles,** that cross the map once, as the round starts. A random battle can have one.
 
 - **While you place** each one waits outside the map, right where it will come in, with a small arrow that says which way it will go. They hurt nobody.
-- **When you press go,** before anybody acts, all three cross the map in a straight line, from one edge to another, through at least 5 places. They come from any side, in any of the six directions, never two on the same line or from the same place. Then they are gone, and the next round has three others.
+- **When you press go,** before anybody acts, all of them cross the map in a straight line, from one edge to another, through at least 5 places. They come from any side, in any of the six directions, never two on the same line or from the same place. Then they are gone, and the next round has others.
 - **Whoever is in the way loses 3 bravery,** on either side, and it rolls on. Nothing makes it more or less, and nobody wins any. It can break a side, and a scavenger can snatch from who it hurt.
 
 | It meets | What happens |
@@ -83,6 +84,27 @@ Hazards have rules of their own, in `game/src/rules/hazards.js`. For now there i
 - **Three in ten take root,** anywhere on their way, never on a burrow or under somebody. The arrow doesn't say so. They stay until the round ends and hurt whoever steps on them or is pushed there, in the same way.
 
 The numbers are `thorns` and `roots` in `tuning.js`, and `brambles` in `areas.js` says how many a ground has.
+
+### Random battles
+
+**Four beasts, and now and then something else.** `random` in `tuning.js` has the numbers, and `anyBattle()` in `rules/herds.js` draws them. Nothing says beforehand which one it will be.
+
+- **The herd** is four bison half of the time, and four of any species the other half. Never all of one kind, and always with somebody that attacks.
+- **One in four has a single bramble,** another one in every round, like those of the briar.
+- **Another one in four has a single stampede,** once, in round 2, 3 or 4. Never both.
+
+**The stampede.** A herd that is nobody's runs across the map as the round starts, before anybody acts. While you place, it waits at the edge and its lane shows on the ground: straight, three columns wide, at any angle, always through the center. It only shows in that round.
+
+| It meets | What happens |
+|---|---|
+| Anybody on the ground, on either side | Loses 6 bravery, 2 more if it is fragile, and is thrown out of the lane. The same as in [the stampede](stampede.md) |
+| A brace | It breaks, for 2 more |
+| A nimble prairie dog | Gets into a burrow out of the lane, if there is one free. It was its dodge for that round |
+| A tree or a boulder | Stops that column, and whoever is behind it in the same column is safe. It isn't broken |
+| Whoever is in the air | Nothing |
+| A side that is protected | Nothing |
+
+Nobody wins bravery for it. It can break a side, or both at once, and a scavenger can snatch from who it hurt.
 
 **Only regular fights can be chosen for now.** The other two are built and tested, and come back once a regular one is right (`OFFERED`, in the same file).
 
@@ -116,7 +138,7 @@ The exception is the scavenger's snatch, which happens right after someone else'
 | **Attack in place:** strike, bite, peck | Always hits | Stopped, twice a round. No damage, and the attacker loses its next beat |
 | **Bite out of another burrow** | Always hits | Goes under it. Full damage, and the brace is still up for the next attack |
 
-- **Evasion** works once a round. A cheeky prairie dog's is only ready once it has mocked somebody, and until then a charge hits it. A nimble prairie dog escapes to the farthest free burrow, unless it has already come up to bite this round. Any other animal steps to a neighboring hex. If there is nowhere to go, the hit lands.
+- **Evasion** works once a round. A cheeky prairie dog's is ready once after each time it mocks somebody, and until then a charge hits it. A nimble prairie dog escapes to the farthest free burrow, unless it has already come up to bite this round. Any other animal steps to a neighboring hex. If there is nowhere to go, the hit lands.
 - **A brace** stops two attacks in place in a round, and then it is worn out. Two bites in a row are one of them, because it stops them at the first. An attack in a line breaks it before that. Only that scares a wary bison: one with its brace worn out goes on as before. It is back the next round.
 - **A dive that is dodged still lands for half,** of everything it would have taken and of the bravery it would have won, both rounded up. It breaks no brace.
 - **Whoever is dazed can't dodge or brace,** on either side, until it has lost its beat. A tazed one can't for the rest of the round. Its brace is only down, not broken, so it isn't scared, and an attack in a line takes nothing extra. Whatever it hadn't used is back once it gets over it. Your beasts can see who is dazed, and don't count on its brace.
@@ -133,7 +155,6 @@ What each animal does by default. Each has a line of its own in `game/src/rules/
 | Thrower's stone or branch | 4 |
 | Nimble prairie dog's bites | 1 each, and it always bites twice |
 | Territorial prairie dog's bites | 1 each, twice. Both take 1 more for each time it worked itself up, up to 3 |
-| Cheeky prairie dog's bites | 1 each, twice on whoever it mocked and once on anybody else |
 | Scavenger snatch | 3 the first time in a round, then 2, and then 1 every time |
 | Restless hit back | 1, and nothing adds to it |
 
@@ -150,15 +171,14 @@ What each kind of the herd does more or less in this fight is added too, see bel
 
 ## How the herd differs in each fight
 
-**In a regular fight, each kind in the herd that attacks hits 3, 4 or 5 harder.** In the first one it is 2, 3 or 4. In the colony it is 0, 1 or 2. The wary bison gives 1 less, the same or 1 more. Your own beasts never differ. `game/src/rules/shifts.js`
+**Each kind in the herd takes 1 less, the same or 1 more than by default.** The wary bison gives that much less or more. In the first fight nobody differs, and your own beasts never do. `game/src/rules/shifts.js`
 
 - It counts for everything its kind takes with an attack, never for less than 1 in total. Hitting back stays at 1. For the wary bison it is what each bellow gives for those who hear it, however many they are. The 1 it gives for itself never changes, and with nobody to hear it there is nothing to add to.
-- First each kind gets 1 more, 1 less or nothing, at random, and all of them add up to 0. With two kinds in the herd it is one of three ways, and with three, one of seven. **Then everybody that attacks gets 1 more** (`harder`). That way at least one kind differs in every fight. Without it, in one of every seven none did, and with two kinds in one of every three.
-- **In a regular fight they also all get the level's 3** (`wild`, in `levels.js`), and in the first one 2 (`extra`, in `areas.js`), the wary bison's own attacks too. It is shown in the same number.
+- First each kind gets 1 more, 1 less or nothing, at random, and all of them add up to 0. With two kinds in the herd it is one of three ways, and with three, one of seven. So in one of every seven fights with three kinds nobody differs, in one of every three with two, and never in one with a single kind.
 - **Nobody says so.** You can investigate one you are certain of, which just shows it, be broken, or work it out from the numbers. Until you are certain of what an animal is, nothing even says there is something else to find out.
-- An animal with no values of its own would have nothing to find out. Today all of them have some.
+- An animal with no values of its own has nothing to find out. The cheeky prairie dog, which never attacks, is the only one.
 
-**The numbers aren't decided:** how much they can differ (`vary`), how much harder all of them hit (`harder`), and the total (`total` in `shifts.js`), which can depend on the number of animals and the goal. It doesn't have to make every fight fair: only the campaign has to be.
+**The numbers aren't decided:** how much they can differ (`vary`), and the total (`total` in `shifts.js`), which can depend on the number of animals and the goal. It doesn't have to make every fight fair: only the campaign has to be.
 
 ## Charging
 
@@ -177,12 +197,12 @@ What each kind of the herd does more or less in this fight is added too, see bel
 - **Scavenger vulture.** Hovers just off the ground, so it can be hit, and passes over everything. **Whenever a beast on the other side is hurt within 4 hexes of it, it darts in and snatches bravery for its own side**, then goes back to where it was: 3 the first time in a round, then 2, and 1 from then on. One stopped by a brace doesn't count. A crash counts too. In its own beat it moves up to 3 hexes to stay about 4 away from every foe. **Only its first 3 snatches of a round win its side bravery.** The later ones only take it.
 - **Nimble prairie dog.** **Dashes up to 3 hexes in a clear straight line and bites twice, in the same beat.** That is half of what a bison charges. Without a line it runs 2 hexes closer, and prefers to end lined up. That bite is still an attack in place, so a brace stops it. **Once a round it uses a burrow, for one of two things.** If it is charged first, it drops into one and gets away. If not, from beat 2 on it comes up beside the closest one and bites, and no brace stops that. It needs a free burrow next to them, and prefers one you call wary.
 - **Territorial prairie dog.** Goes to the nearest burrow, and treats all of them as its own. **When a foe stands next to one, it comes out of that burrow and bites twice, in the same beat.** When nobody does, it works itself up, and its next two bites spend that. It doesn't evade, and it is the only prairie dog that takes no extra damage. Something standing on a burrow plugs it, and a charge pushes it out of its own.
-- **Cheeky prairie dog.** **Once a round it provokes somebody into charging it, steps aside, and from then on bites that one,** twice in each beat, running up to 2 hexes to get there. It waits for the charge before it goes near. It looks for a place within 2 steps, in line with one of them, where **stepping aside sends that charge into one of the herd, a tree or the boulder**, and prefers one of the herd. It goes there and taunts in the same beat.
+- **Cheeky prairie dog.** Never attacks. **Twice a round it provokes somebody into charging it, and steps aside.** It runs up to 2 hexes to where one of them can hear it, in a straight line, and taunts in the same beat. Of the places it can get to, it takes one where **stepping aside sends that charge into one of the herd, a tree or the boulder**, and prefers one of the herd. Without any, it taunts all the same. Then it waits for the charge before it goes for the next one.
   - **Whoever is provoked charges it next, whatever kind of beast it is.** It forgets its habits for that beat. It only stays put without room to run, or if somebody was pushed out of the line in between.
   - Beasts that charge hear it from 3 hexes away, an enraged dominant one too, and any other from 2.
-  - **Beasts that never attack can't be provoked:** the wary bison and the scavenger. Neither can a vulture in the air.
+  - **Beasts that never attack can't be provoked:** the wary bison, the scavenger and another cheeky one. Neither can a vulture in the air.
   - Nobody falls for it twice in a round, even with two of them around.
-  - Without a good place within reach, it goes down a burrow if that takes it to one. If not, **it bites whoever it can get to, only once,** and with nobody that close it walks towards the best place. It does the same when whoever it mocked is too far to bite. If beat 4 comes and it has provoked nobody, it does it anyway, only to waste somebody's beat. On the last beat it doesn't, because nobody would answer.
+  - With nobody to taunt within reach, it goes down a burrow if that takes it to where there is, and otherwise walks there. On the last beat it doesn't taunt, because nobody would answer. Once it has nobody left to mock it runs off.
 - **Thrower vulture.** Lives on the ground. Beside a tree or the boulder, it takes off with something heavy. On the next beat it throws it at a foe within 3 hexes, or flies closer if there is none. **It prefers one you call wary,** because a throw breaks its brace (with no extra damage, unlike a charge or a dive), and otherwise the closest. Then it comes down beside a tree or the boulder. In the air it is out of reach, and on the ground it isn't. **Placed beside a tree or the boulder, it throws twice, on beats 2 and 5.** Anywhere else it has to walk first and throws once. It never ends a round in the air.
 
 A taunt at a beast that charges and a throw reach 3 hexes, which covers about 21 hexes around a beast. That is the same amount of ground the territorial prairie dog guards: 20 hexes are next to a burrow.
@@ -193,7 +213,39 @@ Nobody recovers bravery at the end of a round. It comes from some hits that land
 
 ## Simulated win rates
 
-**These are the game as it is, with the herd differing in each fight.** `TUNE='{"vary":0}'` measures the default values alone: 88%, and 98% with tools. See [what is left to decide](parked.md#balance-that-follows-the-round).
+**These are the game as it is, with the herd differing in each fight.** `TUNE='{"vary":0}'` measures the default values alone. See [what is left to decide](parked.md#balance-that-follows-the-round).
+
+**The hits of the herd that nobody saw were most of the difficulty.** Without them three wild bison are always beaten. So the fights of the road were balanced again, first with bravery and then with one more animal, and random battles went from three bison to four of anything. 2000 fights each without tools and 320 with them, somebody casual:
+
+| Fight | Without tools | With tools | Rounds | Target without tools |
+|---|---|---|---|---|
+| The meadow | 100% | 100% | 4 | None |
+| The colony | 90% | 94% | 5 | 90% |
+| The vultures' woods | 87% | 95% | 6 | 85% |
+| The briar | 71% | 83% | 5 | 70% |
+| The crossing | 70% | 82% | 6 | 65% |
+| The rocks | 86% | 87% | 12 | 65% |
+| The hills | 75% | 89% | 5 | 65% |
+
+Random battles, 1000 of each type without tools and 200 with them:
+
+| Random battle | Without tools | With tools | Rounds |
+|---|---|---|---|
+| **Any of them** | **86%** | 91% | 7 |
+| Four bison | 94% | 97% | 7 |
+| Four of any species | 77% | 85% | 6 |
+
+- **What crosses the map hardly changes who wins,** about 3 points, because it is there to be seen. A stampede runs over 0.6 of the herd each time and over 0.2 of yours. The simulated player looks at six ways to place, so a person may be hit more, or do better.
+- With three bison it was 99%, and with five 63%, in 9 rounds.
+
+- **The colony is easy on purpose,** as the first area, while players get to know the game. More bravery hardly changes it, 88% with 28 and 28, and a fourth break takes it to 80%.
+
+- **The colony and the woods have their whole ground back.** For a while one had two burrows and the other seven trees, to make them easier. Those animals live from that, so now it is the herd's bravery, or nothing at all, that decides it.
+- **The crossing has a second bison,** that isn't wary. With three animals it was won 96% of the time, and 86% with 10 more bravery.
+- **The hills have two nimble prairie dogs more.** Its two cheeky ones never hurt anybody now, and with two dominant bison alone it was always won.
+- The rocks weren't touched. They take 12 rounds.
+
+What is left in this section was measured before that, with a herd that hit 4 harder.
 
 | Fight | Without tools | Target | With tools | Target |
 |---|---|---|---|---|
@@ -234,32 +286,11 @@ The medium and boss fights are hidden, and balanced again when they come back. T
 
 **With tools it is won a little too often, and the size of what they do isn't why.** Measured when a regular fight with tools was at 89%: less bravery for being right, shorter pulls and shorter lifts, all at once, only took 4 points off. What counts is how well a tool is chosen, and the simulated player sees exactly how each use it weighs would end: 71% weighing one, 82% weighing three, 89% weighing six. No person sees that, so this waits for people playing it.
 
-The simulated player names a beast once it has seen it do something only its kind does. A bellow isn't one of those things. A regular fight without tools, 800 for each herd (400 for those that aren't fair), with random squads of six, for a player who weighs six options each round and sees how each would end:
+The simulated player names a beast once it has seen it do something only its kind does. A bellow isn't one of those things.
 
-| Herd | Wins | More than eight rounds |
-|---|---|---|
-| **One of each** | **72%** | 1% |
-| Two restless, one wary | 90% | 1% |
-| Two dominant, one wary | 62% | 2% |
-| *Two wary, one dominant* | *92%* | |
-| *Two wary, one restless* | *100%* | |
-| *Two dominant, one restless* | *38%* | |
-| *Two restless, one dominant* | *37%* | |
+**The first fight is on even ground, and has no target.** Players found it unfair that the herd was stronger than they were, so it has the same bravery as you and doesn't differ from what its kind does by default (`even`, in `areas.js`). A casual player wins it every time, and random choices win 66%, in about 4 rounds.
 
-**The ones in italics aren't fair:** won less than 40% or more than 85% of the time, or more than eight rounds in more than one fight in four. The two with two wary ones used to run out of rounds in almost half of the fights, and now they are nearly always won, slowly. Random battles send them anyway, [as was decided](decisions.md), but they stay out of the campaign and of every average here. Each area lists them as `unfair` in `game/src/rules/areas.js`. The balance report keeps measuring them, and says when one becomes fair.
-
-**A regular fight is won 76% of the time since the wary bison bellows twice at most and its brace wears out,** and 1% of them take more than eight rounds. It was 65%. **What the player gets by choosing an unknown herd is won 70% of the time,** because it can be any of the seven. One of each comes up in one of every four, and the others in one of every eight. Random choices win 1%. An unknown herd is never three of a kind: three restless bison were beaten 14 to 18% of the time, measured with fewer beasts to choose from.
-
-**The first fight has a target of its own: 90% without tools.** Testers kept losing it and stopped wanting to play. The same herd hits for 1 less there, and nothing else changes. By how much every hit gets on top, 1400 to 3500 fights each without tools, and 200 to 320 with them:
-
-| Extra damage | Without tools | With tools | Random choices |
-|---|---|---|---|
-| 3, as anywhere else | 77% | 91% | 1% |
-| **2, chosen** | **89%** | 98% | 3% |
-| 1 | 97% | 98% | 6% |
-| 0 | 100% | | 18% |
-
-**The second fight, the colony, has one too: 75% to 80% without tools,** so it isn't a wall right after the first. The burrows decide it, because the territorial ones guard them and the nimble one comes up from them: 67% with five, 74% with one in each corner, and **77% with three, chosen,** 85% with tools. An extra tree takes it up 2 points. One break less for the herd is 96%, and one more for you 92%.
+**The three after it have targets of their own, without tools:** about 90% for the second, 85% for the third, so players get to the first hard one, and 70% for that one.
 
 Why the herd has more bravery, a fourth break and harder hits, and not only one of them:
 

@@ -52,6 +52,18 @@ export const vulture = {
     rise: { ms: 700, pose: (p, k) => { p.spread = span(k, 0.1, 0.35); p.flap = 0.1 + Math.cos(k * 14) * 0.8; p.sq = 1 - 0.12 * hump(k * 2 % 1) * (k < 0.4); }, marks: [{ at: 0.3, sound: 'flap', power: 0.8, fx: 'dust', n: 4 }, { at: 0.7, sound: 'flap', power: 0.7 }] },
     toss: { ms: 520, hit: 0.5, pose: (p, k) => { p.spread = 1; p.flap = 0.8 - k; p.pitch = -0.2 * hump(k); p.legs = 0.8; }, marks: [{ at: 0.4, sound: 'whoosh', power: 0.5 }] },
     settle: { ms: 480, rate: 32, pose: (p, k) => { p.spread = 1 - span(k, 0.75, 1); p.flap = 0.35 + Math.cos(k * 21) * 0.55; p.pitch = -0.3 * hump(k); p.legs = 0.5 + 0.5 * k; }, marks: [{ at: 0.05, sound: 'flap', power: 0.6 }, { at: 0.45, sound: 'flap', power: 0.6 }, { at: 0.88, sound: 'step', power: 0.6, fx: 'dust', n: 4 }] },
+    // its side won: wings wide open and neck up, hopping on the ground or bobbing in the air
+    happy: {
+      ms: 1100, rate: 30,
+      pose: (p, k, a) => { const v = span(k, 0, 0.12) * (1 - span(k, 0.88, 1)), up = hump(k * 2 % 1); p.x = 0; p.spread = a.air ? 1 : v; p.flap = 0.25 + Math.cos(k * 32) * 0.7; p.legs = a.air ? 0.5 : 1; p.y = (a.air ? 24 : 17) * up; p.pitch = -0.22 * v; p.neck = 0.9 * v; p.head = -0.35 * v; p.jaw = 0.8 * hump(k * 2 % 1); p.lid = 0; },
+      marks: [{ at: 0.05, sound: 'cry', power: 0.45 }, { at: 0.1, sound: 'flap', power: 0.5 }, { at: 0.5, sound: 'flap', power: 0.5 }],
+    },
+    // things went wrong: its head hangs, and so do its wings
+    sad: {
+      ms: 2400, rate: 9,
+      pose: (p, k, a) => { const v = span(k, 0, 0.25) * (1 - span(k, 0.85, 1)); p.x = 0; p.neck = -1.5 * v; p.head = 0.35 + 0.4 * v + 0.05 * Math.sin(k * 16) * v; p.lid = 0.6 * v; p.pitch = 0.1 * v; if (a.air) { beat(p, k * 30); p.legs = 1; p.y -= 12 * v; } else { p.y = -9 * v; p.legs = 1 - 0.5 * v; p.spread = 0.22 * v; p.flap = -0.3; } },
+      marks: [{ at: 0.35, sound: 'flap', power: 0.3 }],
+    },
     dazed: { ms: 420 },
     brace: { ms: 200 }, recover: { ms: 420, pose: (p, k, a) => { if (a.air) beat(p, k * 13); else p.sq = 1 + 0.07 * hump(k); }, marks: [{ at: 0.2, sound: 'flap', power: 0.4 }] },
     arrive: { ms: 300, pose: (p, k) => beat(p, k * 13), marks: [{ at: 0, sound: 'flap', power: 0.7 }] },
