@@ -79,7 +79,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
     if (before !== id) seen(before);
     const stops = route(before, id), calm = settings.calm();
     trip = jump || calm || stops.length < 2 ? null : { stops, q: 0, lasts: Math.min(1.4, 0.35 + 0.2 * stops.length) };
-    goal = clampCam(along(road.pos(byId[id])));
+    goal = clampCam(road.pos(byId[id]).x);
     reach(id);
     if (jump) { cam = goal; aside = lean(); }
     if (!trip) shipAt = road.pos(byId[id]);
