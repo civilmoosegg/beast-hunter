@@ -180,6 +180,12 @@ test('each step says its name when it begins, and nothing is missed meanwhile', 
   v.wild.leave(); assert.deepEqual([now().step, now().hush, v.world.hush], [0, 0, false]);
 });
 
+test('with every kind caught there are no steps to announce', async () => {
+  const v = visit({ seed: 5, caught: Object.keys(KINDS) }), one = v.here()[0].key;
+  await v.go(one); await v.live(30000, () => v.world.get(one).sure, v.hold(one)); v.free(one); await v.live(4000);
+  assert.ok(v.world.get(one).sure, 'it was never recognized'); assert.equal(v.wild.state.hush, 0); assert.ok(!v.told.some(x => x[0] === 'step' && x[2] > 0), 'a step was announced'); assert.ok(!v.heard.includes('turn'));
+});
+
 test('whoever does nothing is shown what to do, and on whom, whatever they have caught', async () => {
   const v = visit({ seed: 5, caught: ['wary', 'cheeky'] }), { signals } = v.wild, one = v.here('restless')[0].key, says = () => v.told.findLast(x => x[0] === 'remind')?.[1];
   await v.live(10000); assert.ok(!signals.ask && !says(), 'it comes too soon');

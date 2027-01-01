@@ -13,7 +13,8 @@ export function createFieldPanel({ portraits, journal, owns, trained, calm, on }
   let full = false, ready = null, step = 1, todo = null, stuck = false;
   // which step it is, out of three. t: what to do, one of the names in text.WILDS, only for whoever can't see the map. null: neither, because there is something else to look at
   const pips = () => `<i class="steps">${text.WILDS.steps.map((_, i) => `<i class="${i + 1 < step ? 'past' : i + 1 === step ? 'now' : ''}"></i>`).join('')}</i><b>${text.WILDS.steps[step - 1]}</b>`;
-  const hint = t => { todo = t; $('ask').hidden = t === null; $('ask').innerHTML = t === null ? '' : pips(); };
+  // with every kind caught there are no steps to show: dots that never leave the first one would look like a kind is still missing
+  const hint = t => { todo = t; const none = t === null || ALL.every(k => journal.has(k)); $('ask').hidden = none; $('ask').innerHTML = none ? '' : pips(); };
   const state = name => { $('watch').className = name; };
   function nine(fresh) {
     $('nine').innerHTML = ALL.map(k => { const has = journal.has(k); return `<i role="listitem" class="${has ? 'has' : ''}${k === fresh ? ' fresh' : ''}" aria-label="${has ? text.NAMES[k] : text.WILDS.unknown}" title="${has ? text.SHORT[k] : ''}">${icon(k)}</i>`; }).join('') + path(fresh);

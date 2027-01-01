@@ -612,3 +612,5 @@ Newest at the bottom.
 **147. They are happy to win.** The designer's: the winners celebrate and the losers run off, so they feel like animals and not like chess. Each species has a happy and a sad movement. In a fight nobody is sad, because they are already running, so that one waits for another mode. The result comes up about two seconds later after a win, and the map moves over it so nobody is covered. The designer has played random battles and finds them fair, and the single stampede stays as it is.
 
 **148. Horizontal only.** Testers played upright, and most of what they said was about how that looked. Every screen had two designs and two rounds of tests, and the fields are wide anyway. So the designer dropped it: the vertical layout, the map that went up and the setting are gone, and an upright phone shows a drawing of a phone that turns until the bison in it stands. Small windows get the same layout, smaller, instead of one of their own.
+
+**149. No steps with everything caught.** The designer's: once all the kinds are caught, the wild area stops announcing and showing Scan, Identify and Recognize, which made it look like one was still missing.
