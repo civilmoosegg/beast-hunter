@@ -1,7 +1,7 @@
 // Slippery. Pops up, looks around, and is gone. This is the nimble one, and any prairie dog with body language switched off.
 import { hump, span } from '../core/math.js';
 
-const scurry = (p, a) => { p.stand = 0.04; p.f0 = Math.cos(a) * 12; p.f1 = -Math.cos(a) * 12; p.l0 = Math.max(0, Math.sin(a)) * 8; p.l1 = Math.max(0, -Math.sin(a)) * 8; p.y = Math.abs(Math.sin(a)) * 4; p.pitch = Math.sin(a) * 0.07; p.tail = 0.5 + Math.sin(a * 2) * 0.3; };
+const scurry = (p, a) => { p.stand = 0.04; p.f0 = -Math.cos(a) * 12; p.f1 = Math.cos(a) * 12; p.l0 = Math.max(0, Math.sin(a)) * 8; p.l1 = Math.max(0, -Math.sin(a)) * 8; p.y = Math.abs(Math.sin(a)) * 4; p.pitch = Math.sin(a) * 0.07; p.tail = 0.5 + Math.sin(a * 2) * 0.3; };
 
 export const dog = {
   turn: 30,
