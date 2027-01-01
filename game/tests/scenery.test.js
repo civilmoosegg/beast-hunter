@@ -11,6 +11,7 @@ import { LOOKS, deal } from '../src/view/things/index.js';
 import { LOADS } from '../src/view/loads.js';
 import { rng } from './helpers.js';
 import { setup } from './stage.js';
+import { stamp } from '../src/view/stamp.js';
 
 test('grass and flowers grow on a few empty places, as many as the size of the map asks for', () => {
   const rnd = rng(5), seen = new Set();
@@ -89,4 +90,14 @@ test('wind blows along the way each bramble goes, and stops when they are gone',
   blow(6000); assert.equal(world.wind.lines.length + world.wind.grains.length, 0);
   // with less movement there is none, and the arrows say it all
   world.brambles.set(ways.map(way => ({ way, root: 0 }))); settings.calm = () => true; blow(2000); world.wind.gust(world.brambles.at(0)); assert.equal(world.wind.lines.length, 0);
+});
+
+test('a picture the phone has emptied is painted again, at every size it is kept in', t => {
+  const made = [], g = { scale() {}, translate() {}, drawImage() {} }, at = k => ({ getTransform: () => ({ a: k, b: 0 }), drawImage() {} }); let painted = 0;
+  globalThis.document = { createElement: () => { const c = Object.assign(new EventTarget(), { getContext: () => g }); made.push(c); return c; } }; t.after(() => { delete globalThis.document; });
+  const draw = () => { painted++; }, box = [10, 10, 10, 10];
+  for (const k of [0.5, 1, 2, 2, 1, 0.5]) stamp(at(k), draw, box);
+  assert.equal(made.length, 3); assert.equal(painted, 3, 'each size is painted once');
+  for (const c of made) c.dispatchEvent(new Event('contextrestored'));
+  assert.equal(painted, 6, 'some stay empty'); stamp(at(1), draw, box); assert.equal(made.length, 3);
 });

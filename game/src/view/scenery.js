@@ -1,7 +1,7 @@
 // The ground, painted once, and the things standing on it.
 import { TAU, dice, rand } from '../core/math.js';
 import { area } from './soft.js';
-import { stamp } from './stamp.js';
+import { keep, stamp } from './stamp.js';
 import { CAVED, deal } from './things/index.js';
 import { fill, line, oval } from './things/brush.js';
 import { looksOf } from './lands.js';
@@ -40,10 +40,19 @@ export function clearing(map, layout, rnd, coat = DRY) {
 
 // coat: the name of one of COATS
 export function paintGround(map, layout, name = 'dry') {
-  const coat = COATS[name], [high, low] = coat.sky ?? [SKY, '#f9e3a6'];
-  const c = document.createElement('canvas'), AREA = around(layout);
-  c.width = AREA.w * DETAIL; c.height = AREA.h * DETAIL;
-  const g = c.getContext('2d');
+  const coat = COATS[name];
+  const AREA = around(layout), c = keep(AREA.w * DETAIL, AREA.h * DETAIL, g => paintLand(g, map, layout, coat, AREA));
+  return {
+    // mirrored on both sides, for windows much wider than the map. from, to: what can be seen of it, from left to right
+    draw(ctx, from = -Infinity, to = Infinity) {
+      ctx.drawImage(c, AREA.x, AREA.y, AREA.w, AREA.h);
+      for (const edge of [AREA.x, AREA.x + AREA.w]) { if (edge === AREA.x ? from > edge : to < edge) continue; ctx.save(); ctx.translate(edge, 0); ctx.scale(-1, 1); ctx.drawImage(c, edge === AREA.x ? 0 : -AREA.w, AREA.y, AREA.w, AREA.h); ctx.restore(); }
+    },
+    name, HORIZON, soil: coat.soil, sky: coat.sky?.[0] ?? SKY,
+  };
+}
+function paintLand(g, map, layout, coat, AREA) {
+  const [high, low] = coat.sky ?? [SKY, '#f9e3a6'];
   g.scale(DETAIL, DETAIL); g.translate(-AREA.x, -AREA.y);
   const rnd = dice();      // the same plains every time
 
@@ -70,14 +79,6 @@ export function paintGround(map, layout, name = 'dry') {
     const inside = layout.hexAt(x, y) >= 0, near = (y - HORIZON) / 420;
     if (inside) { if (rnd() < 0.4) tuft(x, y, 0.55, coat.inside); } else tuft(x, y, 0.5 + Math.min(1, near) * 0.75, coat.tufts[rnd() < 0.5 ? 0 : 1]);
   }
-  return {
-    // mirrored on both sides, for windows much wider than the map. from, to: what can be seen of it, from left to right
-    draw(ctx, from = -Infinity, to = Infinity) {
-      ctx.drawImage(c, AREA.x, AREA.y, AREA.w, AREA.h);
-      for (const edge of [AREA.x, AREA.x + AREA.w]) { if (edge === AREA.x ? from > edge : to < edge) continue; ctx.save(); ctx.translate(edge, 0); ctx.scale(-1, 1); ctx.drawImage(c, edge === AREA.x ? 0 : -AREA.w, AREA.y, AREA.w, AREA.h); ctx.restore(); }
-    },
-    name, HORIZON, soil: coat.soil, sky: high,
-  };
 }
 
 const FOOT = 28, LOW = 12;      // how far below the middle of its place a solid thing stands, and a burrow is
