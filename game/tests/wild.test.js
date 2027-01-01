@@ -165,7 +165,8 @@ test('each step says its name when it begins, and nothing is missed meanwhile', 
   // the name of this one goes above the finger that is on it, and above the animal. The others, across the middle
   const said = v.told.filter(x => x[0] === 'step' && x[2] > 0), a = v.world.get(one), head = v.world.camera.toScreen(a.x, a.foot().y - a.z - a.rig.tall), [, , , over] = said[1]; assert.ok(!said[0][3] && over);
   assert.ok(Math.abs(over.x - finger.x) < 30 && over.y <= finger.y - 40 && over.y < head.y && over.y > finger.y - 140, `it is at ${Math.round(over.x)}, ${Math.round(over.y)}, with the finger at ${Math.round(finger.x)}, ${Math.round(finger.y)}`);
-  const had = v.wild.gaze.level; await v.live(now().hush - 100); assert.equal(v.wild.gaze.level, had, 'the bar goes down behind it'); assert.equal(now().mark, null);
+  // something new may go by right then. Its mark waits too, or it would close behind it
+  const had = v.wild.gaze.level; await v.live(now().hush - 100); assert.equal(v.wild.gaze.level, had, 'the bar goes down behind it'); assert.ok(!now().mark?.t, 'a mark closes behind it');
   // it runs out: back to the first one. Holding another is part of the first one, so it isn't said again
   await v.live(GAZE.last + 5000, () => !v.wild.gaze.key); await v.live(40); assert.deepEqual(steps(), [1, 2, 1]);
   await v.live(3000); await v.live(20000, () => v.wild.gaze.on, v.hold(one)); await v.live(4000, null, v.hold(one)); v.free(one); const two = v.here('nimble')[0].key; await v.go(two); await v.live(12000, () => v.wild.gaze.key === two, v.hold(two)); v.free(two); assert.equal(now().step, 1); assert.deepEqual(steps(), [1, 2, 1, 2]);
