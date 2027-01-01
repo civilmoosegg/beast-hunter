@@ -62,9 +62,9 @@ test('a hard fight opens with the one that comes after it, and nobody needs it t
   assert.equal(at({ caught: WILDS.squad, won: new Set(['colony']) }).hard1, 'locked');
 });
 
-test('the second hard fight, the boss and the game with the dummy are not ready, not even in free roam, which opens everything else', () => {
+test('the second hard fight and the boss are not ready, not even in free roam, which opens everything else', () => {
   const s = at({ free: true });
-  for (const n of NODES) assert.equal(s[n.id], ['hard2', 'boss', 'dummy'].includes(n.id) ? 'soon' : 'open', n.id);
+  for (const n of NODES) assert.equal(s[n.id], ['hard2', 'boss'].includes(n.id) ? 'soon' : 'open', n.id);
 });
 
 test('what was won and looked at is remembered, and the random fight is counted', () => {

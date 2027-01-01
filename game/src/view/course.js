@@ -7,7 +7,7 @@ import { SLANT } from './layout.js';
 import { Actor } from './actor.js';
 import { bodyOf } from '../body/index.js';
 import { createFx } from './fx.js';
-import { drawShip, VIOLET, DEEP, GLOW } from './visitor.js';
+import { drawShip, VIOLET, DEEP, GLOW, RIVAL } from './visitor.js';
 import { stamp } from './stamp.js';
 import { DRY, SKY } from './scenery.js';
 import { LOOKS, few } from './things/index.js';
@@ -20,7 +20,7 @@ import { pond, cattails, lilies } from './things/water.js';
 // The colors of each ship, yours and the rival's
 export const SHIPS = [
   { main: VIOLET, deep: DEEP, high: '#8d6bff', glow: GLOW },
-  { main: '#c8202e', deep: '#4a0a12', high: '#f0655a', glow: '#ffd9a8' },
+  RIVAL,
 ];
 const HORIZON = -150, FOOT = 16;                                    // FOOT: an actor stands this far below where it is put
 const SIZE = { log: 0.92, pile: 0.62, rock: 0.85, pebble: 0.45 };

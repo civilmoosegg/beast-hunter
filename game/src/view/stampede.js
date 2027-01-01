@@ -8,7 +8,7 @@ import { SLANT, WIDE, readable } from './layout.js';
 import { GLOW, drawShip } from './visitor.js';
 import { Actor } from './actor.js';
 import { shade, wide, NIGHT } from './soft.js';
-import { frame } from './badges.js';
+import { frame, berries } from './badges.js';
 import { HORIZON } from './scenery.js';
 
 const { STAMPEDE } = rules, LOW = 10;       // how far below the middle of a place its beast stands
@@ -163,7 +163,7 @@ export function createHerd(world, { side: whose = 1 } = {}) {
   function drawBait(ctx, { x, y, z }, k) {
     const big = readable(camera.scale, 26, 9);
     ctx.save(); ctx.translate(x, y + LOW); ctx.scale(big, big); ctx.globalAlpha = k; ctx.fillStyle = '#22124f50'; ctx.beginPath(); ctx.ellipse(0, 0, 25, 8, 0, 0, TAU); ctx.fill(); ctx.translate(0, -z / big);
-    for (const [bx, by, r] of [[-12, -9, 11], [12, -9, 11], [0, -21, 12]]) { const g = ctx.createRadialGradient(bx - 3, by - 4, 1, bx, by, r); g.addColorStop(0, '#fff'); g.addColorStop(0.35, GLOW); g.addColorStop(1, '#5a35d6'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, r, 0, TAU); ctx.fill(); }
+    berries(ctx);
     if (!z) { ctx.lineCap = 'round'; ctx.strokeStyle = GLOW; ctx.lineWidth = 4; for (let i = 0; i < 3; i++) { const q = (t / 1500 + i / 3) % 1, up = -34 - q * 46, sx = (i - 1) * 16; ctx.globalAlpha = k * Math.sin(q * Math.PI) * 0.9; ctx.beginPath(); ctx.moveTo(sx, up); ctx.bezierCurveTo(sx + 11, up - 7, sx - 11, up - 15, sx, up - 22); ctx.stroke(); } }
     ctx.restore();
   }

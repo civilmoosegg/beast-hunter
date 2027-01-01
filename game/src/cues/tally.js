@@ -1,6 +1,6 @@
 // Counts bravery through a performance, step by step, so the bars on top and the dial in the fight always agree.
 // The rules send one result per event. Some are seen in steps: a hit and then the wall.
-// keeps: in the training yours lose nothing, whatever happens to them
+// keeps: in the training and in the match nobody loses anything but the dummy, which is the last one, whatever happens to them
 export function createTally(w, hud, { pool, breaks, keeps = false }) {
   const now = [...pool], out = [...breaks];
   const bars = o => hud.bravery([...now], [...out], o);
@@ -9,7 +9,7 @@ export function createTally(w, hud, { pool, breaks, keeps = false }) {
   const tally = {
     now: side => now[side],
     lose(side, at, to, n, o = {}) {
-      if (!n || keeps && side === 0) return;
+      if (!n || keeps && side < now.length - 1) return;
       const from = now[side]; now[side] = Math.max(0, to);
       w.dials.show(side, at, { from, to: now[side], text: say('−', n), ...o }); bars();
     },
@@ -25,7 +25,7 @@ export function createTally(w, hud, { pool, breaks, keeps = false }) {
     // the rules have the last word
     sync(e) {
       if (now.join() !== e.pool.join() || out.join() !== e.breaks.join()) console.warn(`The cue for ${e.type} counted ${now} (${out}), the rules say ${e.pool} (${e.breaks})`);
-      now.splice(0, 2, ...e.pool); out.splice(0, 2, ...e.breaks); bars();
+      now.splice(0, now.length, ...e.pool); out.splice(0, out.length, ...e.breaks); bars();
     },
   };
   return tally;

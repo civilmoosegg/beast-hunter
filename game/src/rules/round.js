@@ -93,7 +93,7 @@ export function table(s, cast, tricks = []) {
   const safe = side => (s.safe?.[side] ?? 0) > 0, fresh = new Set();      // fresh: whoever broke on this beat
   const mark = (name, side) => s.open ? TUNE[name][0] : bravery(s.area, name, side);      // in an open field every group has as much as yours would
   function lose(side, n) {
-    if (s.training) { if (side) s.pool[side] -= n; return false; }      // only the dummy, and there is no end to it
+    if (s.training) { if (side === (s.target ?? 1)) s.pool[side] -= n; return false; }      // only the dummy, and there is no end to it
     if (safe(side)) return false;
     s.pool[side] -= n;
     if (s.pool[side] > 0) return false;

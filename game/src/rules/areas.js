@@ -8,6 +8,8 @@ export const AREAS = {
     burrows: [[3, 3], [7, 3], [1, 5]],
     wildStart: [[4, 3], [5, 0]], wild: [],
   },
+  // The match against the rival ship. What stands on it is somewhere else in each one, see match.js.
+  arena: { cols: 13, rows: 9, boulders: [], trees: [], burrows: [], wildStart: [], wild: [] },
   // Nobody goes there: a strip of ground for the demos, with room for one of them around each thing on it.
   clearing: {
     cols: 34, rows: 3,

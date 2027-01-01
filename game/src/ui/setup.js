@@ -6,18 +6,19 @@ import { HERDS, ROAD, NODES } from '../core/road.js';
 import { backdrop } from '../view/backdrop.js';
 
 const $ = id => document.getElementById(id);
-// owns: whether the player can bring a kind. Nothing here shows the coat of one they can't, or what it does, and
+// over(): the map of the match, already drawn, { canvas, box: the part of it that is the map }, and onMap to see it whole. owns: whether the player can bring a kind. Nothing here shows the coat of one they can't, or what it does, and
 // the herd they are up against shows its species and no more
-export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
-  const levels = OFFERED, needs = () => (HERDS[herd].runs ? stampede.STAMPEDE.field : TUNE.bring);      // a stampede takes everybody at once
+export function createSetup({ portraits, sound, demo, calm, owns, onStart, over, onMap }) {
+  const MATCH = { duel: true }, at = () => (herd === 'dummy' ? MATCH : HERDS[herd]);      // the match isn't against a herd, but on a map that is never the same
+  const levels = OFFERED, needs = () => (at().runs ? stampede.STAMPEDE.field : TUNE.bring);      // a stampede takes everybody at once
   let herd = 'each', level = 0, squad = [], waiting = 0; const drawn = new Map();      // whether each picture shows its beast, or a wild one
   const draw = (c, kind) => { const has = !!kind && owns(kind); if (drawn.get(c) !== has) { drawn.set(c, has); portraits.show(c, kind ?? 'restless', { wild: !has, near: true }); } };
   const cards = () => [...$('roster').children];
   const sync = () => {
     [...$('levels').children].forEach((b, i) => b.setAttribute('aria-pressed', i === level));
     squad = squad.filter(id => owns(ROSTER.find(b => b.id === id).kind));
-    const of = HERDS[herd].of;
-    $('herds').querySelectorAll('canvas:not(.flair)').forEach((c, n) => { if (drawn.has(c)) return; drawn.set(c, false); const kind = of[n]; portraits.show(c, Array.isArray(kind) ? kind[0] : kind, { wild: true }); });
+    const { of, runs, duel } = at();
+    if (of) $('herds').querySelectorAll('canvas:not(.flair)').forEach((c, n) => { if (drawn.has(c)) return; drawn.set(c, false); const kind = of[n]; portraits.show(c, Array.isArray(kind) ? kind[0] : kind, { wild: true }); });
     const flair = $('herds').querySelector('.flair');
     if (flair) backdrop(flair, HERDS[herd].area, NODES.findIndex(n => n.id === herd) + 3);
     cards().forEach((b, i) => {
@@ -27,8 +28,8 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
     });
     const all = needs(); squad = squad.slice(0, all);
     const left = all - squad.length, b = $('start');
-    b.disabled = left > 0; b.setAttribute('aria-label', left ? text.MORE.pick(left) : HERDS[herd].runs ? text.UI.start : text.UI.begin);
-    b.innerHTML = `<span>${left ? text.UI.pick : HERDS[herd].runs ? text.UI.start : text.UI.fight}</span><i class="slots">${Array.from({ length: all }, (_, n) => `<u class="${n < squad.length ? '' : 'out'}"></u>`).join('')}</i>`;
+    b.disabled = left > 0; b.setAttribute('aria-label', left ? text.MORE.pick(left) : runs || duel ? text.UI.start : text.UI.begin);
+    b.innerHTML = `<span>${left ? text.UI.pick : runs || duel ? text.UI.start : text.UI.fight}</span><i class="slots">${Array.from({ length: all }, (_, n) => `<u class="${n < squad.length ? '' : 'out'}"></u>`).join('')}</i>`;
   };
 
   // --- the stage ---
@@ -42,6 +43,10 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
 
   // who it is against
   function against() {
+    if (herd === 'dummy') {
+      $('goal-title').textContent = text.MATCH.goal; $('goal-pips').hidden = true; $('goal-about').textContent = '';
+      $('herds').innerHTML = `<button class="chart" aria-label="${text.MATCH.see}" title="${text.MATCH.see}"><canvas></canvas>${icon('scan')}</button>`; $('herds').firstChild.onclick = onMap; return;
+    }
     const h = HERDS[herd], { name, about } = text.HERDS[herd], [mine, needed] = breaksIn(h.area);
     $('goal-title').textContent = h.runs ? text.STAMPEDE.goal : text.GOAL.title; $('goal-pips').hidden = !!h.runs;
     $('goal-about').textContent = h.runs ? text.STAMPEDE.about : `${text.GOAL.about(mine)} ${text.GOAL.how}`;
@@ -71,7 +76,14 @@ export function createSetup({ portraits, sound, demo, calm, owns, onStart }) {
   const point = e => { const b = e.target.closest?.('[data-id]'); clearTimeout(waiting); if (b && !b.disabled && e.pointerType !== 'touch') waiting = setTimeout(() => watch(ROSTER.find(x => x.id === b.dataset.id).kind), 160); };
   $('roster').onpointerover = point; $('roster').onpointerleave = () => clearTimeout(waiting);
   $('roster').onfocusin = e => { if (e.target.matches(':focus-visible')) watch(ROSTER.find(x => x.id === e.target.dataset.id).kind); };
-  $('start').onclick = () => onStart({ id: herd, herd: HERDS[herd].of, area: HERDS[herd].area, squad: [...squad], level: levels[level] });
+  $('start').onclick = () => onStart({ id: herd, herd: at().of, area: at().area, squad: [...squad], level: levels[level] });
   // id: the fight picked on the map. Without one, the last there was
-  return { write, show(v, id) { $('setup').hidden = !v; clearTimeout(waiting); demo.stop(); if (v) { if (id) herd = id; against(); sync(); if (calm()) { const first = ROSTER.find(b => owns(b.kind)); if (first) watch(first.kind, { times: 1 }); } else tour(0); } } };
+  return { write,
+    // the map of the match in its picture, as it is right now
+    chart() {
+      const c = $('herds').querySelector('.chart canvas'); if (!c?.clientWidth) return;
+      const { canvas, box } = over(), dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      const k = Math.max(w / box.w, h / box.h); c.getContext('2d').drawImage(canvas, box.x + (box.w - w / k) / 2, box.y + (box.h - h / k) / 2, w / k, h / k, 0, 0, w, h);
+    },
+    show(v, id) { $('setup').hidden = !v; clearTimeout(waiting); demo.stop(); if (v) { if (id) herd = id; if (herd === 'dummy') { const mine = ROSTER.filter(b => owns(b.kind)); if (mine.length === TUNE.bring) squad = mine.map(b => b.id); } against(); sync(); if (calm()) { const first = ROSTER.find(b => owns(b.kind)); if (first) watch(first.kind, { times: 1 }); } else tour(0); } } };
 }

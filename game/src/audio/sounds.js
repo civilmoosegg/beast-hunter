@@ -101,6 +101,11 @@ export const SOUNDS = {
     tone({ dur: 0.16 + 0.24 * v, hz: [165 - 50 * v, 34], gain: 0.55 + 0.45 * v });
     noise({ dur: 0.07 + 0.07 * v, attack: 0.002, gain: 0.5 * v + 0.12, filter: { hz: [1500, 260] } });
   } },
+  // points, in the match: the more they are, the lower the blow under them and the more notes go up over it
+  score: { gap: 50, play({ tone, noise }, v) {
+    tone({ dur: 0.14 + 0.6 * v, attack: 0.002, hz: [190 - 110 * v, 30], gain: 0.35 + 0.6 * v }); if (v > 0.5) noise({ dur: 0.5 * v, attack: 0.002, gain: 0.45 * v, filter: { hz: [1300, 120] } });
+    const n = 1 + Math.round(6 * v), up = [523, 659, 784, 1047, 1319, 1568, 2093]; for (let i = 0; i < n; i++) tone({ at: 0.03 + i * 0.055, dur: i === n - 1 ? 0.2 + 0.5 * v : 0.1, attack: 0.003, wave: 'triangle', hz: [up[i], up[i] * 1.004], gain: 0.13 + 0.1 * v });
+  } },
   // an attack stopped dead by a brace: horn on horn
   block: { gap: 60, play({ tone, noise }, v) {
     tone({ dur: 0.13, attack: 0.002, wave: 'triangle', hz: [420, 260], gain: 0.6 * v }); tone({ dur: 0.22, attack: 0.002, hz: [150, 90], gain: 0.7 * v });

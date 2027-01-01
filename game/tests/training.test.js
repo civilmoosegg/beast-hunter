@@ -106,7 +106,7 @@ test('what needed somebody else is told with both of them', () => {
 });
 
 test('neither of the two is one of the beasts: nobody finds them by going over the lists', () => {
-  for (const k of ['dummy', 'sparring']) for (const list of [KINDS, STATS, TRAITS]) { assert.ok(list[k], k); assert.ok(!Object.keys(list).includes(k)); for (const x in list) assert.notEqual(x, k); }
+  for (const k of ['dummy', 'giant', 'sparring']) for (const list of [KINDS, STATS, TRAITS]) { assert.ok(list[k], k); assert.ok(!Object.keys(list).includes(k)); for (const x in list) assert.notEqual(x, k); }
 });
 
 for (const body of [true, false]) test(`what you see in the training is what the rules decided (body language ${body ? 'on' : 'off'})`, async t => {

@@ -11,6 +11,10 @@ import { createTraining } from './training.js';
 import { createStampede } from './stampede.js';
 import { createHerd } from './view/stampede.js';
 import { createStampedePanel } from './ui/stampede.js';
+import { createMatch } from './match.js';
+import { createShot } from './view/shot.js';
+import { createMatchPanel } from './ui/match.js';
+import { createMatchScenes } from './ui/scenes.js';
 import { createRecords } from './core/records.js';
 import { createSpotlight } from './view/spotlight.js';
 import { createTrainingPanel } from './ui/training.js';
@@ -64,13 +68,22 @@ function makeStampede() {
   const on = $('range'), place = createWorld({ clock: new Clock(), sound, settings, area: 'range', brisk: true }), herd = createHerd(place), ground = createStage(on, place, { rings: false, under: c => herd.under(c, ground.board.selected), over: herd.over });
   return createStampede({ canvas: on, world: place, stage: ground, herd, sound, settings, steps, panel: rail, over: ended });
 }
+// And the match against the rival ship
+let duel = null, queue = null;
+const podium = createMatchPanel({ portraits, calm: settings.calm, on: { pick: id => duel.pick(id), tool: t => duel.tool(t), begin: () => (duel.peeking ? peek(false) : duel.begin()), again: () => open('dummy'), map: () => home() } });
+// the map whole, before choosing who plays, and back
+function peek(on) { duel.peek(on); setup.show(!on, 'dummy'); }
+function makeMatch() {
+  const on = $('duel'), place = createWorld({ clock: new Clock(), sound, settings, area: 'arena', versus: true }), shot = createShot(place); queue = createOrder({ box: $('queue'), world: place, portraits, calm: settings.calm, first: () => duel.first });
+  return createMatch({ canvas: on, world: place, stage: createStage(on, place, { known: true, lit: shot.draw, over: shot.over }), shot, sound, settings, steps, panel: podium, scenes: createMatchScenes({ steps, sound, portraits, calm: settings.calm }) });
+}
 // The screens: the map goes to the wild area, to the training, or to choosing who fights a herd, and from there to the fight. The way back is one step at a time
-const BACK = { wild: 'menu', squad: 'menu', fight: 'squad', stampede: 'squad', training: 'menu', scores: 'menu' }; let screen = null;
+const BACK = { wild: 'menu', squad: 'menu', fight: 'squad', stampede: 'squad', training: 'menu', dummy: 'menu', scores: 'menu' }; let screen = null;
 // id: the fight picked on the map, on the way to choosing the squad
 function open(to, id) {
-  screen = to; wild?.leave(); training?.leave(); run?.leave(); fight.leave(); yard.close();
-  $('wilds').hidden = to !== 'wild'; $('yard').hidden = to !== 'training'; $('stage').hidden = ['menu', 'wild', 'training', 'stampede'].includes(to); $('range').hidden = to !== 'stampede'; map.show(to === 'menu'); setup.show(to === 'squad', id);
-  if (to === 'wild') { wild ??= makeWild(); wild.enter(); } else if (to === 'training') { training ??= makeTraining(); training.enter(ROSTER.map(b => b.kind).filter(owns)); } else if (to === 'stampede') run ??= makeStampede(); else if (to !== 'menu') stage.fit();
+  screen = to; wild?.leave(); training?.leave(); run?.leave(); duel?.leave(); fight.leave(); yard.close();
+  $('wilds').hidden = to !== 'wild'; $('yard').hidden = to !== 'training'; $('stage').hidden = ['menu', 'wild', 'training', 'stampede', 'dummy'].includes(to); $('range').hidden = to !== 'stampede'; $('duel').hidden = to !== 'dummy'; map.show(to === 'menu'); setup.show(to === 'squad', id);
+  if (to === 'wild') { wild ??= makeWild(); wild.enter(); } else if (to === 'training') { training ??= makeTraining(); training.enter(ROSTER.map(b => b.kind).filter(owns)); } else if (to === 'dummy') { duel ??= makeMatch(); duel.enter(); setup.show(true, 'dummy'); } else if (to === 'stampede') run ??= makeStampede(); else if (to !== 'menu') stage.fit();
   if (to === 'scores') yard.scores(records.top, null, { leave: home });
   $('quit').hidden = !BACK[to]; $('quit').dataset.label = BACK[to] ?? 'menu'; dress();
 }
@@ -78,13 +91,15 @@ const roam = () => open('wild'), train = () => open('training'), home = () => op
 const hud = createHud({ settings, portraits, demo: demos.hint, on: { pick: fight.pick, begin: fight.begin, guess: fight.guess, tool: fight.tool, say: fight.say, again: fight.again, quit: back, map: () => home() } });
 fight.hud = hud;
 const order = createOrder({ box: $('order'), world, portraits, calm: settings.calm, letter });
-const map = createMap({ canvas: $('road'), portraits, sound, settings, journal, records, progress, go: { wild: roam, training: train, fight: id => open('squad', id), race: () => { location.href = 'race.html'; }, scores: () => open('scores') } });
-const setup = createSetup({ portraits, sound, demo: demos.setup, calm: settings.calm, owns, onStart: o => { const to = HERDS[o.id].runs ? 'stampede' : 'fight'; open(to); (to === 'fight' ? fight : run).start({ ...o, free: !!settings.get('all') }); } });
+const map = createMap({ canvas: $('road'), portraits, sound, settings, journal, records, progress, go: { wild: roam, training: train, fight: id => open('squad', id), dummy: () => open('dummy'), race: () => { location.href = 'race.html'; }, scores: () => open('scores') } });
+const setup = createSetup({ portraits, sound, demo: demos.setup, calm: settings.calm, owns, onMap: () => peek(true), over: () => { const { camera: c } = duel.world, { left, right, top, bottom } = c.bounds, a = c.toScreen(left, top), b = c.toScreen(right, bottom), on = $('duel'), k = on.width / c.view.w; return { canvas: on, box: { x: a.x * k, y: a.y * k, w: (b.x - a.x) * k, h: (b.y - a.y) * k } }; }, onStart: o => {
+  if (o.id === 'dummy') { setup.show(false); return void duel.start(ROSTER.filter(b => o.squad.includes(b.id)).map(b => b.kind)); }
+  const to = HERDS[o.id].runs ? 'stampede' : 'fight'; open(to); (to === 'fight' ? fight : run).start({ ...o, free: !!settings.get('all') }); } });
 const options = createOptions(settings, sound);
 // every word on the screen, again. A round that is being played goes on, with the new ones from its next event
-function speak(id) { use(id); dress(); options.write(); map.write(); setup.write(); fight.words(); panel.write(); wild?.words(); yard.words(); training?.words(); run?.words(); }
+function speak(id) { use(id); dress(); options.write(); map.write(); setup.write(); fight.words(); panel.write(); wild?.words(); yard.words(); training?.words(); run?.words(); duel?.words(); }
 speak(settings.get('language') ?? preferred());
-$('quit').onclick = back;
+$('quit').onclick = () => (duel?.peeking ? peek(false) : back());
 home();
 // The race is another page. Back from it, the ship is over it, and what was won there counts
 if (location.hash === '#race') { map.select('race', true); history.replaceState(null, '', location.pathname); }
@@ -99,11 +114,11 @@ addEventListener('keydown', e => {
   if (e.target.matches?.('input') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (steps.covers && ['Enter', ' ', 'Escape'].includes(e.key)) { steps.skip(); e.preventDefault(); return; }
   if (e.key === 'm' || e.key === 'M') settings.set('muted', !settings.get('muted'));
-  if (e.key === 'r' || e.key === 'R') { if (training?.active) training.begin(); else if (run?.active) run.begin(); else if (fight.state) fight.begin(); }
+  if (e.key === 'r' || e.key === 'R') { if (training?.active) training.begin(); else if (run?.active) run.begin(); else if (duel?.active) { if (duel.peeking) peek(false); else duel.begin(); } else if (fight.state) fight.begin(); }
 });
 // a phone held upright: everything waits until it is turned
 const tilt = createTilt({ portraits, on: up => (up ? sound.pause() : sound.resume()) });
-const fit = () => { shape.fit(); tilt.fit(); options.fit(); fight.refit(); wild?.refit(); training?.refit(); run?.refit(); };
+const fit = () => { shape.fit(); tilt.fit(); options.fit(); fight.refit(); wild?.refit(); training?.refit(); run?.refit(); duel?.refit(); };
 shape.watch(fit); tilt.fit();
 settings.listen((k, v) => { if (k === 'words') fight.words(); if (k === 'language') speak(v); if (k === 'all') { map.write(); setup.write(); panel.write(); } });
 document.addEventListener('visibilitychange', () => (document.hidden || tilt.up ? sound.pause() : sound.resume()));
@@ -112,7 +127,9 @@ let last = performance.now();
 requestAnimationFrame(function frame(now) {
   const real = Math.max(0, Math.min(50, now - last)); last = now;      // the first frame can say it began before this did
   const dt = tilt.up ? 0 : clock.tick(real);
-  if (tilt.up); else if (wild?.active) wild.update(real); else if (training?.active) training.update(real); else if (run?.active) run.update(real);
+  if (tilt.up); else if (wild?.active) wild.update(real); else if (training?.active) training.update(real); else if (run?.active) run.update(real); else if (duel?.active) {
+    duel.update(real); queue.follow(!duel.choosing && $('outcome').hidden); if (duel.choosing && !duel.peeking) { setup.chart(); demos.setup.update(real); }
+  }
   else if (screen === 'menu') map.update(real);
   else { fingers.update(); world.update(dt, real); fight.follow(); order.follow(!!fight.state && $('end').hidden); demos.setup.update(real); demos.hint.update(real); stage.draw(); }
   portraits.update(real);
@@ -121,4 +138,4 @@ requestAnimationFrame(function frame(now) {
 });
 
 // for poking around in the browser console
-globalThis.game = { frames: 0, world, stage, fight, steps, order, settings, sound, clock, demos, speak, language, journal, records, progress, map, panel, yard, portraits, open, roam, train, home, get wild() { return wild; }, get training() { return training; }, get run() { return run; } };
+globalThis.game = { frames: 0, world, stage, fight, steps, order, settings, sound, clock, demos, speak, language, journal, records, progress, map, panel, yard, portraits, open, roam, train, home, get wild() { return wild; }, get training() { return training; }, get run() { return run; }, get duel() { return duel; } };

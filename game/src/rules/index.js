@@ -20,3 +20,6 @@ export { RACE, THINGS, GRASS, BRAMBLE, EDGES, RIVALS, along, course, createRace,
 export * as stampede from './stampede.js';
 export { lanesOn } from './lane.js';
 export { TRAINING, DUMMY, SPAR, newTraining, tallied, reset, dealt, visited, spars, invite, doer, together, report } from './training.js';
+export * as match from './match.js';
+export { outline } from './beam.js';
+export { chooseSpot, chooseTool, weighTools } from './pilot.js';

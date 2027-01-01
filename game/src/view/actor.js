@@ -29,6 +29,8 @@ export class Actor {
     this.spends = false;             // it is using up what it had built up
     this.acts = false;               // it is its turn right now
     this.waits = false;              // it has a place in the order, and hasn't acted since the round began or went on
+    this.food = 0;                   // how many it has eaten and kept, in the match against the rival ship
+    this.more = 0;                   // and how many more it would have, with what the player has in hand
     this.span = 0;                   // how many hexes more or less it moves, since the ship has had it
     this.shift = null;               // how much more or less it does than its kind always does, once that is certain. 0: the same
     this.tazed = false;              // out for the rest of the round
@@ -115,6 +117,6 @@ export class Actor {
     if (this.sink > 0.9) return;
     const f = this.foot(), k = clamp(1 - this.z / 190, 0.45);
     ctx.fillStyle = `rgba(42,21,11,${0.3 * this.alpha * (0.5 + k / 2)})`;
-    ctx.beginPath(); ctx.ellipse(f.x, f.y, this.rig.scale * 66 * k * (1 - this.sink), 12 * k, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(f.x, f.y, this.rig.scale * (this.rig.wide ?? 66) * k * (1 - this.sink), (this.rig.deep ?? 12) * k, 0, 0, TAU); ctx.fill();
   }
 }

@@ -21,7 +21,7 @@ const WILD = ['restless', 'scavenger', 'cheeky'];
 
 const BISON = kindsOf('bison');
 
-// go: { wild(), training(), fight(id), race(), scores() }
+// go: { wild(), training(), fight(id), dummy(), race(), scores() }
 export function createMap({ canvas, portraits, sound, settings, journal, records, progress, go }) {
   const ctx = canvas.getContext('2d'), road = createRoadmap(), life = createLife({ play: (name, o) => sound.play(name, o), clear: road.clear, wet: road.wet });
   const free = () => !!settings.get('all'), caught = () => ROSTER.filter(b => journal.has(b.kind)).length;
@@ -97,7 +97,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
 
   // --- the card of what the ship is over ---
   const nameOf = n => (n.type === 'wild' ? text.WILDS.roam : n.type === 'training' ? text.TRAINS.name : n.type === 'hard' ? text.HERDS[n.id]?.name ?? text.ROAD.hard : n.type === 'boss' ? text.ROAD.boss : MODES.includes(n.type) ? text.ROAD[n.type] : text.HERDS[n.id].name);
-  const tagOf = n => (n.type === 'race' && state[n.id] === 'open' ? text.ROAD.play : text.ROAD[state[n.id]]);
+  const tagOf = n => (MODES.includes(n.type) && state[n.id] === 'open' ? text.ROAD.play : text.ROAD[state[n.id]]);
   const slots = (have, all, says) => `<i class="slots" role="img" aria-label="${says}">${Array.from({ length: all }, (_, i) => `<u class="${i < have ? '' : 'out'}"></u>`).join('')}</i>`;
   const tag = (kind, words) => `<span class="tag ${kind}">${words}</span>`;
   // what a locked place still asks for, and where to go for it
@@ -127,7 +127,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
     const button = n.type === 'wild' ? `<button class="go ship">${text.ROAD.go}</button>`
       : soon ? ''
       : locked ? `<button class="go lock" aria-label="${text.ROAD.locked}. ${lack.says}">${icon('lock')}</button>`
-      : `<button class="go ${s === 'won' ? 'again' : VIOLET_CARDS.includes(n.type) ? 'ship' : ''}">${s === 'won' ? text.UI.again : n.type === 'training' ? text.ROAD.start : n.type === 'race' ? text.ROAD.play : herd?.runs ? text.UI.start : text.UI.fight}</button>`;
+      : `<button class="go ${s === 'won' ? 'again' : VIOLET_CARDS.includes(n.type) ? 'ship' : ''}">${s === 'won' ? text.UI.again : n.type === 'training' ? text.ROAD.start : MODES.includes(n.type) ? text.ROAD.play : herd?.runs ? text.UI.start : text.UI.fight}</button>`;
     card.innerHTML = `<header>${marks}<h2>${nameOf(n)}</h2>${extra}</header>${who.length ? `<div class="who ${who.length > 3 ? 'many' : ''}${herd?.hidden ? ' dim' : ''}" aria-hidden="true"><canvas class="flair"></canvas>${who.map(k => (k ? '<canvas></canvas>' : '<span class="q">?</span>')).join('')}</div>` : ''}${button}`;
     const kinds = who.filter(Boolean);
     card.querySelectorAll('.who canvas:not(.flair)').forEach((c, i) => {
@@ -142,7 +142,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
     if (b) b.onclick = () => {
       if (locked) { sound.play('back'); return select(lack.to); }
       sound.play('tap'); seen(n.id);
-      if (n.type === 'wild') go.wild(); else if (n.type === 'training') go.training(); else if (n.type === 'race') go.race(); else go.fight(n.id);
+      if (n.type === 'wild') go.wild(); else if (n.type === 'training') go.training(); else if (n.type === 'race') go.race(); else if (n.type === 'dummy') go.dummy(); else go.fight(n.id);
     };
     const best = card.querySelector('.scores'); if (best) best.onclick = () => { sound.play('tap'); go.scores(); };
     for (const [id, button] of Object.entries(places)) { button.setAttribute('aria-current', id === chosen); button.setAttribute('aria-label', `${nameOf(byId[id])}. ${HARD.includes(byId[id]) ? `${text.ROAD.hard}. ` : ''}${tagOf(byId[id])}`); }
@@ -250,7 +250,7 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
       const size = Math.max(44, r * 2.2); b.style.width = b.style.height = `${size}px`; b.style.translate = `${p.x - size / 2}px ${p.y - size / 2}px`;
     }
     edge($('home'), 'wild', 'scan', text.WILDS.roam);
-    const news = [...FIGHTS, ...HARD, byId.race].find(n => state[n.id] === 'new' && n.id !== chosen);
+    const news = [...FIGHTS, ...HARD, byId.dummy, byId.race].find(n => state[n.id] === 'new' && n.id !== chosen);
     edge($('latest'), news?.id, 'hit', news ? `${nameOf(news)}. ${text.ROAD.new}` : '');
   }
 

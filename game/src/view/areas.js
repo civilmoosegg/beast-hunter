@@ -24,7 +24,7 @@ const swerve = q => ROCKS.reduce((k, [a, far]) => { if (far < 0.8 || far > 1.2) 
 
 export function createAreas() {
   const make = (kind, key) => { const a = new Actor({ key, kind, side: 1, x: 0, y: 0 }); a.threat = 1e4; a.face = a.flip = 1; a.air = false; return a; };
-  const dummy = make('dummy', 'dummy'), charger = make('restless', 'charger'), runners = [make('restless', 'one'), make('restless', 'two')];
+  const dummy = make('giant', 'dummy'), charger = make('restless', 'charger'), runners = [make('restless', 'one'), make('restless', 'two')];
   let sparks = [], lap = 0, clock = 0;
   const lock = new Image(); lock.src = 'data:image/svg+xml,' + encodeURIComponent(icon('lock').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" color="#e9e2f5" '));
   const clip = (a, name) => { const k = bodyOf(a.kind).shown.clips[name]; if (k) a.start(k); };

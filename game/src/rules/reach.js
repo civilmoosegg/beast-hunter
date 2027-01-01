@@ -39,9 +39,9 @@ export const REACH = {
   cheeky: ({ map, s, unitAt, me, ring, free }) => ({ spots: map.next.flatMap((_, p) => (s.wild.some(w => wreck(map, unitAt, { pos: w.pos, side: 1, span: s.span[w.key] }, p, me, TUNE.tease, free)) ? [p] : [])), rings: ring(TUNE.tease) }),
 };
 
-// mine: the beasts placed so far, [{ id, pos }]. pos: the hex to ask about, or nothing for a beast that isn't on the map yet.
-export function reach(s, id, mine, pos) {
-  const map = groundOf(s), span = s.span[id] || 0, me = { side: 0 }, others = mine.filter(m => m.id !== id), grounded = others.filter(m => !KINDS[kindOf(m.id)].flies);
+// mine: the beasts placed so far, [{ id, pos }]. pos: the hex to ask about, or nothing for a beast that isn't on the map yet. also: whoever else is in the way, as [{ kind, pos }]
+export function reach(s, id, mine, pos, also = []) {
+  const map = groundOf(s), span = s.span[id] || 0, me = { side: 0 }, others = [...mine.filter(m => m.id !== id).map(m => ({ kind: kindOf(m.id), pos: m.pos })), ...also], grounded = others.filter(m => !KINDS[m.kind].flies);
   const mineAt = p => grounded.some(m => m.pos === p), wildAt = p => s.wild.some(w => w.pos === p);
   const unitAt = p => (wildAt(p) ? { side: 1 } : mineAt(p) ? { side: 0 } : null), taken = p => others.some(m => m.pos === p), free = p => p >= 0 && !map.solid(p) && !unitAt(p) && !taken(p);
   const ring = n => (pos === undefined ? [] : [{ at: pos, n }]);

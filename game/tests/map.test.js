@@ -28,7 +28,7 @@ function setup(free) {
   settings.set('all', free);
   const map = createMap({
     canvas: element(), portraits: { show() {} }, sound: { play() {} }, settings, journal: { has: () => false }, records: { trained: false, top: [] }, progress: createProgress(null),
-    go: { wild: to('wild'), training: to('training'), fight: to('fight'), race: to('race'), scores: to('scores') },
+    go: { wild: to('wild'), training: to('training'), fight: to('fight'), dummy: to('dummy'), race: to('race'), scores: to('scores') },
   });
   map.show(true);
   return { map, went, click: id => page.places.children.slice(-NODES.length)[NODES.findIndex(n => n.id === id)].onclick({ detail: 1 }) };
@@ -49,7 +49,7 @@ test('a click on any place of the map takes the ship there and shows its card, a
 
 test('the button of a closed place goes to where what it asks for is', () => {
   const { map, went, click } = setup(false);
-  for (const id of ['training', 'each', 'unknown', 'race']) {
+  for (const id of ['training', 'each', 'unknown', 'dummy', 'race']) {
     click(id); assert.equal(map.chosen, id); assert.equal(map.states[id], 'locked');
     page.card.querySelector('.go').onclick();
     assert.equal(map.chosen, 'wild'); assert.equal(title(), text.WILDS.roam); assert.deepEqual(went, []);

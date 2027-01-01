@@ -1,11 +1,11 @@
 # Game modes
 
-Other things to do with the beasts you have caught, besides breaking a herd. Agreed with the designer on 2026-12-29. **The training and [the bison run](#the-race) are built.** On the map, the dummy has a land of its own too, locked until it is connected to the game.
+Other things to do with the beasts you have caught, besides breaking a herd. Agreed with the designer on 2026-12-29. **The training and [the bison run](#the-race) are built, and [the dummy](#the-dummy) has a first version to play.**
 
 | Order | Mode | In one line |
 |---|---|---|
 | **Built** | [The training](#the-training) | Seven rounds with a dummy, to see how combat works. It opens the fights |
-| **1. For later** | [The dummy](#the-dummy) | The most damage to a dummy in the center of the map, in a set number of rounds |
+| **1. First version** | [The dummy](#the-dummy) | Against a rival ship: the most damage to a dummy in the center of the map, in six rounds |
 | **2** | [The race](#the-race) | A beast runs, and you clear the way for it |
 | Later | [High score](#high-score) | The highest bravery you can reach, with no maximum |
 | Later | [The hidden beast](#the-hidden-beast) | Something that only flees, and that the wild area doesn't have |
@@ -66,30 +66,81 @@ It shows how combat works, with a dummy that never breaks. It isn't the game wit
 
 ## The dummy
 
-The step between the training and the fights.
+The step between the training and the fights. A rival ship is there too, and whoever takes the most from the dummy wins. **It can be played** since 2026-12-31, and is online since 2027-01-01. The designer likes how it plays.
 
 **Decided**
 
-- A dummy stands in the center of the map. After a set number of rounds, what counts is how much damage it took.
-- It comes after the training, which is what opens the fights.
-- **Your own best is what there is to beat,** with the animals that did it next to the number.
+- **A dummy of its own, a machine on three legs,** not the one of the training. **It takes up three places in a triangle,** one foot on each, and is as close as the closest of them.
+- It begins in the center. **Everything else is somewhere else in each match,** with room between the burrows and between what stands.
+- **The map is seen before choosing the six,** and the animals show what they do, as before a fight.
+- **Two teams of six animals, three on the map at a time. Nobody attacks the other team, only the dummy.**
+- **Placing is seen by both, and takes turns.**
+- **All the animals are known.** Here it is about outsmarting the other ship, not about finding anything out.
+- **Six rounds.** Before beat 3 both ships choose at the same time, and every tool is there in every round:
+  - **Taze** the dummy, so it shoots at the other team. If both do it, it shoots both ways.
+  - **Food** for your team. Each animal keeps it, and it adds up: double with one, three times with two, until that animal is hit.
+  - **Lift** a tree or a rock.
+- **On beat 3 the dummy shoots at both teams:** it looks for a shot that reaches both, and then for the one that hits the most. Each one that is hit costs its team 5% of its damage by then.
+- **The shot has a shape, another one in each round,** and while placing it is a sign over its head: a line two columns wide, a star with three points, a fan, or half of everything around it. **Where it goes is only shown when the ship's turn comes.**
+- **A tree or a rock that is hit stops the shot and is thrown away,** 2 to 4 places, and nobody knows where. It lands where there is room, so they don't end up together.
+- **The dummy jumps once a round, at the end of beat 5,** so what is seen while placing stays true for the whole round.
+- **The last round begins with a feast:** everybody that has been placed eats twice, before anybody moves. So whoever is hit by the shot has already had beats 0 to 2 to use it. The food of the ship is the same as always.
+- **The scavenger only joins the hits of its own team, and the finisher only adds up what its own team has done.**
+- **Bravery is a bank.** Each one is a point, whoever wins it. Food doesn't make it more, and no shot takes it away, so a team can plan around it.
+- **The cheeky one mocks the rival's animals,** since it doesn't bite any more. Provoked, they hit the dummy and that is points for them: it is what it costs to place it badly.
 
-**Why it works there.** The wild area teaches who each beast is, and a fight asks where to put it. The dummy asks only that, with no herd to read at the same time. In simulation, a well chosen place takes 16 from it in a round and a random one 11.
+**How the first version does the rest,** not confirmed
 
-**Proposed**
+- It opens with six kinds caught and the training finished once. It is never marked as won.
+- Who places first changes every round. Each animal can play two rounds in a row, and then rests one.
+- In the training each bravery is still three points.
+- The dummy aims before what is lifted lands. If both ships lift the same thing, it stays where it was.
+- Animals in the air are hit too, and nothing dodges or braces against the shot.
+- It jumps 3 to 5 places, and whoever is there gets out of its way. After round six it doesn't.
+- When two shots are as good, it goes more against one team in one round and against the other in the next. Who is ahead doesn't matter.
+- What the rival could do isn't shown. With the taze in hand the shot turns to where it would go, and with food the score goes up by what that is worth if nobody else changes the shot.
+- The rival weighs four places for each animal. That number is how hard it is.
+- No high score is kept.
 
-- **It belongs to the ship,** something it drops to measure how hard animals hit. So it looks alien, like everything of yours.
-- **One wild bison on the map,** so the cheeky one can provoke it into the dummy.
+**Why it works there.** The wild area teaches who each beast is, and a fight asks where to put it. The dummy asks only that, with no herd to read at the same time.
 
-**To decide**
+**Measured** with `node game/tools/match.js`, where both ships weigh 4 places for each animal, like the rival. 64 matches as it was, 48 with only the feast, and 96 as it is now. A guess is a round where no single choice is safe.
 
-- How many rounds, and how many beasts you bring.
-- Where the boulder goes. Today it is what stands in the center.
-- Whether a charge pushes it, as it would any beast. If it does, it doesn't stay in the center.
+| | Before | With the feast | And bravery once, as it is now |
+|---|---|---|---|
+| What a team ends with | 118 of damage and 55 of bravery | 134 and 54 | 141 and 49 |
+| How far apart they end | 56 points | 62 | 48 |
+| Hit in a round | 1.4 of 3, which costs 3.8 | 1.3, 3.9 | 1.4, 4.0 |
+| Taze, food, lift | 31, 52, 17 | 32, 50, 19 | 31, 50, 18 |
+| Rounds with a guess | 26% | 27% | 26%. By round: 5, 27, 16, 32, 29, 48 |
+| The first to place wins | 58% | 63% | 56% |
+| Ahead at half time wins | 77% | 71% | 79% |
+| Always the same tool wins | Taze 32%, food 44%, lift 20% | 40, 40, 24 | 40, 34, 17 |
+| What the nimble one makes in a round | 20.7 points | 21.2 | 15.2 |
+| The only team with it wins | Nimble 76%, scavenger 56, cheeky 53, territorial 50, finisher 50, dominant 43, thrower 42, wary 38, restless 38 | Nimble 85%, scavenger 56, territorial 50, finisher 50, thrower 47, wary 46, cheeky 43, dominant 41, restless 22 | Nimble 80%, dominant 64, scavenger 61, finisher 45, cheeky 45, wary 40, territorial 39, restless 35, thrower 32 |
+
+- **Feeding every time isn't the safe choice any more:** 34%, from 44%, because the last round doesn't pay for it twice.
+- **The nimble prairie dog makes a quarter less, and its team still wins as much.** What it wins bravery with is how often it bites.
+- Left alone, the shot hits both teams in 96% of the rounds. A tree or a rock ends 3.6 places from the closest one.
+- **Placing well is what wins:** before this, weighing 2 places against 8 won 16%, and 4 against 8, 21%.
+- Each number for a beast is off by about 10 points, and the guesses by about 3 to 6.
+
+**What was tried before, in simulation**
+
+- **As first agreed there was hardly anything to guess,** 10% of the rounds, because lifting never beat tazing. Jumping is what helped the most on its own. Everything together, with two jumps, 31%.
+- **If one hit takes all the food of the team, nobody feeds.** Somebody is hit in almost every round.
+- **A lift that fails isn't a catastrophe.** It costs about 5 points, of more than 200.
+- **Teams of three end farther apart,** 67 points instead of 46, and nobody rests, so there is less to choose.
+- **With 10% for each hit** it is about the same.
+- **Left aside:** a stopped shot that goes back to the ship that tazed, and only the bravery of a bellow counting.
+
+**To decide, after playing it**
+
+- **What to do about the nimble prairie dog,** and about the restless bison and the thrower, which are hardly worth bringing.
+- Whether one jump is enough, or the first rounds have too little to guess.
+- Whether tazing costs the ship that does it anything. Now it doesn't.
+- Whether your own best is kept, with the animals that did it. It was decided when there was no rival.
 - **What the cheeky one does in the training.** It doesn't bite any more, and what hurt the dummy were its bites: alone, it takes something from it in 1 of 59 places, from 44.
-- What the wary and the cheeky one do there. Neither ever attacks, so today they are useless in it. It could be fine: a beast can be a bad pick in one mode and a great one in another.
-- Whether the finisher hits for the damage so far here too, as in the training.
-- Which of the ship's tools work.
 
 ## The race
 

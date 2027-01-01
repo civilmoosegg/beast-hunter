@@ -112,6 +112,18 @@ export const TRAINS = {
   place: 'Choose a beast and then a spot.', tools: 'The round stops. Use one tool on the dummy or an obstacle, or go on.',
 };
 
+// --- the match against the rival ship, around a big dummy ---
+export const MATCH = {
+  won: 'You win!', lost: 'The rival wins', tied: 'A tie!', goal: 'Highest score wins!', last: 'Last round!', over: 'Final score', choose: 'Choose your team', see: 'See the whole map', put: 'Place', tools: 'The dummy is about to shoot. Choose one tool. The rival chooses at the same time.',
+  score: (side, damage, bravery) => `${side ? 'Rival' : 'You'}: ${damage} damage, ${bravery} bravery`,
+  tool: { taze: 'Taze', food: 'Feed', haul: 'Lift' },
+  use: {
+    taze: 'Taze: the dummy shoots at the rival team.',
+    food: 'Feed: your three beasts do more to the dummy, until it hits them.',
+    haul: 'Lift: choose a tree or a boulder, and then where to. It stops the shot, and is thrown away.',
+  },
+};
+
 // --- the map that goes between everything ---
 export const ROAD = {
   new: 'New', open: 'Not won', won: 'Won', locked: 'Locked', soon: 'Not ready',
@@ -123,7 +135,7 @@ export const UI = { safe: 'Protected',
   name: 'Beast hunter', menu: 'Map',
   road: 'The map. Arrow keys move along the road, and Home goes to the wild area.',
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
-  scores: 'High scores', yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.', ship: 'Ship', range: 'The stampede. Arrow keys move a cursor, Enter places the selected beast or uses the tool.',
+  scores: 'High scores', yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.', ship: 'Ship', rival: 'Rival', duel: 'The match. Arrow keys move a cursor, Enter places the selected beast or uses the tool.', range: 'The stampede. Arrow keys move a cursor, Enter places the selected beast or uses the tool.',
   wilds: 'The wild area. Hold on to an animal to scan it. Arrow keys move the map, plus and minus zoom, and the space bar presses in the middle.', caught: 'Caught', all: 'Free roam', 
   settings: 'Settings', language: 'Language', speed: 'Speed', turn: 'Turn your phone', volume: 'Volume', clues: 'What tells you about a beast', body: 'Body language', sound: 'Sound', words: 'Words',
   you: 'You', herd: 'Herd', last: 'Last round', result: 'Result', which: 'Which one?',

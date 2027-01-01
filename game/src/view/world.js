@@ -8,7 +8,8 @@ import { createCamera } from './camera.js';
 import { createFx } from './fx.js';
 import { createDials } from './dials.js';
 import { createSum } from './sum.js';
-import { createVisitor } from './visitor.js';
+import { createVisitor, RIVAL } from './visitor.js';
+import { createPoints } from './points.js';
 import { createProps } from './scenery.js';
 import { createMeadow } from './meadow.js';
 import { createBrambles } from './brambles.js';
@@ -23,16 +24,17 @@ const SLOW = 0.07, SOUNDS_SLOW = 2.6, HUSH = 140;
 // brisk: when it is the player's turn, time winds down in half the time
 // small: a stage in a corner of the screen. Only their dial is shown on it, and nothing gets much bigger to be readable
 // heeds: only in the wild area, where all of them are wild and nothing may show who is with whom. How much of one is heard and felt, 0 to 1
-export function createWorld({ clock, sound, settings, area = 'plains', small = false, brisk = false, heeds = null }) {
+// versus: there are two ships, and two teams that go for the same dummy, which is on a side of its own. What they do is counted in points, and not on dials
+export function createWorld({ clock, sound, settings, area = 'plains', small = false, brisk = false, heeds = null, versus = false }) {
   let map = mapOf(area), props, meadow, brambles;
   const layout = createLayout(map), camera = createCamera(settings), fx = createFx(), wind = createWind(() => settings.calm?.()), shells = createShells(() => settings.calm?.());
   const stock = () => { props = createProps(map, layout, small, area); meadow = small ? null : createMeadow(map, layout, area); brambles = createBrambles(map, layout, () => settings.calm?.()); };      // a demo has only what it is about
   stock();
   camera.bounds = layout.bounds;
   const breaks = [...breaksIn(area)], tops = most(area);
-  const yard = area === 'yard', dials = createDials({ camera, max: yard ? [TRAINING.plenty, TRAINING.plenty] : tops, breaks, ...(yard && { counts: TUNE.dummy.full }), ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
+  const yard = area === 'yard', dials = versus ? createPoints({ fx, clock, camera, play: (...a) => w.play(...a) }) : createDials({ camera, max: yard ? [TRAINING.plenty, TRAINING.plenty] : tops, breaks, ...(yard && { counts: TUNE.dummy.full }), ...(small && { sides: [1], least: 15, spare: 0, alone: true }) });
   const sum = heeds || small ? null : createSum({ camera, clock });      // in the wild area nothing stops, and a demo has no room for it
-  const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera, corner: !!heeds, brisk });
+  const actors = new Map(), ghosts = new Map(), visitor = createVisitor({ camera, corner: !!heeds, brisk, left: versus }), rival = versus ? createVisitor({ camera, coat: RIVAL, pair: true }) : null;
   let pace = 1, waited = false, still = 0;
   const paceOf = a => (a === visitor.job && !still ? 1 : pace);       // whoever the ship is working on is awake
 
@@ -40,7 +42,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
     get pace() { return pace; },
     hush: false,          // while something is announced, time almost stops for everybody, without turning violet
     get area() { return area; },
-    clock, sound, settings, map, layout, camera, fx, wind, dials, sum, props, meadow, brambles, shells, actors, ghosts, visitor,
+    clock, sound, settings, map, layout, camera, fx, wind, dials, sum, props, meadow, brambles, shells, actors, ghosts, visitor, rival,
     add(o) { const a = new Actor({ ...o, ...layout.spot(o.hex) }); actors.set(o.key, a); return a; },
     get: key => actors.get(key),
     remove(key) { actors.delete(key); },
@@ -65,7 +67,7 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
       Object.assign(w, { map, props, meadow, brambles });
     },
     // From the beginning, and somewhere else on the plains: everything on the map looks different. A demo stays as it is, because it starts over and over
-    clear() { if (!small) { props.dress(); meadow.grow(); } w.herd?.clear(); brambles.clear(); actors.clear(); ghosts.clear(); fx.clear(); wind.clear(); shells.clear(); dials.clear(); sum?.end(); visitor.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = w.hush = false; still = 0; },
+    clear() { if (!small) { props.dress(); meadow.grow(); } w.herd?.clear(); brambles.clear(); actors.clear(); ghosts.clear(); fx.clear(); wind.clear(); shells.clear(); dials.clear(); sum?.end(); visitor.clear(); rival?.clear(); props.stand(); camera.relax(); clock.reset(); pace = 1; waited = w.hush = false; still = 0; },
     side: side => [...actors.values()].filter(a => a.side === side),
     allies: a => w.side(a.side).filter(x => x !== a).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)),     // closest first
     spot: hex => layout.spot(hex),
@@ -135,12 +137,12 @@ export function createWorld({ clock, sound, settings, area = 'plains', small = f
       pace = SLOW ** Math.max(visitor.dusk, still);       // time goes by slower as everything turns violet
       w.herd?.update(dt * pace);
       for (const a of actors.values()) {
-        const near = (heeds ? w.allies(a) : w.side(1 - a.side)).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
+        const near = (heeds ? w.allies(a) : w.side(versus && a.side < 2 ? 2 : 1 - a.side)).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
         a.threat = near ? near.x : a.x + a.face;
         if (waits && a.rest > 160) a.rest = rand(0, 160);      // always in the middle of something, so it shows that time still goes by
         a.update(dt * paceOf(a), settings, w.mark, dt);
       }
-      props.update(dt, [...actors.values(), ...ghosts.values()]); brambles.update(dt * pace); wind.update(dt * pace, brambles.all); fx.update(dt, pace); shells.update(dt); dials.update(dt); sum?.update(real); camera.update(real); visitor.update(real);
+      props.update(dt, [...actors.values(), ...ghosts.values()]); brambles.update(dt * pace); wind.update(dt * pace, brambles.all); fx.update(dt, pace); shells.update(dt); dials.update(dt); sum?.update(real); camera.update(real); visitor.update(real); rival?.update(real);
     },
   };
   if (!heeds && !small) w.herd = createHerd(w, { side: 2 });

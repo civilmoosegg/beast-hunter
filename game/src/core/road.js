@@ -48,12 +48,13 @@ export function states({ free, caught, bison = false, trained, won, seen, brings
   const ready = free || (trained && caught >= squad), open = id => (free || seen.has(id) ? 'open' : 'new');
   return Object.fromEntries(NODES.map(({ id, type, s }) => {
     if (type === 'wild') return [id, 'open'];
-    // the second hard one, the boss and the game with the dummy aren't made yet
-    if (['boss', 'dummy'].includes(type) || type === 'hard' && !HERDS[id]) return [id, 'soon'];
+    // the second hard one and the boss aren't made yet
+    if (type === 'boss' || type === 'hard' && !HERDS[id]) return [id, 'soon'];
     // never 'won': there is always another medal to go for, with another bison or a harder rival
     if (type === 'race') return [id, won.has(id) ? 'open' : free || bison ? open(id) : 'locked'];
     if (type === 'training') return [id, trained ? 'won' : free || caught >= brings ? open(id) : 'locked'];
-    if (type === 'anomaly') return [id, ready ? open(id) : 'locked'];
+    // a match is never the same twice, so it is never 'won' either
+    if (type === 'anomaly' || type === 'dummy') return [id, ready ? open(id) : 'locked'];
     if (won.has(id)) return [id, 'won'];
     // a win opens the next two, so one that is hard doesn't stop anybody. A hard one opens with the fight that comes after it, and opens nothing
     const i = type === 'hard' ? FIGHTS.findIndex(f => f.s > s) : FIGHTS.findIndex(f => f.id === id), reached = free || i === 0 || [1, 2].some(k => won.has(FIGHTS[i - k]?.id));

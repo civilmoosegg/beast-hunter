@@ -9,6 +9,7 @@ The browser version of Beast hunter. Plain JavaScript modules, no build step, no
 | Test | `node game/tools/check.js`, every test side by side |
 | Measure | `node game/tools/balance.js --against HEAD` for the whole game next to the last commit, `node game/tools/beast.js thrower` for one beast |
 | Bison run | http://localhost:8123/race.html, or its land on the map with the three bison caught. `node game/tools/race.js` says how often a pretend player beats each level |
+| Measure the dummy | `node game/tools/match.js 120`: how close matches are, what each tool and animal is worth, and how often there is something to guess. `TUNE='{"times":3}'` tries a number |
 | Play the wild area alone | `(await import('/tools/page.js')).wild()` in the browser's console, with a pointer, from the first animal to the answers. `.cards()` draws every behavior card |
 | Look | `await (await import('/tools/page.js')).look()` in the browser's console: words on each screen, and what doesn't fit. `.look('es')` does it in Spanish. `.demos()` draws every demo as a row of pictures. `.train(['wary', 'finisher', 'nimble'])` plays a whole training |
 | Simulate | `node game/tools/simulate.js 500 restless,wary,dominant`, `any` for random battles, or a fight of the road, like `hard1` |
@@ -80,6 +81,8 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | Who plays in each round of the training, what counts at the end, and when the prairie dog comes to spar | `rules/training.js`. What the dummy does with its turn, `rules/habits/dummy.js`. The map, `yard` in `rules/areas.js` |
 | What the training looks like | `ui/training.js` and `css/training.css` for what is over the map, `view/spotlight.js` for the light, `cues/yard.js` for the dummy coming down and the surprise inside it |
 | The turns of the training, and swiping them | `ui/strip.js` |
+| The match at the dummy | `rules/match.js`, with its numbers in `MATCH`: who places when, what the ships do, the shot, the food and the jump. The shapes of the shot, `rules/beam.js`. How the rival thinks, `rules/pilot.js`. What ties it together, `match.js` |
+| What the match looks like | `ui/match.js` and `css/match.css` for what is over the map, `ui/scenes.js` for the opening, the round over and the final bars, `view/rigs/giant.js` and `body/giant.js` for its dummy, `view/shot.js` for where the shot goes, `view/points.js` for the numbers that fly up, `cues/match.js` for what the ships and the dummy do |
 | How every training is remembered | `core/records.js`. How many are shown is `ROWS` in `ui/training.js` |
 | Where each thing is on the map, who is in each fight, and what opens what | `core/road.js`. What has been won is kept by `core/progress.js` |
 | What the map looks like, and who lives on it | `view/roadmap.js`, `view/life.js` and `view/areas.js` (the lands of the other modes), with `css/map.css` for the card and the arrows, and `view/backdrop.js` for the land behind a herd |

@@ -38,8 +38,9 @@ export const KINDS = besides({
   scavenger: { species: 'vulture', order: 7, hovers: true, snatches: true, supports: true, habit: scavenger },
   thrower: { species: 'vulture', order: 8, habit: thrower },
 }, {
-  // only in the training
+  // only in the training, and the giant one only in the match against the rival ship
   dummy: { species: 'dummy', order: 9, supports: true, firm: true, habit: dummy },
+  giant: { species: 'giant', order: 9, supports: true, firm: true, habit: dummy },
   sparring: { species: 'dog', order: -1, charges: true, spars: true, habit: sparring },
 });
 

@@ -18,7 +18,7 @@ export const TRAITS = besides({
   finisher: { circle: does('fly'), dive: does('dive'), cower: either(does('back'), does('grounded')) },
   scavenger: { hover: does('fly'), still: does('wait'), peck: does('peck') },
   thrower: { rise: does('rise'), drop: does('drop'), land: does('land') },
-}, { dummy: {}, sparring: { charge: does('charge'), bite: does('nip') } });
+}, { dummy: {}, giant: {}, sparring: { charge: does('charge'), bite: does('nip') } });
 export const ENOUGH = 3;      // different ones that say what it is
 
 // what `key`, of this kind, shows in an event: the name of a trait, or undefined

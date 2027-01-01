@@ -43,6 +43,17 @@ export function emblem(ctx, { sign, wild = false, sure = false, text = '', open 
   return w;
 }
 
+// Food the ship has grown: three berries, lit from inside. Around 0, 0, where they lie
+export function berries(ctx) {
+  for (const [x, y, r] of [[-12, -9, 11], [12, -9, 11], [0, -21, 12]]) { const g = ctx.createRadialGradient(x - 3, y - 4, 1, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(0.35, GLOW); g.addColorStop(1, VIOLET); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+}
+// How many it has eaten and kept: what it does counts that many times more
+export function fed(ctx, n) {
+  ctx.beginPath(); ctx.roundRect(-30, -16, 60, 32, 16); shade(ctx, { ink: NIGHT }); ctx.fillStyle = DEEP; ctx.fill(); bare(ctx); ctx.lineWidth = 3; ctx.strokeStyle = GLOW; ctx.stroke();
+  ctx.save(); ctx.translate(-14, 9); ctx.scale(0.56, 0.56); berries(ctx); ctx.restore();
+  ctx.font = '800 20px Archivo, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = GLOW; ctx.fillText('×' + (n + 1), 11, 1);
+}
+
 // It goes farther, or not as far, since the ship has had it: a round pill with arrows. It returns how wide it is
 export function stride(ctx, n) {
   const w = 62, h = 32, way = n < 0 ? -1 : 1;

@@ -5,6 +5,7 @@ import { TAU, mix, clamp, ease } from '../core/math.js';
 export const VIOLET = '#5a35d6', DEEP = '#22124f', GLOW = '#74f1ff', WRONG = '#ff5fa8', SKIN = '#c7f5e4';
 const SIZE = 150;      // how wide the ship is, in pixels, on a big screen
 const OWN = { main: VIOLET, deep: DEEP, high: '#8d6bff', glow: GLOW };
+export const RIVAL = { main: '#c8202e', deep: '#4a0a12', high: '#f0655a', glow: '#ffd9a8' };      // the ship of the race and of the match
 
 // Drawn around 0, 0, the middle of the hull. look: -1 to 1, where its eyes go. mood: 0 calm, 1 happy, -1 puzzled. lit: how much its light shines
 // coat: the colors of the hull, for another ship than the player's. fixed: how much of it works, 0 to 1. Its lights come back one at a time. crew: whether somebody is in it
@@ -71,16 +72,23 @@ function drawAlien(ctx, { t, look, mood }) {
 const WINDS = 2;      // seconds until time has almost stopped. Half of that in the wild area, where it only stops to say who was right
 
 // corner: it waits in a corner of the window, because the map moves under it. brisk: time winds down in half of that too, and it is out of its ship
-export function createVisitor({ camera, corner = false, brisk = false }) {      // brisk is the stampede, and there its ship is broken: it is out of it, with its tools in its hand
+// coat: the colors of another ship than the player's. left: it waits on that side, because there is another one on the right
+export function createVisitor({ camera, corner = false, brisk = false, coat = OWN, left = false, pair = left }) {      // brisk is the stampede, and there its ship is broken: it is out of it, with its tools in its hand
   const winds = brisk || corner ? WINDS / 2 : WINDS, v = { side: 1, here: 0, wants: false, t: 0, mood: 0, dusk: 0, stops: false, look: { x: -0.6, y: 0.6 }, eye: null, job: null, beam: null, zap: 0, at: { x: 0, y: 0 }, k: 1 };
   // Beside the board if there is room, and otherwise above it, away from the plate that hangs from the herd's bar. In pixels, because it isn't on the ground.
   function perch() {
     const { w, h, top } = camera.view, b = camera.bounds, k = clamp(Math.min(w / 700, h / 640), 0.6, 1), edge = camera.toScreen(b.right, b.top), half = SIZE * k / 2;
+    if (pair) return beside(k, half);
     if (camera.view.right) return { x: w - camera.view.right + (camera.view.right - (corner ? 0 : 48)) / 2, y: 148 * k / 0.6, k };      // in the column beside the map
     if (corner) return { x: w - half - 8, y: top + 60 * k, k };
     if (w - edge.x > SIZE * k * 0.92) return { x: Math.min((edge.x + w) / 2, w - half - 6), y: Math.max(top + 74 * k, 66 + 62 * k), k };
     const gap = edge.y - top;
     return { x: gap > 84 * k ? w / 2 : half + 8, y: top + Math.max(58 * k, gap / 2 + 12 * k), k };
+  }
+  // With two of them, each one at its side: beside the board, or over its corner. The player's leaves room for the button that is there on a phone
+  function beside(k, half) {
+    const { w, top, left: l, right: r } = camera.view, b = camera.bounds, room = left ? camera.toScreen(b.left, b.top).x - l : w - r - camera.toScreen(b.right, b.top).x, in_ = Math.max(half + 6, room / 2);
+    return { x: left ? l + in_ + (l ? 44 : 0) : w - r - in_, y: top + (l ? 62 : 78) * k, k };
   }
   // Right above what it is working on. With no room up there, a little to one side
   function above({ x, y }, k) {
@@ -99,7 +107,7 @@ export function createVisitor({ camera, corner = false, brisk = false }) {      
     watch(at) { v.eye = at; },
     // Its light on something on the ground, for as long as `k` says: 0 is off, 1 is full. sweep: where a line crosses it, 0 to 1
     // wrong: the player was, and so the light turns
-    shine(at, k, { sweep = null, wide = 58, tall = 96, wrong = false } = {}) { v.beam = k > 0 ? { at, k, sweep, wide, tall, color: wrong ? WRONG : GLOW } : null; },
+    shine(at, k, { sweep = null, wide = 58, tall = 96, wrong = false } = {}) { v.beam = k > 0 ? { at, k, sweep, wide, tall, color: wrong ? WRONG : coat.glow } : null; },
     // lightning down its light
     spark(k) { v.zap = k; },
     clear() { v.zap = 0; v.here = 0; v.wants = v.stops = false; v.beam = v.eye = v.job = null; v.mood = 0; v.dusk = 0; },
@@ -114,9 +122,9 @@ export function createVisitor({ camera, corner = false, brisk = false }) {      
       if (v.fresh || !v.px) { v.px = p.x; v.py = p.y; v.fresh = false; }
       v.px = mix(v.px, p.x, near); v.py = mix(v.py, p.y, near); v.k = p.k;
       const k = v.wants ? ease.out(v.here) : ease.both(v.here), bob = Math.sin(v.t * 2.1) * 5 * p.k;
-      const x = v.px + (1 - k) * 190 * p.k, y = v.py + bob - (1 - k) * (v.py + 130 * p.k);
+      const x = v.px + (1 - k) * 190 * p.k * (left ? -1 : 1), y = v.py + bob - (1 - k) * (v.py + 130 * p.k);
       Object.assign(v.at, camera.toWorld(x, y));
-      const e = v.beam?.at ?? v.eye, to = e && { x: e.x, y: e.y }, dx = to ? to.x - v.at.x : Math.sin(v.t * 0.7) * 200 - 260, dy = to ? to.y - v.at.y : 260, far = Math.hypot(dx, dy) || 1;
+      const e = v.beam?.at ?? v.eye, to = e && { x: e.x, y: e.y }, dx = to ? to.x - v.at.x : Math.sin(v.t * 0.7) * 200 + (left ? 260 : -260), dy = to ? to.y - v.at.y : 260, far = Math.hypot(dx, dy) || 1;
       if (Math.abs(dx) > 30) v.side = dx > 0 ? 1 : -1;
       v.look.x = mix(v.look.x, dx / far, near); v.look.y = mix(v.look.y, dy / far, near);
     },
@@ -133,13 +141,13 @@ export function createVisitor({ camera, corner = false, brisk = false }) {      
         ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(f.x, low, side, side * 0.4, 0, 0, TAU); ctx.stroke();
         if (v.zap) for (let i = 0; i < 3; i++) {
           const n = 7, bolt = Array.from({ length: n + 1 }, (_, j) => { const q = j / n, loose = j && j < n ? 26 : 8; return [mix(top.x, f.x, q) + (Math.random() - 0.5) * loose * 2, mix(top.y, low - 26, q) + (Math.random() - 0.5) * loose]; });
-          for (const [w, c] of [[13, VIOLET], [5, '#fff']]) { ctx.lineWidth = w * v.zap * (i ? 0.6 : 1); ctx.lineJoin = 'round'; ctx.strokeStyle = c; ctx.beginPath(); bolt.forEach(([a, b], j) => ctx[j ? 'lineTo' : 'moveTo'](a, b)); ctx.stroke(); }
+          for (const [w, c] of [[13, coat.main], [5, '#fff']]) { ctx.lineWidth = w * v.zap * (i ? 0.6 : 1); ctx.lineJoin = 'round'; ctx.strokeStyle = c; ctx.beginPath(); bolt.forEach(([a, b], j) => ctx[j ? 'lineTo' : 'moveTo'](a, b)); ctx.stroke(); }
         }
-        if (sweep !== null) { const y = low - sweep * tall; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(f.x, y, side * 0.94, side * 0.3, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = GLOW; ctx.lineWidth = 13; ctx.globalAlpha = on * 0.4; ctx.stroke(); }
+        if (sweep !== null) { const y = low - sweep * tall; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(f.x, y, side * 0.94, side * 0.3, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = coat.glow; ctx.lineWidth = 13; ctx.globalAlpha = on * 0.4; ctx.stroke(); }
         ctx.restore();
       }
       ctx.save(); ctx.translate(v.at.x, v.at.y); ctx.scale(k, k); ctx.rotate(Math.sin(v.t * 1.3) * 0.045 + (1 - v.here) * 0.3 );
-      (brisk ? drawWalker : drawShip)(ctx, { t: v.t, look: v.look, mood: v.mood, lit: v.beam?.k ?? 0, side: v.side });
+      (brisk ? drawWalker : drawShip)(ctx, { t: v.t, look: v.look, mood: v.mood, lit: v.beam?.k ?? 0, side: v.side, coat });
       ctx.restore();
     },
   };

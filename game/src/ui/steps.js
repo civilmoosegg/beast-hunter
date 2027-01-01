@@ -12,15 +12,15 @@ import { drawWreck, over as go, wreckOn } from '../view/wreck.js';
 const $ = id => document.getElementById(id);
 
 export function createSteps({ sound, portraits, calm }) {
-  let over = null, off = false;      // what ends the one being shown right now, and whether they are all skipped before they start
+  let over = null, off = false, whole = false;      // what ends the one being shown right now, whether they are all skipped before they start, and whether it covers the screen
   const beep = (name, power = 1) => sound.play(name, { power });
-  // One at a time. play gets wait(ms), which never comes back once it has been skipped, and end(). clean leaves the screen as it was, always before the next one
-  function scene(play, clean) {
+  // One at a time. play gets wait(ms), which never comes back once it has been skipped, and end(). clean leaves the screen as it was, always before the next one. all: it covers the screen
+  function scene(play, clean, all = false) {
     over?.();
     if (off) return Promise.resolve();
     return new Promise(done => {
-      const timers = [], end = () => { if (over !== end) return; over = null; timers.forEach(clearTimeout); clean(); done(); };
-      over = end;
+      const timers = [], end = () => { if (over !== end) return; over = null; whole = false; timers.forEach(clearTimeout); clean(); done(); };
+      over = end; whole = all;
       play(ms => new Promise(r => timers.push(setTimeout(r, ms))), end);
     });
   }
@@ -132,9 +132,9 @@ export function createSteps({ sound, portraits, calm }) {
 
   for (const id of ['band', 'goal', 'task', 'review']) $(id).onpointerdown = () => over?.();
   return {
-    band, goal, mission, review,
+    band, goal, mission, review, scene,
     // whether it covers the screen, and nothing else can be done until it ends
-    get covers() { return !$('goal').hidden || !$('task').hidden || !$('review').hidden; },
+    get covers() { return whole || !$('goal').hidden || !$('task').hidden || !$('review').hidden; },
     skip() { over?.(); },
     // for whoever turns the clock by hand: nothing is announced
     set off(v) { off = v; over?.(); },

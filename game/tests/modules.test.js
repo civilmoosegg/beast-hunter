@@ -26,10 +26,10 @@ test('no two animations of the page share a name: the last one would replace the
 });
 
 // The two that are only in the training. Nothing finds them by going over the list, so they are asked for by name
-const ALL = [...Object.entries(KINDS), ...['dummy', 'sparring'].map(k => [k, KINDS[k]])];
+const ALL = [...Object.entries(KINDS), ...['dummy', 'giant', 'sparring'].map(k => [k, KINDS[k]])];
 // Movements the cues ask for by name. Optional ones are skipped when a body doesn't have them.
 const NEEDED = ['windup', 'miss', 'strike', 'hurt', 'slip', 'stagger', 'brace', 'recover', 'arrive', 'provoked'];
-const EXTRA = { bison: ['smash', 'horn', 'bellow', 'watch', 'cry'], vulture: ['grounded', 'rise', 'toss', 'settle'], dog: ['pop', 'chatter', 'taunt', 'yip'], dummy: ['stretch', 'signal'] };
+const EXTRA = { bison: ['smash', 'horn', 'bellow', 'watch', 'cry'], vulture: ['grounded', 'rise', 'toss', 'settle'], dog: ['pop', 'chatter', 'taunt', 'yip'], dummy: ['stretch', 'signal'], giant: ['stretch', 'signal'] };
 
 test('once its brace is broken, a wary bison stays small in everything it does', () => {
   const { shown } = bodyOf('wary'), { rest } = RIGS.bison;
@@ -43,8 +43,8 @@ test('every kind of beast has a rig, a body and every movement it needs', () => 
   for (const [kind, K] of ALL) {
     const rig = RIGS[K.species];
     assert.ok(rig?.draw && rig.rest && rig.looks.wild && rig.scale && rig.mouth, `${K.species} has an incomplete rig`);
-    // a portrait finds its face in any pose. The dummy has none
-    if (K.species !== 'dummy') for (const on of [true, false]) for (const [name, state] of Object.entries(bodyOf(kind, on).shown.states)) { const p = { ...rig.rest }; state(p, 1, { state: name }); const { x, y, r } = rig.face(p); assert.ok(r > 0 && x > 0 && x < 90 && y < 0 && y > -130, `the face of a ${kind} is nowhere when it is ${name}: ${x}, ${y}`); }
+    // a portrait finds its face in any pose. The dummies have none
+    if (!K.firm) for (const on of [true, false]) for (const [name, state] of Object.entries(bodyOf(kind, on).shown.states)) { const p = { ...rig.rest }; state(p, 1, { state: name }); const { x, y, r } = rig.face(p); assert.ok(r > 0 && x > 0 && x < 90 && y < 0 && y > -130, `the face of a ${kind} is nowhere when it is ${name}: ${x}, ${y}`); }
     for (const color of Object.keys(rig.looks.wild)) assert.ok(color in FLASH, `FLASH is missing ${color}`);
     for (const on of [true, false]) {
       const { shown } = bodyOf(kind, on);

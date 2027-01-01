@@ -14,7 +14,7 @@ import { createDemo } from '../src/demo.js';
 import { move, play } from '../src/ui/moves.js';
 import { screen } from '../src/core/screen.js';
 import { text } from '../src/text/index.js';
-import { DUMMY, KINDS, LEVELS, OFFERED, ROSTER, SPAR, TOOLS, TRAINING, TRAITS, TUNE, aims, canPlace, newTraining, opening, says, stampede as herds, usable } from '../src/rules/index.js';
+import { DUMMY, KINDS, LEVELS, OFFERED, ROSTER, SPAR, TOOLS, TRAINING, TRAITS, TUNE, aims, canPlace, newTraining, opening, says, stampede as herds, match as duels, usable } from '../src/rules/index.js';
 
 const { world, fight, steps, clock, speak, language } = globalThis.game, $ = id => document.getElementById(id);
 steps.off = true;      // the names of the steps take real time, and here nobody reads them
@@ -140,6 +140,33 @@ export async function rush({ squad = ['r', 'w', 'v', 'p1', 'd'], until = 'end', 
   const { s } = R.state; await say('the end');
   return { over: s.over, rounds: s.round, bravery: s.bravery, seconds: Math.round((performance.now() - t0) / 1000), errors: await drawn() };
 }
+// a match against the rival ship, with any place and any tool. until: 'place' or 'turn' leaves it there
+export async function versus({ squad = ['wary', 'finisher', 'nimble', 'thrower', 'dominant', 'scavenger'], until = 'end', rounds = 6, each = () => {} } = {}) {
+  const { open } = globalThis.game; open('dummy'); const D = globalThis.game.duel, t0 = performance.now(); $('setup').hidden = true; D.start(squad); let was = '';
+  for (const id of ['ours', 'theirs']) if (+$(id).querySelector('.num').textContent) throw Error('a match begins with the score of the one before');
+  const say = async name => { if (name !== was) await each(was = name); }, turn = async ms => { for (let t = 0; t < ms; t += 20) { D.update(20); await hop(); } };
+  while ($('outcome').hidden && performance.now() - t0 < 300000) {
+    const { placing: p, visiting: v, s } = D.state ?? {}; if (s.round > rounds) return;
+    if (p) { await turn(300); await say(`round ${s.round}, placing ${D.state.sides[0].length + 1}`); if (until === 'place') return; for (let i = 0; i < 4000 && D.state.placing === p; i++) D.choose(Math.floor(Math.random() * D.world.map.cells)); }
+    else if (v) { await turn(1500); await say(`round ${s.round}, your turn`); if (until === 'turn') return; const t = pickOne(duels.TOOLKIT); D.tool(t); await say(`round ${s.round}, ${t}`); if (t === 'haul') { D.choose(pickOne(v.now.solids)); const to = pickOne(duels.lands(v.now, v.target)); D.choose(to); } if (D.state.visiting === v) D.begin(); }
+    await turn(20);
+  }
+  const { s } = D.state; await say('the end of the match');
+  return { over: s.over, score: s.score, pool: s.pool.slice(0, 2), seconds: Math.round((performance.now() - t0) / 1000), errors: await drawn() };
+}
+async function matches(note) {
+  const { open } = globalThis.game, wait = ms => new Promise(r => setTimeout(r, ms)); open('dummy'); const D = globalThis.game.duel, until = async (e, name) => { for (let i = 0; i < 200 && !e.classList.contains(name); i++) await wait(25); };
+  await wait(300); note('match, choosing the squad'); $('herds').querySelector('.chart').click(); await wait(100); note('match, the whole map'); $('commit').click();
+  await versus({ rounds: 2, each: name => note('match, ' + name) });
+  // what takes the whole screen, and takes real time
+  const { s, sides } = D.state, off = steps.off; steps.off = false;
+  D.scenes.opening(D.panel.homes()); await wait(400); note('match, what it is about'); steps.skip();
+  D.scenes.after(s, sides, { on: text.ROUND(2, 6), title: text.STEP.over }); await until($('after'), 'grown'); await wait(600); note('match, how a round went'); steps.skip();
+  steps.band('fight', { on: text.ROUND(6, 6), title: text.MATCH.last, sub: D.panel.meal(2), ms: 3000, hard: true }); for (const a of $('band').getAnimations({ subtree: true })) { a.pause(); a.currentTime = 1400; } note('match, the last round'); steps.skip();
+  const all = duels.join(duels.newMatch(null, Math.random), [0, 3].map(n => ROSTER.slice(n, n + 6).map(b => b.id))), free = (k, on) => { let pos; do pos = Math.floor(Math.random() * 117); while (!duels.canStand(all, on, pos)); return { id: pickOne(duels.rested(all, k).filter(id => !on[k].some(u => u.id === id))), pos }; };
+  while (!all.over) { const on = [[], []]; for (const k of duels.turns(all)) on[k].push(free(k, on)); duels.playMatch(all, on, [0, 1].map(() => ({ type: pickOne(['taze', 'food']) })), Math.random); }
+  D.panel.end(all); const ends = D.scenes.ending(D.panel.result(), all, duels.totals(all)); await wait(2500); note('match, the bars fill'); steps.skip(); await ends; D.panel.done(all); note('match, the end'); steps.off = off;
+}
 async function range(note) { await rush({ each: name => note('stampede, ' + name) }); }
 
 // Returns how long each demo takes, in seconds.
@@ -196,14 +223,14 @@ export function fits() {
   const out = [], box = screen.box, name = e => e.id || `${e.parentElement.id} ${e.innerText.slice(0, 20).replace(/\s+/g, ' ')}`, W = screen.w, H = screen.h;
   const over = $('options'), o = box(over);
   if (seen(over) && (o.left < 0 || o.right > W || o.bottom > H || over.scrollHeight > over.clientHeight + 1)) out.push('the settings need scrolling, or are partly off the screen');
-  const aside = e => e.closest('#strip li:not(.view)'), panels = [...document.querySelectorAll(`#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,${screen.small ? '#watch>*' : '#watch'},#step div,#band div,#aim,#card,#corner button,.edge,#roster button,#lap,#took,#brave,#strip i,#show,#duo,#team button,#kit button,#next,#sheet>div,#nerve,#hull,#five button,#means button,#dash,#ended`)].filter(e => seen(e) && !aside(e)), sheet = e => !!e.closest('#sheet');
+  const aside = e => e.closest('#strip li:not(.view)'), panels = [...document.querySelectorAll(`#p0,#p1,#round,#m0,#m1,#corner button,#order i,#hint,#guess button,#recap summary,#squad button,#go,#end,#nine,#ask,${screen.small ? '#watch>*' : '#watch'},#step div,#band div,#aim,#card,#corner button,.edge,#roster button,#lap,#took,#brave,#strip i,#show,#duo,#team button,#kit button,#next,#sheet>div,#nerve,#hull,#ours,#theirs,#when,#queue i,#six button,#gadgets button,#commit,#outcome,#after section,#after .sums,#five button,#means button,#dash,#ended`)].filter(e => seen(e) && !aside(e)), sheet = e => !!e.closest('#sheet');
   for (const e of panels) { const b = box(e); if (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1) out.push(`${name(e)} is partly off the screen`); }
   panels.forEach((a, i) => panels.slice(i + 1).forEach(b => {
-    if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || [a.id, b.id].some(id => id === 'end' || id === 'ended' || id === 'aim') || sheet(a) || sheet(b) || a.closest('#strip') && b.closest('#strip') || screen.small && [a, b].some(e => e.closest('#step:not(.near),#band'))) return;      // tabs that hang from a bar, the result and the goal on top of everything, and the name of a step over the columns
+    if (a.id[0] === 'm' && a.id.length === 2 || b.id[0] === 'm' && b.id.length === 2 || [a.id, b.id].some(id => id === 'end' || id === 'ended' || id === 'outcome' || id === 'aim') || [a, b].some(e => e.closest('#after')) || sheet(a) || sheet(b) || a.closest('#strip') && b.closest('#strip') || screen.small && [a, b].some(e => e.closest('#step:not(.near),#band'))) return;      // tabs that hang from a bar, the result and the goal on top of everything, and the name of a step over the columns
     const p = box(a), q = box(b); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) out.push(`${name(a)} covers ${name(b)}`);
   }));
   // the portraits of the order stick out of their circles
-  for (const e of [...document.querySelectorAll('button,summary,p,h1,h2,b,small,span,em')].filter(e => seen(e) && !e.closest('#order'))) {
+  for (const e of [...document.querySelectorAll('button,summary,p,h1,h2,b,small,span,em')].filter(e => seen(e) && !e.closest('#order,#queue'))) {
     if (e.innerText?.trim() && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push(`"${e.innerText.slice(0, 24)}" is cut off`);
     if (e.innerText?.trim() && parseFloat(getComputedStyle(e).fontSize) < 11) out.push(`"${e.innerText.slice(0, 24)}" is smaller than 11 px`);
   }
@@ -283,6 +310,6 @@ export async function look(id = language()) {
   for (const n of [1, 2, 3]) { panel.step(n, 3000, n === 2 && { x: screen.w / 2, y: screen.h / 2 }); for (const a of $('step').getAnimations({ subtree: true })) { a.pause(); a.currentTime = 1000; } note('wild, step ' + n + ' begins'); panel.step(n, 0); }
  
   for (const k of Object.keys(KINDS)) { panel.step(2, 0); panel.watch(k, three(k)); await hop(); note('wild, observing ' + k); panel.step(3, 0); panel.bet(k, three(k), 3); await hop(); note('wild, betting on ' + k); }
-  panel.caught('territorial'); await hop(); note('wild, caught'); panel.lost(); await hop(); note('wild, lost'); await yard(note); await range(note); home(); speak(was);
+  panel.caught('territorial'); await hop(); note('wild, caught'); panel.lost(); await hop(); note('wild, lost'); await yard(note); await range(note); await matches(note); home(); speak(was);
   return { ...out, errors: await drawn() };
 }

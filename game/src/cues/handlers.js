@@ -15,7 +15,7 @@ export const quiet = (w, e) => QUIET.has(e.type) || e.type === 'taunt' && !certa
 const pace = (w, a, gait, n) => bodyOf(a.kind, w.settings.get('body')).shown.pace[gait](n);
 const toward = (a, b, k) => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) });
 const mean = (list, k) => list.reduce((n, a) => n + a[k], 0) / list.length;
-const missing = (w, e) => Math.max(0, 1 - e.pool[1 - e.side] / most(w.area)[1 - e.side]);      // the dummy has far more than anybody
+const missing = (w, e) => e.pool.length > 2 ? 0 : Math.max(0, 1 - e.pool[1 - e.side] / most(w.area)[1 - e.side]);      // the dummy has far more than anybody
 const heavy = dmg => clamp(dmg / 11, 0.25, 1);
 
 async function stroll(w, e) {
@@ -76,7 +76,7 @@ async function impact(w, hud, tally, a, t, e, { dir = a.face, part = 1 } = {}) {
   w.fx.dust(f.x, f.y, { n: 4 + Math.round(8 * power), power: 0.4 + power * 0.6, dir: -dir });
   w.camera.shake(0.16 + 0.5 * power);
   w.clock.freeze(45 + 95 * power);
-  tally.lose(t.side, t, tally.now(t.side) - e.dmg, e.dmg, { dir });
+  tally.lose(t.side, t, tally.now(t.side) - e.dmg, e.dmg, { dir, by: a, wins: e.gain });
   hud.tell();
   if (e.guard === 'broken') shaken(w, t, e);
   if (e.gain) { w.fx.motes(t.foot(), a, { n: 2 + e.gain * 3 }); w.play('brave', a, { power: 0.5 }); tally.gain(a.side, a, e.pool[a.side], { delay: 430, dir: -dir }); }
@@ -93,7 +93,7 @@ async function shoved(w, tally, t, e, dir) {
     await w.clock.tween(90, k => Object.assign(t, toward(from, wall, k)));
     solidHit(w, e.against, dir, 0.6);
     const left = tally.now(t.side);
-    if (left > 0) tally.lose(t.side, t, left - e.slam, e.slam, { dir });      // nothing left to lose if the hit already broke it
+    if (left > 0) tally.lose(t.side, t, left - e.slam, e.slam, { dir, by: w.get(e.key) });      // nothing left to lose if the hit already broke it
     w.clock.freeze(70); t.flash = 1;
     await w.clock.tween(180, k => Object.assign(t, toward(wall, from, k)));
   }
@@ -249,7 +249,7 @@ async function dive(w, e, hud, tally) {
   a.start({ ms: 1, marks: [] });
   plant(w, t, e);
   await w.perform(a, 'windup');
-  if (e.sum) await w.sum?.play(w, a, t, e.sum, e.whole ?? e.dmg);      // where its number comes from. Slipping it leaves only part of that
+  if (e.sum) await w.sum?.play(w, a, t, e.sum, e.whole ?? e.plain ?? e.dmg);      // where its number comes from. Slipping it leaves only part of that
   const top = a.z, start = { x: a.x + a.ox, y: a.y + a.oy };
   a.ox = a.oy = 0; Object.assign(a, start); a.px = a.x; a.py = a.y;
   w.play('swoop', a, { power: 0.8 });

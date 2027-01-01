@@ -12,7 +12,7 @@ const any = list => list[Math.floor(Math.random() * list.length)];
 
 export function createFx() {
   let list = [];
-  const add = (kind, o) => list.push({ kind, t: 0, life: 500, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, size: 6, rot: rand(0, TAU), vr: 0, ...o });
+  const add = (kind, o) => { const p = { kind, t: 0, life: 500, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, size: 6, rot: rand(0, TAU), vr: 0, ...o }; list.push(p); return p; };
 
   const puffs = colors => (x, y, { n = 5, power = 0.5, dir = 0, z = 0 } = {}) => {
     for (let i = 0; i < n; i++) add('puff', { x: x + rand(-12, 12), y: y + rand(-4, 5), z, vx: rand(-40, 40) * (0.5 + power) - dir * rand(20, 90) * power, vy: rand(-10, 10), vz: rand(8, 46) * (0.4 + power), drag: 2.4, size: rand(5, 11) * (0.6 + power), grow: 16 + 20 * power, life: rand(320, 760), color: any(colors) });
@@ -40,7 +40,8 @@ export function createFx() {
     // it hits harder from now on: a red plate, with how much if the player may know
     differs(x, y, n, gives, { z = 100 } = {}) { add('sign', { x, y, z, life: 1500, draw: ctx => differs(ctx, n, gives), half: differsWide(n) / 2, from: 1.7, rise: 14 }); },
     power(x, y, text = '', { z = 100 } = {}) { add('sign', { x, y, z, life: 1250, draw: ctx => plate(ctx, text), half: text ? 54 : 24, from: 1.7, rise: 14 }); },
-    word(x, y, text, { style = 'call', z = 100 } = {}) { add('word', { x, y, z, text, style, life: style === 'call' ? 820 : 1050 }); },
+    // size: how much bigger than always. What it returns can still be changed
+    word(x, y, text, { style = 'call', z = 100, size = 1 } = {}) { return add('word', { x, y, z, text, style, size, life: (style === 'call' ? 820 : 1050) + 300 * Math.max(0, size - 1) }); },
 
     // pace: how fast time goes for what floats around, like dust. The rest are signs, and those are never slow
     update(all, pace = 1) {
@@ -92,13 +93,15 @@ export function createFx() {
       }
     },
     drawWord(ctx, p, k, big, left, right) {
+      big *= p.size;
       const sure = p.style === 'sure', hurt = p.style !== 'call' && !sure, pop = k < 0.12 ? mix(0.5, 1.12, k / 0.12) : mix(1.12, 1, clamp((k - 0.12) / 0.1));
       ctx.globalAlpha = clamp((1 - k) * 5);
       ctx.font = hurt ? '400 34px "Alfa Slab One", Rockwell, serif' : '800 20px Archivo, system-ui, sans-serif';
       const half = (ctx.measureText(p.text).width / 2 + 14) * big;
       ctx.translate(clamp(p.x, left + half, right - half), p.y - p.z - ease.out(k) * (hurt ? 26 : 8)); ctx.scale(pop * big, pop * big);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (hurt) { shade(ctx); ctx.fillStyle = '#fff'; ctx.fillText(p.text, 0, 0); ctx.fillText(p.text, 0, 0); return; }
+      if (hurt && p.glow) { ctx.save(); ctx.shadowColor = GLOW; ctx.shadowBlur = 26; ctx.fillStyle = GLOW; ctx.fillText(p.text, 0, 0); ctx.fillText(p.text, 0, 0); ctx.restore(); }
+      if (hurt) { shade(ctx); ctx.fillStyle = p.style === 'cut' ? '#ff3d86' : '#fff'; ctx.fillText(p.text, 0, 0); ctx.fillText(p.text, 0, 0); return; }
       const w = ctx.measureText(p.text).width + 22;
       ctx.fillStyle = sure ? DEEP : '#2a150b'; ctx.beginPath(); ctx.roundRect(-w / 2, -16, w, 32, sure ? 16 : 9); ctx.fill();
       if (sure) { ctx.strokeStyle = GLOW; ctx.lineWidth = 3; ctx.stroke(); }

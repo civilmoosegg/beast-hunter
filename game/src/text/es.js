@@ -106,6 +106,18 @@ export const TRAINS = {
   place: 'Elige una bestia y luego un sitio.', tools: 'La ronda se detiene. Usa una herramienta con el muñeco o con un obstáculo, o sigue.',
 };
 
+// --- the match against the rival ship, around a big dummy ---
+export const MATCH = {
+  won: '¡Ganaste!', lost: 'Ganó el rival', tied: '¡Empate!', goal: '¡Gana el mayor puntaje!', last: '¡Última ronda!', over: 'Puntaje final', choose: 'Elegir equipo', see: 'Ver todo el mapa', put: 'Poner', tools: 'El muñeco está a punto de disparar. Elige una herramienta. El rival elige al mismo tiempo.',
+  score: (side, damage, bravery) => `${side ? 'Rival' : 'Tú'}: ${damage} de daño, ${bravery} de valentía`,
+  tool: { taze: 'Paralizar', food: 'Alimentar', haul: 'Levantar' },
+  use: {
+    taze: 'Paralizar: el muñeco le dispara al equipo rival.',
+    food: 'Alimentar: tus tres bestias le hacen más al muñeco, hasta que las alcance.',
+    haul: 'Levantar: elige un árbol o una roca, y luego a dónde. Detiene el disparo, y sale volando.',
+  },
+};
+
 // --- the map that goes between everything ---
 export const ROAD = {
   new: 'Nueva', open: 'Sin ganar', won: 'Ganada', locked: 'Cerrada', soon: 'En camino',
@@ -117,7 +129,7 @@ export const UI = { safe: 'Protegido',
   name: 'Beast hunter', menu: 'Mapa',
   road: 'El mapa. Las flechas avanzan por el camino, e Inicio va a la zona salvaje.',
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
-  scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.', ship: 'Nave', range: 'La estampida. Las flechas mueven un cursor, y Enter pone la bestia elegida o usa la herramienta.',
+  scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.', ship: 'Nave', rival: 'Rival', duel: 'La partida. Las flechas mueven un cursor, y Enter pone la bestia elegida o usa la herramienta.', range: 'La estampida. Las flechas mueven un cursor, y Enter pone la bestia elegida o usa la herramienta.',
   wilds: 'La zona salvaje. Mantén presionado un animal para escanearlo. Las flechas mueven el mapa, más y menos lo acercan o alejan, y la barra espaciadora presiona en el centro.', caught: 'Atrapados', all: 'Modo libre', 
   settings: 'Ajustes', language: 'Idioma', speed: 'Velocidad', turn: 'Gira el teléfono', volume: 'Volumen', clues: 'Qué delata a una bestia', body: 'Lenguaje corporal', sound: 'Sonido', words: 'Palabras',
   you: 'Tú', herd: 'Ellos',        // "Manada" leaves no room for the number on a phone

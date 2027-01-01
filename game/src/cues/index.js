@@ -7,6 +7,7 @@ import { room } from './room.js';
 export { crumble } from './handlers.js';
 export { gather } from './running.js';
 export { escape, rejoice } from './ending.js';
+export { createDuel } from './match.js';
 
 // between two that would move at once, the first time each one acts. How long whoever acts is lit on the bar, at least. Between two that bellow together
 const STEP = 340, LEAST = 420, CHORUS = 340;

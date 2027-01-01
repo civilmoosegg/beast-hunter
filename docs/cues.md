@@ -117,6 +117,24 @@ The same as a fight, with these on top. What is decided about it is in [Game mod
 | The end | How much each one did, damage plus bravery three times, and one big number | A coin |
 | Investigating it | Something moves inside, the lid opens, and a pale prairie dog looks out, jumps and is gone down the farthest burrow. Nobody explains it | The alien's surprise, a yip and dirt |
 
+## The match at the dummy
+
+The same as a fight, with these on top. What is decided about it is in [Game modes](modes.md#the-dummy).
+
+| Moment | Look | Sound |
+|---|---|---|
+| What it is about, before the first one | Both teams hit the dummy, a bellow wins bravery, both add up to one number, and the shot takes 5% of it. Then the two scores fly to their places and glow three times | A blow for each, the bellow, the shot |
+| The dummy | Nobody's: pale, on three legs, with one pink eye that shoots. Each foot is on one of the places it takes up. It squats before it jumps, and turns see-through when somebody is behind it | A boom when it lands |
+| What it is going to shoot | While placing, only a pink sign over its head with the shape. In the ship's turn, the ground it covers, with −5% over whoever is in it | |
+| The taze in hand | The shot swings from where it was to where it would go, and turns into the ship's color | Whoosh |
+| The food in hand | Berries fall on yours again and again, what each has goes up, and so does the score, with how much under it | Two soft notes |
+| A hit, in points | A white number beside the dummy, with a blue edge for yours and a red one for the rival's, and next to it, at the same time, a smaller yellow one with the bravery of the same blow, and a darker edge. The more points, the bigger it is. From about 10 on the screen shakes and bits fly. Up to three of each team, one over the other | A blow that gets deeper, with more notes going up over it |
+| A hit with food | The number comes as it would have been, the berries fly from the animal into it, and it grows where it is and turns light blue, or orange for the rival. The yellow one stays the same | The blow, and then a coin and a bigger one |
+| The shot hits somebody | −5% in pink over each one. Then the score of that team flashes, with the whole percentage under it, and goes down little by little | The blow, and something lost if it had food |
+| Round over | One bar, blue from the left and red from the right, where both scores push each other. How much of each is bravery is a gold strip along the bottom. Under it, what each team did, won and lost in the round, and then the cards as in a fight. Three and a half seconds, and a tap skips it | A blow, taps, and a breath if somebody rests |
+| The last round | A red band that beats, with two meals, and the round number glows until the end. Once everybody is placed, both ships drop them | Three drums, and two notes for each meal |
+| The end | Two bars fill round by round, the bravery in gold from the wall and the damage after it, with what food was used and what the shots took under them. Then the totals roll like drums until they stop | It gets louder with every round, and ends in drums and a boom |
+
 ## Shared moments
 
 | Moment | Look | Sound |

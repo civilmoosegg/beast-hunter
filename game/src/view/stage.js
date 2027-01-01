@@ -2,7 +2,7 @@
 import { TAU, dice, mix } from '../core/math.js';
 import { readable } from './layout.js';
 import { createOutlook } from './outlook.js';
-import { plate, stride, differs, differsWide, sparks, reticle, frame, emblem } from './badges.js';
+import { plate, stride, differs, differsWide, sparks, reticle, frame, emblem, fed } from './badges.js';
 import { boost, gives } from '../rules/index.js';
 import { LANDS } from './lands.js';
 import { paintGround, clearing, drawProp, flat, SOIL } from './scenery.js';
@@ -12,7 +12,9 @@ import { screen } from '../core/screen.js';
 
 // ground: true for the whole landscape, 'clearing' for only where they fight, false for nothing
 // green: the landscape is the wild area's    rings: whether each beast stands on the color of its side    over: draws something else on top of everything    under: and on the ground, at the feet of the beasts
-export function createStage(canvas, world, { ground = true, green = false, rings = true, over: above = null, under: below = null } = {}) {
+// lit: what is drawn on the ground too, and keeps its own colors when everything turns violet
+// known: nobody is a mystery, so nothing stands out for being certain, and everybody shows all there is to know
+export function createStage(canvas, world, { ground = true, green = false, rings = true, known = false, lit = null, over: above = null, under: below = null } = {}) {
   const ctx = canvas.getContext('2d'), floor = ground === 'clearing' && clearing(world.map, world.layout, dice()), outlook = createOutlook(world);
   let dpr = 1, w = 1, h = 1, scene = null;
   // the landscape is painted once, and again when the next fight is on another kind of ground
@@ -92,17 +94,18 @@ export function createStage(canvas, world, { ground = true, green = false, rings
   const whose = p => [...world.actors.values(), ...world.ghosts.values()].filter(a => { const f = a.foot(); return a.sign && Math.abs(p.x - f.x) < 48 && p.y < f.y + 36 && p.y > f.y - a.z - a.rig.tall; }).sort((a, b) => b.y - a.y)[0] ?? null;
   function label(a) {
     if (a.sink > 0.5 || !a.sign) return;
-    const f = a.foot(), big = readable(world.camera.scale, 16, 9.5), x = f.x - a.ox, y = f.y - a.oy + 6 + 16 * big, words = world.settings.get('words') && a.name, k = mix(told.get(a) ?? 0, words && asked(a) ? 1 : 0, step), sign = { sign: a.sign, wild: a.side === 1, sure: a.sure };
+    const f = a.foot(), big = readable(world.camera.scale, 16, 9.5), x = f.x - a.ox, y = f.y - a.oy + 6 + 16 * big, words = world.settings.get('words') && a.name, k = mix(told.get(a) ?? 0, words && asked(a) ? 1 : 0, step), sign = { sign: a.sign, wild: a.side === 1, sure: a.sure && !known };
     if (k > 0.02) told.set(a, k); else told.delete(a);
     ctx.save(); ctx.translate(x, y); ctx.scale(big, big); ctx.globalAlpha = Math.min(1, a.alpha * 1.8);
     const half = big / 2 * emblem(ctx, k > 0.02 ? { ...sign, text: a.name, open: k } : { ...sign, text: a.guess ? '?' : '' }); ctx.restore();
     if (a.span) { const s = 0.62 * big; ctx.save(); ctx.translate(x - half - 31 * s - 5, y); ctx.scale(s, s); stride(ctx, a.span); ctx.restore(); }
     // how much harder it hits next. Only yours: on a wild one it would say who it is
     let right = x + half + 8;
-    if (a.side === 0 && a.worked) { const s = 0.6 * big * (a.spends ? 1.5 : 1); ctx.save(); ctx.translate(right + 30 * s, y); ctx.scale(s, s); right += (plate(ctx, '+' + boost(a.kind, a.worked)) + 6) * s; ctx.restore(); }
+    if (a.food || a.more) { const s = (a.more ? 0.95 + 0.1 * Math.sin(performance.now() / 130) : 0.72) * big; ctx.save(); ctx.translate(x - half - 30 * s - 5, y); ctx.scale(s, s); fed(ctx, a.food + a.more); ctx.restore(); }
+    if ((known || a.side === 0) && a.worked) { const s = 0.6 * big * (a.spends ? 1.5 : 1); ctx.save(); ctx.translate(right + 30 * s, y); ctx.scale(s, s); right += (plate(ctx, '+' + boost(a.kind, a.worked)) + 6) * s; ctx.restore(); }
     // on the other side when it is at the edge of the screen
     if (a.shift !== null) { const s = 0.76 * big, wide = differsWide(a.shift) * s, fits = world.camera.toScreen(right + wide, y).x < w - 2, left = x - half - 8 - (a.span ? 45 * big : 0); ctx.save(); ctx.translate(fits ? right + wide / 2 : left - wide / 2, y); ctx.scale(s, s); differs(ctx, a.shift, gives(a.kind)); ctx.restore(); }
-    if (a.side === 0 && a.raging) { const s = 0.6 * big; ctx.save(); ctx.translate(right + 21 * s, y); ctx.scale(s, s); plate(ctx, '', true); ctx.restore(); }
+    if ((known || a.side === 0) && a.raging) { const s = 0.6 * big; ctx.save(); ctx.translate(right + 21 * s, y); ctx.scale(s, s); plate(ctx, '', true); ctx.restore(); }
   }
 
   const at = e => { const r = screen.box(canvas), p = screen.at(e); return world.camera.toWorld(p.x - r.left, p.y - r.top); };
@@ -127,6 +130,7 @@ export function createStage(canvas, world, { ground = true, green = false, rings
       actors.forEach(a => { ring(a); a.drawShadow(ctx); });
       below?.(ctx); world.sum?.dim(ctx);
       if (world.visitor.dusk) { ctx.setTransform(1, 0, 0, 1, 0, 0); world.visitor.drawDusk(ctx, canvas.width, canvas.height); world.camera.apply(ctx, dpr); }
+      lit?.(ctx);
       if (board.lift) drawProp(ctx, { ...(world.props.at(board.held) ?? world.props.all.find(x => x.kind === board.lift.kind)), ...world.layout.spot(board.lift.hex), jolt: 0, z: 0, fade: 0.6 });      // where it would go
       board.aims?.forEach(p => { const at = world.layout.spot(p); ctx.save(); ctx.translate(at.x, at.y + 14); reticle(ctx, performance.now(), p === board.hover || p === board.cursor, board.held !== null); ctx.restore(); });
       world.fx.draw(ctx, 'ground');
@@ -146,7 +150,7 @@ export function createStage(canvas, world, { ground = true, green = false, rings
       const around = (x, y, hex, tall, wide) => { ctx.save(); ctx.translate(x, y); frame(ctx, now, tall, on(hex), wide); ctx.restore(); };
       actors.forEach(a => { if (aimed(a)) { const f = a.foot(); around(f.x, f.y - (a.z > 20 ? a.z : 0), a.hex, a.rig.tall); } });
       world.props.all.forEach(p => { if (aimed(p)) around(p.x, p.y + 20, p.hex, flat(p) ? 92 : p.look.tall, Math.max(68, p.look.half ?? 0)); });
-      world.visitor.draw(ctx);
+      world.visitor.draw(ctx); world.rival?.draw(ctx);
       world.dials.draw(ctx); world.sum?.draw(ctx);
       above?.(ctx);
     },

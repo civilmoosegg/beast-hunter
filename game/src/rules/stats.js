@@ -14,6 +14,6 @@ export const STATS = besides({
   finisher: { dive: 8, graze: 3, spoils: 4 },     // graze: what its dive takes from a side with all its bravery. dive: the most it can take, see `grows` in tuning.js. spoils: the most bravery a dive wins, see weigh()
   scavenger: { peck: 3, takes: 3 },                         // the first one in a round, and then less and less, see `fades` in tuning.js. Its own side gets what the first `takes` of a round take
   thrower: { stone: 4, wins: 0 },                 // dropped from the air. It breaks a brace, with nothing extra for that
-}, { dummy: {}, sparring: { charge: 4, bite: 1 } });
+}, { dummy: {}, giant: {}, sparring: { charge: 4, bite: 1 } });
 // whether what it does is giving bravery to its own, and not taking it from the others
 export const gives = kind => 'rally' in STATS[kind];

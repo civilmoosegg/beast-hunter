@@ -28,7 +28,20 @@ To watch when somebody plays:
 
 **The finisher's new dive is in the fights,** and took a regular one from 60% to 65%. To watch when somebody plays: do they understand the sum before it strikes, and is it still welcome the tenth time?
 
-**For later, when the designer comes back to both:** what isn't confirmed in the training, and [the game with the dummy](modes.md#the-dummy): as much damage as you can do to it in a set number of rounds. It asks where to put each beast, with no herd to read at the same time.
+**For later:** what isn't confirmed in the training.
+
+## And: the dummy
+
+A match against a rival ship, in [Game modes](modes.md#the-dummy). **A first version is on the map,** to see what playing it suggests. To watch:
+
+- Is the sign over the dummy understood while placing, and does it change where anybody is put?
+- **Does the feast of the last round feel fair to whoever is hit in it?**
+- Does anybody play for bravery, now that it is a bank?
+- **Do they try to outguess the rival, or always use the same tool?** In simulation the first three rounds have little to guess.
+- Is it clear why an animal was hit, and that its food was lost with it?
+- Does the jump feel like something to plan for, or like bad luck?
+- Is it fun to lose points, and is six rounds too long?
+- **Does the nimble prairie dog feel like a must?** In simulation the only team with one wins 80%, also with bravery counting once.
 
 Then, one at a time:
 
