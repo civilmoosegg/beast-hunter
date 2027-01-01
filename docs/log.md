@@ -613,4 +613,4 @@ Newest at the bottom.
 
 **148. Horizontal only.** Testers played upright, and most of what they said was about how that looked. Every screen had two designs and two rounds of tests, and the fields are wide anyway. So the designer dropped it: the vertical layout, the map that went up and the setting are gone, and an upright phone shows a drawing of a phone that turns until the bison in it stands. Small windows get the same layout, smaller, instead of one of their own.
 
-**149. No steps with everything caught.** The designer's: once all the kinds are caught, the wild area stops announcing and showing Scan, Identify and Recognize, which made it look like one was still missing.
+**149. No steps with everything caught.** The designer's: once all the kinds are caught, the wild area stops announcing and showing Scan, Identify and Recognize, which made it look like one was still missing. The empty dashed boxes of the portrait and the cards go too.

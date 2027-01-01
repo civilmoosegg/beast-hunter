@@ -121,7 +121,7 @@ The panel at the bottom is the one from the fights, with other things in it: the
 - **Whoever does nothing for ten seconds is shown what to do,** whatever they have caught: a ring fills over the animal closest to the middle, and the name of the step moves. A tap on an animal, which isn't enough, brings it at once. The name also moves when a mark closed and nobody tapped it. Never in the last step: comparing the animals takes long, and that isn't doing nothing.
 - **How far the fights are is under the nine kinds:** a bar with a step for each kind it takes, three for the training and then six for the fight. It is gold, because red looked like something bad. With enough of them it is a button that goes there, on every visit.
 
-**With every kind caught, no step is announced or shown.** There is nothing left to identify or to recognize, and dots that never leave the first step looked like an animal was still missing.
+**With every kind caught, no step is announced or shown.** There is nothing left to identify or to recognize, and dots that never leave the first step looked like an animal was still missing. The empty places for the portrait and the cards go too, for the same reason: the panel is the bar and the taze, and the portrait shows up with whoever is observed.
 
 Until the first time you observe one, an animal shows the gesture: press, and stay.
 
