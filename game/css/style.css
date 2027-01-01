@@ -230,6 +230,9 @@ button:disabled{cursor:default}
 #watch:is(.named,.bet,.judge,.won,.lost,.known) #gaze{display:none}#watch:is(.bet,.judge) :is(#chips,#reveal){display:flex;align-items:center;justify-content:center}
 #watch.bet #cards li,#watch.judge #cards li{height:70px}#watch:is(.bet,.judge) .move{width:48px;height:32px}#watch:is(.bet,.judge) #zap{width:58px;height:58px;justify-self:center}
 #watch:is(.won,.lost,.known){grid-template:"who" 1fr/1fr}#watch.judge #zap{visibility:hidden}#watch:is(.won,.lost,.known) :is(#cards,#zap){display:none}#watch:is(.won,.known,.lost) #who{--up:0px;--h:104px;width:auto;align-self:center;justify-self:center}#watch:is(.won,.known) #who{display:flex;align-items:center;justify-content:center;gap:12px}#watch:is(.won,.known) #who .sign{position:static}#watch.lost em{color:var(--bad)}
+/* with every kind caught nothing will ever fill the places for cards, and empty ones look like something is still missing */
+#watch[data-all] :is(#cards,#who.open){display:none}
+@container (min-height:501px){#watch[data-all].look{min-height:0;grid-template:"gaze zap" auto/minmax(0,1fr) auto}}
 
 @container (max-height:500px){#bet{gap:17px}#bet button{width:54px;height:54px;box-shadow:0 0 0 3px var(--glow),0 4px 9px 2px #22124f80,0 0 18px 6px #74f1ff80}#bet i{width:26px;height:26px;right:-8px}#bet i .icon{width:17px;height:17px}#bet .false{box-shadow:0 0 0 3px var(--bad),0 4px 9px 2px #22124f80}#bet .false i,#bet .false i .icon{width:44px;height:44px}#bet em{font-size:18px;padding:7px 14px}}
 @container (max-width:1180px){#top{padding-top:62px;padding-inline:14px}#corner{left:14px;right:14px;justify-content:flex-end}#hint{top:196px}}

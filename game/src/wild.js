@@ -33,6 +33,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   let idle = 0, missed = false;      // how long the player has done nothing, and whether the last mark closed without being tapped
   const absent = new Map();   // since when those that went away have
   const kindOf = key => journal.who(key).kind, known = a => a.sure, subject = () => gaze.key ?? found;
+  const complete = () => Object.keys(KINDS).every(k => journal.has(k));      // every kind is caught: there is nothing left to identify or to recognize
   const roam = createRoam(world, { watched: subject });
   const beep = (name, power = 1) => sound.play(name, { power });
   const ring = (a, color = GLOW) => { const f = a.foot(); world.fx.ring(f.x, f.y, { size: 84, color, width: 9, life: 620 }); };
@@ -42,7 +43,7 @@ export function createWild({ canvas, world, stage, signals, sound, settings, jou
   // a: the one the player has a finger on. The name goes above both of them, or the hand would cover it
   function begin(n, { quietly = false, a = null } = {}) {
     if (n === step) return;
-    step = n; if (quietly) return skip();
+    step = n; if (quietly || complete()) return skip();
     undealt = n === 3; hush = NAME; world.hush = true; beep('turn'); panel.step(n, hush, a && above(a));
   }
   function above(a) { const f = a.foot(), p = camera.toScreen(f.x, f.y - a.z - a.rig.tall); return { x: p.x, y: Math.min(p.y - 10, (press?.y ?? p.y) - FINGER) }; }

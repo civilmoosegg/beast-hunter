@@ -11,11 +11,14 @@ const $ = id => document.getElementById(id), ALL = Object.keys(KINDS);
 // owns, trained: whether the player can bring a kind, and whether the training is behind them, as in ui/menu.js
 export function createFieldPanel({ portraits, journal, owns, trained, calm, on }) {
   let full = false, ready = null, step = 1, todo = null, stuck = false;
+  const complete = () => ALL.every(k => journal.has(k));
   // which step it is, out of three. t: what to do, one of the names in text.WILDS, only for whoever can't see the map. null: neither, because there is something else to look at
   const pips = () => `<i class="steps">${text.WILDS.steps.map((_, i) => `<i class="${i + 1 < step ? 'past' : i + 1 === step ? 'now' : ''}"></i>`).join('')}</i><b>${text.WILDS.steps[step - 1]}</b>`;
-  const hint = t => { todo = t; $('ask').hidden = t === null; $('ask').innerHTML = t === null ? '' : pips(); };
+  // with every kind caught there are no steps to show: dots that never leave the first one would look like a kind is still missing
+  const hint = t => { todo = t; const none = t === null || complete(); $('ask').hidden = none; $('ask').innerHTML = none ? '' : pips(); };
   const state = name => { $('watch').className = name; };
   function nine(fresh) {
+    $('watch').toggleAttribute('data-all', complete());      // then there are no empty places, see css/style.css
     $('nine').innerHTML = ALL.map(k => { const has = journal.has(k); return `<i role="listitem" class="${has ? 'has' : ''}${k === fresh ? ' fresh' : ''}" aria-label="${has ? text.NAMES[k] : text.WILDS.unknown}" title="${has ? text.SHORT[k] : ''}">${icon(k)}</i>`; }).join('') + path(fresh);
   }
   // How far what comes next is, first the training and then the fights: a step for each kind it takes, and then the way there
