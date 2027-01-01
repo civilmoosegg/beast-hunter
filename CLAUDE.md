@@ -44,6 +44,7 @@ They hold what has to be true before delivering. Use them without being asked:
 
 - **Never reveal a wild bison's personality through labels, colors or interface.** The player has to work it out from how it behaves, looks and sounds. Only investigating it, or being broken, says for certain. Until then all wild bison share the same coat, the map says nothing about their charges, and the game and the player's own beasts only know the name the player gave it, right or wrong. Once it is certain it shows its own coat, and where it can charge.
 - **Whatever the player does in person looks and sounds alien,** and nothing else does. See "The ship" in `docs/cues.md`.
+- **Horizontal only. Never design, build or test anything for a vertical screen:** no vertical layouts, styles, mock-ups, screenshots or test sizes, on phones either. There are two layouts, a phone (at least 640 wide, up to 500 high) and a desktop (at least 1024 wide), and `game/src/core/screen.js` turns or shrinks them to fit any window, so nothing else has to think about it. The only thing a vertical phone shows is the animation that asks to turn it (`game/src/ui/tilt.js`). Check that one only when one of those two files changes.
 - Everything a cue tells the player must also be readable with sound off.
 - **As few words as possible.** Rules are learned by playing, and a behavior is shown with a short animation, not described.
 - After changing a number or a behavior, keep regular fights near 65% and update `docs/rules.md`.

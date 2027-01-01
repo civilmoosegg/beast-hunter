@@ -92,7 +92,7 @@ Playtests felt like an autochess, and the guess changed nothing. Five changes, a
 Then play it, and even better, watch somebody who has never seen it:
 
 - **Do they say what comes next before it happens?** Do they look at the order, and at the cards of "Round over"? By the fifth round, does any of it get in the way?
-- Do they turn the phone as soon as they see the drawing, also when its rotation is locked? Does anybody miss playing upright?
+- Do they turn the phone as soon as they see the drawing, also when its rotation is locked?
 - Do they name anybody before being told to? Do they notice that their beasts listen?
 - Is stopping once a round the right rhythm, or does it cut the fight?
 - Do they understand that the ship is them?
