@@ -44,7 +44,8 @@ The briar is on the road, with brambles. The designer has played it: the arrows 
 - Do the wind and the drums make them careful, or are they in the way?
 - Do they use a brace, or hit the herd right after it dodges or braces?
 - Is it too much to follow with five wild animals and three brambles? **Half of its rounds take more than about 32 seconds,** for a limit of 30. Bites are 10 of them.
-- The first fight should be won 90% of the time now, from 77%, because losing it made people stop. **Do they win it, and do they want to go on?** Is the second one, at 77%, too big a step after it?
+- The first fight is on even ground now, and somebody casual should always win it. The colony should be won about 90% of the time, the woods 85% and the briar 70%. **Does it still feel unfair that the herd starts with more bravery?** **Does the first one feel fair, and not empty? Do they get to the briar, and want to?**
+- **Do they understand the shell of a side that has just broken,** and count what is left of it? Do they stop hitting it, or see that it still wins bravery?
 - With two bison bellowing at once, is it still clear which ones did?
 
 Then the second hard fight, and the boss, which opens with both won.
@@ -119,9 +120,21 @@ After that, one at a time:
 
 The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a page on itch.io, which needs a cover image, a short description and a zip of the game. It can stay a draft until it looks right.
 
+## To play: random battles
+
+- **Do they see where the stampede will run, and that it isn't their doing?** Do they leave the lane, hide behind a tree, or try to catch the herd in it?
+- Is one stampede in a fight enough, or is it missed when it doesn't come again?
+- Is it fun not to know which species will come?
+
 ## Known weak spots
 
-**The mixed fight went from 42% to 32%** when a brace started to wear out, the finisher to dive on any beat and the territorial prairie dog stopped being fragile. The rocks are at 87%. The colony and the vultures' woods have been balanced again. All of them are in [Rules](rules.md#simulated-win-rates).
+**Random battles are won 86% of the time,** by somebody casual without tools. Four bison alone are 94%, and four of any species 77%. They have no target. A fifth beast is the strongest way to make them harder: five bison were 63%.
+
+**The cheeky prairie dog is the worst one to bring,** 4 points under the average squad and 8 in the briar, and the scavenger the best, 5 over and 12 in the briar. Both are at the edge of their limits.
+
+**The rocks take 12 rounds,** and half of the times more than 8. They were like that before.
+
+**What is below was measured with herds of three bison, and before the herd's hidden damage was gone.** Measure again before using it.
 
 **The finisher stands out.** A regular fight is won 84% of the time with it in the squad and 66% without it, whoever comes with it: from 79% beside a dominant bison to 88% beside a restless one or a scavenger. It was already the best one before it could dive on any beat. The simulated player sees which dives will break the herd, so a person may win less with it.
 

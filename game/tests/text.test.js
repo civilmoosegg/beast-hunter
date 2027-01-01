@@ -53,6 +53,13 @@ test('everything that happens in a round can be said in every language', () => {
     while (!s.over) { strew(s, rand); for (const e of playRound(s, randomChoice(s, rand))) if (e.type === 'roll') { const said = Object.keys(ALL).map(l => ALL[l].sentence(e, true)); rolled += !!said[0]; for (const t of said) { assert.equal(!!t, e.hits.length > 0); assert.doesNotMatch(t, /undefined|null|NaN|\[object|  | a el |^,|,,/, t); } } }
   }
   assert.ok(rolled > 40);
+  // and a stampede, in whatever round it comes
+  let ran = 0;
+  for (let i = 0; i < 60; i++) {
+    const s = newFight(['nimble', 'wary', 'restless', 'cheeky'], SQUADS[(i * 4) % SQUADS.length], { area: 'meadow', hazard: { stampede: 1 } }); strew(s, rand);
+    for (const e of playRound(s, randomChoice(s, rand))) if (e.type === 'overrun') { ran += e.hits.length; const said = Object.keys(ALL).map(l => ALL[l].sentence(e, true)); assert.equal(new Set(said).size, said.length); for (const t of said) assert.doesNotMatch(t, /undefined|null|NaN| de el | a el |  /, t); }
+  }
+  assert.ok(ran > 40);
   for (const l in ALL) assert.ok(ALL[l].DID.yip && ALL[l].DID.rally && ALL[l].SAY.rally !== ALL[l].SAY.bellow, l);
   for (const t of told) assert.ok(seen.has(t), `${t} never happened, so nobody knows how it reads`);
 });

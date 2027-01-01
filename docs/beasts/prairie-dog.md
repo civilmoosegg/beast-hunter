@@ -25,14 +25,14 @@ The nimble and the cheeky ones are fragile: when something does catch them, it h
 - **Answer:** stay away from burrows, stand on one to plug it, or charge it out of its own.
 
 ### C. Cheeky
-- Once a round it provokes somebody into charging, from a place where stepping aside sends them into a tree, the boulder or another of the herd.
-- Mocking is what gets it ready to step aside. Before that, a charge hits it.
-- Then it goes after whoever it mocked, and bites twice each time.
+- Never attacks. Twice a round it runs up to somebody and provokes them into charging, all in the same beat.
+- If it can, it does that from a place where stepping aside sends them into a tree, the boulder or another of the herd.
+- Mocking is what gets it ready to step aside, once each time. Before that, a charge hits it.
 - That works on any beast that attacks, even if it never charges by itself. Those that do hear it from farther away.
-- Beasts that never attack don't care.
-- With nobody to mock within reach, it travels by burrow to a place where there is, or bites whoever is close, but only once. With nobody close either, it walks.
+- Beasts that never attack don't care, and nobody falls for it twice in a round.
+- With nobody to mock within reach, it travels by burrow to where there is, or walks. When it is done it runs off.
 - **Tell:** hops from foot to foot, then turns its back on you and shakes its tail.
-- **Answer:** charge it before it has mocked anybody, or attack it in place, because after that it evades the first thing that comes in a line. Keep your own beasts out of the line behind it.
+- **Answer:** charge it before it has mocked anybody, or attack it in place, because after each time it evades the first thing that comes in a line. Keep your own beasts out of the line behind it.
 
 ## On your side
 

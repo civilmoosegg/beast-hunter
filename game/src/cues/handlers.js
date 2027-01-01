@@ -2,10 +2,11 @@
 // A cue says what happens and when. How a beast looks doing it lives in body/, how it sounds in audio/sounds.js.
 import { TAU, clamp, ease, hump, mix } from '../core/math.js';
 import { bodyOf } from '../body/index.js';
-import { TUNE, KINDS, gives } from '../rules/index.js';
+import { TUNE, KINDS, gives, most, stampede } from '../rules/index.js';
 import { text } from '../text/index.js';
 import { GLOW, WRONG } from '../view/visitor.js';
 import { LOADS } from '../view/loads.js';
+import { BEAT, bump, gather, pass, trample } from './running.js';
 
 const QUIET = new Set(['walk', 'run', 'back', 'fly', 'wait', 'watch', 'chatter', 'tunnel', 'rise', 'land', 'enrage']);
 // Whether it doesn't need the stage to itself. A taunt does, but not from one nobody is certain of, or that would give it away.
@@ -14,7 +15,7 @@ export const quiet = (w, e) => QUIET.has(e.type) || e.type === 'taunt' && !certa
 const pace = (w, a, gait, n) => bodyOf(a.kind, w.settings.get('body')).shown.pace[gait](n);
 const toward = (a, b, k) => ({ x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) });
 const mean = (list, k) => list.reduce((n, a) => n + a[k], 0) / list.length;
-const missing = e => Math.max(0, 1 - e.pool[1 - e.side] / TUNE.max[1 - e.side]);      // the dummy has far more than anybody
+const missing = (w, e) => Math.max(0, 1 - e.pool[1 - e.side] / most(w.area)[1 - e.side]);      // the dummy has far more than anybody
 const heavy = dmg => clamp(dmg / 11, 0.25, 1);
 
 async function stroll(w, e) {
@@ -28,7 +29,7 @@ async function stroll(w, e) {
 async function fly(w, e) {
   const a = w.get(e.key);
   a.air = true;
-  a.missing = missing(e);     // the weaker its target, the lower it circles
+  a.missing = missing(w, e);     // the weaker its target, the lower it circles
   await stroll(w, e);
 }
 
@@ -63,7 +64,7 @@ async function impact(w, hud, tally, a, t, e, { dir = a.face, part = 1 } = {}) {
   const power = heavy(e.dmg) * part, f = t.foot();
   // nothing gets through to a protected side, and whoever hit it takes heart all the same
   if (e.immune) {
-    w.play('block', t, { power: 0.5 }); w.fx.ring(f.x, f.y, { size: 58, color: '#cfeeff', width: 8 }); w.say(t, text.SAY.safe); hud.tell();
+    w.play('block', t, { power: 0.5 }); w.shells.hit(t); w.say(t, text.SAY.safe); hud.tell();
     if (e.guard === 'broken') shaken(w, t, e);
     if (e.gain) { w.fx.motes(t.foot(), a, { n: 2 + e.gain * 3 }); w.play('brave', a, { power: 0.5 }); tally.gain(a.side, a, e.pool[a.side], { delay: 430, dir: -dir }); }
     return;
@@ -241,7 +242,7 @@ async function charge(w, e, hud, tally) {
 
 async function dive(w, e, hud, tally) {
   const a = w.get(e.key), t = w.get(e.target), slip = e.slips?.[0], land = w.spot(e.path[0]);
-  a.missing = missing(e);
+  a.missing = missing(w, e);
   a.turnTo(t.x); a.held = true;
   w.camera.look(t.x, t.y);
   w.say(a, text.SAY.dive);
@@ -617,6 +618,23 @@ async function roll(w, e, hud, tally) {
   await Promise.all(going);
   if (e.hits.length) await w.clock.wait(e.hits.every(h => h.leaps) ? 60 : 240);
 }
+// A herd that is nobody's runs across the map, over whoever is in its way. Whoever gets into a burrow does it just before
+async function overrun(w, e, hud, tally) {
+  const { herd, clock } = w, speed = BEAT / stampede.STAMPEDE.pace, going = [];
+  w.camera.relax(); if (!herd.lane) await gather(w, herd, e.lane, [0, 1, 2].map(() => e.start));
+  const when = hex => (herd.along(hex) - e.start) * speed, last = Math.max(...e.moves.map(m => m.to - e.start)) * speed;
+  herd.going = [true, true, true]; for (let t = 0; t < last; t += BEAT) going.push(clock.wait(Math.max(1, t)).then(() => { w.play('rumble', null, { power: 0.8 }); w.camera.shake(0.2); }));
+  going.push(...e.moves.map(async (m, k) => { await clock.tween(Math.max(1, (m.to - e.start) * speed), q => { herd.at[k] = mix(e.start, m.to, q); }); if (m.into !== undefined) { herd.going[k] = false; bump(w, herd, k, m.into); } }));
+  going.push(...e.hits.map(async h => {
+    const t = w.get(h.target); await clock.wait(Math.max(1, when(h.from) - (h.burrow ? 200 : 0)));
+    if (h.burrow) { w.say(t, text.SAY.dodged); return tunnel(w, t, h.to); }
+    if (h.immune) { w.play('block', t, { power: 0.5 }); w.shells.hit(t); return w.say(t, text.SAY.safe); }
+    await trample(w, t, h.to, () => { tally.lose(t.side, t, tally.now(t.side) - h.dmg, h.dmg, { dir: herd.lead(1).face }); if (h.guard) shaken(w, t, h); });
+  }));
+  await Promise.all(going); hud.tell(); await pass(w, herd);
+  // it can be too much for both sides at once, and only yours learns something from it
+  for (const h of e.hits) if (h.broke) { const t = w.get(h.target); await breaks(w, tally, t, { ...e, shows: t.side ? undefined : e.shows }); }
+}
 async function prick(w, hud, tally, e, h) {
   const t = w.get(h.target), o = w.brambles.at(e.bramble), f = t.foot();
   if (h.guard) {
@@ -624,7 +642,7 @@ async function prick(w, hud, tally, e, h) {
     w.play('block', t, { power: 0.8 }); w.fx.ring(f.x, f.y, { size: 58, color: '#fff3d6', width: 8 }); w.camera.shake(0.15); w.say(t, text.SAY.blocked); if (h.spent) worn(w, t);
     return crumble(w, e.bramble);
   }
-  if (h.immune) { w.play('block', t, { power: 0.5 }); w.fx.ring(f.x, f.y, { size: 58, color: '#cfeeff', width: 8 }); w.say(t, text.SAY.safe); return; }
+  if (h.immune) { w.play('block', t, { power: 0.5 }); w.shells.hit(t); w.say(t, text.SAY.safe); return; }
   w.play('rustle', o, { power: 1 }); w.play('thud', t, { power: 0.35 }); t.flash = 1; w.perform(t, 'hurt', { wait: false });
   w.fx.leaves(o.x, o.y + 10, { n: 9, power: 0.7, z: 34, colors: TWIGS }); w.fx.ring(f.x, f.y, { size: 58 }); w.camera.shake(0.25); w.clock.freeze(60);
   tally.lose(t.side, t, tally.now(t.side) - h.dmg, h.dmg, { dir: 1 });
@@ -648,6 +666,6 @@ export const CUES = { refill,
   charge, dive, drop, strike, nip, peck, counter,
   rise, land, tunnel: dig,
   taunt, horn, chatter, enrage, bellow, dazed, grounded,
-  scan, taze, pull, haul, cheer, roll,
+  scan, taze, pull, haul, cheer, roll, overrun,
   idle,
 };

@@ -60,7 +60,7 @@ export function createStage(canvas, world, { ground = true, green = false, rings
     if (board.cursor >= 0) { ctx.save(); patch(ctx, world.layout.spot(board.cursor), 1.06); shade(ctx); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.restore(); }
   }
   function ring(a) {
-    if (!rings || a.sink > 0.5 || a.rig.base) return;
+    if (!rings || a.side > 1 || a.sink > 0.5 || a.rig.base) return;
     const f = a.foot(), mine = a.side === 0, on = board.selected === a.key, pulse = on ? 2 * Math.sin(performance.now() / 180) : 0;
     ctx.save(); ctx.beginPath(); ctx.ellipse(f.x - a.ox, f.y - a.oy, (on ? 50 : 45) + pulse, (on ? 22 : 19) + pulse * 0.6, 0, 0, TAU);
     ctx.fillStyle = mine ? (on ? '#ffffffa6' : '#ffffff66') : '#e0220a8c'; ctx.fill();
@@ -70,7 +70,7 @@ export function createStage(canvas, world, { ground = true, green = false, rings
   // The herd has a red glow around it, so whose each one is can be told at a glance. It is on all of them alike, whatever is known about them
   let sheet;
   function body(c, a) {
-    if (!rings || !a.side || a.sink > 0.9 || a.rig.base) return a.draw(c);
+    if (!rings || a.side !== 1 || a.sink > 0.9 || a.rig.base) return a.draw(c);
     const m = c.getTransform(), k = m.a, wide = Math.ceil(300 * k), high = Math.ceil(260 * k), f = a.foot(), low = Math.round(high * 0.8), x = f.x * k + m.e - wide / 2, y = f.y * k + m.f - low;
     sheet ??= document.createElement('canvas'); if (sheet.width < wide || sheet.height < high) { sheet.width = wide; sheet.height = high; }
     const s = sheet.getContext('2d'); s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(0, 0, sheet.width, sheet.height); s.setTransform(k, 0, 0, k, wide / 2 - f.x * k, low - f.y * k); a.draw(s);
@@ -118,6 +118,7 @@ export function createStage(canvas, world, { ground = true, green = false, rings
       if (scene) scene.draw(ctx, world.camera.toWorld(-60, 0).x, world.camera.toWorld(world.camera.view.w + 60, 0).x);      // with room for a shake
       if (floor) floor(ctx);
       if (scene) world.meadow?.draw(ctx, (x, y) => world.camera.sees(x, y, 90));
+      world.herd?.path(ctx);
       drawBoard();
       const all = [...world.actors.values()], actors = world.camera.roams ? all.filter(a => world.camera.sees(a.x, a.y, 190)) : all, ghosts = [...world.ghosts.values()];      // in a big field, only whoever is in view
       const things = world.camera.roams ? world.props.all.filter(p => world.camera.sees(p.x, p.y, 230)) : world.props.all;
@@ -130,7 +131,7 @@ export function createStage(canvas, world, { ground = true, green = false, rings
       board.aims?.forEach(p => { const at = world.layout.spot(p); ctx.save(); ctx.translate(at.x, at.y + 14); reticle(ctx, performance.now(), p === board.hover || p === board.cursor, board.held !== null); ctx.restore(); });
       world.fx.draw(ctx, 'ground');
       const stands = things.filter(p => !flat(p)), waits = world.visitor.waits;
-      const order = [...stands.map(p => ({ y: p.y + (p.z > 4 ? 400 : 14), draw: c => drawProp(c, p) })), ...[...(waits ? [] : ghosts), ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: c => body(c, a) })), ...world.brambles.seen().map(o => ({ y: o.y + 15, draw: c => world.brambles.draw(c, o) }))].sort((a, b) => a.y - b.y);
+      const order = [...stands.map(p => ({ y: p.y + (p.z > 4 ? 400 : 14), draw: c => drawProp(c, p) })), ...[...(waits ? [] : ghosts), ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: c => { body(c, a); world.shells.draw(c, a); } })), ...world.brambles.seen().map(o => ({ y: o.y + 15, draw: c => world.brambles.draw(c, o) }))].sort((a, b) => a.y - b.y);
       dye(c => { order.forEach(t => t.draw(c)); world.wind.draw(c); world.fx.draw(c, 'drift'); });
       colors([...actors, ...stands], performance.now());
       for (const [x, k] of vivid) if (x.rig) { ctx.save(); ctx.globalAlpha = k; ring(x); ctx.restore(); const { alpha } = x; x.alpha = alpha * k; body(ctx, x); x.alpha = alpha; } else drawProp(ctx, { ...x, fade: x.fade * k });

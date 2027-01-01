@@ -1,16 +1,15 @@
 // How hard a fight is, and how the herd answers each time it is broken. The harder the fight, the stranger the answer.
-//   wild     extra damage from every wild beast, from the start. The player isn't told: it is found out like the rest of how the
-//            herd differs, see shifts.js
-//   rage     and how much more for each time the herd has been broken
+// A herd never hits harder than yours from the start: the same animal does the same on both sides. What it has more of is bravery.
+//   rage     how much more every wild beast takes for each time the herd has been broken, which everybody sees happen
 //   joins    one more beast, that nobody has seen yet, comes after this many breaks
 //   learns   what all of them can do from the next round on, one thing for each of the first breaks, in this order
 import { TUNE } from './tuning.js';
 import { AREAS } from './areas.js';
 
 export const LEVELS = {
-  regular: { wild: 3, rage: 0 },
-  medium: { wild: 1, rage: 1, joins: 2 },
-  boss: { wild: 1, rage: 1, learns: ['stampede', 'brace'] },
+  regular: { rage: 0 },
+  medium: { rage: 1, joins: 2 },
+  boss: { rage: 1, learns: ['stampede', 'brace'] },
 };
 // The ones the start screen offers. The harder ones wait until a regular fight is right, because they are made from it.
 export const OFFERED = ['regular'];
@@ -22,6 +21,14 @@ export const learned = s => (LEVELS[s.level].learns || []).slice(0, s.breaks[1])
 
 // How many breaks end a fight there, yours and the herd's.
 export const breaksIn = area => AREAS[area].breaks ?? TUNE.breaks;
+
+// How much bravery a side starts with, goes back to and can have: 'start', 'reset' or 'max'. A fight can have its own, and on even ground the herd's is the same as yours.
+export const bravery = (area, name, side) => (AREAS[area][name] ?? TUNE[name])[AREAS[area].even ? 0 : side];
+// The most each side can have there, yours and the herd's.
+export const most = area => [0, 1].map(side => bravery(area, 'max', side));
+
+// For how many more beats nothing hurts each side, if nobody wins it any bravery before that. s: a fight, or an event
+export const guarded = s => s.pool.map((n, side) => { const back = s.safe?.[side]; return back ? Math.ceil((back - n) / Math.ceil(back / TUNE.refill)) : 0; });
 
 // What breaks have added to every hit of each side: only the herd's grow, and the break that ends the fight adds nothing. In an open field nobody's do.
 export const might = s => s.pool.map((_, side) => (side === 1 && !s.open ? (AREAS[s.area].rage ?? LEVELS[s.level].rage) * Math.min(s.breaks[1], breaksIn(s.area)[1] - 1) : 0));

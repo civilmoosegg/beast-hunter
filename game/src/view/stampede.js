@@ -1,7 +1,8 @@
-// What only the stampede has on its ground: the lane, everybody that runs along it, the bait, and what the ship is pointed at.
+// What a stampede has on its ground: the lane, everybody that runs along it, the bait, and what the ship is pointed at.
+// In a fight there is only the lane and who runs along it.
 // It is told how far each column has got, and never decides anything.
 import { TAU, clamp, rand } from '../core/math.js';
-import { stampede as rules } from '../rules/index.js';
+import { stampede as rules, lanesOn } from '../rules/index.js';
 import { bodyOf } from '../body/index.js';
 import { SLANT, WIDE, readable } from './layout.js';
 import { GLOW, drawShip } from './visitor.js';
@@ -31,24 +32,25 @@ class Runner extends Actor {
   drawShadow(ctx) { this.#far(ctx, () => super.drawShadow(ctx)); }
 }
 
-export function createHerd(world) {
-  const { layout, camera, settings } = world;
+// side: whose they are. 1 as in the stampede, where they are the ones to fear, or 2 for a herd that is nobody's, in a fight
+export function createHerd(world, { side: whose = 1 } = {}) {
+  const { layout, camera, settings } = world, lanes = lanesOn(world.map);
   // at: how far each column has got. ahead: and how much farther it has crept while the player thinks. room: how far it may. going: which ones run. show: how much of the lane is seen, 0 to 1. there: how much of the herd is
   const herd = { lane: null, at: [0, 0, 0], ahead: [0, 0, 0], room: null, going: [false, false, false], show: 0, there: 0, bait: null, aim: null, blow: null, ship: null, ended: false };      // blow: a kick that has just landed. ship: the ship, while it picks yours up. ended: nobody stands anywhere any more
   let all = [], t = 0, face = 1, middle = null;      // face: the way they run
-  const flat = ({ x, y }) => ({ x: x * WIDE, y: y * WIDE * SLANT }), px = (at, side = 0) => recede(flat(rules.ground(herd.lane, at, side)), middle);
+  const flat = ({ x, y }) => ({ x: x * WIDE, y: y * WIDE * SLANT }), px = (at, side = 0) => recede(flat(lanes.ground(herd.lane, at, side)), middle);
   herd.lead = k => all.find(m => m.k === k && !m.j)?.a;
   // whoever of the herd is closest to a point of the ground, and in sight
   herd.closest = p => all.filter(m => m.a.seen && m.a.size > 0.8 && !m.a.tazed).sort((m, n) => Math.hypot(m.a.x - p.x, m.a.y - p.y) - Math.hypot(n.a.x - p.x, n.a.y - p.y))[0];
   // how far along the lane a place is
-  herd.along = hex => rules.along(herd.lane, hex);
+  herd.along = hex => lanes.along(herd.lane, hex);
 
   herd.set = (lane, fronts) => {
     herd.clear(); Object.assign(herd, { lane, at: [...fronts], going: [false, false, false], there: 1 });
-    const o = flat(rules.ground(lane, 0)), u = flat(rules.ground(lane, 1)), dy = u.y - o.y; middle = Math.abs(dy) > WIDE * 0.15 ? o.x + (u.x - o.x) * (EDGE - o.y) / dy : null;
-    face = rules.ground(lane, 1).x >= rules.ground(lane, 0).x ? 1 : -1;
+    const o = flat(lanes.ground(lane, 0)), u = flat(lanes.ground(lane, 1)), dy = u.y - o.y; middle = Math.abs(dy) > WIDE * 0.15 ? o.x + (u.x - o.x) * (EDGE - o.y) / dy : null;
+    face = lanes.ground(lane, 1).x >= lanes.ground(lane, 0).x ? 1 : -1;
     for (let k = 0; k < 3; k++) for (let j = 0; j < ROWS; j++) {
-      const a = new Runner({ key: `h${k}-${j}`, kind: 'restless', side: 1 }); a.face = a.flip = face; a.seen = false; a.mutes = 'bellow';      // they are heard all together
+      const a = new Runner({ key: `h${k}-${j}`, kind: 'restless', side: whose }); a.face = a.flip = face; a.seen = false; a.mutes = 'bellow';      // they are heard all together
       all.push({ a, k, j, back: j * GAP + (j ? rand(-0.3, 0.3) : 0), side: k - 1 + (j ? rand(-0.16, 0.16) : 0), dx: 0, dy: 0 }); world.actors.set(a.key, a);
     }
     place(0);
@@ -74,7 +76,7 @@ export function createHerd(world) {
     place(real);
   };
   // where the lane is drawn from and to. On the side of the horizon it goes all the way there
-  const reaches = () => { const { from, to } = rules.ends(herd.lane), behind = at => flat(rules.ground(herd.lane, at)).y < EDGE + 40 && middle !== null; return { from: from - (behind(from - 1) ? BEYOND : 1.4), to: to + (behind(to + 1) ? BEYOND : 1.4) }; };
+  const reaches = () => { const { from, to } = lanes.ends(herd.lane), behind = at => flat(lanes.ground(herd.lane, at)).y < EDGE + 40 && middle !== null; return { from: from - (behind(from - 1) ? BEYOND : 1.4), to: to + (behind(to + 1) ? BEYOND : 1.4) }; };
   // the column that is closest to a point of the ground, anywhere on it
   herd.columnAt = p => { const { from, to } = reaches(); let best = 0, least = Infinity; for (let k = 0; k < 3; k++) for (let at = from; at <= to; at += 0.4) { const q = px(at, k - 1), d = Math.hypot(q.x - p.x, q.y + LOW - p.y); if (d < least) { least = d; best = k; } } return best; };
 
@@ -107,8 +109,9 @@ export function createHerd(world) {
     ctx.fillStyle = lit ? GLOW + '90' : on ? '#ffffffa6' : '#ffffff66'; ctx.fill(); if (on || lit) shade(ctx, lit ? { ink: NIGHT } : {});
     ctx.lineWidth = on || lit ? 8 : 5; ctx.strokeStyle = lit ? GLOW : '#fff'; ctx.stroke(); ctx.restore();
   }
+  herd.path = ctx => { if (herd.lane && herd.show > 0.01) drawLane(ctx); };
   herd.under = (ctx, selected) => {
-    if (herd.lane && herd.show > 0.01) drawLane(ctx);
+    herd.path(ctx);
     const at = herd.aim?.bait, near = at !== undefined && at >= 0;
     // how far the bait is noticed from
     if (near) { ctx.save(); round(ctx, layout.spot(at), wide(STAMPEDE.lure)); ctx.fillStyle = GLOW + '30'; ctx.fill(); ctx.setLineDash([16, 13]); ctx.lineDashOffset = -t / 40; ctx.lineWidth = 5; ctx.strokeStyle = GLOW; ctx.stroke(); ctx.restore(); }
@@ -146,7 +149,7 @@ export function createHerd(world) {
   }
   // Where each column can be touched, always in the clear: the first place in front of it that no bar covers, and where none of yours stands
   function target(k) {
-    const { w, h, top, bottom, left, right } = camera.view, { to } = rules.ends(herd.lane), spare = 0.5 * WIDE * camera.scale, from = Math.max(...herd.at) + 1.2;
+    const { w, h, top, bottom, left, right } = camera.view, { to } = lanes.ends(herd.lane), spare = 0.5 * WIDE * camera.scale, from = Math.max(...herd.at) + 1.2;
     const clear = (at, n) => { const p = px(at, n - 1), q = camera.toScreen(p.x, p.y); return p.size === 1 && q.x > left + spare && q.x < w - right - spare && q.y > top + spare && q.y < h - bottom - spare && world.side(0).every(a => Math.hypot(a.x - p.x, (a.y - p.y) / SLANT) > WIDE * 1.25); };
     for (let at = from; at < to; at += 0.25) if ([0, 1, 2].every(n => clear(at, n))) return px(at, k - 1);
     return px(from, k - 1);

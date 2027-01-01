@@ -1,17 +1,17 @@
 // The road across the map: where everything stands, who is in each fight, and what is open. It only knows names and places.
 const times = (n, kind) => Array(n).fill(kind);
-// Who is in each fight. area: its ground and goal, in rules/areas.js. of: a list in a place is any one of those, and null is three at random. hidden: who they are is only seen in the fight
+// Who is in each fight. area: its ground and goal, in rules/areas.js. of: a list in a place is any one of those, and null is a random battle, anyBattle() in rules/herds.js. hidden: who they are is only seen in the fight
 export const HERDS = {
   each: { of: ['restless', 'wary', 'dominant'], area: 'pasture' },
   colony: { of: ['nimble', ...times(5, 'territorial')], area: 'colony' },
   throwers: { of: times(3, 'thrower'), area: 'throwers' },
-  mixed: { of: [['restless', 'wary', 'dominant'], ['nimble', 'territorial', 'cheeky'], ['finisher', 'scavenger', 'thrower']], area: 'plains', hidden: true },
+  mixed: { of: [['restless', 'wary', 'dominant'], ['nimble', 'territorial', 'cheeky'], ['finisher', 'scavenger', 'thrower'], ['restless', 'dominant']], area: 'crossing', hidden: true },
   // nobody fights there: see docs/stampede.md. runs: it is a stampede, and not a fight
   rush: { of: times(5, 'restless'), area: 'range', runs: true },
   shelter: { of: ['wary', 'wary', 'finisher', 'scavenger'], area: 'rocks' },
   // the first hard one: brambles roll over it, and all of its herd can deal with them
   hard1: { of: [...times(3, 'nimble'), 'wary', 'wary'], area: 'briar' },
-  tricksters: { of: ['cheeky', 'cheeky', 'dominant', 'dominant'], area: 'hills' },
+  tricksters: { of: ['cheeky', 'cheeky', 'nimble', 'nimble', 'dominant', 'dominant'], area: 'hills' },
   unknown: { of: null, area: 'meadow', hidden: true },
 };
 

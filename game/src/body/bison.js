@@ -63,6 +63,18 @@ export const bison = {
       pose: (p, k) => { const v = hump(span(k, 0, 0.8)); p.pitch = 0.32 * v; p.y = 12 * v; p.head = 0.25 - 0.4 * v; p.f0 = -38 * v; p.f2 = -44 * v; p.l0 = 34 * v; p.l2 = 38 * v; p.f1 = 8 * v; p.f3 = 12 * v; p.tail = 1; p.ear = -0.7; },
       marks: [{ at: 0.05, sound: 'snort', power: 0.7 }, { at: 0.7, sound: 'hoof', power: 0.9, fx: 'dust', n: 6 }],
     },
+    // its side won: it rears, and then bucks. The same for the three of them
+    happy: {
+      ms: 1000, rate: 34,
+      pose: (p, k) => { const a = hump(span(k, 0, 0.46)), b = hump(span(k, 0.46, 0.92)); p.x = 0; p.y = 22 * a + 30 * b; p.pitch = -0.27 * a + 0.32 * b; p.head = -0.5 * a + 0.15 * b; p.hx = p.hy = 0; p.l1 = p.l3 = 24 * a; p.f1 = p.f3 = 12 * a; p.l0 = p.l2 = 26 * b; p.f0 = p.f2 = -26 * b; p.tail = 1; p.ear = 0.5; p.lid = 0; p.jaw = 0.5 * a; },
+      marks: [{ at: 0.04, sound: 'snort', power: 0.5 }, { at: 0.46, sound: 'hoof', power: 0.6, fx: 'dust', n: 3 }, { at: 0.92, sound: 'hoof', power: 0.7, fx: 'dust', n: 4 }],
+    },
+    // things went wrong: its head sinks, and it sighs
+    sad: {
+      ms: 2400, rate: 9,
+      pose: (p, k) => { const v = span(k, 0, 0.25) * (1 - span(k, 0.85, 1)), sigh = hump(span(k, 0.3, 0.6)); p.x = -3 * v; p.y = -7 * v; p.pitch = 0.03 * v; p.head = 0.72 * v + 0.05 * Math.sin(k * 16) * v; p.hx = 0; p.hy = 7 * v; p.ear = -0.9 * v; p.lid = 0.6 * v; p.tail = -0.7 * v; p.br = 0.05 * sigh; p.l0 = p.l1 = p.l2 = p.l3 = 0; },
+      marks: [{ at: 0.42, sound: 'breath', power: 0.6, fx: 'steam', n: 3 }],
+    },
     recover: { ms: 420, pose: (p, k) => { p.sq = 1 + 0.05 * hump(k); p.head = -0.18 * hump(k); } },
     arrive: { ms: 260, rate: 40, pose: (p, k) => { p.sq = 1 - 0.14 * hump(k); }, marks: [{ at: 0, sound: 'place', fx: 'dust', n: 6, power: 0.4 }] },
   },

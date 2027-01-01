@@ -1,21 +1,21 @@
 // Plays many fights with random squads, using the game's own rules, and says how often a casual player wins.
 //   node game/tools/simulate.js [fights] [herd]
-// The herd is three wild kinds separated by commas, `any` for a random one each time, or a fight of the road, like hard1, on its own ground.
+// The herd is wild kinds separated by commas, `any` for a random battle each time, with whatever crosses the map in it, or a fight of the road, like hard1, on its own ground.
 // K sets how many options the player weighs each round, seeing how each would end. TOOLS=6 lets it do something when the round stops, out of as many. V=1 prints how often each beast does each thing.
 // TUNE='{"crash":5}' tries other numbers without editing them, see tune() in player.js.
 import * as rules from '../src/rules/index.js';
 import { HERDS } from '../src/core/road.js';
 import { player, tune, pc, LONG } from './player.js';
 
-const { TUNE, ROSTER, AREAS, canCome, kindOf, newFight, playRound } = rules, N = +process.argv[2] || 600, HERD = process.argv[3] || 'restless,wary,dominant', K = +process.env.K || 6, TOOLS = +process.env.TOOLS || 0;
+const { TUNE, ROSTER, anyBattle, kindOf, newFight, playRound } = rules, N = +process.argv[2] || 600, HERD = process.argv[3] || 'restless,wary,dominant', K = +process.env.K || 6, TOOLS = +process.env.TOOLS || 0;
 tune(rules, process.env.TUNE);
-const { draw, deal, choose, option, round } = player(rules, Date.now() | 0, K), road = HERDS[HERD], area = road?.area ?? 'meadow', kinds = AREAS.meadow.wild;
-const herd = () => { if (road?.of) return draw(road.of.map(k => (Array.isArray(k) ? draw(k, 1)[0] : k)), road.of.length); if (HERD !== 'any') return draw(HERD.split(','), 3); let h; do h = Array.from({ length: 3 }, () => draw(kinds, 1)[0]); while (!canCome(h)); return h; };
+const { rand, draw, deal, choose, option, round } = player(rules, Date.now() | 0, K), road = HERDS[HERD], area = road?.area ?? 'meadow';
+const battle = () => { if (HERD === 'any') return anyBattle(area, rand); if (road?.of) return { herd: draw(road.of.map(k => (Array.isArray(k) ? draw(k, 1)[0] : k)), road.of.length) }; const herd = HERD.split(','); return { herd: draw(herd, herd.length) }; };
 
 const did = {}, beasts = {}, herds = {}, add = (o, k, won) => { (o[k] ??= [0, 0, 0])[0] += won; o[k][1]++; };
 let won = 0, luck = 0, late = 0, rounds = 0;
 for (let i = 0; i < N; i++) {
-  const wild = herd(), squad = draw(ROSTER.map(b => b.id), TUNE.bring), shifts = deal(wild), s = newFight(wild, squad, { area, shifts }), r = newFight(wild, squad, { area, shifts });
+  const { herd: wild, hazard = {} } = battle(), squad = draw(ROSTER.map(b => b.id), TUNE.bring), shifts = deal(wild), s = newFight(wild, squad, { area, shifts, hazard }), r = newFight(wild, squad, { area, shifts, hazard });
   while (!s.over) {
     const mine = choose(s), events = round(s, mine, TOOLS);
     rounds++;

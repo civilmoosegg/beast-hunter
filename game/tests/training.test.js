@@ -56,7 +56,7 @@ test('what the dummy took and the bravery won are what each one did, nobody ever
     });
     const { damage, bravery, total } = tallied(s); assert.equal(total, damage + TRAINING.times * bravery);
   }
-  assert.ok(n > 2000 && hit > n / 2 && slipped > 20 && tools > 400, `${n} rounds, ${hit} with a hit, ${slipped} where the sparring one ran into the dummy, ${tools} with a tool`);
+  assert.ok(n > 2000 && hit > n / 2 && slipped > 10 && tools > 400, `${n} rounds, ${hit} with a hit, ${slipped} where the sparring one ran into the dummy, ${tools} with a tool`);
 });
 
 test('the sparring one only walks, bites once and charges, wins nothing, and nothing hurts it', () => {

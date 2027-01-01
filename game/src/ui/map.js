@@ -1,7 +1,7 @@
 // The map, which is the first screen: the ship flies along a road from the wild area to the boss, and the card at the
 // bottom says what it is over. It shows what is open, as core/road.js has it, and reports where the player wants to go.
 import { NODES, ROAD, FIGHTS, HARD, HERDS, states } from '../core/road.js';
-import { ROSTER, TRAINING, WILDS, kindsOf } from '../rules/index.js';
+import { ROSTER, TRAINING, TUNE, WILDS, kindsOf } from '../rules/index.js';
 import { screen } from '../core/screen.js';
 import { TAU, clamp, mix, ease } from '../core/math.js';
 import { createRoadmap, radius } from '../view/roadmap.js';
@@ -122,8 +122,8 @@ export function createMap({ canvas, portraits, sound, settings, journal, records
       : locked ? `${tag('locked', tagOf(n))}${lack.shows}`
       : n.type === 'anomaly' ? `${tag('open', text.ROAD.random)}${progress.random ? `<span class="tag won" aria-label="${text.ROAD.wins(progress.random)}">✓ ${progress.random}</span>` : ''}`
       : `${s === 'open' ? '' : tag(s, tagOf(n))}${scores}`;
-    // who is in it. A list in a herd only shows its species, and three at random nobody
-    const who = n.type === 'wild' ? WILD : n.type === 'training' ? ['dummy'] : herd ? (herd.of ?? [null, null, null]) : [];
+    // who is in it. A list in a herd only shows its species, and a random battle nobody
+    const who = n.type === 'wild' ? WILD : n.type === 'training' ? ['dummy'] : herd ? (herd.of ?? Array(TUNE.random.field).fill(null)) : [];
     const button = n.type === 'wild' ? `<button class="go ship">${text.ROAD.go}</button>`
       : soon ? ''
       : locked ? `<button class="go lock" aria-label="${text.ROAD.locked}. ${lack.says}">${icon('lock')}</button>`

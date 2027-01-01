@@ -22,8 +22,9 @@ How often a casual player wins with randomly chosen beasts:
 | Boss | 45% | 60% |
 
 - **They are for fights won by breaking the herd a number of times.** A fight with another goal, like surviving, has no target yet. Ask for one instead of borrowing these.
-- **All of it is measured three against three.** A beast's balance shouldn't depend on that, so before a herd of another size or another goal is added, read "Balance that follows the round" in `docs/parked.md`.
-- The three levels are in `game/src/rules/levels.js`, and the boost is the player's tools. Only regular fights are offered for now (`OFFERED`), and those are the ones to get right first. The report has a line for each one that is offered, with limits five points to each side of the target.
+- **What the user decided for the road,** without tools: the first two are easy on purpose, 100% and about 90%, the woods 85% and the briar 70%. Random battles have no target.
+- **It is measured with three of yours against three to six,** in every fight of the road and in random battles. Before a fight with another goal is added, read "Balance that follows the round" in `docs/parked.md`.
+- The three levels are in `game/src/rules/levels.js`, and the boost is the player's tools. Only regular fights are offered for now (`OFFERED`), and those are the ones to get right first. The report only plays those.
 - **With tools the simulated player is too good:** it sees how each use it weighs would end, so it wins 71% weighing one and 89% weighing six. Weaker tools hardly change that. Trust people over that line.
 - A player who understands the beasts should win much more than this.
 
@@ -31,7 +32,7 @@ How often a casual player wins with randomly chosen beasts:
 
 - **On average it reaches the target of the round.** Against single herds it can be far from it: a bad pick for one (20%) and a great one for another (80%) is what makes choosing a squad matter. A cheeky prairie dog is wasted on two wary bison, because they can't be provoked, and that is fine.
 - **Never under 20% or over 80% against any herd.** No beast solves every problem, and none is the worst beast ever.
-- The report shows this under "Its worst herd" and "Its best herd". If every beast is outside against the same herd, that herd stands out and not the beasts.
+- The report shows this under "Where it is worst" and "Where it is best", in points more or less than the average squad. If every beast is outside against the same herd, that herd stands out and not the beasts.
 - **To see what a beast is good for, read the last table,** with the points it is better or worse than the average squad against each herd. A herd that is easy for everybody says nothing about a beast. One with only small numbers there has no good match: give it one.
 - A squad has five other beasts to make up for a bad pick, so the beast itself is better or worse than its number says.
 
@@ -39,14 +40,14 @@ How often a casual player wins with randomly chosen beasts:
 
 ```
 node game/tools/check.js                       # every test, about half a minute
-node game/tools/balance.js --against HEAD      # the report, next to the last commit, about a minute
+node game/tools/balance.js --against HEAD      # the report, next to the last commit, about two minutes. About one without it
 node game/tools/beast.js thrower dominant      # what single beasts do and what they are worth, seconds
 ```
 
 - `--against` takes any commit. Both versions play the same fights, so a difference between them says more than either number.
-- **In each fight the herd differs a little from its default values,** and the report plays it that way. On top of that, everybody in it that attacks hits 1 harder (`harder`). `TUNE='{"vary":0}'` leaves both out, to look at the default values alone. Its numbers are in `shifts.js` and aren't decided yet.
+- **In each fight the herd differs a little from its default values,** and the report plays it that way. `TUNE='{"vary":0}'` leaves that out, to look at the default values alone. Its numbers are in `shifts.js` and aren't decided yet.
 - `TUNE='{"stats":{"restless":{"charge":5}}}'` tries another default value for one animal.
-- `TUNE='{"crash":5}' node game/tools/balance.js --against HEAD` tries a number without editing it. How much harder the herd hits is in `levels.js`. Pairs go as a list, yours first: `'{"breaks":[3,5]}'`. The map isn't in `TUNE`: edit `areas.js`, measure, and put it back if it didn't help.
+- `TUNE='{"crash":5}' node game/tools/balance.js --against HEAD` tries a number without editing it. Pairs go as a list, yours first: `'{"breaks":[3,5]}'`. The map isn't in `TUNE`: edit `areas.js`, measure, and put it back if it didn't help.
 - A line marked `LOOK` is outside its limits. It is a question, not a verdict: read the lines around it before calling it a problem.
 - The last line says how far off a number can be. Don't react to a difference smaller than that. Use `--fights 2000` when a decision depends on a few points.
 
@@ -56,7 +57,7 @@ node game/tools/beast.js thrower dominant      # what single beasts do and what 
 
 Look for one before touching the round. A round that makes up for one beast is wrong for all the others.
 
-- **On your side:** its average, under "Won with it in the squad", is outside the limits, or a single herd takes it under 20% or over 80% and doesn't do that to the others. One bad herd inside those limits is no reason to change it.
+- **On your side:** its average, under "Points more or less with it in the squad", is outside the limits, or a single herd takes it under 20% or over 80% and doesn't do that to the others. One bad herd inside those limits is no reason to change it.
 - **In the wild:** the herds with it are won far more or far less often than the herds without it.
 
 | Lever | Where |
@@ -77,7 +78,7 @@ Look for one before touching the round. A round that makes up for one beast is w
 
 **A herd outside its limits doesn't go in the campaign.** Outside means won less than 40% or more than 85% of the time, or taking more than 8 rounds in more than 25%.
 
-Those are in `unfair`, in `game/src/rules/areas.js`. They come up in random battles, but not in the averages, so a beast isn't balanced around a herd that nobody has to beat. The report measures them under "Not fair, only in random battles", and says when one becomes fair. What the player gets by choosing an unknown herd is the line "unknown herd", which has no limits. Never change a beast to protect a random battle.
+**A random battle can be any,** with four beasts of any species. Each type has its line in the report, without limits. Never change a beast to protect one of them. What makes them harder or easier is `random` in `tuning.js`, and how many come is the strongest.
 
 **When one herd gives trouble in the campaign, leave it out instead of changing several beasts to fix it.** Changing beasts for one herd moves all the others too: a brace that opens after one stop helped two wary bison finish, and made two dominant ones with a restless one too hard. But say how many herds are left. With fewer there is less to find out, and every kind has to be able to come up.
 
@@ -85,9 +86,15 @@ Those are in `unfair`, in `game/src/rules/areas.js`. They come up in random batt
 
 Only when no beast stands out, or when what is left is the same for all of them.
 
+- **Never start with the ground of a herd that lives from it.** Prairie dogs have their burrows and throwers their trees, and taking them away takes away what the fight is about. Try the herd's bravery first, then its breaks or who is in it. The ground comes last, and only with the user.
+- **The herd never hits harder than the player's own beasts.** The same animal does the same on both sides, or it feels like cheating. A flat bonus used to be hidden there (`wild`, `extra` and `harder`), and players found it unfair. What makes a herd stronger has to be seen: its bravery on the bar, how many animals there are, how many breaks it takes.
+- **Bravery moves a small herd little.** Three wild bison are always beaten, with 10 more bravery too, while each animal more is worth 20 to 30 points. A herd that is still too easy needs company.
+
 | Lever | Where | Regular fights won, from 68% |
 |---|---|---|
 | **Breaks needed** | `breaks` | 82% with 3 for the herd, 51% with 5. The strongest, and it makes fights shorter or longer |
+| **Bravery** | `start` and `reset` of one fight in `areas.js`, or of all of them in `tuning.js` | 3 more of each took 5 to 10 points from the fights of the road. The most a herd can have is 28 |
+| **How many animals** | `of` in `game/src/core/road.js` | The crossing went from 96% with three to 77% with four and 47% with five |
 | **Obstacles** | `trees` in `areas.js` | 52% without trees, 72% with five instead of three |
 | **Number of rounds** | `limit` | 63% with 7, 72% with 10, measured when it was 8. It is 30 now, and hardly any fight gets there. It mostly changes herds with a wary one |
 | **Burrows** | `burrows` in `areas.js` | 64% with two, 71% with six instead of four |
@@ -98,9 +105,7 @@ Measured in December 2026, and off by about 3 points. They are for choosing what
 
 These also work, but try the ones above first:
 
-- `harder`, how much harder everybody in the herd that attacks hits, as something the player can find out. From 0 to 1 took 15 points, and 6 from somebody with tools. It hurts most the beasts that get hit a lot.
-- `wild` and `rage` in `levels.js`, the herd's extra damage and how it grows with each break. 1 more took 9 points, and most from beasts that get hit a lot, like the dominant bison.
-- The herd's bravery, `start` and `reset`. 2 more of each took 7 points. More of it makes fights run out of rounds.
+- `rage` in `levels.js`, how much harder the herd hits after each break. Only the hidden levels use it.
 
 ## How to change it
 

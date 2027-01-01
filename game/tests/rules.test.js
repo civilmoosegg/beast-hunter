@@ -1,7 +1,7 @@
 // Plays thousands of random rounds, with every kind of beast on both sides, and checks that no event breaks a rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNE, STATS, KINDS, ROSTER, charges, AREAS, LEVELS, canCome, fairHerd, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, mayBe, opening, aims, says, whole, acts, usable, TOOLS } from '../src/rules/index.js';
+import { TUNE, STATS, KINDS, ROSTER, charges, AREAS, LEVELS, kindOf, mapOf, groundOf, newFight, playRound, strolls, canPlace, threatened, resting, roundsLeft, mayBe, opening, aims, says, whole, acts, usable, TOOLS } from '../src/rules/index.js';
 import { rng, randomChoice, randomNames, randomTurn, follow, HERDS, SQUADS, ENOUGH } from './helpers.js';
 
 const map = mapOf('plains'), at = (c, r) => r * map.cols + c;
@@ -46,10 +46,10 @@ test('evasion slips attacks in a line, and never attacks in place', () => {
     return e.slips?.length;
   }), 'a slip');
   each((e, r) => { if (PLACE.has(e.type)) assert.ok(e.dmg > 0 || e.immune || e.guard === 'held', `${e.type} did nothing`); });
-  // once a round, and a cheeky one only after its taunt
+  // once a round, and a cheeky one once after each taunt
   for (const { events, kind } of ROUNDS) {
-    const spent = new Set(), mocked = new Set();
-    for (const e of events) { if (e.type === 'taunt') mocked.add(e.key); for (const x of e.slips || []) { assert.ok(!spent.has(x.key), 'it slipped twice'); spent.add(x.key); assert.ok(kind[x.key] !== 'cheeky' || mocked.has(x.key), 'it slipped before mocking anybody'); } }
+    const spent = new Set(), ready = new Set();
+    for (const e of events) { if (e.type === 'taunt') ready.add(e.key); for (const x of e.slips || []) { if (kind[x.key] === 'cheeky') assert.ok(ready.delete(x.key), 'it slipped without mocking anybody first'); else { assert.ok(!spent.has(x.key), 'it slipped twice'); spent.add(x.key); } } }
   }
 });
 
@@ -110,7 +110,7 @@ test('a finisher dives once a round, harder the more bravery the other side is m
     if (e.type !== 'dive') return false;
     assert.ok(!r.events.slice(0, i).some(x => x.type === 'dive' && x.key === e.key), 'it dove twice');
     early += e.beat + 1 < TUNE.hunt;
-    const base = (e.whole ?? e.dmg) - e.might[e.side] - (e.side ? LEVELS.regular.wild : 0) - (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0) - (e.guard ? TUNE.shatter : 0);
+    const base = (e.whole ?? e.dmg) - e.might[e.side] - (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0) - (e.guard ? TUNE.shatter : 0);
     // what it shows is where its number comes from
     const { dive, graze } = STATS.finisher, foe = 1 - e.side, had = i ? r.events[i - 1] : r.before, left = had.safe[foe] || had.pool[foe],/* a protected side counts as what it is getting back */ more = Math.min(dive - graze, Math.floor((TUNE.max[foe] - left) / TUNE.grows));
     assert.deepEqual([e.sum.full, e.sum.left, e.sum.base, e.sum.more], [TUNE.max[foe], left, graze, more]);
@@ -188,7 +188,7 @@ test('once a round, a nimble prairie dog comes up beside whoever you take for on
 test('two bites are two hits: both are as hard, both win bravery, and a brace stops them at the first', () => {
   let pairs = 0, harder = 0, held = 0, joined = 0;
   for (const { events, kind, before } of ROUNDS) events.forEach((e, i) => {
-    if (e.type !== 'nip' || e.again || kind[e.key] === 'cheeky' && !e.more) return;      // a cheeky one bites only once whoever it hasn't mocked
+    if (e.type !== 'nip' || e.again) return;
     const next = events.slice(i + 1).find(x => x.type !== 'peck'), over = x => x.breaks.some((n, k) => n >= TUNE.breaks[k]);
     if (e.guard === 'held') { held++; assert.ok(!e.more && !next?.again, 'it bit again'); return; }
     if (over(e) || events.slice(i + 1, next && events.indexOf(next)).some(over)) return;      // it ended right there
@@ -272,36 +272,30 @@ test('a territorial prairie dog bites whoever stands next to a burrow, and works
   often(bites, 'a bite'); often(tunnels, 'a bite from another burrow'); often(alone, 'a quiet beat'); often(saved, 'a stronger bite');
 });
 
-test('once a round a cheeky prairie dog provokes somebody into running into something, and then it bites that one, or anybody else only once', () => {
-  let aimed = 0, wrecked = 0, wasted = 0, tunnels = 0, twice = 0, once = 0, early = 0; const who = {};
+test('a cheeky prairie dog never bites: twice a round it provokes somebody, from where it can be heard, and some of them run into something', () => {
+  let taunts = 0, wrecked = 0, answered = 0, tunnels = 0, twice = 0, first = 0, rounds = 0, ran = 0; const who = {};
   for (const r of ROUNDS) {
-    const { events, kind } = r, fooled = new Set(), mocked = new Map();
+    const { events, kind } = r, fooled = new Set(), mocked = {}; rounds += Object.values(kind).filter(k => k === 'cheeky').length;
     follow(r, (e, { pos, air, i, span }) => {
-      if (kind[e.key] !== 'cheeky' || e.again) return;
-      assert.ok(['taunt', 'tunnel', 'walk', 'wait', 'nip', 'charge', 'dazed'].includes(e.type), `a cheeky prairie dog did ${e.type}`);
-      if (e.type === 'nip') {
-        const its = mocked.get(e.key), to = e.path?.at(-1) ?? pos[e.key]; assert.equal(map.dist(to, pos[e.target]), 1); assert.ok((e.path?.length ?? 0) <= Math.max(1, 2 + span(e.key)), 'it ran too far');
-        if (e.target === its) { twice += !!e.more; assert.ok(e.more || !e.dmg || events.slice(i).some(x => x.breaks.some((n, k) => n >= TUNE.breaks[k])), 'it bit whoever it mocked only once'); }
-        else { once++; early += its === undefined; assert.ok(!e.more, 'it bit somebody else twice'); assert.ok(!its || air.has(its) || map.dist(pos[e.key], pos[its]) > 1, 'it left whoever it mocked'); }
-      }
+      if (kind[e.key] !== 'cheeky') return;
+      assert.ok(['taunt', 'tunnel', 'walk', 'back', 'wait', 'charge', 'dazed'].includes(e.type), `a cheeky prairie dog did ${e.type}`);
       if (e.type === 'tunnel') { tunnels++; assert.ok(map.burrows.includes(e.out)); assert.equal(e.from, pos[e.key]); }
       if (e.type !== 'taunt') return;
-      const K = KINDS[kind[e.target]], l = map.line(pos[e.target], e.path.at(-1) ?? pos[e.key]);
-      assert.ok(e.path.length <= 2 + span(e.key) && e.beat < TUNE.beats - 1 && !air.has(e.target));
-      assert.ok(!K.supports, `it provoked a ${kind[e.target]}, who never attacks`);
+      const l = map.line(pos[e.target], e.path.at(-1) ?? pos[e.key]);
+      assert.ok(e.path.length <= 2 + span(e.key) && e.beat < TUNE.beats - 1 && !air.has(e.target)); ran += !!e.path.length;
+      assert.ok(!KINDS[kind[e.target]].supports, `it provoked a ${kind[e.target]}, who never attacks`);
       assert.ok(l && l.path.length >= TUNE.runup && l.path.length <= (charges(r.before, e.target, kind[e.target]) ? TUNE.goad : TUNE.tease), 'too far to be heard, or not in a line');
       assert.ok(!fooled.has(e.target), 'it fell for it twice in a round'); fooled.add(e.target);
-      assert.ok(!mocked.has(e.key), 'it mocked twice in a round'); mocked.set(e.key, e.target); const last = e.beat === TUNE.beats - 2;      // its last chance, which may be for nothing
+      mocked[e.key] = (mocked[e.key] || 0) + 1; assert.ok(mocked[e.key] <= TUNE.mocks, 'it mocked too many times'); twice += mocked[e.key] === 2; first += mocked[e.key] === 1; taunts++;
       const answer = events.slice(i + 1).find(x => x.key === e.target && x.type !== 'dazed');
-      if (!answer || events.slice(i + 1, events.indexOf(answer)).some(x => x.type === 'taze' && x.target === e.key)) return;      // a tazed one can't step aside
-      who[kind[e.target]] = (who[kind[e.target]] || 0) + 1;
-      const wreck = answer.end === 'crash' || answer.end === 'clash';
-      if (last) wasted += !wreck; else { aimed++; wrecked += wreck; }
+      if (!answer || answer.type !== 'charge' || events.slice(i + 1, events.indexOf(answer)).some(x => x.type === 'taze' && x.target === e.key)) return;      // a tazed one can't step aside
+      who[kind[e.target]] = (who[kind[e.target]] || 0) + 1; answered++; wrecked += answer.end === 'crash' || answer.end === 'clash';
     });
   }
   for (const k of Object.keys(KINDS)) if (!KINDS[k].supports && !KINDS[k].flies) often(who[k] || 0, `a provoked ${k}`);
-  often(tunnels, 'a tunnel'); often(wasted, 'a last chance that only wasted a beat'); often(twice, 'two bites on whoever it mocked'); often(once, 'a bite on somebody else'); often(early, 'a bite before mocking anybody');
-  assert.ok(wrecked / aimed > 0.8, `only ${wrecked} of ${aimed} taunts ended in a wreck`);
+  often(tunnels, 'a tunnel'); often(twice, 'a second taunt'); often(ran, 'a run and a taunt in the same beat');
+  assert.ok(first / rounds > 0.6, `it mocked somebody in ${first} of ${rounds} rounds`);
+  assert.ok(wrecked / answered > 0.2, `only ${wrecked} of ${answered} taunts ended in a wreck`);
 });
 
 test('whoever is provoked charges next, even if it never does by nature, unless it has a reason not to', () => {
@@ -629,19 +623,6 @@ test('a fight goes on until one side is broken or there are no rounds left, and 
   let last = 0;
   for (const { before: s, after } of ROUNDS) { last += s.round === ENOUGH; assert.equal(after.over, after.breaks[0] >= TUNE.breaks[0] ? 'lost' : after.breaks[1] >= TUNE.breaks[1] ? 'won' : s.round === ENOUGH ? 'left' : null); }
   assert.ok(last > 5, 'no fight got to its last round');
-});
-
-test('a random battle sends every herd that is not all alike, fair or not, and the unfair ones stay out of the campaign in any order', () => {
-  for (const [name, { wild, unfair = [] }] of Object.entries(AREAS)) {
-    if (wild.length < 2) continue;
-    const all = wild.flatMap(a => wild.flatMap(b => wild.map(c => [a, b, c]))), sent = all.filter(h => canCome(h)), fair = all.filter(h => fairHerd(h, name)), key = h => [...h].sort().join();
-    assert.deepEqual(new Set(sent.map(key)), new Set(all.filter(h => new Set(h).size > 1 && h.some(k => !KINDS[k].supports)).map(key)));
-    for (const h of unfair) assert.ok(canCome(h), `${name} never sends ${h}`);
-    for (const h of unfair) assert.ok(h.length === TUNE.field && h.every(k => wild.includes(k)), `${name} leaves out ${h}, which it could never send`);
-    for (const h of fair) assert.ok(canCome(h) && !unfair.some(x => key(x) === key(h)), `${name} calls ${h} fair`);
-    assert.deepEqual(new Set(fair.flat()), new Set(wild));
-    assert.ok(new Set(fair.map(key)).size >= 3, `${name} hardly has any fair herd`);
-  }
 });
 
 test('a beast can be placed anywhere nothing stands, also right beside a wild one', () => {

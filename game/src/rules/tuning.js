@@ -8,7 +8,7 @@ export const TUNE = {
   // bravery: your side, the herd
   max: [25, 28], start: [20, 24], reset: [15, 21], breaks: [3, 3],
   frail: 2,         // extra damage to frail beasts
-  refill: 3,        // a side that breaks can't be hurt while it gets back what it restarts with: in this many beats, or sooner
+  refill: 2,        // a side that breaks can't be hurt while it gets back what it restarts with: in this many beats, or sooner
 
   // attacks in a line
   reach: 5,         // longest charge, in hexes
@@ -37,8 +37,13 @@ export const TUNE = {
   thorns: 3,        // what a bramble takes, whoever it is
   roots: 0.3,       // how often one takes root on its way
 
+  // random battles. How many come, how often they are any species and not only bison, how often a bramble crosses in every round, how often there is a
+  // stampede instead, and the rounds that one may come in
+  random: { field: 4, mixed: 0.5, bramble: 0.25, stampede: 0.25, comes: [2, 3, 4] },
+
   // support
   goad: 3,          // how far a taunt reaches a beast that charges by nature, in hexes
+  mocks: 2,         // how many times a cheeky one does it in a round, each at somebody else
   tease: 2,         // and any other that attacks: half, rounded up
   call: 3,          // how far a wary one's bellow is heard, in hexes. With none of its own that close, it walks to one first
   breath: 1,        // and the beats it rests after each one
@@ -54,7 +59,6 @@ export const TUNE = {
 
   // how the herd differs from its default values in each fight, see shifts.js
   vary: 1,          // the most a kind can be above or below them. With 0 it never differs, and there is nothing to find out
-  harder: 1,        // and how much harder all of them that attack hit, on top of that. It is found out together with the rest
 
   // the herd, while you place
   roam: 2,          // how far from where it was a wild beast may wander
