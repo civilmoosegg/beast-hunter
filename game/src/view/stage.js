@@ -80,6 +80,21 @@ export function createStage(canvas, world, { ground = true, green = false, rings
     for (const far of [15, 7, 4]) { c.shadowBlur = far * k; c.drawImage(sheet, 0, 0, wide, high, x, y, wide, high); }
     c.restore();
   }
+  // Whoever is flying, out of reach, has a faint white line around it
+  let cut, line;
+  function aloft(c, a) {
+    if (!a.air || a.z <= 20 || a.sink > 0) return;
+    const m = c.getTransform(), k = m.a, wide = Math.ceil(300 * k), high = Math.ceil(260 * k), f = a.foot(), low = Math.round(high * 0.8), x = f.x * k + m.e - wide / 2, y = f.y * k + m.f - low, far = 3.5 * k;
+    cut ??= document.createElement('canvas'); line ??= document.createElement('canvas');
+    for (const s of [cut, line]) if (s.width < wide || s.height < high) { s.width = wide; s.height = high; }
+    const s = cut.getContext('2d'), l = line.getContext('2d');
+    for (const g of [s, l]) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, cut.width, cut.height); }
+    s.setTransform(k, 0, 0, k, wide / 2 - f.x * k, low - f.y * k); a.draw(s);
+    for (let i = 0; i < 8; i++) l.drawImage(cut, Math.cos(i * TAU / 8) * far, Math.sin(i * TAU / 8) * far);
+    l.globalCompositeOperation = 'source-in'; l.fillStyle = '#fff'; l.fillRect(0, 0, line.width, line.height);
+    l.globalCompositeOperation = 'destination-out'; l.drawImage(cut, 0, 0);
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 0.5 * a.alpha; c.drawImage(line, 0, 0, wide, high, x, y, wide, high); c.restore();
+  }
   // a beast that isn't really there: a dashed ring, and nothing moves
   function ghost(a) {
     const f = a.foot();
@@ -108,6 +123,15 @@ export function createStage(canvas, world, { ground = true, green = false, rings
     if ((known || a.side === 0) && a.raging) { const s = 0.6 * big; ctx.save(); ctx.translate(right + 21 * s, y); ctx.scale(s, s); plate(ctx, '', true); ctx.restore(); }
   }
 
+  // whoever is drawn under a point, the closest one to the front. Tighter than `whose`, so the ground behind somebody can still be chosen
+  const depth = a => a.y + (a.z > 20 ? 400 : 16);
+  const touched = p => [...world.actors.values()].filter(a => { const f = a.foot(), top = f.y - a.z; return !a.rig.base && a.alpha > 0.5 && a.sink < 0.5 && Math.abs(p.x - f.x) < 46 && p.y < top + 10 && p.y > top - a.rig.tall * 0.9; }).sort((a, b) => depth(b) - depth(a))[0];
+  // A beast is chosen by touching the beast itself, wherever it is drawn. The ground under one that flies is nobody's, unless something is being put there
+  function hexOf(p) {
+    const a = touched(p); if (a) return a.hex;
+    const hex = world.layout.hexAt(p.x, p.y), under = board.held === null && [...world.actors.values()].some(x => x.z > 20 && x.hex === hex);
+    return under ? -1 : hex;
+  }
   const at = e => { const r = screen.box(canvas), p = screen.at(e); return world.camera.toWorld(p.x - r.left, p.y - r.top); };
   return {
     board, fit,
@@ -135,7 +159,7 @@ export function createStage(canvas, world, { ground = true, green = false, rings
       board.aims?.forEach(p => { const at = world.layout.spot(p); ctx.save(); ctx.translate(at.x, at.y + 14); reticle(ctx, performance.now(), p === board.hover || p === board.cursor, board.held !== null); ctx.restore(); });
       world.fx.draw(ctx, 'ground');
       const stands = things.filter(p => !flat(p)), waits = world.visitor.waits;
-      const order = [...stands.map(p => ({ y: p.y + (p.z > 4 ? 400 : 14), draw: c => drawProp(c, p) })), ...[...(waits ? [] : ghosts), ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: c => { body(c, a); world.shells.draw(c, a); } })), ...world.brambles.seen().map(o => ({ y: o.y + 15, draw: c => world.brambles.draw(c, o) }))].sort((a, b) => a.y - b.y);
+      const order = [...stands.map(p => ({ y: p.y + (p.z > 4 ? 400 : 14), draw: c => drawProp(c, p) })), ...[...(waits ? [] : ghosts), ...actors].map(a => ({ y: a.y + (a.z > 20 ? 400 : 16), draw: c => { body(c, a); aloft(c, a); world.shells.draw(c, a); } })), ...world.brambles.seen().map(o => ({ y: o.y + 15, draw: c => world.brambles.draw(c, o) }))].sort((a, b) => a.y - b.y);
       dye(c => { order.forEach(t => t.draw(c)); world.wind.draw(c); world.fx.draw(c, 'drift'); });
       colors([...actors, ...stands], performance.now());
       for (const [x, k] of vivid) if (x.rig) { ctx.save(); ctx.globalAlpha = k; ring(x); ctx.restore(); const { alpha } = x; x.alpha = alpha * k; body(ctx, x); x.alpha = alpha; } else drawProp(ctx, { ...x, fade: x.fade * k });
@@ -156,8 +180,8 @@ export function createStage(canvas, world, { ground = true, green = false, rings
     },
     // a point of the page, on the ground
     at,
-    // which hex is under a point of the page
-    pick(e) { const p = at(e); return { hex: world.layout.hexAt(p.x, p.y), ...p }; },
+    // the hex of whoever is under a point of the page, or of the ground there
+    pick(e) { const p = at(e); return { hex: hexOf(p), ...p }; },
     // the beast at a point of the page says its name: while the pointer is on it, or for a moment if it was tapped
     ask(e) { over = e && whose(at(e)); },
     tap(e) { tapped = whose(at(e)); until = performance.now() + 1800; },

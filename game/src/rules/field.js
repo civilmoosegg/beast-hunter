@@ -129,7 +129,7 @@ export function createField(herd, { area = 'wilds', rand }) {
     if (m.what === 'wander') { m.to ??= any(cells.filter(p => open(p) && dist(p, u.pos) <= IDLE.wander.roam && dist(p, u.pos) > 1)) ?? u.pos; if (head(u, m.to, 1 + (rand() < 0.5), 'stroll')) m.until = beat; }
     if (m.what === 'hide' && !m.under) {
       m.to ??= map.burrows.filter(p => t.R.free(p) && dist(p, u.pos) <= IDLE.hide.roam).sort((a, b) => dist(a, u.pos) - dist(b, u.pos))[0];
-      if (m.to === undefined) still(u, 'eat'); else if (head(u, m.to, 2, 'stroll')) { m.under = true; t.R.log(u, 'hide'); }
+      if (m.to === undefined) still(u, 'eat'); else if (head(u, m.to, 2, 'stroll')) { m.under = u.spared = true; t.R.log(u, 'hide'); }
     }
   }
   // out of the same burrow, or of another one
@@ -168,7 +168,7 @@ export function createField(herd, { area = 'wilds', rand }) {
     get beat() { return beat; },
     get here() { return here; },
     has: key => here.some(h => h.key === key),
-    air: key => { const k = KINDS[here.find(h => h.key === key).kind]; return !down.has(key) && !!(k.hovers || (t ? t.R.get(key).air : k.flies)); },
+    air: key => { const k = KINDS[here.find(h => h.key === key).kind]; return !down.has(key) && !!(t ? t.R.get(key).air : k.flies); },
     under,
     // how one stands between beats, as the name of a state in its body language, or null. sure(key): whether the player knows what one is.
     // Without that, nobody shows who it was that mocked it

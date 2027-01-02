@@ -28,9 +28,20 @@ async function stroll(w, e) {
 
 async function fly(w, e) {
   const a = w.get(e.key);
+  if (KINDS[a.kind].hovers) return stalk(w, a, e);
   a.air = true;
   a.missing = missing(w, e);     // the weaker its target, the lower it circles
   await stroll(w, e);
+}
+
+// A scavenger is on its feet, and it is still within everybody's reach on its way over whatever is in it: it jumps it with a few beats of its wings.
+async function stalk(w, a, e) {
+  const over = e.path.slice(0, -1).some(h => w.props.at(h) || [...w.actors.values()].some(x => x !== a && !x.air && x.hex === h));
+  if (!over) return stroll(w, e);
+  a.state = null; w.play('flap', a, { power: 0.6 });
+  await w.travel(a, e.path.map(w.spot), pace(w, a, 'walk', e.path.length), { gait: 'charge', by: 'both', rise: k => hump(k) * 62 });
+  w.put(a, e.path.at(-1)); a.z = 0;
+  await w.perform(a, 'glance');
 }
 
 // --- hits ---
@@ -244,6 +255,7 @@ async function dive(w, e, hud, tally) {
   const a = w.get(e.key), t = w.get(e.target), slip = e.slips?.[0], land = w.spot(e.path[0]);
   a.missing = missing(w, e);
   a.turnTo(t.x); a.held = true;
+  a.state = a.load = null;      // one that was taunted down lets go of whatever it carried
   w.camera.look(t.x, t.y);
   w.say(a, text.SAY.dive);
   a.start({ ms: 1, marks: [] });
@@ -254,7 +266,7 @@ async function dive(w, e, hud, tally) {
   a.ox = a.oy = 0; Object.assign(a, start); a.px = a.x; a.py = a.y;
   w.play('swoop', a, { power: 0.8 });
   let going;
-  const close = toward(start, t, 0.86), caught = !slip || e.dmg || e.immune, late = caught ? 0.8 : 0.55;      // whoever slips it leaves so late that part of it lands
+  const close = toward(start, t, 0.86), caught = !slip || e.dmg || (e.immune && !e.end), late = caught ? 0.8 : 0.55;      // whoever slips it leaves so late that part of it lands
   a.air = false;                                     // from here it comes down, and can be reached
   await w.travel(a, [close], 250, { gait: 'charge', by: 'in', rise: k => { if (slip && k > late) going ??= dodge(w, slip, caught); return mix(top, 14, k * k); } });
   w.sum?.end();
@@ -263,11 +275,24 @@ async function dive(w, e, hud, tally) {
   const at = { x: a.x, y: a.y, z: a.z };
   if (slip) w.perform(a, 'miss', { wait: false });
   await w.clock.tween(300, k => { Object.assign(a, toward(at, land, 1 - (1 - k) ** 2)); a.z = at.z * (1 - k) + hump(k) * 16; });
-  w.put(a, e.path[0]); a.z = 0; a.held = false; if (!slip) a.state = 'shaken';      // it has done its part, and now it keeps small
+  w.put(a, e.path[0]); a.z = 0; a.held = false; if (e.end === 'crash') a.state = 'dazed'; else if (!slip) a.state = 'shaken';      // it has done its part, and now it keeps small
   w.fx.dust(a.foot().x, a.foot().y, { n: 5, power: 0.4 });
-  if (e.broke) await breaks(w, tally, t, e);
+  if (e.self !== undefined) await crashes(w, hud, tally, a, e);
+  if (e.broke) await breaks(w, tally, e.self !== undefined ? a : t, e);
   await w.clock.wait(280);
   w.camera.relax();
+}
+
+// Taunted down, it skidded into a tree, the boulder or one of its own.
+async function crashes(w, hud, tally, a, e) {
+  const from = { x: a.x, y: a.y }, into = e.end === 'crash' ? w.spot(e.into) : w.get(e.ally), wall = toward(from, into, 0.4), dir = into.x < a.x ? -1 : 1;
+  a.turnTo(into.x);
+  await w.clock.tween(110, k => Object.assign(a, toward(from, wall, k * k)));
+  if (e.end === 'crash') solidHit(w, e.into, dir, 0.9); else { const o = w.get(e.ally); w.play('thud', o, { power: 0.7 }); w.perform(o, 'hurt', { wait: false }); }
+  a.flash = 1; w.perform(a, 'hurt', { wait: false }); w.camera.shake(0.35); w.clock.freeze(70);
+  if (e.self) tally.lose(a.side, a, tally.now(a.side) - e.self, e.self, { dir, by: a }); else w.say(a, text.SAY.safe);
+  hud.tell();
+  await w.clock.tween(190, k => Object.assign(a, toward(wall, from, k)));
 }
 
 // Slings what it carries from the air. It takes a moment to come down, so there is time to see it and to step aside.
@@ -605,6 +630,8 @@ async function roll(w, e, hud, tally) {
   if (last) { const o = brambles.at(e.bramble); w.play('gust', o); w.wind.gust(o); await w.clock.wait(GUST); w.play('rustle', o, { power: 0.6 }); }
   // whoever leaps starts before it gets there, and is as high as it goes when it does
   for (const h of e.hits) if (h.leaps) going.push(w.clock.wait(Math.max(1, h.after * LAP - LEAP / 2)).then(() => { const t = w.get(h.target); if (!t.held) { w.say(t, text.SAY.dodged); return leap(w, t); } }));
+  // and so does a scavenger that it would roll right through: it is on its feet, and it is never hurt by one
+  for (const [i, p] of e.way.entries()) for (const t of w.actors.values()) if (t.hex === p && KINDS[t.kind].hovers) going.push(w.clock.wait(Math.max(1, (i + 1) * LAP - LEAP / 2)).then(() => { if (!t.held) { w.say(t, text.SAY.dodged); return leap(w, t); } }));
   for (let n = 0; n <= last; n++) {
     if (n) {
       const crash = e.end === 'crash' && n === last;      // it only gets as far as the edge of what breaks it

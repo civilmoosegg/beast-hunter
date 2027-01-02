@@ -16,7 +16,7 @@
 - **Answer:** start the round above its reach, or put a beast that evades nearest to it. Then half of it lands, and it stays on the ground, within reach.
 
 ### B. Scavenger
-- It hovers just off the ground, about 4 hexes from every foe.
+- It walks about, about 4 hexes from every foe.
 - When something near it gets hurt, it darts in for one more hit, and its side keeps what it takes.
 - The first one in a round is the biggest, and each one after it is smaller.
 - It never starts a fight by itself.

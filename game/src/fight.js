@@ -61,7 +61,7 @@ export function createFight({ world, stage, sound, settings, steps, over }) {
     const joined = st.fight.wild.filter(w => !world.get(w.key)); joined.forEach(joins);
     label();
     world.clock.speed = 1;
-    for (const a of [...world.side(0), ...world.side(1)]) { a.air = !!(KINDS[a.kind].flies || KINDS[a.kind].hovers); a.missing = 1 - st.fight.pool[1 - a.side] / most(area)[1 - a.side]; a.worked = st.fight.worked[a.key] || 0; a.raging = !!st.fight.raging[a.key]; a.span = st.fight.span[a.key] || 0; }
+    for (const a of [...world.side(0), ...world.side(1)]) { a.air = !!KINDS[a.kind].flies; a.missing = 1 - st.fight.pool[1 - a.side] / most(area)[1 - a.side]; a.worked = st.fight.worked[a.key] || 0; a.raging = !!st.fight.raging[a.key]; a.span = st.fight.span[a.key] || 0; }
     bars(st.fight);
     world.visitor.come(); if (st.fight.round === 1) sound.play('arrive');
     // what took root in the last round is gone, and others wait at the edge

@@ -4,7 +4,7 @@ import { TUNE } from './tuning.js';
 import { kindOf, KINDS } from './kinds.js';
 import { groundOf } from './map.js';
 import { canPlace } from './fight.js';
-import { wreck, shelters } from './lines.js';
+import { wreck, swoop, shelters } from './lines.js';
 
 // the straight ways out of a hex, up to whoever is in the way
 const straight = ({ map, pos, span, mineAt, wildAt }, reach) => {
@@ -36,7 +36,7 @@ export const REACH = {
   nimble: o => { const lines = straight(o, TUNE.dash); return { lines, rings: o.ring(1), bars: lines }; },
   // a burrow with something on it is plugged
   territorial: ({ map, pos, free }) => ({ spots: map.burrows, rings: map.burrows.filter(b => b === pos || free(b)).map(at => ({ at, n: 1 })) }),
-  cheeky: ({ map, s, unitAt, me, ring, free }) => ({ spots: map.next.flatMap((_, p) => (s.wild.some(w => wreck(map, unitAt, { pos: w.pos, side: 1, span: s.span[w.key] }, p, me, TUNE.tease, free)) ? [p] : [])), rings: ring(TUNE.tease) }),
+  cheeky: ({ map, s, unitAt, me, ring, free }) => ({ spots: map.next.flatMap((_, p) => (s.wild.some(w => (KINDS[w.kind]?.flies ? swoop : wreck)(map, unitAt, { pos: w.pos, side: 1, span: s.span[w.key] }, p, me, TUNE.tease, free)) ? [p] : [])), rings: ring(TUNE.tease) }),
 };
 
 // mine: the beasts placed so far, [{ id, pos }]. pos: the hex to ask about, or nothing for a beast that isn't on the map yet. also: whoever else is in the way, as [{ kind, pos }]

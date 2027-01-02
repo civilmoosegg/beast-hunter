@@ -35,7 +35,7 @@ export function createFingers({ canvas, stage, camera, layout, game, cards }) {
   canvas.onpointerdown = e => {
     if (e.button > 0) return;
     canvas.setPointerCapture?.(e.pointerId); points.set(e.pointerId, spot(e));
-    if (points.size === 1) begin(e, game.yours ? game.own(under(spot(e))) : null); else { drop(); spent = true; pinch = points.size === 2 ? both() : null; }
+    if (points.size === 1) begin(e, game.yours ? game.own(stage.pick(e).hex) : null); else { drop(); spent = true; pinch = points.size === 2 ? both() : null; }
   };
   canvas.onpointermove = e => {
     if (!points.has(e.pointerId)) { stage.ask(e); const p = stage.pick(e); canvas.style.cursor = game.hover(p.hex, p) ? 'pointer' : ''; return; }

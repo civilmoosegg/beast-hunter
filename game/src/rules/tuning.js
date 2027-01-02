@@ -43,6 +43,7 @@ export const TUNE = {
 
   // support
   goad: 3,          // how far a taunt reaches a beast that charges by nature, in hexes
+  skid: 2,          // how far past its place a flyer that was taunted down carries on, once whoever did it has stepped aside
   mocks: 2,         // how many times a cheeky one does it in a round, each at somebody else
   tease: 2,         // and any other that attacks: half, rounded up
   call: 3,          // how far a wary one's bellow is heard, in hexes. With none of its own that close, it walks to one first

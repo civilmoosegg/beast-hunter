@@ -21,7 +21,7 @@ const WILD = {
   ...CUES,
   // who it encourages is nobody's business
   async bellow(w, e) { const a = w.get(e.key); if (a.state === 'brace') a.state = null; w.say(a, text.SAY[certain(a) ? 'rally' : 'bellow']); await w.perform(a, 'cry'); },
-  async up(w, e) { const a = w.get(e.key); a.state = null; a.air = true; w.play('flap', a, { power: 0.7 }); await w.perform(a, 'rise'); },
+  async up(w, e) { const a = w.get(e.key); a.state = null; a.air = !!KINDS[a.kind].flies; w.play('flap', a, { power: 0.7 }); await w.perform(a, 'rise'); },
   // --- what the idle ones do, the same whatever they are ---
   async stroll(w, e) { const a = w.get(e.key); await along(w, a, e.path.map(w.spot), 900 * e.path.length, 'walk'); w.put(a, e.path.at(-1)); a.state = 'calm'; },
   // down a burrow, and then only its head is seen
@@ -39,7 +39,7 @@ const WILD = {
   // calm: it had been there long enough. Otherwise something scared it
   async exit(w, e) {
     const a = w.get(e.key), to = outside(w, a), far = Math.hypot(to.x - a.x, to.y - a.y) / 100, bird = KINDS[a.kind].species === 'vulture', { gait, ms } = bolt(w, a, 1 + far);
-    a.load = null; a.state = null; if (bird && !a.air) await WILD.up(w, e);
+    a.load = null; a.state = null; if (bird && !a.air && KINDS[a.kind].flies) await WILD.up(w, e);
     if (e.calm) await along(w, a, [to], Math.min(9000, far * (bird ? 420 : 760)), 'walk'); else await along(w, a, [to], Math.min(2600, ms), gait);
     w.remove(e.key);
   },

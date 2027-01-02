@@ -141,6 +141,8 @@ The game is online at https://civilmoosegg.github.io/beast-hunter/. Next is a pa
 
 ## Known weak spots
 
+- **The tricksters and the vultures' woods moved when the cheeky dog began taunting vultures down.** With choices at random the tricksters went from 75% to 49% and the woods from 85% to 94%. The designer will fix the tricksters later; one cheeky dog there instead of two is the first thing to try.
+
 **Random battles are won 86% of the time,** by somebody casual without tools. Four bison alone are 94%, and four of any species 77%. They have no target. A fifth beast is the strongest way to make them harder: five bison were 63%.
 
 **The cheeky prairie dog is the worst one to bring,** 4 points under the average squad and 8 in the briar, and the scavenger the best, 5 over and 12 in the briar. Both are at the edge of their limits.

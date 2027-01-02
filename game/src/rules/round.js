@@ -12,7 +12,7 @@ import { TUNE } from './tuning.js';
 import { KINDS, kindOf, boost, charges } from './kinds.js';
 import { groundOf } from './map.js';
 import { GOALS } from './goals.js';
-import { SIDEWAYS, wreck as wreckAt, shelters } from './lines.js';
+import { SIDEWAYS, wreck as wreckAt, swoop as swoopAt, shelters } from './lines.js';
 import { use, idle, cheer, learn, taken } from './tools.js';
 import { bravery, breaksIn, learned, might, join } from './levels.js';
 import { STATS, gives } from './stats.js';
@@ -67,7 +67,9 @@ export function table(s, cast, tricks = []) {
     const l = map.line(from, t.pos);
     return l && l.path.length >= TUNE.runup && l.path.length <= far + u.span && l.path.every(p => p === t.pos || p === u.pos || passes(p)) ? l : null;
   };
-  const wreck = (f, p, u) => wreckAt(map, unitAt, f, p, u, f.hears, q => free(q, u));
+  const wreck = (f, p, u) => (f.air ? swoopAt : wreckAt)(map, unitAt, f, p, u, f.hears, q => free(q, u));
+  // whoever is in the air on the other side: nothing but a taunt reaches it
+  const flyers = u => units.filter(x => x.side !== u.side && x.air && !x.spared);
   // how far a hex is from the nearest free place beside a tree or the boulder, 0 when it is one
   let shelter = shelters(map);
   const cover = p => Math.min(...shelter.filter(q => q === p || free(q)).map(q => dist(p, q)));
@@ -256,6 +258,37 @@ export function table(s, cast, tricks = []) {
     if (e.dmg) { scraps(t); answer(t, u); }
   }
 
+  // Taunted out of the air: it dives in a straight line at whoever did it, and if they get out of the way it skids on. A tree, the boulder
+  // or one of its own in its way costs it as any crash does.
+  function taunted(u, t, d) {
+    const from = u.pos, sl = slip(t, d);
+    u.air = u.loaded = false; u.missed = !!sl;
+    if (!sl) {
+      const land = landing(u, t), e = hit(u, t, u.stats.charge, { line: true });
+      if (land >= 0) u.pos = land;
+      log(u, 'dive', { from, path: [u.pos], target: t.key, mocked: true, ...e });
+      if (e.dmg) { scraps(t); answer(t, u); }
+      return;
+    }
+    u.pos = sl.from;
+    let extra = {};
+    for (let i = 0; i < TUNE.skid; i++) {
+      const q = next[u.pos][d];
+      if (q < 0) break;
+      const o = unitAt(q);
+      if (solid(q) || o?.side === u.side) {
+        const cost = safe(u.side) ? 0 : TUNE.crash, broke = lose(u.side, cost);
+        extra = { end: o ? 'clash' : 'crash', ...(o ? { ally: o.key } : { into: q, on: what(q) }), self: cost, broke };
+        if (!o) u.dazed = true;
+        break;
+      }
+      if (!alone(q, u)) break;
+      u.pos = q;
+    }
+    log(u, 'dive', { from, path: [u.pos], target: t.key, mocked: true, slips: [sl], ...extra });
+    if (extra.self) scraps(u);
+  }
+
   // Something heavy, dropped from the air. It flies, so it can be slipped, and it breaks a brace.
   function drop(u, t, base) {
     const sl = slip(t, 0);
@@ -314,7 +347,7 @@ export function table(s, cast, tricks = []) {
   }
 
   // Everything a habit may use. Habits only talk to the round through this.
-  const R = { s, get map() { return map; }, get solid() { return solid; }, beat: 0, get: key => units.find(u => u.key === key), haul, steps, what, free, within, wreck, cover, taunt, tunnel, drop, settle, foes, allies, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, up, braced, softer, strike, bites, charge, rush, dive, walk, circle };
+  const R = { s, get map() { return map; }, get solid() { return solid; }, beat: 0, get: key => units.find(u => u.key === key), haul, steps, what, free, within, wreck, cover, flyers, taunt, tunnel, drop, settle, foes, allies, ally, nearest, gap, clearLine, landing, boost, log, gain, expect, seems, up, braced, softer, strike, bites, charge, rush, dive, walk, circle };
 
   function act(u) {
     if (KINDS[u.kind].firm) return KINDS[u.kind].habit(u, R);
@@ -324,8 +357,9 @@ export function table(s, cast, tricks = []) {
     // provoked: whatever it is, it forgets its habits for a beat and charges, no matter who has stepped in the way.
     // It only gets over it without room to run, or if whoever mocked it is no longer in a straight line
     if (u.taunted) {
-      const l = map.line(u.pos, u.taunted.pos);
+      const t = u.taunted, l = map.line(u.pos, t.pos);
       u.taunted = null;
+      if (u.air) { if (l && l.path.length >= TUNE.runup) return taunted(u, t, l.d); } else
       if (l && l.path.length >= TUNE.runup && passes(l.path[0])) return charge(u, l.d, u.stats.charge);
     }
     if (R.beat === 0 && u.side === 1 && tricks.includes('stampede')) {

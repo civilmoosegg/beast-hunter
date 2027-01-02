@@ -85,7 +85,7 @@ export const canStand = (s, sides, p) => p >= 0 && p !== s.center && !s.world.ri
 
 // What one of the player's reaches from a place, as in reach.js. All of them are after the dummy, but a cheeky one, that is after the rival's
 export function reaches(s, sides, id, pos) {
-  const [mine, theirs] = sides, cheeky = kindOf(id) === 'cheeky', wild = cheeky ? theirs.filter(u => !KINDS[kindOf(u.id)].flies).map(u => ({ key: 1 + u.id, pos: u.pos })) : [{ key: TARGET, pos: s.center }];
+  const [mine, theirs] = sides, cheeky = kindOf(id) === 'cheeky', wild = cheeky ? theirs.map(u => ({ key: 1 + u.id, kind: kindOf(u.id), pos: u.pos })) : [{ key: TARGET, pos: s.center }];
   return reach({ ...s, wild, span: Object.fromEntries(wild.map(w => [w.key, 0])), raging: { [id]: s.raging[0 + id] } }, id, mine, pos, theirs.map(u => ({ kind: kindOf(u.id), pos: u.pos })));
 }
 

@@ -40,7 +40,7 @@ const DRAW = {
   sidestep: `<circle cx="10" cy="22" r="6.500" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="3 3.200" opacity=".6"/>` + moves('draws', go('M12 10Q22-1 32 9') + go('M33 2v8h-8')) + moves('ahead', beast(37, 22, 1.1)),
   circle: moves('turns', go('M37 11.500a18 8.500 0 11-9-2.700') + go('M22.500 3.500l6 5.200-6 5')) + bird(24, 19, 0.85),
   dive: bird(11, 7, 0.8) + moves('falls', go('M17 11l16 13', 3.8) + go('M23.500 25H34V14.500', 3.8)) + stroke('M24 30h20', 2.8),
-  hover: bird(24, 9, 1.15) + moves('sways', go('M8 20q4-4 8 0t8 0 8 0 8 0', 3)) + GROUND,
+  hover: moves('sways', bird(24, 15, 1.15) + go('M20 19l-2 8M28 19l2 8', 3)) + GROUND,
   still: `<g fill="${INK}">${[9, 24, 39].map((x, i) => `<circle class="dot" style="--i:${i}" cx="${x}" cy="16" r="4.600"/>`).join('')}</g>`,
   peck: moves('falls', fill('M7 3Q28-1 35 9q3 6 0 14-3-8-12-8Q12 15 7 12z')) + moves('out', go('M27 24l-4 4.500M35 27v3.500M41 22l4 3.500', 3)),
   rise: moves('rises', stone(24, 23, 1.15) + go('M24 11V2M17.500 7.500L24 1.500l6.500 6', 3.6)),

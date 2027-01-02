@@ -107,7 +107,7 @@ test('a charge needs a run-up', () => {
 test('a finisher dives once a round, harder the more bravery the other side is missing, to break it or else on the last beat', () => {
   let missed = 0, grazed = 0, fooled = 0, early = 0; const took = new Set();
   often(each((e, r, i) => {
-    if (e.type !== 'dive') return false;
+    if (e.type !== 'dive' || e.mocked) return false;
     assert.ok(!r.events.slice(0, i).some(x => x.type === 'dive' && x.key === e.key), 'it dove twice');
     early += e.beat + 1 < TUNE.hunt;
     const base = (e.whole ?? e.dmg) - e.might[e.side] - (KINDS[r.kind[e.target]].frail ? TUNE.frail : 0) - (e.guard ? TUNE.shatter : 0);
@@ -282,13 +282,13 @@ test('a cheeky prairie dog never bites: twice a round it provokes somebody, from
       if (e.type === 'tunnel') { tunnels++; assert.ok(map.burrows.includes(e.out)); assert.equal(e.from, pos[e.key]); }
       if (e.type !== 'taunt') return;
       const l = map.line(pos[e.target], e.path.at(-1) ?? pos[e.key]);
-      assert.ok(e.path.length <= 2 + span(e.key) && e.beat < TUNE.beats - 1 && !air.has(e.target)); ran += !!e.path.length;
+      assert.ok(e.path.length <= 2 + span(e.key) && e.beat < TUNE.beats - 1); ran += !!e.path.length;
       assert.ok(!KINDS[kind[e.target]].supports, `it provoked a ${kind[e.target]}, who never attacks`);
       assert.ok(l && l.path.length >= TUNE.runup && l.path.length <= (charges(r.before, e.target, kind[e.target]) ? TUNE.goad : TUNE.tease), 'too far to be heard, or not in a line');
       assert.ok(!fooled.has(e.target), 'it fell for it twice in a round'); fooled.add(e.target);
       mocked[e.key] = (mocked[e.key] || 0) + 1; assert.ok(mocked[e.key] <= TUNE.mocks, 'it mocked too many times'); twice += mocked[e.key] === 2; first += mocked[e.key] === 1; taunts++;
       const answer = events.slice(i + 1).find(x => x.key === e.target && x.type !== 'dazed');
-      if (!answer || answer.type !== 'charge' || events.slice(i + 1, events.indexOf(answer)).some(x => x.type === 'taze' && x.target === e.key)) return;      // a tazed one can't step aside
+      if (!answer || answer.type !== 'charge' && !answer.mocked || events.slice(i + 1, events.indexOf(answer)).some(x => x.type === 'taze' && x.target === e.key)) return;      // a tazed one can't step aside
       who[kind[e.target]] = (who[kind[e.target]] || 0) + 1; answered++; wrecked += answer.end === 'crash' || answer.end === 'clash';
     });
   }
@@ -298,6 +298,19 @@ test('a cheeky prairie dog never bites: twice a round it provokes somebody, from
   assert.ok(wrecked / answered > 0.2, `only ${wrecked} of ${answered} taunts ended in a wreck`);
 });
 
+test('a flyer that is taunted dives at whoever did it, and costs its own side a crash if it skids into something', () => {
+  let dives = 0, crashed = 0, clashed = 0;
+  for (const r of ROUNDS) for (const e of r.events) {
+    if (!e.mocked) continue;
+    assert.ok(e.type === 'dive' && ['finisher', 'thrower'].includes(r.kind[e.key]) && r.kind[e.target] === 'cheeky', `a ${r.kind[e.key]} was taunted into a ${e.type}`);
+    dives++;
+    if (e.self === undefined) continue;
+    assert.ok(e.slips && [0, TUNE.crash].includes(e.self), 'it crashed without being dodged, or for another number');
+    crashed += e.end === 'crash'; clashed += e.end === 'clash';
+  }
+  often(dives, 'a flyer taunted down'); often(crashed, 'one that skids into something solid'); often(clashed, 'one that skids into its own');
+});
+
 test('whoever is provoked charges next, even if it never does by nature, unless it has a reason not to', () => {
   let charged = 0, calm = 0;
   for (const r of ROUNDS) {
@@ -305,7 +318,7 @@ test('whoever is provoked charges next, even if it never does by nature, unless 
     follow(r, (e, { pos, air, map }) => {
       const natural = kind[e.key] && charges(r.before, e.key, kind[e.key]);
       if (e.type === 'charge' && !natural) { charged++; assert.ok(by.has(e.key), `a ${kind[e.key]} charged without a reason`); }
-      else if (by.has(e.key) && !['charge', 'dazed', 'enrage', 'counter'].includes(e.type)) {
+      else if (by.has(e.key) && !['charge', 'dazed', 'enrage', 'counter'].includes(e.type) && !e.mocked) {
         calm++;
         const l = map.line(pos[e.key], pos[by.get(e.key)]), first = l?.path[0];
         const blocked = l && (map.solid(first) || Object.keys(pos).some(k => pos[k] === first && !air.has(k)));
@@ -347,7 +360,8 @@ test('a thrower takes off beside a tree or a boulder, drops, and comes down besi
   for (const r of ROUNDS) {
     const { kind, events } = r, count = {}, loaded = new Set(), first = {};
     follow(r, (e, { pos, air, map }) => {
-      if (kind[e.key] !== 'thrower') return;
+      if (e.mocked) loaded.delete(e.key);      // taunted down, it lets go of what it had
+      if (kind[e.key] !== 'thrower' || e.mocked) return;
       const beside = p => map.next[p].some(q => q >= 0 && map.solid(q));
       assert.ok(['walk', 'fly', 'rise', 'drop', 'land', 'charge', 'dazed', 'wait'].includes(e.type), `a thrower did ${e.type}`);
       if (e.type === 'rise') { assert.ok(beside(pos[e.key]) && !air.has(e.key)); loaded.add(e.key); first[e.key] ??= e.beat; }
@@ -589,7 +603,7 @@ test('someone in every area can attack', () => {
 test('what a hit wins depends on who lands it, and a stone breaks a brace with nothing extra', () => {
   let dives = new Set(), stones = 0;
   for (const r of ROUNDS) for (const e of r.events) {
-    if (!['charge', 'strike', 'nip', 'drop', 'dive'].includes(e.type) || !e.dmg) continue;
+    if (!['charge', 'strike', 'nip', 'drop', 'dive'].includes(e.type) || !e.dmg || e.mocked) continue;
     const kind = r.kind[e.key], own = e.target[0] === 'e' ? e.side === 1 : e.side === 0;
     const wins = e.type === 'dive' ? Math.ceil(e.sum.won * (e.slips ? TUNE.glance : 1)) : ['restless', 'dominant', 'thrower'].includes(kind) ? 0 : 1;
     assert.equal(e.gain, own ? 0 : wins, `${kind} ${e.type}`);

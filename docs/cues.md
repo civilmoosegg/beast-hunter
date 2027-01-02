@@ -42,7 +42,7 @@ Rhythm matters most. Fast, broken and slow can be told apart even when several b
 - **Finisher vulture.** A shadow on the ground under it, one cry just before the dive. The weaker the other side, the lower it circles.
   - **Where its number comes from:** right before it strikes, the ground goes dark and time almost stops. A dial over whoever is about to be hit runs from full down to the bravery its side has left, and each notch it passes flies to the finisher's red plate, which grows by one. It ends on what it is going to take. (`view/sum.js`)
   - **After landing it,** it keeps low with its wings around it and looks over its shoulder, and flaps away from everybody.
-- **Scavenger vulture.** Hovers just off the ground with short, hurried beats, and stares at whoever is closest. Hisses as it darts in.
+- **Scavenger vulture.** Walks with short, hurried steps, and stares at whoever is closest. Flutters over whatever is in its way. Hisses as it darts in.
 - **Thrower vulture.** Picks through whatever lies around, then looks up. It takes off with a stone or a branch in its claws and beats slow and deep while it carries it, so there is a whole beat to see it coming. What it throws whistles on the way down.
 - **Cheeky prairie dog.** Hops from foot to foot. To taunt, it turns its back, shakes its tail, spins around and jumps, with a mocking nya-nya. A wild one only yips until you are certain of it.
 - **Territorial prairie dog.** Stands tall and still on its burrow, stamps and stares. Works itself up with a jump-yip, like real ones do: head back, paws up, off the ground. Its yip is lower than a chirp.

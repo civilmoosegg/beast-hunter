@@ -2,7 +2,7 @@ import { TAU, mix } from '../../core/math.js';
 
 export const vulture = {
   scale: 0.92, tall: 70, mouth: { x: 48, z: 52 }, hold: { x: 2, y: 2 },
-  rest: { x: 0, y: 0, pitch: 0, sq: 1, flap: 0.5, spread: 0, head: 0, neck: 0, legs: 1, lid: 0, jaw: 0 },
+  rest: { x: 0, y: 0, pitch: 0, sq: 1, flap: 0.5, spread: 0, head: 0, neck: 0, legs: 1, lid: 0, jaw: 0, step: 0 },
   looks: {
     wild: { dark: '#2f2530', light: '#4a3a48', skin: '#dd3516', ruff: '#fff', beak: '#f3b62f' },
     finisher: { dark: '#7c1f2d', light: '#a83c44', skin: '#f3b62f', ruff: '#ffe9c9', beak: '#2f1a12', tips: '#3d0f18' },
@@ -17,7 +17,8 @@ export const vulture = {
     ctx.scale(1 / Math.sqrt(p.sq), p.sq); ctx.translate(p.x, -p.y);
     if (p.legs > 0.05) {
       ctx.strokeStyle = k || '#c9883a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-      for (const x of [-6, 6]) { ctx.beginPath(); ctx.moveTo(x - 2, -26); ctx.lineTo(x, -26 + 24 * p.legs); ctx.lineTo(x + 8, -26 + 25 * p.legs); ctx.stroke(); }
+      // step: how far apart its feet are, one ahead and one behind. The one going forward is off the ground
+      for (const x of [-6, 6]) { const s = p.step * Math.sign(x) * 11, lift = Math.max(0, s) * 0.45 + p.y; ctx.beginPath(); ctx.moveTo(x - 2, -26); ctx.lineTo(x + s * 0.6, -26 + 24 * p.legs - lift * 0.4); ctx.lineTo(x + s + 8, -26 + 25 * p.legs - lift * 0.2 + p.y * 0.6); ctx.stroke(); }
     }
     ctx.translate(0, -36); ctx.rotate(p.pitch);
     if (p.spread > 0.4) this.wing(ctx, 8, p.flap * 0.92 + 0.06, p.spread, k || look.light, null, k || look.tips);

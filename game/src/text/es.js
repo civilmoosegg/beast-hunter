@@ -18,11 +18,11 @@ export const ABOUT = {
   wary: 'Nunca ataca. Da ánimo a los suyos: cuantos más tenga cerca, más valentía ganas. En cada ronda, su guardia frena los dos primeros golpes de cerca.',
   dominant: 'Va por lo que tenga más cerca: un enemigo para golpearlo, o un árbol o una roca para enfurecerse, y así su próximo golpe es mucho más fuerte. Enfurecido dos veces, va por el enemigo más cercano. Si pasa una ronda entera sin herir a nadie, se llena de rabia: la próxima vez que juegue, también embiste en línea recta. Evita al que tú llames cauteloso.',
   finisher: `Vuela en círculos, fuera de alcance, y se lanza en picada una vez por ronda: en cuanto eso doblegue a la manada, o si no en el último tiempo. Quita ${STATS.finisher.graze}, y más cuanta más valentía le falte a la manada, hasta ${STATS.finisher.dive}. A quien lo esquiva le quita la mitad. Después de golpear, se encoge lejos de la manada.`,
-  scavenger: 'Nunca empieza nada. Vuela bajo, al alcance, y cada vez que algo cerca sale herido le da un picotazo. Tú ganas la valentía que quita.',
+  scavenger: 'Nunca empieza nada. Camina cerca, al alcance, y cada vez que algo cerca sale herido le da un picotazo. Tú ganas la valentía que quita.',
   thrower: 'Despega junto a un árbol o a una roca, un tiempo después le lanza algo al que tú llames cauteloso o, si no, al más cercano, y vuelve a posarse junto a uno de ellos. Si empieza junto a uno, lanza dos veces.',
   nimble: 'Una vez por ronda sale de una madriguera junto al que tú llames cauteloso o, si no, al más cercano, y lo muerde, y ninguna guardia lo frena. O se mete en una para esquivar una embestida. Si no, corre un tramo corto en línea recta y muerde. Frágil.',
   territorial: 'Muerde a quien se ponga junto a cualquier madriguera. Mientras nadie lo haga, su próxima mordida crece.',
-  cheeky: 'Nunca ataca. Dos veces por ronda corre hasta alguien y lo provoca para que lo embista, incluso a uno que nunca embiste, y se aparta para que choque contra un árbol, una roca o su propia manada. Las bestias que nunca atacan ignoran sus burlas. Frágil.',
+  cheeky: 'Nunca ataca. Dos veces por ronda corre hasta alguien y lo provoca para que lo embista, incluso a uno que nunca embiste o que vuela, y se aparta para que choque contra un árbol, una roca o su propia manada. Las bestias que nunca atacan ignoran sus burlas. Frágil.',
 };
 export const PLACE = {
   restless: 'Inquieto: embiste en línea recta al más cercano dentro del borde.',
@@ -198,6 +198,7 @@ export function sentence(e, sure) {
     if (e.end === 'clash') return `${t}${slips && ','} y golpea ${whom}, de su propio bando${hit}${slam}${end}`;
     return t + (slips ? ', y pasa de largo.' : '.');
   }
+  if (e.type === 'dive' && e.self !== undefined) return `${who} se lanza en picada, ${slips}, y se estrella contra ${e.end === 'clash' ? name(e.ally) : ON[e.on]}: −${e.self}.${end}`;
   if (e.type === 'dive' && slips && e.dmg) return `${who} se lanza en picada, ${slips}, y aun así le llega la mitad${hit}${end}`;
   if (e.type === 'dive') return e.dmg || e.immune ? `${who} se lanza en picada sobre ${at}${hit}${end}` : `${who} se lanza en picada, pero ${slips}.`;
   if (e.type === 'drop') return e.dmg || e.immune ? `${who} le lanza algo pesado ${whom}${hit}${end}` : `${who} lanza algo pesado, pero ${slips}.`;

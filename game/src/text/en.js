@@ -17,11 +17,11 @@ export const ABOUT = {
   wary: 'Never attacks. Rallies its side: the more friends close to it, the more bravery you win. In each round, its brace stops the first two hits from up close.',
   dominant: 'Goes for whatever is closer: an enemy to strike, or a tree or a boulder to work itself up on, which makes its next strike much harder. Worked up twice, it goes for the closest enemy. If a whole round goes by and it hurts nobody, it is enraged: the next time it plays, it also charges in a straight line. It stays away from one you call wary.',
   finisher: `Circles out of reach, and dives once a round: as soon as that breaks the herd, or else on the last beat. It hits for ${STATS.finisher.graze}, and harder the more bravery the herd is missing, up to ${STATS.finisher.dive}. Whoever dodges it still takes half. Once it has landed, it cowers away from the herd.`,
-  scavenger: 'Never starts anything. Hovers low, within reach, and whenever something near it gets hurt it adds a hit. You win the bravery it takes.',
+  scavenger: 'Never starts anything. Walks close by, within reach, and whenever something near it gets hurt it adds a hit. You win the bravery it takes.',
   thrower: 'Takes off beside a tree or a boulder, throws a beat later at whoever you call wary or else the closest, and lands beside one again. Placed beside one, it throws twice.',
   nimble: 'Once a round, it comes up from a burrow beside one you call wary, or else the closest, and bites, which no brace stops. Or it drops into one to dodge a charge. Otherwise it dashes in a short straight line and bites. Fragile.',
   territorial: 'Bites whoever stands next to any burrow. While nobody does, its next bite grows.',
-  cheeky: 'Never attacks. Twice a round it runs up to somebody and taunts them into charging it, even one that never charges, and steps aside so they run into a tree, a boulder or their own herd. Beasts that never attack ignore its taunts. Fragile.',
+  cheeky: 'Never attacks. Twice a round it runs up to somebody and taunts them into charging it, even one that never charges or one that flies, and steps aside so they run into a tree, a boulder or their own herd. Beasts that never attack ignore its taunts. Fragile.',
 };
 // what the marks on the ground mean for the beast in hand
 export const PLACE = {
@@ -92,7 +92,7 @@ export const WHY = {
 export const TRAIT = {
   run: 'Runs', charge: 'Charges', counter: 'Kicks back', watch: 'Stands still', bellow: 'Bellows', brace: 'Braces', cower: 'Cowers', horn: 'Horns a tree', strike: 'Strikes', enrage: 'Rages',
   bite: 'Bites', dash: 'Runs and bites', ambush: 'Pops up and bites', vanish: 'Vanishes', home: 'Goes home', chatter: 'Calls', taunt: 'Mocks', sidestep: 'Steps aside', tunnel: 'Goes under',
-  circle: 'Circles', dive: 'Dives', hover: 'Hovers', still: 'Does nothing', peck: 'Snatches', rise: 'Picks up', drop: 'Throws', land: 'Comes down',
+  circle: 'Circles', dive: 'Dives', hover: 'Stalks', still: 'Does nothing', peck: 'Snatches', rise: 'Picks up', drop: 'Throws', land: 'Comes down',
 };
 export const WILDS = {
   steps: ['Scan', 'Identify', 'Recognize'],
@@ -201,6 +201,7 @@ export function sentence(e, sure) {
     if (e.end === 'clash') return `${t} and it hits ${at}, on its own side${hit}${e.slam ? ` Slammed for ${e.slam} more.` : ''}${end}`;
     return t + (slips ? ' and it runs past.' : '.');
   }
+  if (e.type === 'dive' && e.self !== undefined) return `${who} dives, ${slips}, and crashes into ${e.end === 'clash' ? name(e.ally) : `the ${e.on}`}: −${e.self}.${end}`;
   if (e.type === 'dive' && slips && e.dmg) return `${who} dives, ${slips}, and half of it still lands${hit}${end}`;
   if (e.type === 'dive') return e.dmg || e.immune ? `${who} dives on ${at}${hit}${end}` : `${who} dives, but ${slips}.`;
   if (e.type === 'drop') return e.dmg || e.immune ? `${who} throws something heavy at ${at}${hit}${end}` : `${who} throws something heavy, but ${slips}.`;

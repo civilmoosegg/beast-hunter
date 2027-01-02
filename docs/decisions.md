@@ -12,6 +12,9 @@ What is settled, on one page. Details live in the linked documents. Anything can
 
 - **You are an alien,** and that is why you know nothing about these animals. You are seen in your ship, above the plains, whenever it is your turn.
 - **The round stops once, before beat 3,** and you do one thing in person. It never gives a beast an order. Before this the game played itself after placing, like an autochess.
+- **In a fight a beast is chosen by tapping the beast itself,** wherever it is drawn. The ground under a flying one chooses nothing. Testers tapped the vulture and got the place behind it.
+- **Only what flies is ever off the ground, and it has a faint white outline.** The scavenger walks: players took its hovering for flying. It still gets over whatever is in its way.
+- **A cheeky prairie dog can taunt a flying vulture too,** which dives at it and takes 3 if it skids into something.
 - **A wild one is named by tapping it on the map, on every screen.** There were buttons for it under the map, and those who tried it didn't use them, because investigating is easy.
 - **Naming a wild beast is free, and your beasts believe you, right or wrong.** Without a name they go for the closest. So a guess matters before it is confirmed.
 - **What the ship is pointed at is the only thing in its own colors.** The beasts stayed in full color while the ground went violet, so none of them stood out.
