@@ -25,13 +25,16 @@ const swerve = q => ROCKS.reduce((k, [a, far]) => { if (far < 0.8 || far > 1.2) 
 export function createAreas() {
   const make = (kind, key) => { const a = new Actor({ key, kind, side: 1, x: 0, y: 0 }); a.threat = 1e4; a.face = a.flip = 1; a.air = false; return a; };
   const dummy = make('giant', 'dummy'), charger = make('restless', 'charger'), runners = [make('restless', 'one'), make('restless', 'two')];
+  // and the small one of the training, who waits beside its stop on the road
+  const sparring = make('dummy', 'yard');
   let sparks = [], lap = 0, clock = 0;
   const lock = new Image(); lock.src = 'data:image/svg+xml,' + encodeURIComponent(icon('lock').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" color="#e9e2f5" '));
   const clip = (a, name) => { const k = bodyOf(a.kind).shown.clips[name]; if (k) a.start(k); };
   const onOval = (at, q, k = 1) => ({ x: at.x + Math.cos(q) * TRACK.x * k, y: at.y + Math.sin(q) * TRACK.y * k });
 
   // isOpen(id): that land can be played. dummyAt, raceAt: in the map's own measure
-  function update(dt, isOpen, dummyAt, raceAt) {
+  function update(dt, isOpen, dummyAt, raceAt, yardAt) {
+    sparring.x = yardAt.x + 66; sparring.y = yardAt.y - 4;
     const open = isOpen('dummy'), running = isOpen('race');
     const before = clock; clock = (clock + dt) % 7;
     const hit = before < 1.55 && clock >= 1.55;
@@ -56,7 +59,7 @@ export function createAreas() {
       const q = lap - i * 0.75, p = onOval(raceAt, q, swerve(q)), next = onOval(raceAt, q + 0.1, swerve(q + 0.1));
       a.state = null; a.gait = RUN; a.turnTo(next.x); a.x = p.x; a.y = p.y - 8;
     });
-    for (const a of [dummy, charger, ...runners]) a.update(dt * 1000, PLAIN, () => {});
+    for (const a of [dummy, charger, sparring, ...runners]) a.update(dt * 1000, PLAIN, () => {});
     for (const x of sparks) { x.t += dt; x.y += x.vy * dt; }
     sparks = sparks.filter(x => x.t < 1.1);
   }
@@ -125,5 +128,7 @@ export function createAreas() {
     return out;
   }
 
-  return { update, ground: (ctx, id, at, s, t) => (id === 'dummy' ? dummyGround : raceGround)(ctx, at, s, t), standing };
+  const beside = (ctx, s) => ({ y: sparring.y, draw: () => actor(ctx, sparring, 0.72, isShut(s)) });
+
+  return { update, beside, ground: (ctx, id, at, s, t) => (id === 'dummy' ? dummyGround : raceGround)(ctx, at, s, t), standing };
 }

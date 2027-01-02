@@ -76,7 +76,7 @@
 #sheet ul{--face:60px;--day:36px;grid-row:3/5;gap:4px}#sheet ul>li{grid-template-columns:var(--face) auto minmax(110px,auto);gap:10px}#sheet ul>li>canvas{height:44px}#sheet ul ol li{height:42px}#sheet ul b{font-size:18px}#sheet .plate{font-size:17px;padding:3px 7px 4px 5px}.total canvas{width:52px;height:54px}.total b{font-size:34px}.ring{--s:54px}.ring b{font-size:21px}
 #sheet.final ul{grid-row:2/5}.final .total b{font-size:28px}.final .total canvas{width:42px;height:44px}.final .total{padding-right:18px}.adds em{font-size:24px}.adds .times{font-size:30px}.grand{font-size:48px}.share{width:min(190px,24cqw)}
 .rows li{height:min(40px,10.4cqh);gap:8px;width:300px}.rows canvas{width:56px;height:min(38px,10cqh)}.rows b{font-size:21px}.ends{flex-direction:column}#sheet .ends .go{min-width:120px;font-size:16px;min-height:44px}
-#sheet.three>div{grid-template-columns:1fr auto}.nine{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,108px));justify-content:center}.nine canvas{width:82px;height:52px}.three .go{grid-area:1/2/2/3}#sheet.three h2{grid-column:1/2}}
+#sheet.three{padding-top:54px}#sheet.three>div{grid-template-columns:1fr auto}.nine{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,108px));justify-content:center}.nine canvas{width:82px;height:52px}.three .go{grid-area:1/2/2/3}#sheet.three h2{grid-column:1/2}}
 
 /* and a smaller one */
 @container (max-height:500px) and (max-width:760px){

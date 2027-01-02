@@ -45,12 +45,10 @@ export const LEFT = n => (n === 0 ? 'Resting' : `${n} more ${n === 1 ? 'round' :
 // --- wild ones: a letter, and what the player thinks it is ---
 export const GUESS = kind => `${SHORT[kind].toLowerCase()}?`;
 const called = key => SPECIES[speciesOf(key)], Called = key => called(key).replace(/^./, c => c.toUpperCase());
-export const WILD = (at, kind, key) => `${Called(key)} ${at}: ${kind ? SHORT[kind].toLowerCase() : 'which one?'}`;
 // how much more or less it does in this fight than its kind always does
 export const DIFFERS = (kind, n) => `${gives(kind) ? 'Rallies for' : 'Hits for'} ${n ? `${Math.abs(n)} ${n > 0 ? 'more' : 'less'}` : 'the usual'}`;
 const differs = (kind, n) => (typeof n === 'number' ? ` ${DIFFERS(kind, n)}.` : '');
 // certain, because it has been investigated. n: how it differs, if that is certain too
-export const KNOWN = (at, kind, n, key) => `${Called(key)} ${at} is ${SHORT[kind].toLowerCase()}.${differs(kind, n)}`;
 export const WAS = (at, kind, said, n, key) => `${Called(key)} ${at} was ${SHORT[kind].toLowerCase()}.${differs(kind, n)}${said ? ` You said ${SHORT[said].toLowerCase()}.` : ''}`;
 
 // --- the goal, and choosing the squad ---
@@ -132,7 +130,7 @@ export const ROAD = {
 
 // --- the screen around the map. index.html asks for some of these by name ---
 export const UI = { safe: 'Protected',
-  name: 'Beast hunter', menu: 'Map',
+  name: 'Beast hunter', menu: 'Map', leaving: 'Leave the match?', stay: 'Stay', leave: 'Leave',
   road: 'The map. Arrow keys move along the road, and Home goes to the wild area.',
   map: 'The map. Arrow keys move a cursor, Enter places the selected beast.',
   scores: 'High scores', yard: 'The training map. Arrow keys move a cursor, Enter places the selected beast.', ship: 'Ship', rival: 'Rival', duel: 'The match. Arrow keys move a cursor, Enter places the selected beast or uses the tool.', range: 'The stampede. Arrow keys move a cursor, Enter places the selected beast or uses the tool.',
@@ -218,6 +216,7 @@ export function sentence(e, sure) {
 
 // --- the bison run, on a page of its own ---
 export const RACE = {
+  goal: 'Win the race!',
   title: 'Bison run', before: 'The bison before', after: 'The next bison', easy: 'Easy', normal: 'Normal', hard: 'Hard', go: 'Run', again: 'Again', won: 'You win!', lost: 'The rival wins', hold: 'Hold', tap: 'Double tap', click: 'Double click', lap: (n, of) => `Lap ${n} of ${of}.`,
   medals: { easy: 'Bronze medal', normal: 'Silver medal', hard: 'Gold medal' },
   field: 'The bison run. Drag things out of the way of your bison, or into the way of the rival. Hold a finger on your line to grow grass, where it runs faster. Tap the rival\'s line twice to throw a bramble.', crashed: 'Your bison is dazed.', theirs: 'The rival bison is dazed.',

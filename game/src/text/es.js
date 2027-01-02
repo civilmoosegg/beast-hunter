@@ -43,12 +43,10 @@ export const LEFT = n => (n === 0 ? 'Descansa' : `${n} ${n === 1 ? 'ronda' : 'ro
 // --- wild ones: a letter, and what the player thinks it is ---
 export const GUESS = kind => `¿${SHORT[kind].toLowerCase()}?`;
 const called = key => SPECIES[speciesOf(key)].toLowerCase();
-export const WILD = (at, kind, key) => `${SPECIES[speciesOf(key)]} ${at}: ${kind ? SHORT[kind].toLowerCase() : '¿cuál es?'}`;
 // how much more or less it does in this fight than its kind always does
 export const DIFFERS = (kind, n) => `${gives(kind) ? 'Da' : 'Quita'} ${n ? `${Math.abs(n)} ${n > 0 ? 'más' : 'menos'}` : 'lo de siempre'}`;
 const differs = (kind, n) => (typeof n === 'number' ? ` ${DIFFERS(kind, n)}.` : '');
 // n: how it differs, if that is certain too
-export const KNOWN = (at, kind, n, key) => `El ${called(key)} ${at} es ${SHORT[kind].toLowerCase()}.${differs(kind, n)}`;
 export const WAS = (at, kind, said, n, key) => `El ${called(key)} ${at} era ${SHORT[kind].toLowerCase()}.${differs(kind, n)}${said ? ` Dijiste ${SHORT[said].toLowerCase()}.` : ''}`;
 
 // --- the goal, and choosing the squad ---
@@ -126,7 +124,7 @@ export const ROAD = {
 
 // --- the screen around the map ---
 export const UI = { safe: 'Protegido',
-  name: 'Beast hunter', menu: 'Mapa',
+  name: 'Beast hunter', menu: 'Mapa', leaving: '¿Salir de la partida?', stay: 'Seguir', leave: 'Salir',
   road: 'El mapa. Las flechas avanzan por el camino, e Inicio va a la zona salvaje.',
   map: 'El mapa. Las flechas mueven un cursor, y Enter pone la bestia elegida.',
   scores: 'Mejores puntajes', yard: 'El mapa del entrenamiento. Las flechas mueven un cursor, y Enter pone la bestia elegida.', ship: 'Nave', rival: 'Rival', duel: 'La partida. Las flechas mueven un cursor, y Enter pone la bestia elegida o usa la herramienta.', range: 'La estampida. Las flechas mueven un cursor, y Enter pone la bestia elegida o usa la herramienta.',
@@ -215,6 +213,7 @@ export function sentence(e, sure) {
 
 // --- la carrera de bisontes, en una página propia ---
 export const RACE = {
+  goal: '¡Gana la carrera!',
   title: 'Carrera de bisontes', before: 'El bisonte anterior', after: 'El bisonte siguiente', easy: 'Fácil', normal: 'Normal', hard: 'Difícil', go: 'Correr', again: 'Otra vez', won: '¡Ganaste!', lost: 'Ganó el rival', hold: 'Mantén', tap: 'Doble toque', click: 'Doble clic', lap: (n, of) => `Vuelta ${n} de ${of}.`,
   medals: { easy: 'Medalla de bronce', normal: 'Medalla de plata', hard: 'Medalla de oro' },
   field: 'La carrera de bisontes. Arrastra cosas fuera del camino de tu bisonte, o al camino del rival. Mantén el dedo en tu línea para que crezca hierba, donde corre más. Toca dos veces la línea del rival para lanzar una zarza.', crashed: 'Tu bisonte está aturdido.', theirs: 'El bisonte rival está aturdido.',

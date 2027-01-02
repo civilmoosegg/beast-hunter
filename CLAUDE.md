@@ -46,6 +46,7 @@ They hold what has to be true before delivering. Use them without being asked:
 - **Whatever the player does in person looks and sounds alien,** and nothing else does. See "The ship" in `docs/cues.md`.
 - **Horizontal only. Never design, build or test anything for a vertical screen:** no vertical layouts, styles, mock-ups, screenshots or test sizes, on phones either. There are two layouts, a phone (at least 640 wide, up to 500 high) and a desktop (at least 1024 wide), and `game/src/core/screen.js` turns or shrinks them to fit any window, so nothing else has to think about it. The only thing a vertical phone shows is the animation that asks to turn it (`game/src/ui/tilt.js`). Check that one only when one of those two files changes.
 - Everything a cue tells the player must also be readable with sound off.
+- **What the player decides goes on the left, and what is about the match on the right** (the bars, the way back, the settings). See "Building it" in `docs/decisions.md`.
 - **As few words as possible.** Rules are learned by playing, and a behavior is shown with a short animation, not described.
 - After changing a number or a behavior, keep regular fights near 65% and update `docs/rules.md`.
 - When a decision changes, update `docs/decisions.md` and add a line to `docs/log.md`.

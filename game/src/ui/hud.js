@@ -1,5 +1,5 @@
 // The bars, the squad and the start button around the map. It shows what it is told and reports what is clicked.
-import { TUNE, TOOLS, boost, gives, kindOf, roundsLeft, told, beyond, unread, usable } from '../rules/index.js';
+import { TUNE, TOOLS, boost, gives, kindOf, roundsLeft, beyond, usable } from '../rules/index.js';
 import { signed } from '../core/shapes.js';
 import { screen } from '../core/screen.js';
 import { text, letter } from '../text/index.js';
@@ -43,13 +43,6 @@ export function createHud({ settings, portraits, demo, on }) {
   // what it does is more, less or the same as its kind always does. Nothing until that is certain
   const differs = (kind, n) => (n === null ? '' : `<i class="differs">${icon(gives(kind) ? 'wary' : 'hit')}${signed(n)}</i>`);
   const side = i => ({ num: $('n' + i), bar: $('b' + i), ghost: $('g' + i), pips: $('k' + i), box: $('p' + i) });
-  // a button for each wild one, with what the player takes it for. Pressing it goes to the next kind, until it is certain. tool: the one in hand,
-  // because a certain one can still be investigated
-  function name(s, tool) {
-    const { wild, names, known, span } = s;
-    $('guess').innerHTML = wild.map((w, i) => { const at = letter(w.key), as = names[w.key], sure = known[w.key], n = told(s, w.key); return `<button data-guess="${i}" class="${sure ? 'sure' : as ? '' : 'open'}" ${sure && !(tool === 'scan' && unread(s, w.key)) ? 'disabled' : ''} aria-label="${sure ? text.KNOWN(at, as, n, w.key) : text.WILD(at, as, w.key)}" title="${text.SHORT[as] ?? text.UI.which}"><b>${at}</b><canvas></canvas>${as ? sign(as, { guess: !sure }) : ''}<span class="marks">${differs(w.kind, n)}${stride(span[w.key])}</span></button>`; }).join('');
-    [...$('guess').children].forEach((b, i) => { const { key } = wild[i], sure = known[key]; portraits.show(b.querySelector('canvas'), sure ? names[key] : wild[i].kind, { wild: !sure, near: true }); });      // its own coat only once it is certain
-  }
   const bet = createBet({ box: $('bet'), settings, portraits, say: on.say });
   const hud = {
     // what the player says a wild one is, and whether that was right. Without an event it is over
@@ -119,7 +112,6 @@ export function createHud({ settings, portraits, demo, on }) {
       }).join('');
       [...$('squad').children].forEach((b, i) => portraits.show(b.firstChild, kindOf(st.squad[i]), { asleep: b.disabled, near: true }));
       $('squad').classList.toggle('wait', !st.mine.length && !st.selected);       // nothing in hand yet: this is where it starts
-      name(s);
       $('recap').hidden = !st.last.length || !settings.get('words');
       // two of them have the same name until it is certain who did it
       const sure = e => !e.side || !!s.known[e.key], alike = e => !sure(e) && { bellow: 'bellow', enrage: 'bellow', taunt: 'yip', chatter: 'yip' }[e.type], did = e => alike(e) || (e.type === 'bellow' ? 'rally' : e.type);
@@ -131,7 +123,6 @@ export function createHud({ settings, portraits, demo, on }) {
     },
     // the round has stopped: names, tools, and going on. s: the fight as it is now. tool: the one in hand
     visit(s, tool) {
-      name(s, tool);
       $('recap').hidden = true;
       $('tools').innerHTML = Object.keys(TOOLS).map(t => `<button data-tool="${t}" aria-pressed="${t === tool}" aria-label="${text.USE[t]}" ${usable(s, t) ? '' : 'disabled'}>${icon(t)}<b>${text.TOOL[t]}</b></button>`).join('');
       $('go').disabled = false; $('go').setAttribute('aria-label', text.UI.on); $('go').innerHTML = `<span>${text.UI.on}</span>`;
@@ -150,7 +141,8 @@ export function createHud({ settings, portraits, demo, on }) {
     show(v) { $('hud').hidden = !v; if (!v) { hud.hint(); shown[0] = shown[1] = null; planned = 0; hud.calm(); hud.might([0, 0], []); $('end').hidden = true; } },
     // how much of the window the controls cover, so the map can fit in the rest. They slide in, and what counts is where they end up
     insets() {
-      if (screen.columns) return screen.columns;
+      // on a phone: the squad on the left, the bars over the map and the order under it
+      if (screen.columns) return { left: screen.columns.left, right: 6, top: 48, bottom: 30 };
       const top = screen.box($('order')).bottom + 6, c = $('end').hidden ? $('controls') : $('end');      // the result, so whoever is celebrating stays in view
       const bottom = c.hidden ? 24 : screen.h - c.offsetTop;
       return { top, bottom };
@@ -161,7 +153,6 @@ export function createHud({ settings, portraits, demo, on }) {
   $('squad').onclick = e => { const b = e.target.closest('[data-id]'); if (b) on.pick(b.dataset.id); };
   $('go').onclick = on.begin;
   $('tools').onclick = e => { const b = e.target.closest('[data-tool]'); if (b) on.tool(b.dataset.tool); };
-  $('guess').onclick = e => { const b = e.target.closest('[data-guess]'); if (b) on.guess(+b.dataset.guess); };
   $('end').onclick = e => { if (e.target.closest('[data-again]')) on.again(); else if (e.target.closest('[data-squad]')) on.quit(); else if (e.target.closest('[data-map]')) on.map(); };
   return hud;
 }

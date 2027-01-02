@@ -82,6 +82,8 @@ A round goes one way: **rules → events → cues → world, sound and bars**. N
 | What the training looks like | `ui/training.js` and `css/training.css` for what is over the map, `view/spotlight.js` for the light, `cues/yard.js` for the dummy coming down and the surprise inside it |
 | The turns of the training, and swiping them | `ui/strip.js` |
 | The match at the dummy | `rules/match.js`, with its numbers in `MATCH`: who places when, what the ships do, the shot, the food and the jump. The shapes of the shot, `rules/beam.js`. How the rival thinks, `rules/pilot.js`. What ties it together, `match.js` |
+| What asks before a match is dropped | `ui/leave.js` |
+| The scene before the first run of the bison | `ui/raceScene.js` |
 | What the match looks like | `ui/match.js` and `css/match.css` for what is over the map, `ui/scenes.js` for the opening, the round over and the final bars, `view/rigs/giant.js` and `body/giant.js` for its dummy, `view/shot.js` for where the shot goes, `view/points.js` for the numbers that fly up, `cues/match.js` for what the ships and the dummy do |
 | How every training is remembered | `core/records.js`. How many are shown is `ROWS` in `ui/training.js` |
 | Where each thing is on the map, who is in each fight, and what opens what | `core/road.js`. What has been won is kept by `core/progress.js` |

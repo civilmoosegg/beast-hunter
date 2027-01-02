@@ -123,7 +123,8 @@ export function createMatch({ canvas, world, stage, shot, sound, settings, steps
   function stop() { turn++; active = false; choosing = null; steps.skip(); placing = visiting = st = null; world.clear(); shot.clear(); shot.body = []; clean(); clock.speed = 1; panel.show(false); }
 
   const game = {
-    get active() { return active; }, get state() { return st && { ...st, placing, visiting }; }, world, shot, scenes, panel, enter, start, leave: stop,
+    get active() { return active; }, get state() { return st && { ...st, placing, visiting }; }, world, shot, scenes, panel, enter, start, leave() { told = false; stop(); },
+    get started() { return !!st && !choosing && !st.s.over && (st.s.round > 1 || st.sides[0].length > 0); },
     // who plays is being chosen, and whether the map is being looked at meanwhile
     get choosing() { return !!choosing; }, get peeking() { return choosing === 'map'; },
     peek(on) { if (!choosing) return; choosing = on ? 'map' : 'squad'; beep('tap'); panel.peek(on); world.camera.insets = on ? panel.insets() : { top: 0, bottom: 0 }; },

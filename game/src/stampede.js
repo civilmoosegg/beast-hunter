@@ -106,8 +106,8 @@ export function createStampede({ canvas, world, stage, herd, sound, settings, st
   function stop() { turn++; active = false; steps.skip(); placing = visiting = st = null; herd.clear(); world.clear(); clean(); clock.speed = 1; panel.show(false); }
 
   const run = {
-    get active() { return active; }, get state() { return st && { ...st, placing, visiting }; }, world, herd,
-    start, leave: stop, again() { if (st) start(st.o); }, refit() { stage.fit(); refit(); },
+    get active() { return active; }, get started() { return !!st?.s && !st.s.over; }, get state() { return st && { ...st, placing, visiting }; }, world, herd,
+    start, leave() { met = false; stop(); }, again() { if (st) start(st.o); }, refit() { stage.fit(); refit(); },
     // for the fingers, as in a fight
     get yours() { return !!(placing || visiting); }, get held() { return placing?.hand ?? null; }, own: hex => (placing && hex >= 0 ? at(hex) : null),
     // the button: everybody is there, or go on, or do what the first tap showed

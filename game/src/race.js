@@ -10,6 +10,8 @@ import { createPortraits } from './ui/portrait.js';
 import { createTilt } from './ui/tilt.js';
 import { createMedals, LEVELS } from './core/medals.js';
 import { createProgress } from './core/progress.js';
+import { createLeave } from './ui/leave.js';
+import { raceScene } from './ui/raceScene.js';
 
 const $ = id => document.getElementById(id), canvas = $('stage'), card = $('run-card'), count = $('count');
 const settings = createSettings(), mixer = createMixer(settings), LEVEL = 'beast-hunter-race-level', MINE = 'beast-hunter-race-bison';
@@ -116,7 +118,8 @@ function corner() {
   for (const [id, sign, says] of [['quit', 'back', text.UI.menu], ['mute', muted ? 'silent' : 'sound', text.UI.sound]]) { const b = $(id); b.innerHTML = icon(sign); b.setAttribute('aria-label', says); b.title = says; }
   $('mute').setAttribute('aria-pressed', muted);
 }
-$('quit').onclick = () => { location.href = './#race'; };
+const leave = createLeave(mixer), away = () => { location.href = './#race'; };
+$('quit').onclick = () => { if (phase !== 'count' && phase !== 'run') return away(); let_go(); leave.ask(away); };
 $('mute').onclick = () => { mixer.wake(); settings.set('muted', !settings.get('muted')); };
 settings.listen(k => { if (k === 'muted') corner(); });
 $('run-go').onclick = start;
@@ -131,7 +134,7 @@ document.addEventListener('visibilitychange', () => (document.hidden || tilt.up 
 
 function frame(now) {
   const ms = Math.min(50, now - last || 16); last = now;
-  if (tilt.up) { portraits.update(ms); requestAnimationFrame(frame); return; }
+  if (tilt.up || leave.up) { portraits.update(ms); requestAnimationFrame(frame); return; }
   if (phase === 'count') {
     wait -= ms / 1000;
     const n = String(Math.max(1, Math.ceil(wait)));
@@ -148,3 +151,5 @@ function frame(now) {
 }
 
 corner(); fresh(); show(text.RACE.title); requestAnimationFrame(frame);
+// what it is about, each time one comes here from the map
+raceScene({ mine, sound: mixer });

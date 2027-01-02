@@ -361,14 +361,14 @@ export function createRoadmap() {
       for (let i = 1; i < ROAD.length; i++) { const s = states[ROAD[i].id]; path(f, ROAD[i - 1], ROAD[i], s !== 'locked' && s !== 'soon'); }
       water(f);
       // the dummy and the race move, unless the player asked for calm
-      areas.update(calm ? 0 : clamp(f.t - last, 0, 0.05), id => !['soon', 'locked'].includes(states[id]), pos(byId.dummy), pos(byId.race));
+      areas.update(calm ? 0 : clamp(f.t - last, 0, 0.05), id => !['soon', 'locked'].includes(states[id]), pos(byId.dummy), pos(byId.race), pos(byId.training));
       last = f.t;
       f.onMap(() => { for (const id of MODES) areas.ground(ctx, id, pos(byId[id]), states[id], calm ? 0 : f.t); });
       // holes are in the ground, so whoever walks by is never behind one
       const standing = [...things, ...around];
       for (const p of standing) if (p.kind === 'burrow') thing(f, p);
       // far to near, so a tree in front of a node covers it
-      const all = [...standing.filter(p => p.kind !== 'burrow').map(p => ({ y: p.y, draw: () => thing(f, p) })), ...BRIARS.map(n => passing(n, f)).map(p => ({ y: p.y, draw: () => rolls(f, p) })), ...NODES.map(n => ({ y: pos(n).y - (n.type === 'anomaly' ? 40 : 0), draw: () => mark(f, n, states[n.id], f.age(n.id)) })), ...MODES.flatMap(id => areas.standing(ctx, id, pos(byId[id]), states[id], calm ? 0 : f.t)).map(one => ({ y: one.y, draw: () => f.onMap(one.draw) })), ...life.list().map(c => ({ y: c.a.y, draw: () => f.onMap(() => life.draw(ctx, c)) }))];
+      const all = [...standing.filter(p => p.kind !== 'burrow').map(p => ({ y: p.y, draw: () => thing(f, p) })), ...BRIARS.map(n => passing(n, f)).map(p => ({ y: p.y, draw: () => rolls(f, p) })), ...NODES.map(n => ({ y: pos(n).y - (n.type === 'anomaly' ? 40 : 0), draw: () => mark(f, n, states[n.id], f.age(n.id)) })), ...MODES.flatMap(id => areas.standing(ctx, id, pos(byId[id]), states[id], calm ? 0 : f.t)).map(one => ({ y: one.y, draw: () => f.onMap(one.draw) })), ...[areas.beside(ctx, states.training)].map(one => ({ y: one.y, draw: () => f.onMap(one.draw) })), ...life.list().map(c => ({ y: c.a.y, draw: () => f.onMap(() => life.draw(ctx, c)) }))];
       for (const one of all.sort((a, b) => a.y - b.y)) one.draw();
       f.onMap(() => life.drawBits(ctx));
       ship(f, byId[f.chosen], toScreen(f.at), f.how);

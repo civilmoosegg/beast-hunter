@@ -52,7 +52,7 @@ The ship breaks after the first hard fight and can't pick anybody up. A herd run
 
 ## What is seen
 
-- **What it is about** comes first, in a scene of under five seconds, the way the goal does in a fight. Two places at the same time: on a strip of the field the herd runs through yours, and apart from it the alien fixes the ship with its tool while a bar fills up. The hits have nothing to do with the ship, and it can't look as if they did. Then the bar flies to its place. It is only seen the first time after opening the game, and a tap skips it.
+- **What it is about** comes first, in a scene of under five seconds, the way the goal does in a fight. Two places at the same time: on a strip of the field the herd runs through yours, and apart from it the alien fixes the ship with its tool while a bar fills up. The hits have nothing to do with the ship, and it can't look as if they did. Then the bar flies to its place. It is seen each time you come from the map, not when you try again, and a tap skips it.
 - **The lane** is a red band on the ground, with arrows that run the way the herd will. It is there from the moment they gather at the edge until they are gone.
 - **They come from the horizon.** Above the map the ground goes on to it, and whoever is there is smaller and closer together. Nobody is ever in the sky, and a lane that leaves upwards ends there too.
 - **The herd** is thirty-six bison, twelve in each column, all with the coat of any wild one. Whatever stands in the way holds its column, and those behind wait in line.

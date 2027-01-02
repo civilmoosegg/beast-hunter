@@ -155,7 +155,7 @@ export function createTraining({ canvas, world, stage, light, sound, settings, s
   }
 
   const training = {
-    get active() { return active; }, get state() { return st && { ...st, placing, visiting }; }, world,
+    get active() { return active; }, get started() { return !!st && !st.s.over && (st.log.length > 0 || st.shown.length > 0); }, get state() { return st && { ...st, placing, visiting }; }, world,
     // mine: the kinds that can play. With just enough of them there is nothing to choose
     enter(mine) {
       stop(); active = true; stage.fit(); const { brings } = TRAINING, last = records.last?.kinds.filter(k => mine.includes(k)) ?? [];
